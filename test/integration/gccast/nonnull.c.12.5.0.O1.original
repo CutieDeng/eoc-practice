@@ -1,0 +1,84 @@
+
+;; Function nn_pre (null)
+;; enabled by -tree-original
+
+
+{
+  int s = *p;
+
+    int s = *p;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3613>;
+    <D.3612>:;
+    if (p != 0B)
+      {
+        s = s + i;
+      }
+    i++ ;
+    <D.3613>:;
+    if (i < n) goto <D.3612>; else goto <D.3610>;
+    <D.3610>:;
+  }
+  return s;
+}
+
+
+;; Function nn_cast (null)
+;; enabled by -tree-original
+
+
+{
+  int x = *p;
+  long unsigned int u = (long unsigned int) p;
+
+    int x = *p;
+    long unsigned int u = (long unsigned int) p;
+  return ((long unsigned int) x + u) + (long unsigned int) n;
+}
+
+
+;; Function nn_store (null)
+;; enabled by -tree-original
+
+
+{
+  *p = v;
+  return p == 0B;
+}
+
+
+;; Function nn_loop (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3634>;
+    <D.3633>:;
+    {
+      int * p = *(pp + (sizetype) ((long unsigned int) i * 8));
+
+            int * p = *(pp + (sizetype) ((long unsigned int) i * 8));
+      s = *p + s;
+      if (p != 0B)
+        {
+          s++ ;
+        }
+    }
+    i++ ;
+    <D.3634>:;
+    if (i < n) goto <D.3633>; else goto <D.3631>;
+    <D.3631>:;
+  }
+  return s;
+}
+

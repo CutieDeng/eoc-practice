@@ -48,6 +48,11 @@
 ;; looks through (A & B) CMP 0, (A | B) CMP 0 and (A CMP B) CMP 0
 ;; (recursion limit 4); param_max_jump_thread_paths (64) is GCC 15 only.
 ;;
+;; Ranges: GCC >= 13 DOM queries the ranger (ranger.rkt); GCC 12 DOM
+;; uses evrp_range_analyzer (vr_values), which the ranger stands in for,
+;; with GCC 12's non-null rules (a dereference in a dominating block or
+;; earlier in the same block); the rest of vr_values is not ported.
+;;
 ;; Not ported: test_for_singularity, the alias walk of lookup_avail_expr
 ;; (a load with a different VUSE is a miss), EH and noreturn fixups;
 ;; GCC 12's dom_jt_simplifier range queries (vr_values:
@@ -506,7 +511,9 @@
              (define r (rg-range-of-stmt R id))
              (when (and r (not (ir-undefined? r)) (ir-singleton r) (or (ssa-name? lhs) (ssa-name? rhs)))
                (define v (ir-singleton r))
-               (msg! "Folding predicate ~a to ~a" (print-cond-rhs st g) v)
+               ;; GCC >= 13: simplify_using_ranges::fold_cond prints it; GCC 12's
+               ;; vrp_visit_cond_stmt (evrp_range_analyzer) prints nothing
+               (when (>= major 13) (msg! "Folding predicate ~a to ~a" (print-cond-rhs st g) v))
                (cond-make id (not (= v 0)))
                (define-values (te fe) (true-false-edges bb))
                (hash-set! non-exec (cons bb (if (= v 0) te fe)) #t)

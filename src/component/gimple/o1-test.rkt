@@ -153,7 +153,7 @@
 ;; would replace a multiplication; after it, dom3's range export needs
 ;; the ranger's non-null inference)
 (define fixture-stop '(("audit.c" . slsr)))
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c"))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))

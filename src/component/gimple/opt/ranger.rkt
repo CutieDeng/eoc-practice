@@ -40,9 +40,12 @@
 ;; through GORI; names defined outside the path take the ranger's range
 ;; on entry to the path.  The path relation oracle is not ported.
 ;;
-;; Not ported: the relation oracle (every relation is VARYING), the
-;; inferred-range oracle (non-null pointers after a dereference,
-;; nonzero divisors), SCEV and PHI analysis (not initialized by the
+;; Inferred ranges: nonzero names after a dereference (GCC >= 13: the
+;; infer oracle; GCC 12: non_null_ref, see the section below).
+;;
+;; Not ported: the relation oracle (every relation is VARYING), inferred
+;; ranges from nonnull attributes (an error), IFN_ASSUME, the range-op
+;; inferences (use_rangeops), SCEV and PHI analysis (not initialized by the
 ;; passes that use the ranger so far), floating point ranges (frange:
 ;; a float name has no range), prange (pointers are unsigned
 ;; bit-ranges, see range-op.rkt).
@@ -89,7 +92,8 @@
            maybe-variant         ; version -> #t
            switch-edges          ; (src . dest) -> irange
            [stack #:mutable]     ; m_stmt_list
-           [update #:mutable]))  ; LIFO update list of blocks
+           [update #:mutable]    ; LIFO update list of blocks
+           infer))               ; version -> hasheqv bb -> #t (inferred nonzero)
 
 (define (st-of r) (R-st r))
 
@@ -180,7 +184,7 @@
       (for-each note! (stmt-def-names g))
       (for-each note! (stmt-use-names g))))
   (define r (R st fndecl m dom names (make-hasheqv) (make-hasheqv) 0 (make-hash) (make-hasheqv)
-               (make-hasheqv) (make-hasheqv) (make-hasheqv) (make-hash) '() '()))
+               (make-hasheqv) (make-hasheqv) (make-hasheqv) (make-hash) '() '() (make-hasheqv)))
   ;; ranger_cache: the exports of every block, in index order
   (for ([bb (in-range 0 (add1 (for/fold ([mx 1]) ([b (in-pvector (cfg-bbs c))]) (max mx b))))])
     (when (or (= bb ENTRY-BB) (= bb 1) (cfg-block c bb)) (exports r bb)))
@@ -714,6 +718,108 @@
 (define (on-entry r name bb) (hash-ref (R-on-entry r) (cons (ver name) bb) #f))
 (define (set-on-entry! r name bb x) (hash-set! (R-on-entry r) (cons (ver name) bb) x))
 
+(define (major r) (gcc-major-version (st-of r)))
+
+;; ------------------------------------------------------------
+;; inferred nonzero ranges: GCC >= 13 the infer oracle
+;; (gimple-range-infer.cc infer_range_manager with the immediate-use
+;; search of enable_ranger), GCC 12 non_null_ref (gimple-range-cache.cc)
+;; ------------------------------------------------------------
+;;
+;; A statement proves a name nonzero when it dereferences it (a MEM_REF
+;; or TARGET_MEM_REF base among its loads and stores,
+;; walk_stmt_load_store_ops; not for an asm or a clobber); GCC 12 also
+;; when it returns it from a returns_nonnull function.  Calls whose type
+;; has a nonnull or nonnull_if_nonzero attribute raise an error: the
+;; plugin exports attribute names, not their argument positions.
+;; IFN_ASSUME is not ported (no internal ASSUME calls are imported).
+
+;; get_base_loadstore, restricted to the bases that infer anything
+(define (deref-base t)
+  (let loop ([t t])
+    (cond
+      [(not t) #f]
+      [(handled-component-p t) (loop (tree-operand t 0))]
+      [(memq (tree-code t) '(mem_ref target_mem_ref)) t]
+      [else #f])))
+
+;; the SSA names statement G proves nonzero
+(define (stmt-nonzero-names r g)
+  (define st (st-of r))
+  (define (attrs t) (let ([a (and t (type-attr st t 'attributes #f))]) (if (list? a) a '())))
+  (cond
+    [(gphi? g) '()]
+    [else
+     (when (and (gcall? g) (for/or ([a (in-list (attrs (gcall-fntype g)))]) (member a '("nonnull" "nonnull_if_nonzero"))))
+       (error 'ranger "inferred ranges from nonnull attributes are not ported (argument positions are not imported)"))
+     (define bases
+       (cond
+         [(and (gassign? g) (tree-clobber-p (gassign-rhs1 g))) '()]
+         [(and (gassign? g) (eq? (gimple-rhs-class st (gassign-code g)) 'single))
+          (list (deref-base (gassign-lhs g)) (deref-base (gassign-rhs1 g)))]
+         [(gcall? g) (cons (deref-base (gcall-lhs g)) (for/list ([a (in-pvector (gcall-args g))]) (deref-base a)))]
+         [(greturn? g) (list (deref-base (greturn-retval g)))]
+         [else '()]))
+     (define derefs (for*/list ([b (in-list bases)] #:when b [op (in-value (tree-operand b 0))] #:when (range-ssa? st op)) op))
+     (define returned
+       (if (and (< (major r) 13) (greturn? g) (greturn-retval g) (ssa-name? (greturn-retval g))
+                (member "returns_nonnull" (attrs (tree-type (R-fndecl r)))))
+           (list (greturn-retval g))
+           '()))
+     (append derefs returned)]))
+
+;; the blocks with a statement that proves NAME nonzero (register_all_uses /
+;; non_null_ref::process_name), computed on the first query
+(define (infer-blocks r name)
+  (define v (ver name))
+  (or (hash-ref (R-infer r) v #f)
+      (let ([bbs (for/fold ([h (hasheqv)]) ([id (in-list (mfn-imm-uses (R-m r) name))])
+                   (define g (stmt r id))
+                   (if (for/or ([n (in-list (stmt-nonzero-names r g))]) (ssa-name=? n name))
+                       (hash-set h (bb-of r id) #t)
+                       h))])
+        (hash-set! (R-infer r) v bbs)
+        bbs)))
+
+(define (ptr-name? r name) (pointer-type-p (st-of r) (tree-type name)))
+(define (nonzero-range r name) (ir-nonzero (tinfo (st-of r) (tree-type name))))
+
+;; infer_range_manager::has_range_p / non_null_ref::non_null_deref_p
+(define (infer-has-range? r bb name)
+  (and (or (>= (major r) 13) (ptr-name? r name))
+       (hash-ref (infer-blocks r name) bb #f)))
+;; non_null_deref_p with SEARCH_DOM: BB or a dominator below the
+;; definition's immediate dominator
+(define (nonnull-deref-dom? r name bb)
+  (define db (def-bb r name))
+  (define stop (and db (idom r db)))
+  (let loop ([b bb])
+    (cond
+      [(or (not b) (eqv? b stop)) #f]
+      [(infer-has-range? r b name) #t]
+      [else (loop (idom r b))])))
+
+;; maybe_adjust_range (GCC >= 13) / non_null_ref::adjust_range (GCC 12):
+;; (values range changed?)
+(define (infer-adjust r x name bb [search-dom #f])
+  (cond
+    [(>= (major r) 13)
+     (if (and x (infer-has-range? r bb name)) (ir-intersect x (nonzero-range r name)) (values x #f))]
+    [(or (not x) (not (ptr-name? r name)) (ir-undefined? x) (not (= 0 (ir-lower x))) (= 0 (ir-upper x)))
+     (values x #f)]
+    [(if search-dom (nonnull-deref-dom? r name bb) (infer-has-range? r bb name))
+     (let-values ([(y _c) (ir-intersect x (nonzero-range r name))]) (values y #t))]
+    [else (values x #f)]))
+(define (infer-adjust* r x name bb) (let-values ([(y _c) (infer-adjust r x name bb)]) y))
+
+;; has_abnormal_call_or_eh_pred_edge_p
+(define (abnormal-or-eh-pred? r bb)
+  (for/or ([p (in-pvector (cfg-preds (cfg r) bb))])
+    (let ([e (find-edge (cfg r) p bb)]) (and e (edge-flag? e EDGE-COMPLEX)))))
+;; an edge that is neither EH nor abnormal
+(define (normal-edge? r src dest)
+  (let ([e (find-edge (cfg r) src dest)]) (not (and e (edge-flag? e EDGE-COMPLEX)))))
+
 ;; range_of_def
 (define (range-of-def r name)
   (define g (hash-ref (R-globals r) (ver name) #f))
@@ -745,7 +851,9 @@
           (lambda (s d x) (cache-range-on-edge r s d x))))
 
 (define (edge-range r src dest name mode)
-  (define x (exit-range r name src mode))
+  ;; the inferred ranges on exit from SRC, unless the edge is EH or abnormal
+  (define x (let ([x0 (exit-range r name src mode)])
+              (if (normal-edge? r src dest) (infer-adjust* r x0 name src) x0)))
   (define er (gori-edge-range r src dest name (cache-q r)))
   (if er (let-values ([(y _c) (ir-intersect x er)]) y) x))
 
@@ -785,11 +893,19 @@
      (define db (or (def-bb r name) ENTRY-BB))
      (define-values (r0 _had) (cache-global r name))
      (define first-bb (if (and (= start 1) (single-pred? r start)) (car (preds r start)) (idom r start)))
+     ;; the inferred ranges of the dominators (GCC >= 13: their
+     ;; intersection; GCC 12: whether any proves NAME nonnull)
+     (define t (irange-ti r0))
+     (define infer (ir-varying t))
+     (define non-null #f)
      (define-values (rr work)
        (let loop ([bb first-bb] [prev start] [work '()] [cur r0])
          (cond
            [(not bb) (values cur work)]
            [else
+            (if (>= (major r) 13)
+                (set! infer (infer-adjust* r infer name bb))
+                (unless non-null (set! non-null (infer-has-range? r bb name))))
             (define work1
               (cond
                 [(has-edge-range? r name bb) (cons prev work)]
@@ -803,14 +919,30 @@
               [(on-entry r name bb) => (lambda (x) (values x work1))]
               [else (loop (idom r bb) bb work1 cur)])])))
      ;; pop the work list (most recent first)
-     (for/fold ([cur rr]) ([prev (in-list work)])
-       (cond
-         [(not (single-pred? r prev))
-          (if (eq? mode 'fill) (resolve-dom r name prev cur) cur)]
-         [else
-          (define p (car (preds r prev)))
-          (define er (gori-edge-range r p prev name (cache-q r)))
-          (if er (let-values ([(y _c) (ir-intersect cur er)]) y) cur)]))]))
+     (define res
+       (for/fold ([cur rr]) ([prev (in-list work)])
+         (cond
+           [(not (single-pred? r prev))
+            (if (eq? mode 'fill) (resolve-dom r name prev cur) cur)]
+           [else
+            (define p (car (preds r prev)))
+            (define er (gori-edge-range r p prev name (cache-q r)))
+            (cond
+              [(not er) cur]
+              [else
+               (define y (let-values ([(y _c) (ir-intersect cur er)]) y))
+               (cond
+                 [(not (normal-edge? r p prev)) y]
+                 [(>= (major r) 13) (infer-adjust* r y name p)]
+                 ;; GCC 12: a VARYING result becomes nonzero
+                 [(and (ir-varying? y) (infer-has-range? r p name)) (nonzero-range r name)]
+                 [else y])])])))
+     ;; apply the inferred ranges
+     (cond
+       [(abnormal-or-eh-pred? r start) res]
+       [(>= (major r) 13) (let-values ([(y _c) (ir-intersect res infer)]) y)]
+       [(and non-null (ir-varying? res)) (nonzero-range r name)]
+       [else res])]))
 
 (define (resolve-dom r name bb cur)
   (define db (def-bb r name))
@@ -865,6 +997,26 @@
 (define (fold-internal r sid name) (fold-stmt r sid (depend-src r sid) name))
 
 (define (rg-range-of-expr r name sid)
+  (define x (rg-range-of-expr* r name sid))
+  ;; GCC 12: DOM's ranges come from evrp_range_analyzer, which records
+  ;; infer_nonnull_range of each statement before optimizing it (scoped to
+  ;; the dominator walk); the dominating blocks are covered by
+  ;; range_on_entry's search_dom, the statements of the same block up to
+  ;; SID are added here
+  (if (and x (< (major r) 13) (range-ssa? (st-of r) name) (ptr-name? r name)
+           (not (ir-undefined? x)) (= 0 (ir-lower x)) (not (= 0 (ir-upper x)))
+           (nonnull-earlier-in-block? r name sid))
+      (let-values ([(y _c) (ir-intersect x (nonzero-range r name))]) y)
+      x))
+(define (nonnull-earlier-in-block? r name sid)
+  (define bb (bb-of r sid))
+  (let loop ([ids (mfn-stmts (R-m r) bb)])
+    (cond
+      [(null? ids) #f]
+      [(for/or ([n (in-list (stmt-nonzero-names r (stmt r (car ids))))]) (ssa-name=? n name)) #t]
+      [(= (car ids) sid) #f]
+      [else (loop (cdr ids))])))
+(define (rg-range-of-expr* r name sid)
   (define st (st-of r))
   (cond
     [(not (range-ssa? st name)) (or (tree-range st name) #f)]
@@ -886,7 +1038,11 @@
     [else
      (define x (range-of-stmt-name r name))
      (define er (block-range r bb name #t))
-     (if er (let-values ([(y _c) (ir-intersect x er)]) y) x)]))
+     (define y (if er (let-values ([(y _c) (ir-intersect x er)]) y) x))
+     ;; GCC 12: non_null_ref::adjust_range from the immediate dominator
+     ;; down the dominator tree (search_dom)
+     (define d (and (< (major r) 13) (idom r bb)))
+     (if d (let-values ([(z _c) (infer-adjust r y name d #t)]) z) y)]))
 
 (define (rg-range-on-exit r bb name)
   (define st (st-of r))
@@ -903,7 +1059,8 @@
     [(not (supported-type? st (tree-type name))) #f]
     [(not (range-ssa? st name)) (tree-range st name)]
     [else
-     (define x (rg-range-on-exit r src name))
+     (define x (let ([x0 (rg-range-on-exit r src name)])
+                 (if (normal-edge? r src dest) (infer-adjust* r x0 name src) x0)))
      (define er (cache-range-on-edge r src dest name))
      (let-values ([(y _c) (ir-intersect x er)]) y)]))
 
@@ -1041,8 +1198,12 @@
     (cond
       [(not (and did (eqv? (bb-of r did) bb))) #f]
       [(hash-ref cache (ver x) #f) => values]
-      [(mfn-phi? m did) (range-in-phi x did)]
-      [else (or (fold-stmt r did (stmt-src r did q) x) (ir-varying (tinfo st (tree-type x))))]))
+      [else
+       (define y (if (mfn-phi? m did)
+                     (range-in-phi x did)
+                     (or (fold-stmt r did (stmt-src r did q) x) (ir-varying (tinfo st (tree-type x))))))
+       ;; the inferred ranges in BB (GCC >= 13 for pointers only)
+       (if (or (< (major r) 13) (ptr-name? r x)) (infer-adjust* r y x bb) y)]))
   ;; ssa_range_in_phi
   (define (range-in-phi x did)
     (define g (stmt r did))
@@ -1079,6 +1240,13 @@
       (unless (and did (mfn-phi? m did))
         (define y (defined-in-block x bb))
         (when y (hash-set! cache (ver x) y))))
+    ;; adjust_for_non_null_uses: the pointer dependencies with an
+    ;; inferred range in BB
+    (for ([x (in-list dep-names)] #:when (ptr-name? r x))
+      (define c (hash-ref cache (ver x) #f))
+      (unless (and c (ir-nonzero? c))
+        (define-values (y changed) (infer-adjust r (or c (ir-varying (tinfo st (tree-type x)))) x bb))
+        (when changed (hash-set! cache (ver x) y))))
     (unless (= i (sub1 n))
       (define next (vector-ref blocks (add1 i)))
       (define ex (exports r bb))

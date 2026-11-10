@@ -39,7 +39,7 @@
 
 (provide stmt-defs-for-release build-cfg cleanup-tree-cfg find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
          cfg-set-profile prof-count prof-count-zero? prof-prob split-edge label-to-block make-edge remove-edge create-bb
-         EDGE-FALLTHRU EDGE-TRUE-VALUE EDGE-FALSE-VALUE
+         EDGE-FALLTHRU EDGE-TRUE-VALUE EDGE-FALSE-VALUE EDGE-COMPLEX
          cfg-bbs cfg-block cfg-succs cfg-preds bb-last-stmt find-fallthru-edge extract-true-false-edges
          set-block block-set-phis block-set-stmts ENTRY EXIT
          split-block set-succs set-preds prof-move-edge assign-label-uid register-label link-block unlink-block

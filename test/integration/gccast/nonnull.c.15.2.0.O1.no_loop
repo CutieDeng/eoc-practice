@@ -1,0 +1,41 @@
+
+;; Function nn_cast (nn_cast, funcdef_no=1, decl_uid=4473, cgraph_uid=2, symbol_order=1)
+
+long unsigned int nn_cast (int * p, int n)
+{
+  long unsigned int u;
+  int x;
+  long unsigned int _1;
+  long unsigned int _3;
+  long unsigned int _9;
+  long unsigned int _10;
+
+  <bb 2> [local count: 1073741824]:
+  x_6 = *p_5(D);
+  u_7 = (long unsigned int) p_5(D);
+  _1 = (long unsigned int) x_6;
+  _3 = (long unsigned int) n_8(D);
+  _10 = _3 + u_7;
+  _9 = _1 + _10;
+  return _9;
+
+}
+
+
+
+;; Function nn_store (nn_store, funcdef_no=2, decl_uid=4479, cgraph_uid=3, symbol_order=2)
+
+int nn_store (int * p, int v)
+{
+  _Bool _1;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  *p_3(D) = v_4(D);
+  _1 = p_3(D) == 0B;
+  _6 = (int) _1;
+  return _6;
+
+}
+
+

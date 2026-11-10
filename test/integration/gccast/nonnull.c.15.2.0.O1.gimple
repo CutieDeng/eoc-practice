@@ -1,0 +1,89 @@
+int nn_pre (int * p, int n)
+{
+  int D.4495;
+  int s;
+
+  s = *p;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4470>;
+    <D.4469>:
+    if (p != 0B) goto <D.4493>; else goto <D.4494>;
+    <D.4493>:
+    s = s + i;
+    <D.4494>:
+    i = i + 1;
+    <D.4470>:
+    if (i < n) goto <D.4469>; else goto <D.4467>;
+    <D.4467>:
+  }
+  D.4495 = s;
+  return D.4495;
+}
+
+
+long unsigned int nn_cast (int * p, int n)
+{
+  long unsigned int D.4497;
+  int x;
+  long unsigned int u;
+
+  x = *p;
+  u = (long unsigned int) p;
+  _1 = (long unsigned int) x;
+  _2 = u + _1;
+  _3 = (long unsigned int) n;
+  D.4497 = _2 + _3;
+  return D.4497;
+}
+
+
+int nn_store (int * p, int v)
+{
+  int D.4499;
+
+  *p = v;
+  _1 = p == 0B;
+  D.4499 = (int) _1;
+  return D.4499;
+}
+
+
+int nn_loop (int * * pp, int n)
+{
+  int D.4503;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4491>;
+    <D.4490>:
+    {
+      int * p;
+
+      _1 = (long unsigned int) i;
+      _2 = _1 * 8;
+      _3 = pp + _2;
+      p = *_3;
+      _4 = *p;
+      s = s + _4;
+      if (p != 0B) goto <D.4501>; else goto <D.4502>;
+      <D.4501>:
+      s = s + 1;
+      <D.4502>:
+    }
+    i = i + 1;
+    <D.4491>:
+    if (i < n) goto <D.4490>; else goto <D.4488>;
+    <D.4488>:
+  }
+  D.4503 = s;
+  return D.4503;
+}
+
+
