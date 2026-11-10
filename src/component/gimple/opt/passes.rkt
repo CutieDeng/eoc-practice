@@ -43,7 +43,7 @@
          "switchlower.rkt"
          "sink.rkt"
          (only-in "../print.rkt" print-cond-rhs)
-         (only-in "simplify.rkt" simplify-assign-rhs simplify-cond follow-ssa-edges?)
+         (only-in "simplify.rkt" fold-stmt-no-follow)
          (only-in "ssa-ops.rkt" stmt-real-uses stmt-has-side-effects?)
          "../../../driver/dominance/dom.rkt")
 
@@ -102,25 +102,6 @@
        (sort (for/list ([v (in-list candidates)] #:unless (or (hash-ref after v #f) (memv v queued2))) v) >))
      (define st3 (for/fold ([st st2b]) ([v (in-list unrecorded)]) (ssa-queue-release st v)))
      (values cfg1 (ssa-flush-free st3))]))
-
-;; fold_stmt with no_follow_ssa_edges (replace_uses_by): gimple_simplify
-;; of an assignment's right-hand side or a condition, operands as they are
-(define (fold-stmt-no-follow st g)
-  (parameterize ([follow-ssa-edges? #f])
-    (cond
-      [(gassign? g)
-       (define r (and (not (eq? (gimple-rhs-class st (gassign-code g)) 'single))
-                      (simplify-assign-rhs st #f values (tree-type (gassign-lhs g)) (gassign-code g)
-                                           (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g))))
-       (if r
-           (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (car r) (cadr r) (caddr r) (cadddr r))
-           g)]
-      [(gcond? g)
-       (define r (simplify-cond st #f values (gcond-code g) (gcond-lhs g) (gcond-rhs g)))
-       (if r
-           (gcond (gcond-loc g) (gcond-flags g) (car r) (cadr r) (caddr r) (gcond-true-label g) (gcond-false-label g))
-           g)]
-      [else g])))
 
 ;; a pass without effect: a fresh dump_file, nothing else
 (define (identity-pass st fndecl cfg) (values (cfg-clear-messages cfg) st))

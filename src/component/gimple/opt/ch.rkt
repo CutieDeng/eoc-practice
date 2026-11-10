@@ -584,11 +584,29 @@
     (define (value t)
       (define v (and (ssa-name? t) (hash-ref subst (ssa-name-version t) #f)))
       (if v (value v) t))
+    ;; the names the region defines (rpo_elim: visited)
+    (define region-defs
+      (for*/fold ([s (hasheqv)]) ([bb (in-list region)]
+                                  [d (in-list (append (for/list ([ph (in-pvector (block-phis bb))]) (gphi-result ph))
+                                                      (for*/list ([g (in-pvector (block-stmts bb))] [l (in-value (stmt-ssa-lhs g))] #:when l) l)))])
+        (hash-set s (ssa-name-version d) #t)))
+    ;; rpo_elim::eliminate_avail for a value with no availability record:
+    ;; GCC >= 14 falls back to an SSA name defined outside the region;
+    ;; GCC <= 13 returns NULL, the PHI stays (and becomes the leader of
+    ;; its value)
+    (define kept-leaders (make-hasheqv))
+    (define (eliminable? v)
+      (or (not (ssa-name? v)) (ssa-default-def? v) (hash-ref region-defs (ssa-name-version v) #f) (>= major 14)))
     (for ([bb (in-list region)])
       ;; process_bb skips virtual PHIs before eliminating (they stay for
       ;; the CFG cleanup's block merging)
       (for ([ph (in-pvector (block-phis bb))] #:when (and (= 1 (pvector-length (gphi-args ph))) (not (ssa-virtual? (gphi-result ph)))))
-        (hash-set! subst (ssa-name-version (gphi-result ph)) (value (cdr (pvector-ref (gphi-args ph) 0)))))
+        (define v (value (cdr (pvector-ref (gphi-args ph) 0))))
+        (cond
+          [(eliminable? v) (hash-set! subst (ssa-name-version (gphi-result ph)) v)]
+          [(hash-ref kept-leaders (ssa-name-version v) #f)
+           (error 'ch "region VN: a value whose leader is a kept PHI (GCC <= 13) is not ported")]
+          [else (hash-set! kept-leaders (ssa-name-version v) (gphi-result ph))]))
       (for ([ph (in-pvector (block-phis bb))] #:when (hash-ref subst (ssa-name-version (gphi-result ph)) #f))
         (set! vn-removed (cons (ssa-name-version (gphi-result ph)) vn-removed)))
       (set-phis! bb (for/pvector ([ph (in-pvector (block-phis bb))] #:unless (hash-ref subst (ssa-name-version (gphi-result ph)) #f)) ph))

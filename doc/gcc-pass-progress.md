@@ -1,6 +1,6 @@
 # GCC -O1 流水线对照表：移植进展（完整清单）
 
-更新：2026-11-08。
+更新：2026-11-10。
 
 ## 0. 数据来源与口径
 
@@ -8,20 +8,20 @@
 - **passes.def 规模**（`gcc.git` 的 releases/gcc-15 与 releases/gcc-12 分支）：NEXT_PASS / INSERT_PASS 条目 426（gcc-15）、406（gcc-12）；不同 pass 名 294（gcc-15）。-fdump-passes 展开为 388 个实例（gcc-15）、360 个（gcc-12）。
 - **优化开关**：`gcc-15 -O{0,1,2,3} -Q --help=optimizers`：275 个开关；-O0 启用 54，-O1 新增 43（共 96），-O2 再增 46（共 142），-O3 再增 14（共 156），135 个在 -O0 到 -O3 下都不默认启用。另有 316 个 `--param`，不在本表。
 - **对齐判据**：`src/component/gimple/o1-test.rkt`，7 夹具（basic.c、calls.c、struct.c、ccp.c、thread.c、sink.c、audit.c）× 2 版本逐函数比较 dump（去掉 `;;` 行；SSA 版本号与临时量编号按原样比较，只把 D.N 的 uid 重新编号）。状态：**完成** = 已移植且对齐；**恒等** = 未移植算法、夹具上 GCC 不改变函数、dump 对齐（换夹具可能触发差异）；**未移植**；**不比较** = 无函数 dump 或夹具上无效果；**范围外** = IPA 跨函数 / RTL 后端（后端为自有 aarch64）；**gate 关闭** = -O1 下 GCC 不执行。
-；audit.c 只比较 ivopts 之前的阶段（ivopts 以恒等运行：自增候选未移植、目标代价未测）
+；audit.c 只比较 slsr 之前的阶段（slsr 未移植，以恒等运行；其后 dom3 的值域导出需要 ranger 的非空推断）
 - **执行与否**：`-fdump-passes` 在编译任何函数之前对每个 gate 求值一次，所以看函数的 gate（循环 pass、postreload）打印 OFF，而关闭分组里的子 pass 可能打印 ON。GIMPLE pass 改用夹具的 dump 文件判定：4 个夹具中任一个有该 pass 的 dump 文件即为执行；两者不一致时 gcc-15 列写成 `ON（实际未执行）` / `OFF（实际执行）`。IPA、RTL 与无 dump 名的 pass 仍按 `-fdump-passes`。统计表的“执行 / 不执行”按此口径。
 
 ## 1. 统计（gcc-15 pass 树实例，-O1）
 
 | 类别 | 执行 | 不执行 | 完成 | 恒等 | 未移植（执行） |
 |---|---|---|---|---|---|
-| GIMPLE（tree-） | 110 | 116 | 58 | 40 | 0 |
+| GIMPLE（tree-） | 110 | 116 | 58 | 39 | 1 |
 | IPA（ipa-） | 19 | 17 | 4 | 0 | 0 |
 | RTL（rtl-） | 49 | 45 | 0 | 0 | 0 |
 | 无 dump 名（*） | 20 | 12 | 1 | 0 | 0 |
-| 合计 | 198 | 190 | 63 | 40 | 0 |
+| 合计 | 198 | 190 | 63 | 39 | 1 |
 
-完成的 pass 覆盖 early 序列（`ipa-build_ssa_passes` + `ipa-opt_local_passes`）到 `tree-release_ssa`，IPA 阶段的子集（inline into all callers、static 变量 readonly 发现、符号移除；见 `opt/ipa.rkt`、`opt/inline.rkt`），以及 `all_optimizations` 从 ccp2 到 optimized（其间每个 -O1 执行的 pass 都是完成或恒等）；晚期 GIMPLE 序列全部完成或恒等。 gimplify（`-fdump-tree-gimple`，不是 pass）与 genericize 已完成并对齐。
+完成的 pass 覆盖 early 序列（`ipa-build_ssa_passes` + `ipa-opt_local_passes`）到 `tree-release_ssa`，IPA 阶段的子集（inline into all callers、static 变量 readonly 发现、符号移除；见 `opt/ipa.rkt`、`opt/inline.rkt`），以及 `all_optimizations` 从 ccp2 到 reassoc2（其间每个 -O1 执行的 pass 都是完成或恒等）；下一个未完成的是 `tree-slsr`（未移植（audit.c 的 au_two：两个循环 preheader 中相同的 (unsigned long) n * 8，GCC 用前一个替换后一个；audit.c 在 slsr 处截断）），之后的阶段在依赖它的夹具上尚未对齐。 gimplify（`-fdump-tree-gimple`，不是 pass）与 genericize 已完成并对齐。
 
 ## 2. 夹具上真正改变代码的晚期 pass（release_ssa 之后）
 
@@ -37,7 +37,7 @@
 | ccp.c | `135t.ch2`, `151t.lim2`, `154t.sink1`, `161t.loop`, `162t.loopinit`, `165t.sccp`, `168t.cddce2`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `207t.dom3`, `208t.strlen1`, `215t.forwprop4`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 | thread.c | `135t.ch2`, `140t.dom2`, `141t.copyprop2`, `143t.reassoc1`, `145t.forwprop3`, `151t.lim2`, `154t.sink1`, `161t.loop`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `201t.reassoc2`, `208t.strlen1`, `215t.forwprop4`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 | sink.c | `154t.sink1` |
-| audit.c | `135t.ch2`, `140t.dom2`, `141t.copyprop2`, `145t.forwprop3`, `151t.lim2`, `154t.sink1`, `161t.loop`, `162t.loopinit` |
+| audit.c | `135t.ch2`, `140t.dom2`, `141t.copyprop2`, `145t.forwprop3`, `151t.lim2`, `154t.sink1`, `161t.loop`, `162t.loopinit`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `201t.reassoc2` |
 
 **gcc-12**
 
@@ -49,11 +49,11 @@
 | ccp.c | `126t.ch2`, `141t.lim2`, `144t.sink1`, `151t.loop`, `152t.loopinit`, `154t.sccp`, `158t.cddce2`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21`, `195t.dom3`, `196t.strlen1`, `203t.forwprop4`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 | thread.c | `126t.ch2`, `130t.dom2`, `131t.copyprop2`, `133t.reassoc1`, `135t.forwprop3`, `141t.lim2`, `144t.sink1`, `151t.loop`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21`, `189t.reassoc2`, `196t.strlen1`, `203t.forwprop4`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 | sink.c | `144t.sink1` |
-| audit.c | `126t.ch2`, `130t.dom2`, `131t.copyprop2`, `135t.forwprop3`, `141t.lim2`, `144t.sink1`, `151t.loop`, `152t.loopinit` |
+| audit.c | `126t.ch2`, `130t.dom2`, `131t.copyprop2`, `135t.forwprop3`, `141t.lim2`, `144t.sink1`, `151t.loop`, `152t.loopinit`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21` |
 
-gcc-15 合并去重：已对齐 32 个（`sink1`, `lim2`, `ch2`, `dom2`, `loop`, `loopinit`, `veclower21`, `crited1`, `optimized`, `copyprop2`, `no_loop`, `dom3`, `ivopts`, `loopdone`, `strlen1`, `forwprop4`, `sccp`, `cddce2`, `reassoc2`, `ccp4`, `reassoc1`, `sink2`, `forwprop3`, `ivcanon`, `cunroll`, `dce7`, `fixup_cfg3`, `forwprop2`, `dce2`, `ccp2`, `cselim`, `switchlower1`）；仍需移植 0 个（按出现次数）：。
+gcc-15 合并去重：已对齐 32 个（`sink1`, `lim2`, `veclower21`, `ch2`, `dom2`, `loop`, `loopinit`, `no_loop`, `crited1`, `optimized`, `ivopts`, `loopdone`, `copyprop2`, `reassoc2`, `dom3`, `strlen1`, `forwprop4`, `sccp`, `cddce2`, `ccp4`, `reassoc1`, `sink2`, `forwprop3`, `ivcanon`, `cunroll`, `dce7`, `fixup_cfg3`, `forwprop2`, `dce2`, `ccp2`, `cselim`, `switchlower1`）；仍需移植 0 个（按出现次数）：。
 
-gcc-12 合并去重：已对齐 33 个（`sink1`, `lim2`, `optimized`, `ch2`, `dom2`, `loop`, `loopinit`, `veclower21`, `crited1`, `copyprop2`, `no_loop`, `dom3`, `ivopts`, `loopdone`, `strlen1`, `forwprop4`, `sink2`, `sccp`, `cddce2`, `reassoc2`, `ccp4`, `reassoc1`, `forwprop3`, `ivcanon`, `copyprop3`, `cunroll`, `fixup_cfg3`, `forwprop2`, `stdarg`, `ccp2`, `cselim`, `switchlower1`, `dse5`）；仍需移植 0 个（按出现次数）：。
+gcc-12 合并去重：已对齐 33 个（`sink1`, `lim2`, `veclower21`, `optimized`, `ch2`, `dom2`, `loop`, `loopinit`, `no_loop`, `crited1`, `ivopts`, `loopdone`, `copyprop2`, `dom3`, `strlen1`, `forwprop4`, `sink2`, `sccp`, `cddce2`, `reassoc2`, `ccp4`, `reassoc1`, `forwprop3`, `ivcanon`, `copyprop3`, `cunroll`, `fixup_cfg3`, `forwprop2`, `stdarg`, `ccp2`, `cselim`, `switchlower1`, `dse5`）；仍需移植 0 个（按出现次数）：。
 
 `optimized` 的变化来自 pass_cleanup_cfg_post_optimizing 与 out-of-SSA 前的整理。
 
@@ -261,7 +261,7 @@ gcc-12 合并去重：已对齐 33 个（`sink1`, `lim2`, `optimized`, `ch2`, `d
 | 198 | 　　　　`tree-dse4` | ON（实际未执行） | ON | 未执行（-O1 下 7 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 199 | 　　　`tree-slp1` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 200 | 　　　`tree-aprefetch` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 201 | 　　　`tree-ivopts` | ON | ON | 完成（`opt/ivopts.rkt`：bivs / givs（alloc_iv 的 12 / 15 两种规范化）、nonlinear / compare / address 用途与分组、候选（标准、biv、原 biv、用途派生、公共基）、force_expr_to_var_cost / get_computation_aff / 地址代价 / 消去（may_eliminate_iv、cand_value_at）、iv_ca 贪心搜索、create_iv、create_mem_ref 子集（TARGET_MEM_REF）、adjust_iv_update_pos、remove_unused_ivs；`opt/tree-affine.rkt` 仿射组合；`opt/target-costs.rkt` aarch64 代价（expmed 代价表与 mult_by_coeff_cost 按源码移植：`opt/expmed.rkt`、`opt/aarch64-rtx-costs.rkt`）；autoinc 候选按目标宏（aarch64 关闭）；IVOPTS_DEBUG=1 输出 TDF_DETAILS 表；未移植：doloop、USE_PTR_ADDRESS、地址中的符号、用其他候选改写非线性 use） |
+| 201 | 　　　`tree-ivopts` | ON | ON | 完成（`opt/ivopts.rkt`：bivs / givs（alloc_iv 的 12 / 15 两种规范化）、nonlinear / compare / address 用途与分组、候选（标准、biv、原 biv、用途派生、公共基）、force_expr_to_var_cost / get_computation_aff / 地址代价 / 消去（may_eliminate_iv、cand_value_at）、iv_ca 贪心搜索、create_iv、create_mem_ref 子集（TARGET_MEM_REF）、adjust_iv_update_pos、remove_unused_ivs；`opt/tree-affine.rkt` 仿射组合；`opt/target-costs.rkt` aarch64 代价（expmed 代价表与 mult_by_coeff_cost 按源码移植：`opt/expmed.rkt`、`opt/aarch64-rtx-costs.rkt`）；autoinc 候选按目标宏（aarch64 关闭）；IVOPTS_DEBUG=1 输出 TDF_DETAILS 表；未移植：doloop、USE_PTR_ADDRESS、地址中的符号、add_offset_to_base） |
 | 202 | 　　　`tree-lim4` | ON | ON | 恒等（夹具循环无不变量） |
 | 203 | 　　　`tree-loopdone` | ON | ON | 完成（loop_optimizer_finalize：clean_up_loop_closed_phi（按记录出口的逆序）、loops-state 清空，TODO_cleanup_cfg 删除 forwarder 并压缩块号） |
 | 204 | 　　`tree-no_loop` | OFF（实际执行） | OFF | 恒等（gate：函数从未进入循环流水线） |
@@ -272,7 +272,7 @@ gcc-12 合并去重：已对齐 33 个（`sink1`, `lim2`, `optimized`, `ch2`, `d
 | 209 | 　　`tree-sincos` | ON | ON | 恒等 |
 | 210 | 　　`tree-recip` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 211 | 　　`tree-reassoc2` | ON | ON | 完成（复用 reassoc，early_p = false） |
-| 212 | 　　`tree-slsr` | ON | ON | 恒等 |
+| 212 | 　　`tree-slsr` | ON | ON | 未移植（audit.c 的 au_two：两个循环 preheader 中相同的 (unsigned long) n * 8，GCC 用前一个替换后一个；audit.c 在 slsr 处截断） |
 | 213 | 　　`tree-split-paths` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 214 | 　　`tree-tracer` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 215 | 　　`tree-fre5` | OFF | OFF | gate 关闭（-O1 不执行） |
@@ -740,5 +740,5 @@ gcc-12 独有的 pass（gcc-15 树中不存在）：`tree-phiprop`, `rtl-tag_col
 
 ## 6. 测试
 
-- 最近一次实测：`o1-test.rkt` 1239 项（7 夹具 × 2 版本 × 阶段）全部通过；全套 `raco test -x -j 4 src test` 1599/1600 通过（唯一的失败是 aarch64 scribble 文档模块，缺 scribble collection 无法加载，与本工作无关）。
+- 最近一次实测：`o1-test.rkt` 1254 项（7 夹具 × 2 版本 × 阶段）全部通过；全套 `raco test -x -j 4 src test` 1614/1615 通过（唯一的失败是 aarch64 scribble 文档模块，缺 scribble collection 无法加载，与本工作无关）。
 - 测试驱动按 GCC 的阶段顺序：先对全部函数 gimplify 到 SSA（`ipa-build_ssa_passes`），再逐函数跑 `ipa-opt_local_passes`；调用的 ECF 位按被调声明动态查询（`gimple_call_flags` 语义）。

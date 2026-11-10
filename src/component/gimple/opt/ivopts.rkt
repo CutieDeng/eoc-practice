@@ -31,11 +31,19 @@
 ;; alloc_iv's iv_can_overflow_p and avg_loop_niter use the loop bounds
 ;; cunroll left (niter-bounds.rkt / loop-bounds.rkt).
 ;;
+;; force_gimple_operand (force-gimple-operand*) strips useless type
+;; conversions at each level and folds each new assignment
+;; (gimplify_modify_expr's maybe_fold_stmt, no_follow_ssa_edges).  The
+;; first force_expr_to_var_cost of the unit takes a temporary name number
+;; (its static "test_var").
+;;
 ;; Not ported: doloop prediction (aarch64's predict_doloop_p is false),
 ;; the autoincrement rewriting (IP_BEFORE_USE / IP_AFTER_USE positions:
 ;; aarch64 sets every USE_*_INCREMENT to 0, so no such candidate exists),
 ;; USE_PTR_ADDRESS (internal-function memory
-;; accesses), symbols in addresses (move_fixed_address_to_symbol),
+;; accesses), symbols in addresses (move_fixed_address_to_symbol; an
+;; error), create_mem_ref's add_offset_to_base (an error), the pointer
+;; info a rewritten nonlinear use copies (duplicate_ssa_name_ptr_info),
 ;; the debug statement fixups of remove_unused_ivs, range information in
 ;; tree-affine / split_constant_offset.
 ;; ============================================================
@@ -57,7 +65,8 @@
          "target-costs.rkt"
          "scev.rkt"
          (only-in "niter-bounds.rkt" estimated-loop-iterations likely-max-loop-iterations)
-         "update-ssa.rkt")
+         "update-ssa.rkt"
+         (only-in "simplify.rkt" fold-stmt-no-follow))
 
 (provide ivopts-pass)
 
@@ -1253,6 +1262,12 @@
 
 ;; force_expr_to_var_cost
 (define (force-expr-to-var-cost expr0 speed)
+  ;; the first call in the unit initializes the integer / symbol / address
+  ;; costs with computation_cost on a static "test_var"
+  ;; (create_tmp_var_raw), which takes a temporary name number
+  (unless (hash-ref (GS-globals (gs)) 'expr-costs-initialized #f)
+    (let-values ([(_n st) (fresh-tmp-var-id (gs))])
+      (gs! (gs-set-globals st (hash-set (GS-globals st) 'expr-costs-initialized #t)))))
   (define expr (gf-strip-nops expr0))
   (define code (tree-code expr))
   (cond
@@ -2209,6 +2224,11 @@
   (rw-set-stmts! bb (for/list ([g (in-list (rw-stmts bb))]) (if (eq? g old) new g)))
   (stmt-replaced! old new)
   new)
+(define (insert-after-labels! bb gs*)
+  (define stamped (for/list ([g (in-list gs*)]) (new-stamp! #f g)))
+  (define-values (labels rest) (splitf-at (rw-stmts bb) glabel?))
+  (rw-set-stmts! bb (append labels stamped rest))
+  (for ([g (in-list stamped)]) (hash-set! (D-stmt-bb (data)) g bb) (hash-set! (D-stmt-uid (data)) g 0)))
 (define (insert-before! bb at gs*)
   (define stamped (for/list ([g (in-list gs*)]) (new-stamp! #f g)))
   (rw-set-stmts! bb (append* (for/list ([g (in-list (rw-stmts bb))]) (if (eq? g at) (append stamped (list g)) (list g)))))
@@ -2240,21 +2260,26 @@
 (define (new-ssa type-or-var)
   (let-values ([(n st) (make-ssa-name (gs) type-or-var)]) (gs! st) n))
 
-;; force_gimple_operand (EXPR, &stmts, true, VAR) with a predicate:
-;; (values val stmts); VAR names the result (made before the operands)
-(define (force-gimple-operand* e var [pred (lambda (x) (is-gimple-val (gs) x))])
+;; force_gimple_operand (EXPR, &stmts, SIMPLE, VAR) with a predicate:
+;; (values val stmts); VAR names the result (made before the operands).
+;; gimplify_expr strips useless type conversions at each level first
+;; (STRIP_USELESS_TYPE_CONVERSION); SIMPLE false (is_gimple_reg_rhs)
+;; leaves the top expression as a right-hand side with value operands
+(define (force-gimple-operand* e var [pred (lambda (x) (is-gimple-val (gs) x))] #:simple? [simple? #t])
   (cond
     [(and (is-gimple-val (gs) e) (pred e)) (values e '())]
     [else
-     (define result (and var (new-ssa var)))
      (define pre '())
-     (define (val! x)
+     ;; gimplify_modify_expr: maybe_fold_stmt on each new assignment
+     (define (emit! lhs r) (set! pre (cons (fold-stmt-no-follow (gs) (build-assign lhs r)) pre)))
+     (define (val! x0 [p (lambda (x) #t)])
+       (define x (strip-useless-type-conversion (gs) x0))
        (cond
-         [(is-gimple-val (gs) x) x]
+         [(and (is-gimple-val (gs) x) (p x)) x]
          [else
           (define r (rhs! x))
           (define n (new-ssa (tree-type x)))
-          (set! pre (cons (build-assign n r) pre))
+          (emit! n r)
           n]))
      (define (rhs! x)
        (if (is-gimple-val (gs) x)
@@ -2262,11 +2287,16 @@
            (make-tree (tree-code x) #:type (tree-type x)
                       #:ops (for/list ([i (in-range (tree-operand-length x))]) (val! (tree-operand x i))))))
      (cond
-       [result
-        (define r (rhs! e))
-        (values result (reverse (cons (build-assign result r) pre)))]
+       [(not simple?)
+        (define r (rhs! (strip-useless-type-conversion (gs) e)))
+        (values r (reverse pre))]
+       [var
+        (define result (new-ssa var))
+        (define r (rhs! (strip-useless-type-conversion (gs) e)))
+        (emit! result r)
+        (values result (reverse pre))]
        [else
-        (define v (val! e))
+        (define v (val! e pred))
         (values v (reverse pre))])]))
 
 ;; create_iv (BASE, PLUS_EXPR, STEP, VAR, loop, INCR-AT / AFTER):
@@ -2354,7 +2384,50 @@
           (when (and x (integer-zerop (iv-step x))) (return (void))))))
     ;; a PHI: a biv kept by a selected original candidate is not replaced
     (when (and (gphi? g) (vinfo-preserve-biv (name-info (gphi-result g)))) (return (void)))
-    (error 'ivopts "rewriting a nonlinear use by another candidate (the recomputation of rewrite_use_nonlinear_expr) is not ported")))
+    (define phi? (gphi? g))
+    (define tgt (if phi? (gphi-result g) (gassign-lhs g)))
+    (define bb (stmt-bb g))
+    (define type (get-use-type u))
+    (define-values (aff-inv aff-var rat) (get-computation-aff-1 g u c))
+    (unless aff-inv (error 'ivopts "rewrite_use_nonlinear_expr: no computation"))
+    ;; the offset is added last, so that uses with different offsets can be CSEd
+    (define offset (aff-offset aff-inv))
+    (define-values (op1a s1) (force-gimple-operand* (aff->tree (struct-copy aff aff-inv [offset 0])) #f))
+    (define-values (op2a s2) (force-gimple-operand* (aff->tree aff-var) #f))
+    (define-values (op1 op2) (if (ty-ptr? (tree-type op2a)) (values op2a op1a) (values op1a op2a)))
+    (define comp0
+      (cond
+        [(ty-ptr? (tree-type op1))
+         (fold-build-pointer-plus (fold-build-pointer-plus op1 (gf-convert (sizetype (gs)) op2)) (icst (sizetype (gs)) offset))]
+        [else
+         (define t1 (tree-type op1))
+         (gf-build2 'plus_expr t1 (gf-build2 'plus_expr t1 op1 (gf-convert t1 op2)) (icst t1 offset))]))
+    (define-values (comp1 s3) (force-gimple-operand* (gf-convert type comp0) #f #:simple? #f))
+    ;; an assignment is not reallocated for a right-hand side with more operands
+    (define-values (comp s4)
+      (if (and (not phi?) (>= (rhs-num-ops comp1) (add1 (stmt-rhs-num-ops g))))
+          (force-gimple-operand* comp1 #f)
+          (values comp1 '())))
+    (define stmts (append s1 s2 s3 s4))
+    (cond
+      [phi?
+       ;; gsi_after_labels of the PHI's block; the PHI goes, its result stays
+       (insert-after-labels! bb (append stmts (list (build-assign tgt comp))))
+       (define b (cfg-block (rcfg) bb))
+       (rcfg! (set-block (rcfg) (block-set-phis b (for/pvector ([p (in-pvector (GBlock-phis b))] #:unless (eq? p g)) p))))]
+      [else
+       (insert-before! bb g stmts)
+       (replace-stmt! bb g (build-assign-like g comp))])))
+
+;; get_gimple_rhs_num_ops of an expression, and of an assignment's right-hand side
+(define (rhs-num-ops e)
+  (case (gimple-rhs-class (gs) (tree-code e)) [(single unary) 1] [(binary) 2] [else 3]))
+(define (stmt-rhs-num-ops g)
+  (case (gimple-rhs-class (gs) (gassign-code g)) [(single unary) 1] [(binary) 2] [else 3]))
+;; gimple_assign_set_rhs_from_tree
+(define (build-assign-like g e)
+  (define a (build-assign (gassign-lhs g) e))
+  (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (gassign-code a) (gassign-rhs1 a) (gassign-rhs2 a) (gassign-rhs3 a)))
 
 ;; adjust_iv_update_pos
 (define (adjust-iv-update-pos! c u)
@@ -2371,46 +2444,157 @@
         (set-cand-pos! c 'before-use)
         (set-cand-incremented-at! c g)))))
 
-;; create_mem_ref (tree-ssa-address.cc), the paths taken on the fixtures:
-;; the address parts, gimplified, as a TARGET_MEM_REF
+;; create_mem_ref (tree-ssa-address.cc; the same in 12.5 and 15.2 except
+;; create_mem_ref_raw, where 12.5 drops a step of 1): the address parts
+;; (addr_to_parts), gimplified before AT, as a MEM_REF or TARGET_MEM_REF;
+;; an address the target refuses is simplified step by step
 (define (create-mem-ref! bb at type addr0 alias-ptr-type iv-cand base-hint)
   (define st (sizetype (gs)))
-  (define addr addr0)
-  (define offset (if (zero? (aff-offset addr)) #f (aff-offset addr)))
-  (define base #f) (define index #f) (define step #f)
-  ;; move_hint_to_base / move_variant_to_index
-  (cond
-    [base-hint
-     (define i (index-where (aff-elts addr) (lambda (p) (and (= 1 (cdr p)) (operand-equal? (car p) base-hint)))))
-     (when i
-       (set! base (gf-convert (let-values ([(pt s) (pointer-to (gs) (void-type (gs)))]) (gs! s) pt) (car (list-ref (aff-elts addr) i))))
-       (set! addr (aff-remove-elt addr i)))]
-    [else
-     (define i (index-where (aff-elts addr) (lambda (p) (operand-equal? (car p) iv-cand))))
-     (when i
-       (set! index (gf-convert st (car (list-ref (aff-elts addr) i))))
-       (set! step (cdr (list-ref (aff-elts addr) i)))
-       (set! addr (aff-remove-elt addr i)))])
-  (unless (null? (aff-elts addr))
-    (error 'ivopts "create_mem_ref: remaining address elements are not ported"))
-  ;; gimplify_mem_ref_parts
-  (define pre '())
-  (when base
-    (define-values (v s) (force-gimple-operand* base #f (lambda (x) (eq? (tree-code x) 'ssa_name))))
-    (set! pre (append pre s)) (set! base v))
-  (when index
-    (define-values (v s) (force-gimple-operand* index #f))
-    (set! pre (append pre s)) (set! index v))
-  (define parts (mem-parts #f (and base #t) (and index #t) (and step (not (= step 1)) step) offset))
-  (unless (memory-address-valid? (machine-mode-of type) parts)
-    (error 'ivopts "create_mem_ref: the simplification of an invalid address is not ported"))
-  (insert-before! bb at pre)
-  (define off (icst alias-ptr-type (or offset 0)))
-  (cond
-    [(and base (ty-ptr? (tree-type base)))
-     (make-tree 'target_mem_ref #:type type
-                #:ops (list base off (and index index) (and index step (not (= step 1)) (icst st step)) #f))]
-    [else (error 'ivopts "create_mem_ref: a base that is not a pointer is not ported")]))
+  (define mode (machine-mode-of type))
+  (define elts (aff-elts addr0))
+  (define (take-elt! i)
+    (define p (list-ref elts i))
+    (set! elts (append (take elts i) (drop elts (add1 i))))
+    p)
+  ;; addr_to_parts
+  (define symbol #f) (define base #f) (define index #f) (define step #f)
+  (define offset (if (zero? (aff-offset addr0)) #f (icst st (aff-offset addr0))))
+  ;; move_fixed_address_to_symbol
+  (when (for/or ([p (in-list elts)])
+          (and (= 1 (cdr p)) (eq? (tree-code (car p)) 'addr_expr) (fixed-address-object? (tree-operand (car p) 0))))
+    (error 'ivopts "create_mem_ref: a fixed-address symbol is not ported"))
+  (define var-in-base
+    (cond
+      [base-hint
+       ;; move_hint_to_base: as a void pointer (the type's alignment is not known)
+       (define i (index-where elts (lambda (p) (and (= 1 (cdr p)) (operand-equal? (car p) base-hint)))))
+       (and i (let ([p (take-elt! i)])
+                (set! base (gf-convert (let-values ([(pt s) (pointer-to (gs) (void-type (gs)))]) (gs! s) pt) (car p)))
+                #t))]
+      [else
+       ;; move_variant_to_index
+       (define i (index-where elts (lambda (p) (operand-equal? (car p) iv-cand))))
+       (when i
+         (define p (take-elt! i))
+         (set! index (gf-convert st (car p)))
+         (set! step (icst st (cdr p))))
+       #f]))
+  ;; most_expensive_mult_to_index
+  (unless index
+    (define best
+      (for/fold ([best #f]) ([p (in-list elts)])
+        (define coef (cdr p))
+        (cond
+          [(or (= coef 1) (not (multiplier-allowed-in-address? coef mode))) best]
+          [else
+           (define acost (mult-by-coeff-cost coef (addr-mode) (D-speed (data))))
+           (if (> acost (if best (car best) 0)) (cons acost coef) best)])))
+    (when best
+      (define best-mult (cdr best))
+      (define prec (ty-prec (aff-type addr0)))
+      (define-values (mult-elt rest)
+        (for/fold ([m #f] [rest '()] #:result (values m (reverse rest))) ([p (in-list elts)])
+          (define amult (cdr p))
+          (define op (cond [(= amult best-mult) 'plus_expr] [(= (- (sext-to amult prec)) best-mult) 'minus_expr] [else #f]))
+          (cond
+            [(not op) (values m (cons p rest))]
+            [else
+             (define e (gf-convert st (car p)))
+             (values (cond [m (gf-build2 op st m e)] [(eq? op 'plus_expr) e] [else (gf-build1 'negate_expr st e)]) rest)])))
+      (set! elts rest)
+      (set! index mult-elt)
+      (set! step (icst st best-mult))))
+  ;; move_pointer_to_base
+  (unless (or symbol base)
+    (define i (index-where elts (lambda (p) (and (= 1 (cdr p)) (ty-ptr? (tree-type (car p)))))))
+    (when i (set! base (car (take-elt! i)))))
+  ;; add_to_parts for the remaining elements and the rest
+  (define (add-to-parts! e)
+    (cond
+      [(not index) (set! index (gf-convert st e))]
+      [(not base) (set! base e)]
+      [(ty-ptr? (tree-type base)) (set! base (fold-build-pointer-plus base e))]
+      [else (set! base (gf-build2 'plus_expr (tree-type base) base e))]))
+  (for ([p (in-list elts)])
+    (define part (gf-convert st (car p)))
+    (add-to-parts! (if (= 1 (cdr p)) part (gf-build2 'mult_expr st part (icst st (cdr p))))))
+  (when (aff-rest addr0) (add-to-parts! (gf-convert st (aff-rest addr0))))
+  ;; gimplify_mem_ref_parts and the force_gimple_operand_gsi calls below
+  (define (force-addr! e)
+    (define-values (v ss) (force-gimple-operand* e #f gimple-mem-ref-addr?))
+    (insert-before! bb at ss)
+    v)
+  (define (force-val! e)
+    (define-values (v ss) (force-gimple-operand* e #f))
+    (insert-before! bb at ss)
+    v)
+  (when base (set! base (force-addr! base)))
+  (when index (set! index (force-val! index)))
+  ;; create_mem_ref_raw (verify): #f when the target refuses the address
+  (define (raw)
+    ;; addr_for_mem_ref: the step and the offset as signed constants
+    (define stepv (and step (not (= 1 (icst-val step))) (int-cst-value step)))
+    (define offv (and offset (not (integer-zerop offset)) (int-cst-value offset)))
+    (cond
+      [(not (memory-address-valid? mode (mem-parts (and symbol #t) (and base #t) (and index #t) stepv offv))) #f]
+      [else
+       (define off (if offset (gf-convert alias-ptr-type offset) (icst alias-ptr-type 0)))
+       (define step* (if (and step (< (gcc-major-version (gs)) 13) (= 1 (icst-val step))) #f step))
+       (define-values (b index2)
+         (cond
+           [symbol (values symbol base)]
+           [(and base (ty-ptr? (tree-type base))) (values base #f)]
+           [else (values (icst (let-values ([(pt s) (pointer-to (gs) type)]) (gs! s) pt) 0) base)]))
+       (if (and (memq (tree-code b) '(addr_expr integer_cst))
+                (or (not index2) (integer-zerop index2))
+                (or (not index) (integer-zerop index)))
+           (gf-build2 'mem_ref type b off)
+           (make-tree 'target_mem_ref #:type type #:ops (list b off index step* index2)))]))
+  (or (raw)
+      ;; the expression is too complicated: simplify it
+      (and step (not (= 1 (icst-val step)))
+           (cond
+             [(and offset (memory-address-valid? mode (mem-parts (and symbol #t) (and base #t) (and index #t) (int-cst-value step) #f)))
+              (error 'ivopts "create_mem_ref: add_offset_to_base is not ported")]
+             [else
+              (set! index (force-val! (gf-build2 'mult_expr st index step)))
+              (set! step #f)
+              (raw)]))
+      ;; the offset to the invariant part
+      (and offset (not (integer-zerop offset))
+           (let ([old-base base] [old-index index] [old-offset offset])
+             (define tmp offset)
+             (set! offset #f)
+             (cond
+               [(not var-in-base)
+                (set! base (if base (force-addr! (fold-build-pointer-plus base tmp)) tmp))]
+               [else
+                (set! index (if index (force-addr! (fold-build-pointer-plus index tmp)) tmp))])
+             (or (raw)
+                 (begin (set! base old-base) (set! index old-index) (set! offset old-offset) #f))))
+      ;; base' = base + index
+      (and index
+           (let ([tmp index])
+             (set! index #f)
+             (set! base (if base (force-addr! (fold-build-pointer-plus base tmp)) tmp))
+             (raw)))
+      (error 'ivopts "create_mem_ref: the address is still refused (add_offset_to_base is not ported)")))
+
+;; is_gimple_mem_ref_addr
+(define (gimple-mem-ref-addr? t)
+  (or (eq? (tree-code t) 'ssa_name) (icst? t)
+      (and (eq? (tree-code t) 'addr_expr) (decl-address-invariant? (tree-operand t 0)))))
+(define (decl-address-invariant? d)
+  (memq (tree-code d) '(var_decl parm_decl result_decl const_decl function_decl label_decl)))
+;; fixed_address_object_p: a static or external variable
+(define (fixed-address-object? d)
+  (and (eq? (tree-code d) 'var_decl) (or (tree-attr d 'static #f) (tree-attr d 'external #f)) #t))
+;; multiplier_allowed_in_address_p: base + index * RATIO, or index * RATIO
+;; alone, is an address for MODE (|RATIO| <= 128)
+(define (multiplier-allowed-in-address? ratio mode)
+  (and (<= -128 ratio 128)
+       (or (memory-address-valid? mode (mem-parts #f #t #t ratio #f))
+           (memory-address-valid? mode (mem-parts #f #f #t ratio #f)))))
 
 ;; rewrite_use_address
 (define (rewrite-use-address! u c)
@@ -2473,33 +2657,36 @@
     (when (and x (not (integer-zerop (iv-step x))) (zero? (vinfo-inv-id info)) (not (iv-nonlin-use x)) (not (vinfo-preserve-biv info)))
       (set-box! (D-toremove (data)) (cons (iv-ssa-name x) (unbox (D-toremove (data))))))))
 
-;; release_defs_bitset: from the highest version down, a definition is
-;; removed once no other definition to remove uses it
+;; release_defs_bitset (tree-ssa.cc, the same in 12.5 and 15.2): passes
+;; from the highest version down; a definition is removed in a pass unless
+;; a statement other than a PHI that uses it defines another name to
+;; remove, else it waits for the next pass.  A PHI is removed with
+;; remove_phi_node (its result released); a statement with release_defs.
 (define (release-defs! cfg0 st0 names)
   (define cfg cfg0) (define st st0)
-  (define pending (sort names > #:key ssa-name-version))
-  (define (uses-of v)
-    (for*/list ([bb (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg bb)))]
-                #:when (for/or ([u (in-list (stmt-real-uses g))]) (and (eq? (tree-code u) 'ssa_name) (= (ssa-name-version u) (ssa-name-version v)))))
-      g))
-  (let loop ([pending pending])
-    (unless (null? pending)
-      (define todo (for/hasheqv ([p (in-list pending)]) (values (ssa-name-version p) #t)))
-      (define v (for/first ([p (in-list pending)]
-                            #:unless (for/or ([g (in-list (uses-of p))])
-                                       (and (gassign? g) (eq? (tree-code (gassign-lhs g)) 'ssa_name)
-                                            (hash-ref todo (ssa-name-version (gassign-lhs g)) #f))))
-                  p))
-      (define v* (or v (car pending)))
-      (set! cfg
-            (for/fold ([cfg cfg]) ([bb (in-pvector (cfg-bbs cfg))])
-              (define b (cfg-block cfg bb))
-              (set-block cfg (block-set-stmts b (for/pvector ([g (in-pvector (GBlock-stmts b))]
-                                                              #:unless (and (gassign? g) (eq? (tree-code (gassign-lhs g)) 'ssa_name)
-                                                                            (= (ssa-name-version (gassign-lhs g)) (ssa-name-version v*))))
-                                                  g)))))
-      (set! st (ssa-queue-release st (ssa-name-version v*)))
-      (loop (remove v* pending eq?))))
+  (define todo (for/hasheqv ([n (in-list names)]) (values (ssa-name-version n) #t)))
+  (define (blocked? v)
+    (for*/or ([bb (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg bb)))]
+              #:when (for/or ([u (in-list (stmt-real-uses g))]) (= (ssa-name-version u) v)))
+      (let ([d (stmt-ssa-lhs g)]) (and d (hash-ref todo (ssa-name-version d) #f)))))
+  (define (remove! v)
+    (set! cfg
+          (for/fold ([cfg cfg]) ([bb (in-pvector (cfg-bbs cfg))])
+            (define b (cfg-block cfg bb))
+            (define (defines? d) (and d (= (ssa-name-version d) v)))
+            (set-block cfg (block-set-phis (block-set-stmts b (for/pvector ([g (in-pvector (GBlock-stmts b))]
+                                                                            #:unless (defines? (stmt-ssa-lhs g)))
+                                                                g))
+                                           (for/pvector ([p (in-pvector (GBlock-phis b))] #:unless (defines? (gphi-result p))) p)))))
+    (set! st (ssa-queue-release st v))
+    (set! todo (hash-remove todo v)))
+  (let pass ([vs (sort (hash-keys todo) <)])
+    (unless (null? vs)
+      (define deferred
+        (for/fold ([deferred '()]) ([v (in-list (reverse vs))])
+          (cond [(blocked? v) (cons v deferred)] [else (remove! v) deferred])))
+      (when (= (length deferred) (length vs)) (error 'ivopts "release_defs_bitset: no definition can be removed"))
+      (pass deferred)))
   (values cfg st))
 
 ;; ------------------------------------------------------------

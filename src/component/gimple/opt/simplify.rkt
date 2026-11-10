@@ -42,7 +42,7 @@
          "fold.rkt"
          "mfn.rkt")
 
-(provide follow-ssa-edges? simplify-state-box fold-stmt simplify-assign-rhs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide follow-ssa-edges? simplify-state-box fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -571,3 +571,23 @@
      (and r (icst? (cadr r)) (icst? (caddr r))
           (fold-const-compare st (car r) (boolean-type st) (cadr r) (caddr r)))]
     [else #f]))
+
+;; fold_stmt with no_follow_ssa_edges (replace_uses_by, the gimplifier's
+;; maybe_fold_stmt): gimple_simplify
+;; of an assignment's right-hand side or a condition, operands as they are
+(define (fold-stmt-no-follow st g)
+  (parameterize ([follow-ssa-edges? #f])
+    (cond
+      [(gassign? g)
+       (define r (and (not (eq? (gimple-rhs-class st (gassign-code g)) 'single))
+                      (simplify-assign-rhs st #f values (tree-type (gassign-lhs g)) (gassign-code g)
+                                           (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g))))
+       (if r
+           (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (car r) (cadr r) (caddr r) (cadddr r))
+           g)]
+      [(gcond? g)
+       (define r (simplify-cond st #f values (gcond-code g) (gcond-lhs g) (gcond-rhs g)))
+       (if r
+           (gcond (gcond-loc g) (gcond-flags g) (car r) (cadr r) (caddr r) (gcond-true-label g) (gcond-false-label g))
+           g)]
+      [else g])))
