@@ -1,0 +1,311 @@
+
+;; Function t1 (t1, funcdef_no=0, decl_uid=4469, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of t1/1
+   scanning: _1 = c_6(D) * s_7(D);
+  scanning: use (_1);
+  scanning: _3 = _1 + s_7(D);
+  scanning: use (_3);
+  scanning: _5 = _3 + s_7(D);
+  scanning: use (_5);
+  scanning: return;
+Function is locally looping.
+void t1 (int s, int c)
+{
+  int _1;
+  int _3;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = c_6(D) * s_7(D);
+  use (_1);
+  _3 = _1 + s_7(D);
+  use (_3);
+  _5 = _3 + s_7(D);
+  use (_5);
+  return;
+
+}
+
+
+
+;; Function t2 (t2, funcdef_no=1, decl_uid=4472, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of t2/2
+   scanning: _1 = c_6(D) * 7;
+  scanning: use (_1);
+  scanning: _3 = _1 + 14;
+  scanning: use (_3);
+  scanning: _5 = _1 + 35;
+  scanning: use (_5);
+  scanning: return;
+Function is locally looping.
+void t2 (int c)
+{
+  int _1;
+  int _3;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = c_6(D) * 7;
+  use (_1);
+  _3 = _1 + 14;
+  use (_3);
+  _5 = _1 + 35;
+  use (_5);
+  return;
+
+}
+
+
+
+;; Function t3 (t3, funcdef_no=2, decl_uid=4476, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of t3/3
+   scanning: _1 = c_6(D) * s_7(D);
+  scanning: usu (_1);
+  scanning: slsr_12 = s_7(D) * 3;
+  scanning: _3 = _1 + slsr_12;
+  scanning: usu (_3);
+  scanning: _5 = _3 + slsr_12;
+  scanning: usu (_5);
+  scanning: return;
+Function is locally looping.
+void t3 (unsigned int s, unsigned int c)
+{
+  unsigned int _1;
+  unsigned int _3;
+  unsigned int _5;
+  unsigned int slsr_12;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = c_6(D) * s_7(D);
+  usu (_1);
+  slsr_12 = s_7(D) * 3;
+  _3 = _1 + slsr_12;
+  usu (_3);
+  _5 = _3 + slsr_12;
+  usu (_5);
+  return;
+
+}
+
+
+
+;; Function t4 (t4, funcdef_no=3, decl_uid=4479, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of t4/4
+   scanning: _1 = c_4(D) * -5;
+  scanning: use (_1);
+  scanning: _2 = c_4(D) + 1;
+  scanning: _3 = _2 * 5;
+  scanning: use (_3);
+  scanning: return;
+Function is locally looping.
+void t4 (int c)
+{
+  int _1;
+  int _2;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = c_4(D) * -5;
+  use (_1);
+  _2 = c_4(D) + 1;
+  _3 = _2 * 5;
+  use (_3);
+  return;
+
+}
+
+
+
+;; Function t5 (t5, funcdef_no=4, decl_uid=4483, cgraph_uid=5, symbol_order=4)
+
+
+
+ local analysis of t5/5
+   scanning: _1 = (long int) c_6(D);
+  scanning: _2 = _1 * s_7(D);
+  scanning: usel (_2);
+  scanning: _5 = _2 + s_7(D);
+  scanning: usel (_5);
+  scanning: return;
+Function is locally looping.
+void t5 (int c, long int s)
+{
+  long int _1;
+  long int _2;
+  long int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = (long int) c_6(D);
+  _2 = _1 * s_7(D);
+  usel (_2);
+  _5 = _2 + s_7(D);
+  usel (_5);
+  return;
+
+}
+
+
+
+;; Function t6 (t6, funcdef_no=5, decl_uid=4488, cgraph_uid=6, symbol_order=5)
+
+
+
+ local analysis of t6/6
+   scanning: if (n_6(D) > 0)
+  scanning: _11 = (unsigned int) s_8(D);
+  scanning: _17 = c_7(D) * s_8(D);
+  scanning: ivtmp.18_16 = (unsigned int) _17;
+  scanning: _2 = (int) ivtmp.18_3;
+  scanning: use (_2);
+  scanning: i_10 = i_13 + 1;
+  scanning: ivtmp.18_12 = ivtmp.18_3 + _11;
+  scanning: if (n_6(D) != i_10)
+  scanning: return;
+Function is locally looping.
+void t6 (int s, int c, int n)
+{
+  unsigned int ivtmp.18;
+  int i;
+  int _2;
+  unsigned int _11;
+  int _17;
+
+  <bb 2> [local count: 118111600]:
+  if (n_6(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  _11 = (unsigned int) s_8(D);
+  _17 = c_7(D) * s_8(D);
+  ivtmp.18_16 = (unsigned int) _17;
+
+  <bb 4> [local count: 955630224]:
+  # i_13 = PHI <i_10(7), 0(3)>
+  # ivtmp.18_3 = PHI <ivtmp.18_12(7), ivtmp.18_16(3)>
+  _2 = (int) ivtmp.18_3;
+  use (_2);
+  i_10 = i_13 + 1;
+  ivtmp.18_12 = ivtmp.18_3 + _11;
+  if (n_6(D) != i_10)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510900]:
+  goto <bb 4>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function sq1 (sq1, funcdef_no=6, decl_uid=4500, cgraph_uid=7, symbol_order=6)
+
+
+
+ local analysis of sq1/7
+   scanning: _11 = (sizetype) i_9(D);
+  scanning: _12 = _11 * 4;
+  scanning: _13 = p_8(D) + _12;
+  scanning: _1 = MEM <int> [(struct S *)_13];
+    Indirect ref read is not const
+  scanning: _3 = MEM <int> [(struct S *)_13 + 4B];
+    Indirect ref read is not const
+  scanning: _4 = _1 + _3;
+  scanning: _6 = MEM <int> [(struct S *)_13 + 8B];
+    Indirect ref read is not const
+  scanning: _10 = _4 + _6;
+  scanning: return _10;
+Function is locally pure.
+int sq1 (struct S * p, int i)
+{
+  int _1;
+  int _3;
+  int _4;
+  int _6;
+  int _10;
+  sizetype _11;
+  sizetype _12;
+  struct S * _13;
+
+  <bb 2> [local count: 1073741824]:
+  _11 = (sizetype) i_9(D);
+  _12 = _11 * 4;
+  _13 = p_8(D) + _12;
+  _1 = MEM <int> [(struct S *)_13];
+  _3 = MEM <int> [(struct S *)_13 + 4B];
+  _4 = _1 + _3;
+  _6 = MEM <int> [(struct S *)_13 + 8B];
+  _10 = _4 + _6;
+  return _10;
+
+}
+
+
+
+;; Function sq2 (sq2, funcdef_no=7, decl_uid=4505, cgraph_uid=8, symbol_order=7)
+
+
+
+ local analysis of sq2/8
+   scanning: t_5 = c_3(D) * s_4(D);
+  scanning: if (d_6(D) != 0)
+  scanning: slsr_12 = s_4(D) + t_5;
+  scanning: slsr_11 = s_4(D) * 2;
+  scanning: slsr_13 = t_5 + slsr_11;
+  scanning: _9 = t_5 + slsr_14;
+  scanning: return _9;
+Function is locally const.
+int sq2 (int s, int c, int d)
+{
+  int t;
+  int _9;
+  int slsr_11;
+  int slsr_12;
+  int slsr_13;
+  int slsr_14;
+
+  <bb 2> [local count: 1073741824]:
+  t_5 = c_3(D) * s_4(D);
+  if (d_6(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  slsr_12 = s_4(D) + t_5;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 536870912]:
+  slsr_11 = s_4(D) * 2;
+  slsr_13 = t_5 + slsr_11;
+
+  <bb 5> [local count: 1073741824]:
+  # slsr_14 = PHI <slsr_12(3), slsr_13(4)>
+  _9 = t_5 + slsr_14;
+  return _9;
+
+}
+
+

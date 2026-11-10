@@ -26,9 +26,9 @@ for i,a in enumerate(args):
 S=tempfile.mkdtemp(prefix='gcc-pass-sheet-')+'/'
 FIX=os.path.join(REPO,'gccast-plugin','tests','struct.c')
 # the o1-test.rkt fixtures (gccast-plugin/tests/<name>.c)
-FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull']
+FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr']
 # fixtures compared only up to a pass that reaches an unported case
-FIXTURE_STOP={'audit':'slsr'}
+FIXTURE_STOP={'audit':'ccp4'}
 def run(cmd, out):
     with open(out,'w') as f: subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, check=False)
 run([GCC15,'-O1','-fdump-passes','-c','-o','/dev/null',FIX], S+'passes15.txt')
@@ -94,7 +94,7 @@ status={
  'tree-no_loop':'恒等（gate：函数从未进入循环流水线）',
  'tree-veclower21':'完成（无向量运算；TODO_cleanup_cfg 删除 sink1 拆出的 forwarder）',
  'tree-switchlower1':'完成（`opt/switchlower.rkt`：simple cluster、balance_case_nodes（≤2 节点）、emit_case_nodes 的 do_jump_if_equal（GCC ≥13 缩放 false 块计数）、函数中途 dump、PHI 参数修补、.MEM 符号重命名的 update_ssa 消息；bit-test / jump-table 未移植）',
- 'tree-sincos':'恒等','tree-slsr':'未移植（audit.c 的 au_two：两个循环 preheader 中相同的 (unsigned long) n * 8，GCC 用前一个替换后一个；audit.c 在 slsr 处截断）','tree-wrestrict':'恒等','tree-fab1':'恒等','tree-sccopy2':'恒等','tree-phiopt4':'恒等',
+ 'tree-sincos':'恒等','tree-slsr':'完成（`opt/slsr.rkt`：支配树顺序的候选发现（phi / ref / mul / add / neg / cast / copy）与选基；REF 链、已知步长、SSA 名步长三类替换（增量统计、代价分析、初始化语句插入）；PHI 隐藏基址的边上插入与 gsi_commit_edge_inserts；GCC 15 的 simple_dce；夹具 slsr.c 与 audit.c；未移植（报错）：需要拆边的插入、build_aligned_type、指针对齐信息）','tree-wrestrict':'恒等','tree-fab1':'恒等','tree-sccopy2':'恒等','tree-phiopt4':'恒等',
  'tree-reassoc2':'完成（复用 reassoc，early_p = false）',
  'tree-dom3':'完成（复用 dom，may_peel_loop_headers = false；PROP_loop_opts_done 下 cancel_invalid_paths 只做出口检查；thread.c 的 thr_loop：latch → 循环头的线程被 thread_through_loop_header 的失败分支取消；gcc 15 struct.c 的线程 (4,5)(5,6)(6,9)：path ranger 判定条件、`opt/threadupdate.rkt` 复制块 / 重定向边 / update_profile、cleanup 中的 update_ssa 替换表）',
  'tree-strlen1':'完成（只有 loop_optimizer_init (LOOPS_NORMAL)；无字符串函数）',
@@ -154,7 +154,7 @@ flag_status={
  '-fipa-profile':'范围外','-fipa-reference':'范围外','-fipa-reference-addressable':'范围外','-fipa-stack-alignment':'范围外',
  '-ftree-copy-prop':'完成（copyprop1/2）','-ftree-dominator-opts':'完成（dom2）','-ftree-reassoc':'完成（reassoc1 串行子集）','-ftree-ch':'完成（ch2）','-ftree-loop-optimize':'完成（loop 到 loopdone、no_loop）','-ftree-loop-im':'未移植',
  '-ftree-loop-ivcanon':'完成（ivcanon）','-ftree-scev-cprop':'完成（sccp）','-fivopts':'完成（ivopts）','-faggressive-loop-optimizations':'未移植','-fsplit-ivs-in-unroller':'未移植（-O1 的 cunroll 不用）',
- '-fmove-loop-invariants':'未移植','-fmove-loop-stores':'未移植','-ftree-sink':'完成（sink1 / sink2，含公共 store 合并）','-ftree-slsr':'未移植','-fssa-backprop':'未移植','-fstdarg-opt':'恒等（stdarg）',
+ '-fmove-loop-invariants':'未移植','-fmove-loop-stores':'未移植','-ftree-sink':'完成（sink1 / sink2，含公共 store 合并）','-ftree-slsr':'完成（slsr）','-fssa-backprop':'未移植','-fstdarg-opt':'恒等（stdarg）',
  '-fbit-tests':'未移植（switchlower）','-fjump-tables':'未移植（switchlower）','-fallocation-dce':'未移植','-fmalloc-dce':'未移植','-flifetime-dse':'未移植',
  '-fprintf-return-value':'部分（折叠子集）','-fmath-errno':'部分（折叠子集）','-ffp-int-builtin-inexact':'部分','-fsigned-zeros':'部分','-ftrapping-math':'部分',
  '-ftree-ter':'未移植（out-of-SSA）','-ftree-coalesce-vars':'未移植（out-of-SSA）','-fsemantic-interposition':'简化模型','-ftoplevel-reorder':'简化模型','-fplt':'范围外',
@@ -215,7 +215,7 @@ L.append("## 0. 数据来源与口径\n")
 L.append("- **pass 清单**：`gcc-15 -O1 -fdump-passes` 与 `gcc-12 -O1 -fdump-passes`（Homebrew gcc 15.2.0 / gcc@12 12.5.0）打印的完整 pass 树，含 gate 关闭的 pass。这是 GCC 对 `passes.def` 的实例化结果。此前版本的表只列了夹具实际产生 dump 文件的 pass，漏掉了无 dump 名的 `*` pass 与 gate 关闭的 pass。")
 L.append("- **passes.def 规模**（`gcc.git` 的 releases/gcc-15 与 releases/gcc-12 分支）：NEXT_PASS / INSERT_PASS 条目 426（gcc-15）、406（gcc-12）；不同 pass 名 294（gcc-15）。-fdump-passes 展开为 %d 个实例（gcc-15）、%d 个（gcc-12）。" % (len(rows), len(p12)))
 L.append("- **优化开关**：`gcc-15 -O{0,1,2,3} -Q --help=optimizers`：%d 个开关；-O0 启用 54，-O1 新增 43（共 96），-O2 再增 46（共 142），-O3 再增 14（共 156），135 个在 -O0 到 -O3 下都不默认启用。另有 316 个 `--param`，不在本表。" % len(levels))
-L.append("- **对齐判据**：`src/component/gimple/o1-test.rkt`，%d 夹具（%s）× 2 版本逐函数比较 dump（去掉 `;;` 行；SSA 版本号与临时量编号按原样比较，只把 D.N 的 uid 重新编号）。状态：**完成** = 已移植且对齐；**恒等** = 未移植算法、夹具上 GCC 不改变函数、dump 对齐（换夹具可能触发差异）；**未移植**；**不比较** = 无函数 dump 或夹具上无效果；**范围外** = IPA 跨函数 / RTL 后端（后端为自有 aarch64）；**gate 关闭** = -O1 下 GCC 不执行。\n" % (len(FIXTURES), '、'.join(f+'.c' for f in FIXTURES)) + ''.join('；%s.c 只比较 %s 之前的阶段（%s 未移植，以恒等运行；其后 dom3 的值域导出需要 ranger 的非空推断）' % (f, p, p) for f, p in FIXTURE_STOP.items()))
+L.append("- **对齐判据**：`src/component/gimple/o1-test.rkt`，%d 夹具（%s）× 2 版本逐函数比较 dump（去掉 `;;` 行；SSA 版本号与临时量编号按原样比较，只把 D.N 的 uid 重新编号）。状态：**完成** = 已移植且对齐；**恒等** = 未移植算法、夹具上 GCC 不改变函数、dump 对齐（换夹具可能触发差异）；**未移植**；**不比较** = 无函数 dump 或夹具上无效果；**范围外** = IPA 跨函数 / RTL 后端（后端为自有 aarch64）；**gate 关闭** = -O1 下 GCC 不执行。\n" % (len(FIXTURES), '、'.join(f+'.c' for f in FIXTURES)) + ''.join('；%s.c 只比较 %s 之前的阶段（%s 以恒等运行：CCP 尚未读取 DOM 导出的值域信息）' % (f, p, p) for f, p in FIXTURE_STOP.items()))
 L.append("- **执行与否**：`-fdump-passes` 在编译任何函数之前对每个 gate 求值一次，所以看函数的 gate（循环 pass、postreload）打印 OFF，而关闭分组里的子 pass 可能打印 ON。GIMPLE pass 改用夹具的 dump 文件判定：4 个夹具中任一个有该 pass 的 dump 文件即为执行；两者不一致时 gcc-15 列写成 `ON（实际未执行）` / `OFF（实际执行）`。IPA、RTL 与无 dump 名的 pass 仍按 `-fdump-passes`。统计表的“执行 / 不执行”按此口径。\n")
 L.append("## 1. 统计（gcc-15 pass 树实例，-O1）\n")
 L.append("| 类别 | 执行 | 不执行 | 完成 | 恒等 | 未移植（执行） |\n|---|---|---|---|---|---|")

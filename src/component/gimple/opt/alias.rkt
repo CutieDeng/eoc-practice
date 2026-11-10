@@ -110,12 +110,26 @@
        (cond
          [(and foff boff)
           (define woff (+ (* foff 8) boff))
-          ;; a variable array ref below a field: the field's extent may not bound it (trailing arrays)
-          (define maxsize1
+          ;; a variable array ref below this field: the last field of a
+          ;; struct (or a union member) adds the padding after it to
+          ;; maxsize; a field with a next field bounds the array
+          (define stype (tree-type (tree-operand exp 0)))
+          (define has-next?
+            (and (eq? (type-code st stype) 'record_type)
+                 (let ([fs (for/list ([f (in-pvector (type-attr st stype 'fields (pvector-empty)))]
+                                      #:when (eq? (tree-code f) 'field_decl))
+                             f)])
+                   (let ([tail (memf (lambda (f) (equal? (tree-attr f 'uid #f) (tree-attr field 'uid #f))) fs)])
+                     (and tail (pair? (cdr tail)))))))
+          (define-values (maxsize1 seen1)
             (cond
-              [(not seen-var-array) maxsize]
-              [else #f]))
-          (loop (tree-operand exp 0) (+ bit-offset woff) maxsize1 #f)]
+              [(not seen-var-array) (values maxsize #f)]
+              [has-next? (values maxsize #f)]
+              [else
+               (define fsize (cst-value (tree-attr field 'size #f)))
+               (define ssize (type-size-bits st stype))
+               (values (and fsize ssize maxsize (+ maxsize (- ssize fsize woff))) #t)]))
+          (loop (tree-operand exp 0) (+ bit-offset woff) maxsize1 seen1)]
          [else
           (define csize (sz-of (tree-operand exp 0)))
           (loop (tree-operand exp 0) bit-offset (and maxsize csize (- csize bit-offset)) seen-var-array)])]

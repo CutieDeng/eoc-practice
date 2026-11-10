@@ -22,7 +22,9 @@
 ;; ccp_folder::fold_stmt, substitute_and_fold_dom_walker::
 ;; before_dom_children, simple_dce_from_worklist).  Not ported: the
 ;; built-in function cases of evaluate_stmt (malloc/alloca/assume_
-;; aligned/bswap/...), nonzero-bits/range info (none exists at ccp1),
+;; aligned/bswap/...), nonzero-bits/range info (none exists at ccp1; at
+;; ccp4 DOM has exported ranges: a copy of such a name is then not a copy
+;; value in GCC, see audit.c's fixture stop),
 ;; ipa-cp parameter bits, the pointer alignment of anything but &DECL
 ;; (the dump carries no DECL_ALIGN: TYPE_ALIGN of the object is used),
 ;; EH and abnormal edges, match.pd beyond constant folding (opt/fold.rkt).

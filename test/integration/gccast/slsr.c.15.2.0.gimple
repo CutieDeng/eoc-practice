@@ -1,0 +1,115 @@
+void t1 (int s, int c)
+{
+  _1 = c * s;
+  use (_1);
+  _2 = c + 1;
+  _3 = s * _2;
+  use (_3);
+  _4 = c + 2;
+  _5 = s * _4;
+  use (_5);
+}
+
+
+void t2 (int c)
+{
+  _1 = c * 7;
+  use (_1);
+  _2 = c + 2;
+  _3 = _2 * 7;
+  use (_3);
+  _4 = c + 5;
+  _5 = _4 * 7;
+  use (_5);
+}
+
+
+void t3 (unsigned int s, unsigned int c)
+{
+  _1 = c * s;
+  usu (_1);
+  _2 = c + 3;
+  _3 = s * _2;
+  usu (_3);
+  _4 = c + 6;
+  _5 = s * _4;
+  usu (_5);
+}
+
+
+void t4 (int c)
+{
+  _1 = c * -5;
+  use (_1);
+  _2 = c + 1;
+  _3 = _2 * 5;
+  use (_3);
+}
+
+
+void t5 (int c, long int s)
+{
+  _1 = (long int) c;
+  _2 = s * _1;
+  usel (_2);
+  _3 = c + 1;
+  _4 = (long int) _3;
+  _5 = s * _4;
+  usel (_5);
+}
+
+
+void t6 (int s, int c, int n)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.4494>;
+    <D.4493>:
+    _1 = c + i;
+    _2 = s * _1;
+    use (_2);
+    i = i + 1;
+    <D.4494>:
+    if (i < n) goto <D.4493>; else goto <D.4491>;
+    <D.4491>:
+  }
+}
+
+
+int sq1 (struct S * p, int i)
+{
+  int D.4510;
+
+  _1 = p->a[i];
+  _2 = i + 1;
+  _3 = p->a[_2];
+  _4 = _1 + _3;
+  _5 = i + 2;
+  _6 = p->a[_5];
+  D.4510 = _4 + _6;
+  return D.4510;
+}
+
+
+int sq2 (int s, int c, int d)
+{
+  int D.4515;
+  int t;
+  int u;
+
+  t = c * s;
+  if (d != 0) goto <D.4512>; else goto <D.4513>;
+  <D.4512>:
+  u = c + 1;
+  goto <D.4514>;
+  <D.4513>:
+  u = c + 2;
+  <D.4514>:
+  _1 = u * s;
+  D.4515 = t + _1;
+  return D.4515;
+}
+
+

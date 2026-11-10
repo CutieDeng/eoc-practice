@@ -281,28 +281,35 @@
        [(addr_expr)
         (define op (tree-operand e 0))
         (if (eq? (tree-code op) 'string_cst) (pe op) (string-append "&" (pe op)))]
-       [(mem_ref)
-        (define ptr (tree-operand e 0)) (define off (tree-operand e 1))
+       ;; dump_mem_ref (the non-TDF_GIMPLE form, the same in 12.5 and 15.2)
+       [(mem_ref target_mem_ref)
+        (define op0 (tree-operand e 0)) (define op1 (tree-operand e 1))
+        (define t0 (tree-type op0)) (define t1 (tree-type op1))
+        (define (pointee t) (and t (type-type st t)))
         (cond
-          [(and (integer-zerop off)
-                (types-compatible-p st (tree-type e) (type-type st (tree-type ptr)))
-                (not (eq? (tree-code ptr) 'addr_expr)))
-           (string-append "*" (pe ptr))]
-          [(and (integer-zerop off) (eq? (tree-code ptr) 'addr_expr)
-                (types-compatible-p st (tree-type e) (tree-type (tree-operand ptr 0))))
-           (pe (tree-operand ptr 0))]
+          [(and (eq? code 'mem_ref) (integer-zerop op1) (not (eq? (tree-code op0) 'integer_cst)) t0
+                (equal? (pointee t0) (pointee t1))
+                (equal? (type-attr st t0 'mode #f) (type-attr st t1 'mode #f))
+                (equal? (type-main-variant st (tree-type e)) (type-main-variant st (pointee t1))))
+           (cond
+             [(eq? (tree-code op0) 'addr_expr) (pe (tree-operand op0 0))]
+             [(eq? (type-code st (pointee t0)) 'array_type) (string-append "(*" (pe op0) ")")]
+             [else (string-append "*" (pe op0))])]
           [else
-           (format "MEM[(~a *)~a~a]" (print-type st (tree-type e)) (pe ptr)
-                   (if (integer-zerop off) "" (format " + ~aB" (integer-cst-value off))))])]
-       ;; dump_mem_ref for TARGET_MEM_REF (base offset index step index2):
-       ;; MEM[(alias type)base + offset + index2 + index * step]
-       [(target_mem_ref)
-        (define base (tree-operand e 0)) (define off (tree-operand e 1))
-        (define idx (tree-operand e 2)) (define stp (tree-operand e 3)) (define idx2 (tree-operand e 4))
-        (format "MEM[(~a)~a~a~a~a]" (print-type st (type-main-variant st (tree-type off))) (pe base)
-                (if (integer-zerop off) "" (format " + ~a" (pe off)))
-                (if idx2 (format " + ~a" (pe idx2)) "")
-                (if idx (format " + ~a * ~a" (pe idx) (if stp (pe stp) "1")) ""))]
+           (define op1type (type-main-variant st t1))
+           (define size0 (type-attr st (tree-type e) 'size #f))
+           (define size1 (let ([pt (pointee op1type)]) (and pt (type-attr st pt 'size #f))))
+           (string-append
+            "MEM"
+            (if (and size0 size1 (= (integer-cst-value size0) (integer-cst-value size1))) "" (format " <~a> " (print-type st (tree-type e))))
+            (format "[(~a)~a" (print-type st op1type) (pe op0))
+            (if (integer-zerop op1) "" (format " + ~a" (pe op1)))
+            (if (eq? code 'target_mem_ref)
+                (let ([idx (tree-operand e 2)] [stp (tree-operand e 3)] [idx2 (tree-operand e 4)])
+                  (string-append (if idx2 (format " + ~a" (pe idx2)) "")
+                                 (if idx (format " + ~a * ~a" (pe idx) (if stp (pe stp) "1")) "")))
+                "")
+            "]")])]
        [(indirect_ref) (string-append "*" (pe (tree-operand e 0)))]
        [(component_ref)
         (define base (tree-operand e 0))

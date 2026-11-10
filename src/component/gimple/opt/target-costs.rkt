@@ -42,7 +42,7 @@
 
 (provide (struct-out mem-parts)
          machine-mode-of mode-size mode-bits scalar-int-mode?
-         add-cost shift-cost shiftadd-cost shiftsub0-cost shiftsub1-cost convert-cost mult-by-coeff-cost
+         add-cost neg-cost mul-cost shift-cost shiftadd-cost shiftsub0-cost shiftsub1-cost convert-cost mult-by-coeff-cost
          integer-cost symbol-cost address-const-cost target-spill-cost target-reg-cost
          target-avail-regs target-clobbered-regs target-res-regs
          memory-address-valid? address-cost preferred-mem-scale-factor use-autoinc?)
@@ -64,6 +64,8 @@
 
 ;; expmed.cc
 (define (add-cost speed mode) (expmed:add-cost (major) speed mode))
+(define (neg-cost speed mode) (expmed:neg-cost (major) speed mode))
+(define (mul-cost speed mode) (expmed:mul-cost (major) speed mode))
 (define (shift-cost speed mode m) (expmed:shift-cost (major) speed mode m))
 (define (shiftadd-cost speed mode m) (expmed:shiftadd-cost (major) speed mode m))
 (define (shiftsub0-cost speed mode m) (expmed:shiftsub0-cost (major) speed mode m))

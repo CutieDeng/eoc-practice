@@ -1,0 +1,48 @@
+
+;; Function t6 (t6, funcdef_no=5, decl_uid=4488, cgraph_uid=6, symbol_order=5)
+
+void t6 (int s, int c, int n)
+{
+  unsigned int ivtmp.18;
+  int i;
+  int _2;
+  unsigned int _11;
+  int _17;
+
+  <bb 2> [local count: 118111600]:
+  if (n_6(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+  _11 = (unsigned int) s_8(D);
+  _17 = c_7(D) * s_8(D);
+  ivtmp.18_16 = (unsigned int) _17;
+
+  <bb 3> [local count: 955630224]:
+  # i_13 = PHI <i_10(6), 0(5)>
+  # ivtmp.18_3 = PHI <ivtmp.18_12(6), ivtmp.18_16(5)>
+  _2 = (int) ivtmp.18_3;
+  use (_2);
+  i_10 = i_13 + 1;
+  ivtmp.18_12 = ivtmp.18_3 + _11;
+  if (i_10 != n_6(D))
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510900]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+

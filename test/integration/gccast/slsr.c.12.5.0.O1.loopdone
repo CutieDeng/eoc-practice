@@ -1,0 +1,43 @@
+
+;; Function t6 (t6, funcdef_no=5, decl_uid=3631, cgraph_uid=6, symbol_order=5)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+void t6 (int s, int c, int n)
+{
+  unsigned int ivtmp.18;
+  int i;
+  int _2;
+  unsigned int _12;
+  int _16;
+
+  <bb 2> [local count: 118111600]:
+  if (n_6(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _12 = (unsigned int) s_8(D);
+  _16 = c_7(D) * s_8(D);
+  ivtmp.18_11 = (unsigned int) _16;
+
+  <bb 4> [local count: 955630225]:
+  # i_13 = PHI <i_10(4), 0(3)>
+  # ivtmp.18_4 = PHI <ivtmp.18_3(4), ivtmp.18_11(3)>
+  _2 = (int) ivtmp.18_4;
+  use (_2);
+  i_10 = i_13 + 1;
+  ivtmp.18_3 = ivtmp.18_4 + _12;
+  if (i_10 != n_6(D))
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

@@ -69,7 +69,7 @@
 
 (provide with-gs gs gs!
          ty-prec ty-uns? ty-int? ty-ptr? ty-wraps? ty-undef? nowrap-type-p utype-for stype-for ty-min ty-max
-         nonstandard-int-type
+         nonstandard-int-type find-int-type
          icst icst? icst-val int-fits-type? boolean-cst
          operand-equal? tree-nop-conversion-p negate-expr-p gf-strip-nops gf-strip-sign-nops
          gf-convert gf-build1 gf-build2 gf-build3 gf-binary const-binop gf-negate

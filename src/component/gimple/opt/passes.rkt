@@ -44,6 +44,7 @@
          "sink.rkt"
          (only-in "../print.rkt" print-cond-rhs)
          (only-in "simplify.rkt" fold-stmt-no-follow)
+         (only-in "slsr.rkt" slsr-pass)
          (only-in "ssa-ops.rkt" stmt-real-uses stmt-has-side-effects?)
          "../../../driver/dominance/dom.rkt")
 
@@ -185,7 +186,7 @@
          ;; pass_lower_vector_ssa: TODO_cleanup_cfg
          (p 'veclower21 cleanup-pass) (p 'switchlower1 switchlower-pass))
    (if (>= major 15) (list (p 'sincos identity-pass)) '())
-   (list (p 'reassoc2 (reassoc-pass #f)) (p 'slsr identity-pass) (p 'dom3 (dom-pass* #f)) (p 'strlen1 loops-normal-pass)
+   (list (p 'reassoc2 (reassoc-pass #f)) (p 'slsr slsr-pass) (p 'dom3 (dom-pass* #f)) (p 'strlen1 loops-normal-pass)
          (p 'ccp4 ccp2) (p 'wrestrict identity-pass) (p 'dse5 dse))
    (if (>= major 15)
        (list (p 'dce7 dce #t) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 identity-pass)

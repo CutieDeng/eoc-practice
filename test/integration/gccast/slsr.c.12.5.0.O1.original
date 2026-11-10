@@ -1,0 +1,104 @@
+
+;; Function t1 (null)
+;; enabled by -tree-original
+
+
+{
+  use (c * s);
+  use ((c + 1) * s);
+  use ((c + 2) * s);
+}
+
+
+;; Function t2 (null)
+;; enabled by -tree-original
+
+
+{
+  use (c * 7);
+  use ((c + 2) * 7);
+  use ((c + 5) * 7);
+}
+
+
+;; Function t3 (null)
+;; enabled by -tree-original
+
+
+{
+  usu (c * s);
+  usu ((c + 3) * s);
+  usu ((c + 6) * s);
+}
+
+
+;; Function t4 (null)
+;; enabled by -tree-original
+
+
+{
+  use (c * -5);
+  use ((c + 1) * 5);
+}
+
+
+;; Function t5 (null)
+;; enabled by -tree-original
+
+
+{
+  usel ((long int) c * s);
+  usel ((long int) (c + 1) * s);
+}
+
+
+;; Function t6 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3637>;
+    <D.3636>:;
+    use ((c + i) * s);
+    i++ ;
+    <D.3637>:;
+    if (i < n) goto <D.3636>; else goto <D.3634>;
+    <D.3634>:;
+  }
+}
+
+
+;; Function sq1 (null)
+;; enabled by -tree-original
+
+
+{
+  return (p->a[i] + p->a[i + 1]) + p->a[i + 2];
+}
+
+
+;; Function sq2 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = c * s;
+  int u;
+
+    int t = c * s;
+    int u;
+  if (d != 0)
+    {
+      u = c + 1;
+    }
+  else
+    {
+      u = c + 2;
+    }
+  return u * s + t;
+}
+
