@@ -1,0 +1,106 @@
+long int c1 (int a, int b)
+{
+  long int D.4501;
+  long int u;
+  int t;
+
+  _1 = (long int) a;
+  _2 = (long int) b;
+  u = _1 + _2;
+  t = a + b;
+  _3 = (long int) t;
+  D.4501 = u * _3;
+  return D.4501;
+}
+
+
+long unsigned int c2 (unsigned int a, unsigned int b)
+{
+  long unsigned int D.4503;
+  long unsigned int u;
+  unsigned int t;
+
+  _1 = (long unsigned int) a;
+  _2 = (long unsigned int) b;
+  u = _1 + _2;
+  t = a + b;
+  _3 = (long unsigned int) t;
+  D.4503 = u ^ _3;
+  return D.4503;
+}
+
+
+void c3 (int a, int b, unsigned int * p)
+{
+  unsigned int u;
+  int t;
+
+  a.0_1 = (unsigned int) a;
+  b.1_2 = (unsigned int) b;
+  u = a.0_1 * b.1_2;
+  t = a * b;
+  *p = u;
+  _3 = p + 4;
+  t.2_4 = (unsigned int) t;
+  *_3 = t.2_4;
+}
+
+
+long unsigned int c4 (long unsigned int x, long unsigned int y)
+{
+  long unsigned int D.4505;
+  unsigned int a;
+  unsigned int b;
+  long unsigned int u;
+  unsigned int t;
+
+  a = (unsigned int) x;
+  b = (unsigned int) y;
+  u = x - y;
+  t = a - b;
+  _1 = (long unsigned int) t;
+  D.4505 = u * _1;
+  return D.4505;
+}
+
+
+long int c5 (int a)
+{
+  long int D.4507;
+  long int u;
+  int t;
+
+  _1 = (long int) a;
+  u = _1 * 5;
+  t = a * 5;
+  _2 = (long int) t;
+  D.4507 = u - _2;
+  return D.4507;
+}
+
+
+long int c6 (int a, int b, int f)
+{
+  long int D.4511;
+  long int u;
+
+  _1 = (long int) a;
+  _2 = (long int) b;
+  u = _1 + _2;
+  if (f != 0) goto <D.4509>; else goto <D.4510>;
+  <D.4509>:
+  {
+    int t;
+
+    t = a + b;
+    _3 = (long int) t;
+    D.4511 = _3 * 3;
+    // predicted unlikely by early return (on trees) predictor.
+    return D.4511;
+  }
+  <D.4510>:
+  D.4511 = u;
+  return D.4511;
+}
+
+

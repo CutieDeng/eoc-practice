@@ -36,10 +36,16 @@
 ;; SSA name (vn_nary_build_or_lookup_1, needs_insertion) that
 ;; eliminate_insert rebuilds on the leader before the statement; the
 ;; temporary names are released after eliminate_cleanup (free_rpo_vn).
+;; Its CASE_CONVERT case: (T) (a op b), op + - *, takes the value of an
+;; available T (a) op T (b) (valueized_wider_op), as is for a sign
+;; change or a sign-extension of a non-wrapping operation, masked
+;; (BIT_AND_EXPR, inserted the same way) for a zero-extension.  The
+;; resimplification in vn_nary_build_or_lookup_1 runs with mprts_hook =
+;; vn_lookup_simplify_result (simplify.rkt lookup-hook).
 ;;
-;; Not ported: the iterating driver (-O2), unwinding, the conversion /
-;; narrowing / BIT_AND load / BIT_FIELD_REF / (>= 15) shift special cases
-;; of visit_nary_op,
+;; Not ported: the iterating driver (-O2), unwinding, the BIT_AND load /
+;; BIT_FIELD_REF / (>= 15) shift special cases of visit_nary_op,
+;; mprts_hook in try_to_simplify,
 ;; partial definitions and constant memory folding of lookup_3, calls
 ;; with modref summaries, PHI equivalence across different blocks
 ;; (vn_phi_eq with controlling conditions), value ids.
@@ -787,6 +793,11 @@
   (define result1 (or result (and e (nary-predicated-value v e (mfn-bb (V-m v) (mfn-def (V-m v) lhs))))))
   (cond
     [result1 (set-ssa-val-to! v lhs result1)]
+    [(converted-operation-value v lhs g)
+     => (lambda (r)
+          (define ch (set-ssa-val-to! v lhs r))
+          (nary-insert! v (gassign-code g) type ops r)
+          ch)]
     [(negated-operation-value v (gassign-code g) type g)
      => (lambda (r)
           (define ch (set-ssa-val-to! v lhs r))
@@ -806,31 +817,89 @@
            (and (eq? code 'trunc_div_expr) (not (type-unsigned?* (V-st v) type))))
        (let ([rhs (vector (gassign-rhs1 g) (gassign-rhs2 g))])
          (for/or ([i (in-range 2)])
-           (define ni (vn-nary-build-or-lookup! v 'negate_expr type (vector-ref rhs i) #f #t))
+           (define ni (vn-nary-build-or-lookup! v 'negate_expr type (list (vector-ref rhs i)) #f #t))
            (define-values (r0 _e)
              (if ni
                  (nary-lookup v code type (if (= i 0) (list ni (vector-ref rhs 1)) (list (vector-ref rhs 0) ni)))
                  (values #f #f)))
-           (and r0 (vn-nary-build-or-lookup! v 'negate_expr type r0 #t #f))))))
+           (and r0 (vn-nary-build-or-lookup! v 'negate_expr type (list r0) #t #f))))))
 
-;; vn_nary_build_or_lookup_1 for CODE (OP) of TYPE.  SIMPLIFY?: OP
-;; valueized (vn_valueize) and the operation resimplified with lseq NULL;
-;; a value result is returned (SSA_VAL of a name).  Otherwise the
-;; (simplified) operation is looked up in the n-ary table
-;; (vn_lookup_simplify_result); when missing and INSERT?, a new SSA name
-;; becomes its value: value-numbered to itself, entered into the table,
-;; recorded as needs_insertion with the statement CODE (OP).  -> value or #f
-(define (vn-nary-build-or-lookup! v code type op insert? simplify?)
+;; visit_nary_op's CASE_CONVERT: (T) (a op b), op + - *, from an
+;; available T (a) op T (b) (valueized_wider_op for both operands): a
+;; sign change, or a sign-extension of an operation whose overflow is
+;; undefined, takes that value; a zero-extension takes it masked to the
+;; narrow precision (BIT_AND_EXPR, inserted when missing).  A leader in a
+;; non-wrapping type must be available here (PR86554).  -> value or #f
+(define (converted-operation-value v lhs g)
   (define st (V-st v))
-  (define op1 (if (and simplify? (ssa-name? op)) (vn-valueize v op) op))
-  (define r (and simplify? (simplify-assign-rhs st (V-m v) (lambda (t) (vn-valueize v t)) type code op1 #f #f)))
+  (define type (tree-type lhs))
+  (define rhs1 (gassign-rhs1 g))
+  (define rtype (and (ssa-name? rhs1) (tree-type rhs1)))
+  ;; TYPE_OVERFLOW_UNDEFINED of an integral type (no -fwrapv / -ftrapv)
+  (define (undef? t) (and (integral-type-p st t) (not (type-unsigned?* st t))))
+  (and (memq (gassign-code g) '(nop_expr convert_expr))
+       (integral-type-p st type) rtype
+       (let ([lp (type-precision* st type)] [rp (type-precision* st rtype)])
+         (and (or (and (or (type-unsigned?* st rtype) (undef? rtype)) (> lp rp)) (= lp rp))
+              (let ([def (mfn-def-stmt (V-m v) rhs1)])
+                (and def (gassign? def) (memq (gassign-code def) '(plus_expr minus_expr mult_expr))
+                     (let* ([trunc? (type-unsigned?* st rtype)]
+                            [o0 (valueized-wider-op v type (gassign-rhs1 def) trunc?)]
+                            [o1 (and o0 (valueized-wider-op v type (gassign-rhs2 def) trunc?))]
+                            [w (and o1 (let-values ([(r _e) (nary-lookup v (gassign-code def) type (list o0 o1))]) r))])
+                       (and w
+                            (or (type-unsigned?* st (tree-type w))
+                                (if (ssa-name? w) (eliminate-avail v (V-context-bb v) w) w))
+                            (if (or (= lp rp) (undef? rtype))
+                                (vn-nary-build-or-lookup! v 'nop_expr type (list w) #t #t)
+                                (vn-nary-build-or-lookup! v 'bit_and_expr type
+                                                          (list w (build-int-cst st type (sub1 (arithmetic-shift 1 rp))))
+                                                          #t #t))))))))))
+
+;; valueized_wider_op: OP in WIDE-TYPE -- an available (WIDE-TYPE) OP, the
+;; WIDE-TYPE operand of OP's truncating conversion when ALLOW-TRUNCATE?,
+;; or a constant extended
+(define (valueized-wider-op v wide-type op0 allow-truncate?)
+  (define st (V-st v))
+  (define op (if (ssa-name? op0) (vn-valueize v op0) op0))
+  (define-values (tem _e) (nary-lookup v 'nop_expr wide-type (list op)))
+  (cond
+    [tem tem]
+    [(and allow-truncate? (ssa-name? op)
+          (let ([d (mfn-def-stmt (V-m v) op)])
+            (and d (gassign? d) (memq (gassign-code d) '(nop_expr convert_expr))
+                 (useless-type-conversion-p st wide-type (tree-type (gassign-rhs1 d)))
+                 (gassign-rhs1 d))))
+     => (lambda (t) (if (ssa-name? t) (vn-valueize v t) t))]
+    [(icst? op) (build-int-cst st wide-type (integer-cst-value op))]
+    [else #f]))
+
+;; vn_nary_build_or_lookup_1 for CODE (OPS) of TYPE.  SIMPLIFY?: OPS
+;; valueized (vn_valueize) and the operation resimplified with lseq NULL
+;; and mprts_hook = vn_lookup_simplify_result (a nested result is an
+;; available value of the table or nothing); a value result is returned
+;; (SSA_VAL of a name).  Otherwise the (simplified) operation is looked up
+;; in the n-ary table (vn_lookup_simplify_result); when missing and
+;; INSERT?, a new SSA name becomes its value: value-numbered to itself,
+;; entered into the table, recorded as needs_insertion with the statement
+;; CODE (OPS).  -> value or #f
+(define (vn-nary-build-or-lookup! v code type ops0 insert? simplify?)
+  (define st (V-st v))
+  (define ops (if simplify? (for/list ([o (in-list ops0)]) (if (ssa-name? o) (vn-valueize v o) o)) ops0))
+  (define (lookup c t x [y #f])
+    (define-values (val _e) (nary-lookup v c t (if y (list x y) (list x))))
+    (and val (if (ssa-name? val) (eliminate-avail v (V-context-bb v) val) val)))
+  (define r (and simplify?
+                 (parameterize ([lookup-hook lookup])
+                   (simplify-assign-rhs st (V-m v) (lambda (t) (vn-valueize v t)) type code
+                                        (car ops) (and (pair? (cdr ops)) (cadr ops)) #f))))
   (cond
     [(and r (eq? (gimple-rhs-class st (car r)) 'single))
      (define x (cadr r))
      (if (ssa-name? x) (SSA-VAL v x) x)]
     [else
      (define rcode (if r (car r) code))
-     (define rops (if r (filter values (list (cadr r) (caddr r) (cadddr r))) (list op1)))
+     (define rops (if r (filter values (list (cadr r) (caddr r) (cadddr r))) ops))
      (define-values (val _e) (nary-lookup v rcode type rops))
      (cond
        [val val]
@@ -1034,23 +1103,25 @@
   (set-block (V-cfg v) (block-set-stmts (cfg-block (V-cfg v) bb) (for/pvector ([id (in-list (mfn-stmts m bb))]) (mfn-stmt m id)))))
 
 ;; eliminate_insert: the single statement of the needs_insertion name
-;; VAL (a NEGATE_EXPR here) rebuilt on the leader of its operand right
-;; before statement ID (gimple_build into a new sequence: gimple_simplify
-;; with gimple_build_valueize, which follows only definitions not in a
-;; block, i.e. none of the IL).  The new name is value-numbered to VAL.
-;; #f when the operand has no leader or the build simplifies to an
-;; existing value
+;; VAL (a conversion, a NEGATE_EXPR or a BIT_AND_EXPR with a constant
+;; mask) rebuilt on the leader of its operand right before statement ID
+;; (gimple_build into a new sequence: gimple_simplify with
+;; gimple_build_valueize, which follows only definitions not in a block,
+;; i.e. none of the IL).  The new name is value-numbered to VAL.  #f when
+;; the operand has no leader or the build simplifies to an existing value
 (define (eliminate-insert! v bb id val)
   (define st (V-st v)) (define m (V-m v))
   (define ins (hash-ref (V-insertions v) (ver val)))
   (define code (car ins)) (define op (car (caddr ins)))
+  (define mask (and (eq? code 'bit_and_expr) (pair? (cdr (caddr ins))) (cadr (caddr ins))))
   (define type (tree-type val))
-  (define leader (and (eq? code 'negate_expr) (if (ssa-name? op) (eliminate-avail v bb op) op)))
+  (define leader (and (or (memq code '(nop_expr convert_expr negate_expr)) (and mask (icst? mask)))
+                      (if (ssa-name? op) (eliminate-avail v bb op) op)))
   (cond
     [(not leader) #f]
     [else
-     (define r (or (parameterize ([follow-ssa-edges? #f]) (simplify-assign-rhs st m values type code leader #f #f))
-                   (list code leader #f #f)))
+     (define r (or (parameterize ([follow-ssa-edges? #f]) (simplify-assign-rhs st m values type code leader mask #f))
+                   (list code leader mask #f)))
      (cond
        [(eq? (gimple-rhs-class st (car r)) 'single) #f]
        [else

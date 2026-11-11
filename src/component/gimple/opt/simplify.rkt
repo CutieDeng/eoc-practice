@@ -49,7 +49,7 @@
          "range-info.rkt"
          "mfn.rkt")
 
-(provide follow-ssa-edges? simplify-state-box fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide follow-ssa-edges? simplify-state-box lookup-hook fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -70,6 +70,10 @@
 ;; statement; #f inside a result that must not build statements (lseq
 ;; NULL)
 (define materialize-hook (make-parameter #f))
+;; mprts_hook: (code type op [op2]) -> an existing value for a nested
+;; result or #f; maybe_push_res_to_seq asks it before building, also
+;; when no statement may be built (VN sets vn_lookup_simplify_result)
+(define lookup-hook (make-parameter #f))
 
 (define (may-propagate-copy st dest orig)
   (and (useless-type-conversion-p st (tree-type dest) (tree-type orig))
@@ -293,6 +297,9 @@
        ;; (A * B) + (-C) -> (B - C/A) * A
        [(and (eq? code 'plus_expr) integral? (icst? b) (>= (gcc-major-version st) 15)
              (factor-mult-plus-cst st m valueize type a b defr))]
+       ;; (bit_and (op:s (convert@2 @0) (convert@3 @1)) INTEGER_CST@4)
+       [(and (eq? code 'bit_and_expr) integral? (icst? b) (memq ac '(plus_expr minus_expr)))
+        (narrow-bit-and st m valueize type ac a a1 a2 b defr)]
        [else #f])]
     [(eq? cls 'unary)
      (define-values (ac a1 a2) (defr a))
@@ -376,6 +383,7 @@
     (define r (or (simplify-assign-rhs st m valueize type code x y #f) (list code x y #f)))
     (cond
       [(eq? (gimple-rhs-class st (car r)) 'single) (cadr r)]
+      [(and (lookup-hook) ((lookup-hook) (car r) type (cadr r) (caddr r))) => values]
       [hook (hook (car r) type (cadr r) (caddr r))]
       [else #f])))
 
@@ -443,6 +451,49 @@
                    (ne? c2 (if plus? smax smin)))
                (single-use? m a)
                (result #t c2 one c0))))))
+
+;; match.pd's second narrowing case (12.5 and 15.2 alike):
+;; (bit_and (op:s (convert@2 @0) (convert@3 @1)) INTEGER_CST@4) for op
+;; plus / minus, the inner conversions widening, @0 and @1 of one type
+;; and the mask fitting @0's type -> (convert (bit_and (op @0 @1)
+;; (convert @4))) in @0's type when it wraps, else in unsigned_type_for
+;; it with @0 and @1 converted.  The nested results are built only when
+;; the operation (A) is single-use (:s), otherwise only found through
+;; lookup-hook
+(define (narrow-bit-and st m valueize type op a p1 p2 c4 defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define (mode-prec? t) (and (memv (type-precision* st t) '(8 16 32 64 128)) #t))
+  (define-values (k1 x0 _1) (defr p1))
+  (define-values (k2 x1 _2) (defr p2))
+  (and (memq k1 '(nop_expr convert_expr)) (memq k2 '(nop_expr convert_expr))
+       (let* ([x0 (v x0)] [x1 (v x1)] [t0 (tree-type x0)] [t1 (tree-type x1)]
+              [p0 (and t0 (integral-type-p st t0) (type-precision* st t0))]
+              [prec (type-precision* st type)])
+         (and p0
+              (integral-type-p st (tree-type p1))
+              (mode-prec? t0) (mode-prec? t1) (mode-prec? type)
+              (> (type-precision* st (tree-type p1)) p0)
+              (types-compatible-p st t0 t1)
+              (<= (tree-int-cst-min-precision st c4 (type-unsigned?* st t0)) p0)
+              (zero? (bitwise-and (to-pattern (integer-cst-value c4) prec)
+                                  (- (arithmetic-shift 1 prec) (arithmetic-shift 1 p0))))
+              (let*-values ([(build?) (single-use? m a)]
+                            [(nt st1) (if (type-unsigned?* st t0) (values t0 st) (unsigned-type-for st t0))])
+                ;; a synthesized unsigned type cannot be registered here
+                (and (eq? st1 st)
+                     (let* ([y0 (if (eq? nt t0) x0 (build-operand st m valueize build? nt 'nop_expr x0 #f))]
+                            [y1 (and y0 (if (eq? nt t0) x1 (build-operand st m valueize build? nt 'nop_expr x1 #f)))]
+                            [in (and y1 (build-operand st m valueize build? nt op y0 y1))]
+                            [mask (fold-const-unop st 'nop_expr nt c4)]
+                            [and* (and in mask (build-operand st m valueize build? nt 'bit_and_expr in mask))])
+                       (and and* (list 'nop_expr and* #f #f)))))))))
+
+;; tree_int_cst_min_precision (C, UNSIGNED? ? UNSIGNED : SIGNED): the bits
+;; for C's value (negative values through their complement)
+(define (tree-int-cst-min-precision st c unsigned?)
+  (define x (integer-cst-value c))
+  (define y (if (< x 0) (bitwise-not x) x))
+  (if (zero? y) 1 (+ (integer-length y) (if unsigned? 0 1))))
 
 ;; match.pd "(negate (mult:c@0 @1 negate_expr_p@2))" (signed TYPE,
 ;; single_use (@0)) -> (mult @1 (negate @2)); the negate_expr_p

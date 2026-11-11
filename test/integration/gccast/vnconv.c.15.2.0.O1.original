@@ -1,0 +1,96 @@
+
+;; Function c1 (null)
+;; enabled by -tree-original
+
+
+{
+  long int u = (long int) a + (long int) b;
+  int t = a + b;
+
+    long int u = (long int) a + (long int) b;
+    int t = a + b;
+  return (long int) t * u;
+}
+
+
+;; Function c2 (null)
+;; enabled by -tree-original
+
+
+{
+  long unsigned int u = (long unsigned int) a + (long unsigned int) b;
+  unsigned int t = a + b;
+
+    long unsigned int u = (long unsigned int) a + (long unsigned int) b;
+    unsigned int t = a + b;
+  return (long unsigned int) t ^ u;
+}
+
+
+;; Function c3 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int u = (unsigned int) a * (unsigned int) b;
+  int t = a * b;
+
+    unsigned int u = (unsigned int) a * (unsigned int) b;
+    int t = a * b;
+  *p = u;
+  *(p + 4) = (unsigned int) t;
+}
+
+
+;; Function c4 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int a = (unsigned int) x;
+  unsigned int b = (unsigned int) y;
+  long unsigned int u = x - y;
+  unsigned int t = a - b;
+
+    unsigned int a = (unsigned int) x;
+    unsigned int b = (unsigned int) y;
+    long unsigned int u = x - y;
+    unsigned int t = a - b;
+  return (long unsigned int) t * u;
+}
+
+
+;; Function c5 (null)
+;; enabled by -tree-original
+
+
+{
+  long int u = (long int) a * 5;
+  int t = a * 5;
+
+    long int u = (long int) a * 5;
+    int t = a * 5;
+  return u - (long int) t;
+}
+
+
+;; Function c6 (null)
+;; enabled by -tree-original
+
+
+{
+  long int u = (long int) a + (long int) b;
+
+    long int u = (long int) a + (long int) b;
+  if (f != 0)
+    {
+      {
+        int t = a + b;
+
+                int t = a + b;
+        return (long int) t * 3;
+      }
+    }
+  return u;
+}
+
