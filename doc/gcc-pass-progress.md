@@ -1,6 +1,6 @@
 # GCC -O1 流水线对照表：移植进展（完整清单）
 
-更新：2026-11-10。
+更新：2026-11-11。
 
 ## 0. 数据来源与口径
 
@@ -8,7 +8,7 @@
 - **passes.def 规模**（`gcc.git` 的 releases/gcc-15 与 releases/gcc-12 分支）：NEXT_PASS / INSERT_PASS 条目 426（gcc-15）、406（gcc-12）；不同 pass 名 294（gcc-15）。-fdump-passes 展开为 388 个实例（gcc-15）、360 个（gcc-12）。
 - **优化开关**：`gcc-15 -O{0,1,2,3} -Q --help=optimizers`：275 个开关；-O0 启用 54，-O1 新增 43（共 96），-O2 再增 46（共 142），-O3 再增 14（共 156），135 个在 -O0 到 -O3 下都不默认启用。另有 316 个 `--param`，不在本表。
 - **对齐判据**：`src/component/gimple/o1-test.rkt`，9 夹具（basic.c、calls.c、struct.c、ccp.c、thread.c、sink.c、audit.c、nonnull.c、slsr.c）× 2 版本逐函数比较 dump（去掉 `;;` 行；SSA 版本号与临时量编号按原样比较，只把 D.N 的 uid 重新编号）。状态：**完成** = 已移植且对齐；**恒等** = 未移植算法、夹具上 GCC 不改变函数、dump 对齐（换夹具可能触发差异）；**未移植**；**不比较** = 无函数 dump 或夹具上无效果；**范围外** = IPA 跨函数 / RTL 后端（后端为自有 aarch64）；**gate 关闭** = -O1 下 GCC 不执行。
-；audit.c 只比较 ccp4 之前的阶段（ccp4 以恒等运行：CCP 尚未读取 DOM 导出的值域信息）
+
 - **执行与否**：`-fdump-passes` 在编译任何函数之前对每个 gate 求值一次，所以看函数的 gate（循环 pass、postreload）打印 OFF，而关闭分组里的子 pass 可能打印 ON。GIMPLE pass 改用夹具的 dump 文件判定：4 个夹具中任一个有该 pass 的 dump 文件即为执行；两者不一致时 gcc-15 列写成 `ON（实际未执行）` / `OFF（实际执行）`。IPA、RTL 与无 dump 名的 pass 仍按 `-fdump-passes`。统计表的“执行 / 不执行”按此口径。
 
 ## 1. 统计（gcc-15 pass 树实例，-O1）
@@ -37,7 +37,7 @@
 | ccp.c | `135t.ch2`, `151t.lim2`, `154t.sink1`, `161t.loop`, `162t.loopinit`, `165t.sccp`, `168t.cddce2`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `207t.dom3`, `208t.strlen1`, `215t.forwprop4`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 | thread.c | `135t.ch2`, `140t.dom2`, `141t.copyprop2`, `143t.reassoc1`, `145t.forwprop3`, `151t.lim2`, `154t.sink1`, `161t.loop`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `201t.reassoc2`, `208t.strlen1`, `215t.forwprop4`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 | sink.c | `154t.sink1` |
-| audit.c | `135t.ch2`, `140t.dom2`, `141t.copyprop2`, `145t.forwprop3`, `151t.lim2`, `154t.sink1`, `161t.loop`, `162t.loopinit`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `201t.reassoc2`, `202t.slsr`, `207t.dom3`, `208t.strlen1` |
+| audit.c | `135t.ch2`, `140t.dom2`, `141t.copyprop2`, `145t.forwprop3`, `151t.lim2`, `154t.sink1`, `161t.loop`, `162t.loopinit`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `201t.reassoc2`, `202t.slsr`, `207t.dom3`, `208t.strlen1`, `211t.ccp4`, `213t.dse5`, `214t.dce7`, `215t.forwprop4`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 | nonnull.c | `135t.ch2`, `140t.dom2`, `143t.reassoc1`, `145t.forwprop3`, `151t.lim2`, `154t.sink1`, `161t.loop`, `162t.loopinit`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `201t.reassoc2`, `207t.dom3`, `208t.strlen1`, `211t.ccp4`, `214t.dce7`, `215t.forwprop4`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 | slsr.c | `135t.ch2`, `145t.forwprop3`, `151t.lim2`, `154t.sink1`, `161t.loop`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `202t.slsr`, `207t.dom3`, `208t.strlen1`, `211t.ccp4`, `213t.dse5`, `214t.dce7`, `215t.forwprop4`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 
@@ -51,13 +51,13 @@
 | ccp.c | `126t.ch2`, `141t.lim2`, `144t.sink1`, `151t.loop`, `152t.loopinit`, `154t.sccp`, `158t.cddce2`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21`, `195t.dom3`, `196t.strlen1`, `203t.forwprop4`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 | thread.c | `126t.ch2`, `130t.dom2`, `131t.copyprop2`, `133t.reassoc1`, `135t.forwprop3`, `141t.lim2`, `144t.sink1`, `151t.loop`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21`, `189t.reassoc2`, `196t.strlen1`, `203t.forwprop4`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 | sink.c | `144t.sink1` |
-| audit.c | `126t.ch2`, `130t.dom2`, `131t.copyprop2`, `135t.forwprop3`, `141t.lim2`, `144t.sink1`, `151t.loop`, `152t.loopinit`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21`, `190t.slsr`, `195t.dom3`, `196t.strlen1` |
+| audit.c | `126t.ch2`, `130t.dom2`, `131t.copyprop2`, `135t.forwprop3`, `141t.lim2`, `144t.sink1`, `151t.loop`, `152t.loopinit`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21`, `190t.slsr`, `195t.dom3`, `196t.strlen1`, `199t.ccp4`, `201t.dse5`, `203t.forwprop4`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 | nonnull.c | `126t.ch2`, `130t.dom2`, `131t.copyprop2`, `133t.reassoc1`, `134t.dce3`, `135t.forwprop3`, `141t.lim2`, `144t.sink1`, `151t.loop`, `152t.loopinit`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21`, `189t.reassoc2`, `195t.dom3`, `196t.strlen1`, `199t.ccp4`, `203t.forwprop4`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 | slsr.c | `126t.ch2`, `135t.forwprop3`, `141t.lim2`, `144t.sink1`, `151t.loop`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21`, `190t.slsr`, `195t.dom3`, `196t.strlen1`, `199t.ccp4`, `201t.dse5`, `203t.forwprop4`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 
-gcc-15 合并去重：已对齐 34 个（`sink1`, `lim2`, `veclower21`, `ch2`, `loop`, `no_loop`, `dom3`, `crited1`, `optimized`, `ivopts`, `loopdone`, `strlen1`, `dom2`, `loopinit`, `forwprop4`, `reassoc2`, `ccp4`, `sink2`, `forwprop3`, `copyprop2`, `dce7`, `reassoc1`, `sccp`, `cddce2`, `slsr`, `ivcanon`, `cunroll`, `fixup_cfg3`, `forwprop2`, `dce2`, `ccp2`, `cselim`, `switchlower1`, `dse5`）；仍需移植 0 个（按出现次数）：。
+gcc-15 合并去重：已对齐 34 个（`sink1`, `lim2`, `veclower21`, `crited1`, `optimized`, `ch2`, `loop`, `no_loop`, `dom3`, `ivopts`, `loopdone`, `strlen1`, `forwprop4`, `dom2`, `loopinit`, `ccp4`, `sink2`, `reassoc2`, `dce7`, `forwprop3`, `copyprop2`, `reassoc1`, `sccp`, `cddce2`, `slsr`, `dse5`, `ivcanon`, `cunroll`, `fixup_cfg3`, `forwprop2`, `dce2`, `ccp2`, `cselim`, `switchlower1`）；仍需移植 0 个（按出现次数）：。
 
-gcc-12 合并去重：已对齐 35 个（`sink1`, `lim2`, `veclower21`, `optimized`, `ch2`, `loop`, `no_loop`, `dom3`, `crited1`, `ivopts`, `loopdone`, `strlen1`, `dom2`, `loopinit`, `forwprop4`, `sink2`, `copyprop2`, `ccp4`, `forwprop3`, `reassoc2`, `reassoc1`, `sccp`, `cddce2`, `dse5`, `slsr`, `ivcanon`, `copyprop3`, `cunroll`, `fixup_cfg3`, `forwprop2`, `stdarg`, `ccp2`, `cselim`, `switchlower1`, `dce3`）；仍需移植 0 个（按出现次数）：。
+gcc-12 合并去重：已对齐 35 个（`optimized`, `sink1`, `lim2`, `veclower21`, `crited1`, `ch2`, `loop`, `no_loop`, `dom3`, `ivopts`, `loopdone`, `strlen1`, `forwprop4`, `sink2`, `dom2`, `loopinit`, `ccp4`, `copyprop2`, `forwprop3`, `reassoc2`, `reassoc1`, `dse5`, `sccp`, `cddce2`, `slsr`, `ivcanon`, `copyprop3`, `cunroll`, `fixup_cfg3`, `forwprop2`, `stdarg`, `ccp2`, `cselim`, `switchlower1`, `dce3`）；仍需移植 0 个（按出现次数）：。
 
 `optimized` 的变化来自 pass_cleanup_cfg_post_optimizing 与 out-of-SSA 前的整理。
 
@@ -744,5 +744,5 @@ gcc-12 独有的 pass（gcc-15 树中不存在）：`tree-phiprop`, `rtl-tag_col
 
 ## 6. 测试
 
-- 最近一次实测：`o1-test.rkt` 1642 项（9 夹具 × 2 版本 × 阶段）全部通过；全套 `raco test -x -j 4 src test` 2002/2003 通过（唯一的失败是 aarch64 scribble 文档模块，缺 scribble collection 无法加载，与本工作无关）。
+- 最近一次实测：`o1-test.rkt` 1677 项（9 夹具 × 2 版本 × 阶段）全部通过；全套 `raco test -x -j 4 src test` 2037/2038 通过（唯一的失败是 aarch64 scribble 文档模块，缺 scribble collection 无法加载，与本工作无关）。
 - 测试驱动按 GCC 的阶段顺序：先对全部函数 gimplify 到 SSA（`ipa-build_ssa_passes`），再逐函数跑 `ipa-opt_local_passes`；调用的 ECF 位按被调声明动态查询（`gimple_call_flags` 语义）。

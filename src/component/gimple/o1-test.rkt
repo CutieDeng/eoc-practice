@@ -149,9 +149,8 @@
       (eq? stage 'waccess2)))
 
 ;; fixtures that reach an unported case: that pass runs as the identity
-;; and only the stages before it are compared (audit.c: ccp4 would read
-;; the range info DOM exported, which CCP does not use yet)
-(define fixture-stop '(("audit.c" . ccp4)))
+;; and only the stages before it are compared (none at present)
+(define fixture-stop '())
 (define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)

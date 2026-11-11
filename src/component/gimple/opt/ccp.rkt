@@ -15,6 +15,10 @@
 ;;
 ;; (ccp st fndecl cfg #:cond->string f) -> (values cfg st)
 ;;
+;; The range info of earlier passes (CCP's own nonzero bits, the ranges
+;; DOM exports) enters through get_nonzero_bits in get_default_value and
+;; at the end of evaluate_stmt.
+;;
 ;; Follows the GCC source function by function (likely_value,
 ;; surely_varying_stmt_p, get_default_value, ccp_lattice_meet,
 ;; set_lattice_value, get_value_for_expr, bit_value_unop/binop,
@@ -22,10 +26,8 @@
 ;; ccp_folder::fold_stmt, substitute_and_fold_dom_walker::
 ;; before_dom_children, simple_dce_from_worklist).  Not ported: the
 ;; built-in function cases of evaluate_stmt (malloc/alloca/assume_
-;; aligned/bswap/...), nonzero-bits/range info (none exists at ccp1; at
-;; ccp4 DOM has exported ranges: a copy of such a name is then not a copy
-;; value in GCC, see audit.c's fixture stop),
-;; ipa-cp parameter bits, the pointer alignment of anything but &DECL
+;; aligned/bswap/...), ipa-cp parameter bits, SSA_NAME_PTR_INFO
+;; alignment, the pointer alignment of anything but &DECL
 ;; (the dump carries no DECL_ALIGN: TYPE_ALIGN of the object is used),
 ;; EH and abnormal edges, match.pd beyond constant folding (opt/fold.rkt).
 ;; ============================================================
@@ -78,13 +80,36 @@
   (and u (eng-simulate-again? (C-eng c) u)))
 
 ;; get_default_value
+;; get_nonzero_bits: the range info's value | mask in the type's
+;; precision, all ones without range info (pointers: SSA_NAME_PTR_INFO is
+;; not modelled)
+(define (get-nonzero-bits c name)
+  (define st (C-st c))
+  (define ty (tree-type name))
+  (define prec (type-prec c ty))
+  (define all (sub1 (arithmetic-shift 1 prec)))
+  (define r (and (integral-type-p st ty) (not (pointer-type-p st ty)) (range-info st (GS-fndecl st) name)))
+  (if (and r (not (ir-undefined? r))) (bitwise-and (ir-nonzero-bits r) all) all))
+(define (nonzero-bits-known? c name nz) (not (= nz (sub1 (arithmetic-shift 1 (type-prec c (tree-type name)))))))
+;; extend_mask (NONZERO_BITS, TYPE_SIGN): widest_int::from
+(define (extend-mask c ty nz)
+  (define prec (type-prec c ty))
+  (if (and (not (type-uns? c ty)) (bitwise-bit-set? nz (sub1 prec))) (- nz (arithmetic-shift 1 prec)) nz))
+
 (define (get-default-value c name)
   (define st (C-st c))
   (define g (eng-def-stmt (C-eng c) name))
   (cond
     [(not g)
      (define v (ssa-name-var name))
-     (if (and (not (ssa-virtual? name)) v (var-p v)) (undefined) (varying))]
+     (cond
+       [(and (not (ssa-virtual? name)) v (var-p v)) (undefined)]
+       ;; flag_tree_bit_ccp: the nonzero bits of the range info (no IPA-CP
+       ;; parameter bits at -O1)
+       [(and (not (ssa-virtual? name)) (int-or-ptr? c (tree-type name))
+             (let ([nz (get-nonzero-bits c name)]) (and (nonzero-bits-known? c name nz) nz)))
+        => (lambda (nz) (lv 'constant (build-int-cst st (tree-type name) 0) (extend-mask c (tree-type name) nz)))]
+       [else (varying)])]
     [(gassign? g)
      (define rhs1 (gassign-rhs1 g))
      (define cst (and (gassign-single-p st g) (decl-p st rhs1) (get-symbol-constant-value st rhs1)))
@@ -402,6 +427,21 @@
             (set! val (bit-value-binop c (gcond-code g) ty (gcond-lhs g) (gcond-rhs g))))]
          [else (void)])
        (set! is-constant (lat? val 'constant)))
+     ;; flag_tree_bit_ccp: the nonzero bits of the lhs's range info
+     (define lhs (cond [(gassign? g) (gassign-lhs g)] [(gcall? g) (gcall-lhs g)] [else #f]))
+     (when (and lhs (ssa-name? lhs) (or (not is-constant) (icst? (lv-value val))))
+       (define ty (tree-type lhs))
+       (define nz (get-nonzero-bits c lhs))
+       (when (nonzero-bits-known? c lhs nz)
+         (cond
+           [(not is-constant)
+            (set! val (lv 'constant (build-int-cst st ty 0) (extend-mask c ty nz)))
+            (set! is-constant #t)]
+           [else
+            (define prec (type-prec c ty))
+            (define v (bitwise-and (integer-cst-value (lv-value val)) (sub1 (arithmetic-shift 1 prec))))
+            (define value (if (zero? (bitwise-and v (bitwise-not nz))) (lv-value val) (build-int-cst st ty (bitwise-and nz v))))
+            (set! val (lv 'constant value (if (zero? nz) 0 (bitwise-and (lv-mask val) (extend-mask c ty nz)))))])))
      (cond
        [is-constant val]
        [(and simplified (ssa-name? simplified)) (lv 'constant simplified -1)]
