@@ -1,0 +1,121 @@
+unsigned int u1 (unsigned int * p, unsigned int a, unsigned int b, unsigned int c)
+{
+  unsigned int D.3662;
+  unsigned int t;
+  unsigned int x;
+
+  _1 = a * 3;
+  _2 = b * 5;
+  t = _1 + _2;
+  _3 = c * 7;
+  t = t + _3;
+  x = *p;
+  D.3662 = t + x;
+  return D.3662;
+}
+
+
+unsigned int u12 (unsigned int c, unsigned int b, unsigned int a, unsigned int * p)
+{
+  unsigned int D.3664;
+  unsigned int t;
+  unsigned int x;
+
+  _1 = a * 3;
+  _2 = b * 5;
+  t = _1 + _2;
+  _3 = c * 7;
+  t = t + _3;
+  x = *p;
+  D.3664 = t + x;
+  return D.3664;
+}
+
+
+unsigned int u13 (unsigned int * p, unsigned int a, unsigned int b, unsigned int c)
+{
+  unsigned int D.3666;
+  unsigned int t;
+  unsigned int x;
+  unsigned int y;
+
+  _1 = a * 3;
+  _2 = b * 5;
+  t = _1 + _2;
+  x = *p;
+  t = t + x;
+  y = MEM[(unsigned int *)p + 4B];
+  _3 = t + y;
+  D.3666 = c + _3;
+  return D.3666;
+}
+
+
+unsigned int u24 (unsigned int c, unsigned int b, unsigned int a, unsigned int * p)
+{
+  unsigned int D.3668;
+  unsigned int t;
+  unsigned int x;
+  unsigned int y;
+
+  _1 = a * 3;
+  _2 = b * 5;
+  t = _1 + _2;
+  x = *p;
+  t = t + x;
+  y = MEM[(unsigned int *)p + 4B];
+  _3 = t + y;
+  D.3668 = c + _3;
+  return D.3668;
+}
+
+
+unsigned int u25 (unsigned int * p, unsigned int a, unsigned int b, unsigned int c)
+{
+  unsigned int D.3670;
+  unsigned int t;
+  unsigned int x;
+  unsigned int y;
+
+  t = a + b;
+  t = t + c;
+  _1 = p + 4;
+  _2 = *_1;
+  x = _2 * 9;
+  t = t + x;
+  y = MEM[(unsigned int *)p + 8B];
+  D.3670 = t + y;
+  return D.3670;
+}
+
+
+unsigned int u36 (unsigned int c, unsigned int b, unsigned int a, unsigned int * p)
+{
+  unsigned int D.3672;
+  unsigned int t;
+  unsigned int x;
+  unsigned int y;
+
+  t = a + b;
+  t = t + c;
+  _1 = p + 4;
+  _2 = *_1;
+  x = _2 * 9;
+  t = t + x;
+  y = MEM[(unsigned int *)p + 8B];
+  D.3672 = t + y;
+  return D.3672;
+}
+
+
+unsigned int u40 (unsigned int a, unsigned int b)
+{
+  unsigned int D.3674;
+  unsigned int t;
+
+  t = a + 5;
+  D.3674 = t * b;
+  return D.3674;
+}
+
+

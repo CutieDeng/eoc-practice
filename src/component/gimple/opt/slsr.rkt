@@ -111,7 +111,7 @@
   (define (fits-shwi? v) (<= (- (arithmetic-shift 1 63)) v (sub1 (arithmetic-shift 1 63))))
   (define (cst-fits-shwi? t) (and (icst? t) (fits-shwi? (to-wide t))))
   (define (integer-onep t) (and (icst? t) (= 1 (to-wide t))))
-  (define (int-type) (find-int-type 32 #f))
+  (define (int-type) (integer-type st))       ; integer_type_node
   (define (integer-one) (icst (int-type) 1))
   (define (szt) (sizetype st))
   (define (types-compat? a b) (types-compatible-p (gs) a b))

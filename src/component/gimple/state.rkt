@@ -35,7 +35,7 @@
          ssa-pass-log log-ssa-release!
          decl-flag set-decl-flag decl-initial gimple-add-tmp-var take-added-locals
          type-ref type-code type-attr add-type type-type type-main-variant
-         global-type void-type boolean-type size-type sizetype ptr-type
+         global-type void-type boolean-type size-type sizetype ptr-type integer-type
          tree-code-class tree-code-length tree-code-name->accessor-pos)
 
 ;; ------------------------------------------------------------
@@ -217,6 +217,7 @@
 (define (size-type st) (global-type st 'size))        ; size_type_node (long unsigned int)
 (define (sizetype st) (global-type st 'sizetype))     ; sizetype
 (define (ptr-type st) (global-type st 'ptr))          ; ptr_type_node (void *)
+(define (integer-type st) (global-type st 'int))      ; integer_type_node (int)
 
 ;; ------------------------------------------------------------
 ;; Per-version tree code table

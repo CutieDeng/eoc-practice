@@ -1,0 +1,112 @@
+
+;; Function u1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = a * 3 + b * 5;
+  unsigned int x = *p;
+
+    unsigned int t = a * 3 + b * 5;
+  t = c * 7 + t;
+    unsigned int x = *p;
+  return t + x;
+}
+
+
+;; Function u12 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = a * 3 + b * 5;
+  unsigned int x = *p;
+
+    unsigned int t = a * 3 + b * 5;
+  t = c * 7 + t;
+    unsigned int x = *p;
+  return t + x;
+}
+
+
+;; Function u13 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = a * 3 + b * 5;
+  unsigned int x = *p;
+  unsigned int y = *(p + 4);
+
+    unsigned int t = a * 3 + b * 5;
+    unsigned int x = *p;
+  t = t + x;
+    unsigned int y = *(p + 4);
+  return (t + y) + c;
+}
+
+
+;; Function u24 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = a * 3 + b * 5;
+  unsigned int x = *p;
+  unsigned int y = *(p + 4);
+
+    unsigned int t = a * 3 + b * 5;
+    unsigned int x = *p;
+  t = t + x;
+    unsigned int y = *(p + 4);
+  return (t + y) + c;
+}
+
+
+;; Function u25 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = a + b;
+  unsigned int x = *(p + 4) * 9;
+  unsigned int y = *(p + 8);
+
+    unsigned int t = a + b;
+  t = t + c;
+    unsigned int x = *(p + 4) * 9;
+  t = t + x;
+    unsigned int y = *(p + 8);
+  return t + y;
+}
+
+
+;; Function u36 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = a + b;
+  unsigned int x = *(p + 4) * 9;
+  unsigned int y = *(p + 8);
+
+    unsigned int t = a + b;
+  t = t + c;
+    unsigned int x = *(p + 4) * 9;
+  t = t + x;
+    unsigned int y = *(p + 8);
+  return t + y;
+}
+
+
+;; Function u40 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = a + 5;
+
+    unsigned int t = a + 5;
+  return t * b;
+}
+

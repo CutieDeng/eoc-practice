@@ -590,6 +590,54 @@
      (if (types-compatible-p st (tree-type t) (tree-type op)) op t)]
     [else t]))
 
+;; gimple_fold_indirect_ref (gimple-fold.cc, 12.5 and 15.2 alike): *T
+;; simplified for a pointer T -- *&x, *(foo *)&fooarray -> fooarray[0],
+;; *(foo *)&complexfoo -> __real__, ((foo *)&complexfoo)[1] -> __imag__,
+;; *(p + CST) -> MEM_REF <p, CST>, *(foo *)fooarrptr -> (*fooarrptr)[0]
+;; -- or #f.  Not ported: the vector cases (BIT_FIELD_REF) and
+;; TYPE_REF_CAN_ALIAS_ALL (the dump has no may_alias pointer types)
+(define (gimple-fold-indirect-ref st t)
+  (define ptype (tree-type t))
+  (define type (type-type st ptype))
+  (define sub (strip-nops st t))
+  (define subtype (tree-type sub))
+  (define (array-elem ty)                ; the element type of an array with a constant element size
+    (and (eq? (type-code st ty) 'array_type)
+         (let* ([el (type-type st ty)] [sz (type-attr st el 'size #f)])
+           (and sz (eq? (tree-code sz) 'integer_cst) el))))
+  (define (array-min ty)
+    (define dom (type-attr st ty 'domain #f))
+    (or (and dom (type-attr st dom 'min #f)) (build-int-cst st (sizetype st) 0)))
+  (cond
+    [(not (pointer-type-p st subtype)) #f]
+    [else
+     (or
+      (and (eq? (tree-code sub) 'addr_expr)
+           (let* ([op (tree-operand sub 0)] [optype (tree-type op)] [el (array-elem optype)])
+             (cond
+               [(useless-type-conversion-p st type optype) op]
+               [(and el (useless-type-conversion-p st type el))
+                (define mn (array-min optype))
+                (and (eq? (tree-code mn) 'integer_cst) (build4 st 'array_ref type op mn #f #f))]
+               [(and (complex-type-p st optype) (useless-type-conversion-p st type (type-type st optype)))
+                (fold-build1 st 'realpart_expr type op)]
+               [else #f])))
+      (and (eq? (tree-code sub) 'pointer_plus_expr) (eq? (tree-code (tree-operand sub 1)) 'integer_cst)
+           (let* ([addr (strip-nops st (tree-operand sub 0))] [off (tree-operand sub 1)] [addrtype (tree-type addr)])
+             (cond
+               [(and (eq? (tree-code addr) 'addr_expr) (complex-type-p st (type-type st addrtype))
+                     (useless-type-conversion-p st type (type-type st (type-type st addrtype)))
+                     (let ([su (type-attr st type 'size-unit #f)]) (and su (= (integer-cst-value su) (integer-cst-value off)))))
+                (fold-build1 st 'imagpart_expr type (tree-operand addr 0))]
+               [(or (not (eq? (tree-code addr) 'addr_expr)) (decl-p st (tree-operand addr 0)))
+                (build2 st 'mem_ref type addr (build-int-cst st ptype (integer-cst-value off)))]
+               [else #f])))
+      (let ([el (array-elem (type-type st subtype))])
+        (and el (useless-type-conversion-p st type el)
+             (let* ([inner (or (gimple-fold-indirect-ref st sub) (build1 st 'indirect_ref (type-type st subtype) sub))]
+                    [mn (array-min (tree-type inner))])
+               (and (eq? (tree-code mn) 'integer_cst) (build4 st 'array_ref type inner mn #f #f))))))]))
+
 ;; prepare_gimple_addressable on a base (no handled components left): (values base* pre st)
 (define (prepare-gimple-addressable st e pre)
   (cond
@@ -1060,10 +1108,21 @@
     (define (again e* pre post st) (loop e* GS-OK pre post st))
     (case (tree-code from)
       [(indirect_ref)
-       (define t (fold-indirect-ref st from))
-       (if (and (not (eq? t from)) (not (type-attr st (tree-type from) 'addressable)))
-           (again (tree-set-operand e 1 t) pre post st)
-           (values e ret pre post st))]
+       ;; gimple_fold_indirect_ref_rhs; GCC >= 13 not for a TREE_ADDRESSABLE type
+       (define t (and (or (< (gcc-major-version st) 13) (not (type-attr st (tree-type from) 'addressable)))
+                      (gimple-fold-indirect-ref st (tree-operand from 0))))
+       (define vol (and (tree-this-volatile from) #t))
+       (cond
+         [(not t) (values e ret pre post st)]
+         [(eq? (and (tree-this-volatile t) #t) vol) (again (tree-set-operand e 1 t) pre post st)]
+         [(decl-p st t)
+          ;; build_simple_mem_ref_loc (build_fold_addr_expr (t))
+          (let/st st ([pt (pointer-to st (tree-type t))])
+            (define m (build2 st 'mem_ref (tree-type t) (build1 st 'addr_expr pt t) (build-int-cst st pt 0)))
+            (again (tree-set-operand e 1 (tree-set-attr m 'volatile vol)) pre post st))]
+         [(eq? (tree-code-class st (tree-code t)) 'tcc_reference)
+          (again (tree-set-operand e 1 (tree-set-attr t 'volatile vol)) pre post st)]
+         [else (again (tree-set-operand e 1 t) pre post st)])]
       [(target_expr)
        (define init (tree-operand from 1))
        (if (and init (not (void-type-p st (tree-type init))))

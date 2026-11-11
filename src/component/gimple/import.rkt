@@ -160,5 +160,11 @@
               [size-t (find-or st (lambda (u t) (and (integral-type-p st u) (equal? (type-name-string st u) "long unsigned int")))
                                (lambda (st) (synth-type st 'integer_type "long unsigned int" #:precision 64 #:unsigned #t #:mode "DI")))]
               [ptr-t (find-or st (lambda (u t) (and (eq? (tree-code t) 'pointer_type) (eqv? (tree-type t) void-t)))
-                              (lambda (st) (synth-type st 'pointer_type #f #:mode "DI" #:pointee void-t)))])
-    (gs-set-globals st (hasheq 'void void-t 'boolean bool-t 'size size-t 'sizetype sizetype-t 'ptr ptr-t))))
+                              (lambda (st) (synth-type st 'pointer_type #f #:mode "DI" #:pointee void-t)))]
+              ;; integer_type_node (integer_zero_node, integer_one_node):
+              ;; absent from the dump of a TU without a plain int
+              [int-t (find-or st (lambda (u t) (and (eq? (tree-code t) 'integer_type) (equal? (type-name-string st u) "int")
+                                                   (not (tree-attr t 'unsigned #f)) (eqv? (tree-attr t 'precision #f) 32)
+                                                   (zero? (tree-attr t 'quals 0)) (not (tree-attr t 'main-variant #f))))
+                              (lambda (st) (synth-type st 'integer_type "int" #:precision 32 #:unsigned #f #:mode "SI")))])
+    (gs-set-globals st (hasheq 'void void-t 'boolean bool-t 'size size-t 'sizetype sizetype-t 'ptr ptr-t 'int int-t))))
