@@ -31,9 +31,15 @@
 ;; vn_reference_lookup_2 (the table) and the "store of an SSA name or
 ;; constant covering the load" case of vn_reference_lookup_3.
 ;;
-;; Not ported: the iterating driver (-O2), unwinding, insertion of new
-;; expressions (needs_insertion), the conversion / narrowing / BIT_AND
-;; load / BIT_FIELD_REF / negate / shift special cases of visit_nary_op,
+;; visit_nary_op's MULT / RDIV / signed TRUNC_DIV case: ([-]a) {*,/}
+;; ([-])b is -v for an available v = a {*,/} b; a missing -v gets a new
+;; SSA name (vn_nary_build_or_lookup_1, needs_insertion) that
+;; eliminate_insert rebuilds on the leader before the statement; the
+;; temporary names are released after eliminate_cleanup (free_rpo_vn).
+;;
+;; Not ported: the iterating driver (-O2), unwinding, the conversion /
+;; narrowing / BIT_AND load / BIT_FIELD_REF / (>= 15) shift special cases
+;; of visit_nary_op,
 ;; partial definitions and constant memory folding of lookup_3, calls
 ;; with modref summaries, PHI equivalence across different blocks
 ;; (vn_phi_eq with controlling conditions), value ids.
@@ -200,7 +206,8 @@
 ;; ------------------------------------------------------------
 
 (struct vninfo (valnum visited avail) #:mutable)     ; avail: list of (bb . leader-name), newest first
-(struct V (st m cfg dom rpo bb->rpo back exec bb-exec infos nary refs phis exec-idom
+(struct V ([st #:mutable] m cfg dom rpo bb->rpo back exec bb-exec infos nary refs phis exec-idom
+             insertions                ; version -> (list code type ops): VN_INFO (name)->expr of a needs_insertion name
              [to-remove #:mutable] [cfg-changed #:mutable] [context-bb #:mutable]))
 
 ;; vn_nary_op_eq / vn_phi_eq compare the types with types_compatible_p
@@ -780,10 +787,62 @@
   (define result1 (or result (and e (nary-predicated-value v e (mfn-bb (V-m v) (mfn-def (V-m v) lhs))))))
   (cond
     [result1 (set-ssa-val-to! v lhs result1)]
+    [(negated-operation-value v (gassign-code g) type g)
+     => (lambda (r)
+          (define ch (set-ssa-val-to! v lhs r))
+          (nary-insert! v (gassign-code g) type ops r)
+          ch)]
     [else
      (define ch (set-ssa-val-to! v lhs lhs))
      (nary-insert! v (gassign-code g) type ops lhs)
      ch]))
+
+;; visit_nary_op on MULT_EXPR, RDIV_EXPR and signed TRUNC_DIV_EXPR: match
+;; up ([-]a) {*,/} ([-])b with v = a {*,/} b, the value being -v
+;; (HONOR_SIGN_DEPENDENT_ROUNDING is false without -frounding-math).
+;; Operand 0 is negated first, then operand 1.  -> value or #f
+(define (negated-operation-value v code type g)
+  (and (or (memq code '(mult_expr rdiv_expr))
+           (and (eq? code 'trunc_div_expr) (not (type-unsigned?* (V-st v) type))))
+       (let ([rhs (vector (gassign-rhs1 g) (gassign-rhs2 g))])
+         (for/or ([i (in-range 2)])
+           (define ni (vn-nary-build-or-lookup! v 'negate_expr type (vector-ref rhs i) #f #t))
+           (define-values (r0 _e)
+             (if ni
+                 (nary-lookup v code type (if (= i 0) (list ni (vector-ref rhs 1)) (list (vector-ref rhs 0) ni)))
+                 (values #f #f)))
+           (and r0 (vn-nary-build-or-lookup! v 'negate_expr type r0 #t #f))))))
+
+;; vn_nary_build_or_lookup_1 for CODE (OP) of TYPE.  SIMPLIFY?: OP
+;; valueized (vn_valueize) and the operation resimplified with lseq NULL;
+;; a value result is returned (SSA_VAL of a name).  Otherwise the
+;; (simplified) operation is looked up in the n-ary table
+;; (vn_lookup_simplify_result); when missing and INSERT?, a new SSA name
+;; becomes its value: value-numbered to itself, entered into the table,
+;; recorded as needs_insertion with the statement CODE (OP).  -> value or #f
+(define (vn-nary-build-or-lookup! v code type op insert? simplify?)
+  (define st (V-st v))
+  (define op1 (if (and simplify? (ssa-name? op)) (vn-valueize v op) op))
+  (define r (and simplify? (simplify-assign-rhs st (V-m v) (lambda (t) (vn-valueize v t)) type code op1 #f #f)))
+  (cond
+    [(and r (eq? (gimple-rhs-class st (car r)) 'single))
+     (define x (cadr r))
+     (if (ssa-name? x) (SSA-VAL v x) x)]
+    [else
+     (define rcode (if r (car r) code))
+     (define rops (if r (filter values (list (cadr r) (caddr r) (cadddr r))) (list op1)))
+     (define-values (val _e) (nary-lookup v rcode type rops))
+     (cond
+       [val val]
+       [insert?
+        (define-values (name st1) (make-ssa-name st type))
+        (set-V-st! v st1)
+        (define info (vn-info v name))
+        (set-vninfo-valnum! info name) (set-vninfo-visited! info #t)
+        (hash-set! (V-insertions v) (ver name) (list rcode type rops))
+        (nary-insert! v rcode type rops name)
+        name]
+       [else #f])]))
 
 (define (visit-reference-op-load! v lhs op g)
   (define st (V-st v))
@@ -974,6 +1033,34 @@
   (define m (V-m v))
   (set-block (V-cfg v) (block-set-stmts (cfg-block (V-cfg v) bb) (for/pvector ([id (in-list (mfn-stmts m bb))]) (mfn-stmt m id)))))
 
+;; eliminate_insert: the single statement of the needs_insertion name
+;; VAL (a NEGATE_EXPR here) rebuilt on the leader of its operand right
+;; before statement ID (gimple_build into a new sequence: gimple_simplify
+;; with gimple_build_valueize, which follows only definitions not in a
+;; block, i.e. none of the IL).  The new name is value-numbered to VAL.
+;; #f when the operand has no leader or the build simplifies to an
+;; existing value
+(define (eliminate-insert! v bb id val)
+  (define st (V-st v)) (define m (V-m v))
+  (define ins (hash-ref (V-insertions v) (ver val)))
+  (define code (car ins)) (define op (car (caddr ins)))
+  (define type (tree-type val))
+  (define leader (and (eq? code 'negate_expr) (if (ssa-name? op) (eliminate-avail v bb op) op)))
+  (cond
+    [(not leader) #f]
+    [else
+     (define r (or (parameterize ([follow-ssa-edges? #f]) (simplify-assign-rhs st m values type code leader #f #f))
+                   (list code leader #f #f)))
+     (cond
+       [(eq? (gimple-rhs-class st (car r)) 'single) #f]
+       [else
+        (define-values (res st1) (make-ssa-name st type))
+        (set-V-st! v st1)
+        (mfn-insert-before! m id (gassign #f (hasheq) res (car r) (cadr r) (caddr r) (cadddr r)))
+        (define info (vn-info v res))
+        (set-vninfo-valnum! info val) (set-vninfo-visited! info #t)
+        res])]))
+
 (define (eliminate-stmt! v bb id)
   (define st (V-st v)) (define m (V-m v))
   (define g (mfn-stmt m id))
@@ -985,7 +1072,13 @@
   (define done?
     (cond
       [(and lhs (ssa-name? lhs) (not (stmt-has-volatile-ops? g)))
-       (define sprime (eliminate-avail v bb lhs))
+       (define sprime
+         (or (eliminate-avail v bb lhs)
+             ;; no leader, but the value is an expression VN wants inserted
+             (let ([val (vninfo-valnum (vn-info v lhs))])
+               (and (ssa-name? val) (hash-ref (V-insertions v) (ver val) #f)
+                    (let ([res (eliminate-insert! v bb id val)])
+                      (and res (begin (eliminate-push-avail! v bb res) res)))))))
        (cond
          [(not sprime) #f]
          [(may-propagate-copy st lhs sprime) (queue-remove! v id) #t]
@@ -1046,10 +1139,11 @@
            (when (or (and (gcond? g4) (icst? (gcond-lhs g4)) (icst? (gcond-rhs g4)))
                      (and (gswitch? g4) (icst? (gswitch-index g4))))
              (set-V-cfg-changed! v #t)))
-         ;; definitions become available
+         ;; definitions become available; GCC >= 13 avoids picking up dead
+         ;; defs (GCC 12 pushes every definition)
          (define g5 (mfn-stmt m id))
          (for ([d (in-list (stmt-def-names g5))] #:unless (ssa-virtual? d))
-           (unless (mfn-zero-uses? m d) (eliminate-push-avail! v bb d))))])))
+           (unless (and (>= (gcc-major-version st) 13) (mfn-zero-uses? m d)) (eliminate-push-avail! v bb d))))])))
 
 ;; ------------------------------------------------------------
 ;; process_bb (iterate = false, eliminate = true)
@@ -1145,13 +1239,22 @@
 ;; eliminate_cleanup: remove the queued statements (reverse order)
 ;; ------------------------------------------------------------
 
+;; -> the released versions in release_defs order (a statement's VDEF
+;; before its SSA lhs)
 (define (eliminate-cleanup! v)
   (define m (V-m v))
   (define any? (pair? (V-to-remove v)))
-  (for ([id (in-list (V-to-remove v))])          ; newest first = GCC's pop order
-    (mfn-unlink-vdef! m id)
-    (mfn-remove! m id))
-  (when any? (set-V-cfg-changed! v #t)))
+  (define released
+    (for/fold ([acc '()] #:result (reverse acc)) ([id (in-list (V-to-remove v))])   ; newest first = GCC's pop order
+      (define g (mfn-stmt m id))
+      (define defs (if (gphi? g)
+                       (stmt-def-names g)
+                       (append (if (stmt-vdef g) (list (stmt-vdef g)) '()) (if (stmt-ssa-lhs g) (list (stmt-ssa-lhs g)) '()))))
+      (mfn-unlink-vdef! m id)
+      (mfn-remove! m id)
+      (append (reverse (map ver defs)) acc)))
+  (when any? (set-V-cfg-changed! v #t))
+  released)
 
 ;; ------------------------------------------------------------
 ;; the driver (do_rpo_vn_1, iterate = false)
@@ -1174,7 +1277,7 @@
     (define bb (vector-ref rpo i))
     (vector-set! exec-idom i (hash-ref bb->rpo (dom-node dom (dom-idom dom (dom-index dom bb))) 0)))
   (define v (V st0 m cfg dom rpo bb->rpo back (make-hash) (make-hasheqv) (make-hasheqv) (make-hash) (make-hasheqv) (make-hash) exec-idom
-               '() #f #f))
+               (make-hasheqv) '() #f #f))
   ;; max_rpo: the end of the enclosing top-level SCC
   (define max-rpo (for/vector ([i (in-range n)]) i))
   (for ([ext (in-list extents)])
@@ -1201,6 +1304,11 @@
               (if (and (hash-ref (V-exec v) (cons bb d) #f) (not (= d EXIT)) di (not (vector-ref visited di)))
                   (intbits-set wl di)
                   wl)))))
-  (eliminate-cleanup! v)
+  (define released (eliminate-cleanup! v))
+  ;; release_defs of the removed statements, then free_rpo_vn releases the
+  ;; needs_insertion names (FOR_EACH_SSA_NAME: ascending versions)
+  (define st1
+    (for/fold ([st (V-st v)]) ([n (in-list (append released (sort (hash-keys (V-insertions v)) <)))])
+      (ssa-queue-release st n)))
   (define cfg1 (mfn->gcfg m))
-  (if (V-cfg-changed v) (cleanup-tree-cfg st0 cfg1 print-cond-rhs) (values cfg1 st0)))
+  (if (V-cfg-changed v) (cleanup-tree-cfg st1 cfg1 print-cond-rhs) (values cfg1 st1)))

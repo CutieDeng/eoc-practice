@@ -1,0 +1,155 @@
+unsigned int n1 (unsigned int x, unsigned int * p, unsigned int * q)
+{
+  unsigned int D.3681;
+  unsigned int a;
+  unsigned int b;
+
+  a = x * 3;
+  b = x * 4294967293;
+  *p = a;
+  *q = b;
+  D.3681 = a + b;
+  return D.3681;
+}
+
+
+int n2 (int x, int y, int * p)
+{
+  int D.3683;
+  int a;
+  int n;
+  int b;
+
+  a = x * y;
+  n = -x;
+  b = n * y;
+  *p = a;
+  D.3683 = b;
+  return D.3683;
+}
+
+
+int n3 (int x, int y, int * p)
+{
+  int D.3685;
+  int n;
+  int a;
+  int b;
+
+  n = -y;
+  a = x * n;
+  b = x * y;
+  *p = a;
+  D.3685 = b;
+  return D.3685;
+}
+
+
+int n4 (int x, int y, int * p)
+{
+  int D.3687;
+  int a;
+  int n;
+  int b;
+
+  a = x / y;
+  n = -x;
+  b = n / y;
+  *p = a;
+  D.3687 = b;
+  return D.3687;
+}
+
+
+unsigned int n5 (unsigned int x, unsigned int y, unsigned int * p)
+{
+  unsigned int D.3689;
+  unsigned int a;
+  unsigned int n;
+  unsigned int b;
+
+  a = x / y;
+  n = -x;
+  b = n / y;
+  *p = a;
+  D.3689 = b;
+  return D.3689;
+}
+
+
+int n6 (int x, int * p, int * q)
+{
+  int D.3691;
+  int a;
+  int c;
+  int b;
+
+  a = x * 3;
+  c = -a;
+  b = x * -3;
+  *p = a;
+  *q = c;
+  D.3691 = b;
+  return D.3691;
+}
+
+
+int n7 (int x, int * p)
+{
+  int D.3693;
+  int a;
+  int b;
+
+  a = x * 5;
+  b = x * -5;
+  *p = a;
+  D.3693 = b;
+  return D.3693;
+}
+
+
+int n8 (int s, int c, int x, int * p, int * q)
+{
+  int D.3695;
+  int a;
+  int b;
+  int a1;
+  int a2;
+
+  a = x * 3;
+  b = x * -3;
+  *p = a;
+  *q = b;
+  a1 = c * s;
+  _1 = c + 1;
+  a2 = s * _1;
+  *p = a1;
+  D.3695 = a2;
+  return D.3695;
+}
+
+
+unsigned int n9 (unsigned int s, unsigned int c, unsigned int x, unsigned int * p, unsigned int * q)
+{
+  unsigned int D.3697;
+  unsigned int a;
+  unsigned int b;
+  unsigned int a1;
+  unsigned int a2;
+  unsigned int a3;
+
+  a = x * 3;
+  b = x * 4294967293;
+  *p = a;
+  *q = b;
+  a1 = c * s;
+  _1 = c + 3;
+  a2 = s * _1;
+  _2 = c + 6;
+  a3 = s * _2;
+  _3 = a1 ^ a2;
+  D.3697 = a3 ^ _3;
+  return D.3697;
+}
+
+

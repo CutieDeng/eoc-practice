@@ -29,7 +29,8 @@
 ;;   -A - 1 -> ~A, x == x / x != x, (a cmp b) != 0 / == 0 on booleans,
 ;;   bool_var != 0 -> bool_var and the other three fold_binary forms,
 ;;   (A * C) +- (B * C) -> (A +- B) * C, A +- A * C -> A * (1 +- C),
-;;   A * C +- A -> A * (C +- 1), (>= 15) (A * B) + (-C) -> (B - C/A) * A.
+;;   A * C +- A -> A * (C +- 1), (>= 15) (A * B) + (-C) -> (B - C/A) * A,
+;;   -(A * B) -> A * -B.
 ;; A nested result operation becomes a new statement before the folded
 ;; one (gimple_build) only when fold-stmt runs with a state box
 ;; (forwprop); otherwise it must simplify to a value.
@@ -313,6 +314,9 @@
         (and ny (bin 'minus_expr ny x))]
        ;; -(A - B) -> B - A
        [(and (eq? code 'negate_expr) (eq? ac 'minus_expr) integral?) (bin 'minus_expr a2 a1)]
+       ;; -(A * B) -> A * -B   (negate_expr_p B, single-use multiplication)
+       [(and (eq? code 'negate_expr) (eq? ac 'mult_expr) integral? (not (type-unsigned?* st type)))
+        (negate-mult st m valueize a a1 a2 defr)]
        [else #f])]
     [else #f]))
 
@@ -439,6 +443,23 @@
                    (ne? c2 (if plus? smax smin)))
                (single-use? m a)
                (result #t c2 one c0))))))
+
+;; match.pd "(negate (mult:c@0 @1 negate_expr_p@2))" (signed TYPE,
+;; single_use (@0)) -> (mult @1 (negate @2)); the negate_expr_p
+;; predicate on a GIMPLE operand: an INTEGER_CST that negates without
+;; overflow, or an SSA name defined by a NEGATE_EXPR (its MINUS_EXPR
+;; branch needs a wrapping type)
+(define (negate-mult st m valueize a x y defr)
+  (define (v t) (if (ssa-name? t) (valueize t) t))
+  (define (negatable? t)
+    (or (and (icst? t) (negate-expr-p st t))
+        (and (ssa-name? t) (let-values ([(dc d1 d2) (defr t)]) (eq? dc 'negate_expr)))))
+  (and (single-use? m a)
+       (for/or ([vs (in-list (list (list (v x) (v y)) (list (v y) (v x))))])
+         (define c1 (car vs)) (define c2 (cadr vs))
+         (and (negatable? c2)
+              (let ([n (build-operand st m valueize #t (tree-type c2) 'negate_expr c2 #f)])
+                (and n (list 'mult_expr c1 n #f)))))))
 
 ;; (plus (mult:cs integer_nonzerop@0 @1) INTEGER_CST@2), C = -@2 a
 ;; multiple of @0 in TYPE_SIGN: (mult (plus @1 @2/@0) @0)
