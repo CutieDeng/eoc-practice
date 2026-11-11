@@ -15,28 +15,39 @@
 ;; when biasing), an assignment 1 + the maximum rank of its SSA uses,
 ;; other definitions the block rank, constants 0.
 ;; do_reassoc: break_up_subtract_bb over the dominator tree (it numbers
-;; the statements of each block: gimple_uid), then reassociate_bb over
-;; the post-dominator tree, each block backwards: a binary statement of
+;; the statements of each block: gimple_uid; a subtraction whose
+;; operand is a single-use addition or whose single use is an
+;; addition, a multiplication or a subtraction's minuend becomes the
+;; addition of a negate, negate_value negating a single-use addition
+;; operand-wise; negates are queued in plus_negates), then
+;; reassociate_bb over the post-dominator tree (GCC 12 recurses over
+;; both trees, GCC 13+ uses a LIFO worklist; the sons come in
+;; first_dom_son order), each block backwards: a binary statement of
 ;; an associative code on a type that may be reassociated is
 ;; linearized (linearize_expr_tree with the operand swap and
 ;; linearize_expr), the operands sorted (sort_by_operand_rank),
 ;; constants merged (optimize_ops_list's first rule and
-;; eliminate_using_constants), the three-operand swap
+;; eliminate_using_constants), negate / not pairs cancelled
+;; (eliminate_plus_minus_pair, which queues the remaining negates),
+;; the three-operand swap
 ;; (swap_ops_for_binary_stmt; GCC 12 also swaps the only operand that
 ;; is the statement's accumulator PHI, is_phi_for_stmt, to the front)
 ;; applied, and the chain rewritten
 ;; (rewrite_expr_tree: a changed inner statement gets a new SSA name,
 ;; placed by find_insert_point); visited statements left without uses
-;; are removed and their names released.
+;; are removed and their names released.  repropagate_negates then
+;; turns x + -y back into x - y, -x - y into -(x + y) and x - -y into
+;; x + y (the last form has no fixture: the earlier folds already
+;; rewrite x - -y); the negates themselves stay (dead) for DCE.
 ;;
 ;; Not ported (none fires on the fixtures): maybe_optimize_range_tests
 ;; / optimize_range_tests, undistribute_ops_list, the bit-ref vector
-;; case, transform_add_to_multiply, the duplicate / not / plus-minus /
-;; redundant-comparison pair eliminations, powi and copysign,
+;; case, transform_add_to_multiply, eliminate_duplicate_pair,
+;; eliminate_not_pairs, eliminate_redundant_comparison, powi and
+;; copysign, the negate operand
+;; of a multiplication (try_special_add_to_ops, negate_result),
 ;; rank_ops_for_fma, rewrite_expr_tree_parallel (reassoc2 with a width
-;; above 1), the breaking up of subtractions into negated additions and
-;; repropagate_negates (no subtraction in an associative context on the
-;; fixtures).
+;; above 1: four or more operands).
 ;; ============================================================
 
 (require racket/list
@@ -53,7 +64,7 @@
          "ssa-ops.rkt"
          "mfn.rkt"
          "loops.rkt"
-         (only-in "fold.rkt" fold-const-binop type-unsigned?* type-precision*))
+         (only-in "fold.rkt" fold-const-binop fold-const-unop type-unsigned?* type-precision*))
 
 (provide reassoc-pass)
 
@@ -156,6 +167,7 @@
   ;; ---- statement order (gimple_uid) and visited flags ----------------
   (define uid (make-hasheqv))
   (define visited (make-hasheqv))
+  (define plus-negates '())             ; plus_negates, in push order
   (for ([bb (in-pvector (cfg-bbs cfg))])
     (for ([id (in-list (mfn-stmts m bb))] [k (in-naturals 1)]) (hash-set! uid id k)))
   (define (stmt-dominates? a b)        ; reassoc_stmt_dominates_stmt_p over ids (#f = default def)
@@ -285,7 +297,62 @@
        (cond
          [(and merged (is-gimple-min-invariant st merged))
           (optimize-ops code (append (drop-right ops 2) (list (new-oe merged))))]
-         [else (eliminate-using-constants code ops)])]))
+         [else (eliminate-pairs code (eliminate-using-constants code ops))])]))
+  ;; the loop of optimize_ops_list over the operands: of the pair
+  ;; eliminations only eliminate_plus_minus_pair is ported; an
+  ;; elimination re-examines the same index and re-runs the whole list
+  (define (eliminate-pairs code ops0)
+    (let loop ([ops ops0] [i 0] [iterate? #f])
+      (cond
+        [(>= i (length ops)) (if iterate? (optimize-ops code ops) ops)]
+        [(eliminate-plus-minus-pair code ops i) => (lambda (ops*) (loop ops* i #t))]
+        [else (loop ops (add1 i) iterate?)])))
+
+  ;; gimple_nop_conversion_p (integral and pointer types)
+  (define (nop-conversion? g)
+    (and (gassign? g) (memq (gassign-code g) '(nop_expr convert_expr))
+         (let ([o (tree-type (gassign-lhs g))] [i (tree-type (gassign-rhs1 g))])
+           (and (or (integral-type-p st o) (pointer-type-p st o)) (or (integral-type-p st i) (pointer-type-p st i))
+                (= (type-precision* st o) (type-precision* st i))))))
+  ;; get_unary_op: the operand of a CODE definition, through a nop conversion
+  (define (unary-op name code)
+    (define g0 (mfn-def-stmt m name))
+    (define g (if (and g0 (nop-conversion? g0) (ssa-name? (gassign-rhs1 g0))) (mfn-def-stmt m (gassign-rhs1 g0)) g0))
+    (and g (gassign? g) (eq? (gassign-code g) code) (gassign-rhs1 g)))
+  ;; ops_equal_values_p
+  (define (ops-equal-values? op1 op2)
+    (define (strip o) (let ([g (and (ssa-name? o) (mfn-def-stmt m o))]) (and g (nop-conversion? g) (gassign-rhs1 g))))
+    (define op1* (or (strip op1) op1))
+    (define op2* (strip op2))
+    (or (same-op? op1 op2) (same-op? op1* op2)
+        (and op2* (or (same-op? op1* op2*) (same-op? op1 op2*)))))
+  ;; eliminate_plus_minus_pair -> the new operand list or #f; a negate
+  ;; left in a PLUS_EXPR chain is queued for repropagate_negates
+  (define (eliminate-plus-minus-pair code ops i0)
+    (define curr (list-ref ops i0))
+    (define c (oe-op curr))
+    (define negateop (and (eq? code 'plus_expr) (ssa-name? c) (unary-op c 'negate_expr)))
+    (define notop (and (eq? code 'plus_expr) (ssa-name? c) (unary-op c 'bit_not_expr)))
+    (cond
+      [(not (or negateop notop)) #f]
+      [else
+       (define hit
+         (for/first ([o (in-list (drop ops (add1 i0)))] [i (in-naturals (add1 i0))]
+                     #:break (< (oe-rank o) (sub1 (oe-rank curr)))
+                     #:when (or (and negateop (ops-equal-values? (oe-op o) negateop))
+                                (and notop (ops-equal-values? (oe-op o) notop))))
+           (cons i (if (and negateop (ops-equal-values? (oe-op o) negateop))
+                       (build-zero-cst st (tree-type (oe-op o)))
+                       (build-int-cst st (tree-type (oe-op o)) -1)))))
+       (cond
+         [hit
+          (define without-i (append (take ops (car hit)) (drop ops (add1 (car hit)))))
+          (define with-cst (append without-i (list (new-oe (cdr hit)))))
+          (append (take with-cst i0) (drop with-cst (add1 i0)))]
+         [else
+          (when (and negateop (eq? (gassign-code (mfn-def-stmt m c)) 'negate_expr))
+            (set! plus-negates (append plus-negates (list c))))
+          #f])]))
   (define (eliminate-using-constants code ops)
     (define o (last ops))
     (define t (oe-op o))
@@ -439,14 +506,125 @@
         ;; gsi_prev from the current position (the removed statement's predecessor)
         (loop (if (mfn-live? m id) (mfn-prev m id) prev0)))))
 
-  ;; the post-dominator walk (LIFO worklist of post-dominator sons)
-  (define (pdom-sons n) (let ([i (dom-index pdom n)]) (if i (for/list ([k (in-pvector (dom-children pdom i))]) (dom-node pdom k)) '())))
-  (let loop ([work (pdom-sons EXIT)])
-    (unless (null? work)
-      (define bb (last work))
-      (define rest (drop-right work 1))
-      (unless (or (= bb ENTRY) (= bb EXIT)) (reassociate-bb! bb))
-      (loop (append rest (pdom-sons bb)))))
+  ;; ---- break_up_subtract_bb --------------------------------------------
+  ;; negate_value: the negation of T, computed before statement AT; a
+  ;; single-use PLUS_EXPR definition is negated operand-wise into a new
+  ;; addition (the old one is marked visited and dies)
+  (define (negate-value! t at)
+    (define did (and (ssa-name? t) (mfn-def m t)))
+    (define dg (and did (mfn-stmt m did)))
+    (cond
+      [(and dg (gassign? dg) (ssa-name? (gassign-lhs dg)) (mfn-single-use? m (gassign-lhs dg))
+            (eq? (gassign-code dg) 'plus_expr))
+       (define r1 (negate-value! (gassign-rhs1 dg) did))
+       (define r2 (negate-value! (gassign-rhs2 dg) did))
+       (define-values (nn st1) (make-ssa-name st (tree-type (gassign-lhs dg))))
+       (set! st st1)
+       (hash-set! visited did #t)
+       (define nid (mfn-insert-before! m did (gassign #f (hasheq) nn 'plus_expr r1 r2 #f)))
+       (hash-set! uid nid (hash-ref uid did))
+       nn]
+      [(fold-const-unop st 'negate_expr (tree-type t) t) => values]
+      [else
+       ;; force_gimple_operand_gsi: a new temporary before AT, numbered
+       ;; like AT
+       (define-values (nn st1) (make-ssa-name st (tree-type t)))
+       (set! st st1)
+       (define nid (mfn-insert-before! m at (gassign #f (hasheq) nn 'negate_expr t #f #f)))
+       (hash-set! uid nid (hash-ref uid at))
+       nn]))
+  ;; should_break_up_subtract
+  (define (should-break-up? id)
+    (define g (mfn-stmt m id))
+    (define l (loop-containing (mfn-bb m id)))
+    (define (plus-def? t) (and (ssa-name? t) (let ([d (mfn-def m t)]) (and d (reassociable-op? d 'plus_expr l)))))
+    (define lhs (gassign-lhs g))
+    (define user (and (ssa-name? lhs) (mfn-single-use? m lhs) (car (mfn-use-ids m lhs))))
+    (define ug (and user (mfn-stmt m user)))
+    (or (plus-def? (gassign-rhs1 g)) (plus-def? (gassign-rhs2 g))
+        (and ug (gassign? ug)
+             (or (memq (gassign-code ug) '(plus_expr mult_expr))
+                 (and (eq? (gassign-code ug) 'minus_expr) (same-op? (gassign-rhs1 ug) lhs))))
+        #f))
+  (define (break-up-subtract-bb! bb)
+    (let loop ([id (mfn-first m bb)] [k 1])
+      (when id
+        (define g (mfn-stmt m id))
+        (hash-set! visited id #f)
+        (hash-set! uid id k)
+        (when (and (gassign? g) (reassociable-type? (tree-type (gassign-lhs g))))
+          (case (gassign-code g)
+            [(minus_expr)
+             (when (should-break-up? id)
+               (define n2 (negate-value! (gassign-rhs2 g) id))
+               (define g1 (mfn-stmt m id))
+               (mfn-replace! m id (gassign (gassign-loc g1) (gassign-flags g1) (gassign-lhs g1) 'plus_expr (gassign-rhs1 g1) n2 #f)))]
+            [(negate_expr) (set! plus-negates (append plus-negates (list (gassign-lhs g))))]))
+        (loop (mfn-next m id) (add1 k)))))
+
+  ;; ---- repropagate_negates --------------------------------------------
+  (define (repropagate-negates!)
+    (let loop ([i 0])
+      (when (< i (length plus-negates))
+        (define negate (list-ref plus-negates i))
+        (define user (and (mfn-single-use? m negate) (car (mfn-use-ids m negate))))
+        (define ug (and user (mfn-stmt m user)))
+        (when (and ug (gassign? ug))
+          (define negateop (gassign-rhs1 (mfn-def-stmt m negate)))
+          (case (gassign-code ug)
+            [(plus_expr)
+             ;; the negate goes to the right, then x + -y -> x - y
+             (when (same-op? (gassign-rhs1 ug) negate) (swap-operands! user))
+             (define ug1 (mfn-stmt m user))
+             (when (same-op? (gassign-rhs2 ug1) negate)
+               (mfn-replace! m user (gassign (gassign-loc ug1) (gassign-flags ug1) (gassign-lhs ug1) 'minus_expr (gassign-rhs1 ug1) negateop #f)))]
+            [(minus_expr)
+             (cond
+               [(same-op? (gassign-rhs1 ug) negate)
+                ;; x = -a; y = x - b -> x' = a + b; y = -x' (queued again)
+                (define feed (mfn-def m negate))
+                (define-values (x st1) (make-ssa-name st (tree-type (gassign-lhs (mfn-stmt m feed)))))
+                (set! st st1)
+                (define nid (mfn-insert-before! m user (gassign #f (hasheq) x 'plus_expr negateop (gassign-rhs2 ug) #f)))
+                (hash-set! uid nid (hash-ref uid user))
+                (mfn-replace! m user (gassign (gassign-loc ug) (gassign-flags ug) (gassign-lhs ug) 'negate_expr x #f #f))
+                (release-stmt! feed)
+                (set! plus-negates (append plus-negates (list (gassign-lhs ug))))]
+               [else
+                ;; x = -a; y = b - x -> y = b + a
+                (mfn-replace! m user (gassign (gassign-loc ug) (gassign-flags ug) (gassign-lhs ug) 'plus_expr (gassign-rhs1 ug) negateop #f))])]
+            [else (void)]))
+        (loop (add1 i)))))
+
+  ;; do_reassoc: break_up_subtract_bb over the dominator tree, then
+  ;; reassociate_bb over the post-dominator tree.  first_dom_son order
+  ;; of a freshly computed tree: et_set_father prepends each block of
+  ;; the chain, so the sons come in descending chain order.  GCC 12
+  ;; recurses (preorder, first son first); GCC 13+ pushes the sons on a
+  ;; worklist and pops the last pushed
+  (define chain-pos (for/hasheqv ([bb (in-pvector (cfg-bbs cfg))] [k (in-naturals)]) (values bb k)))
+  (define (gcc-sons d n)
+    (define i (dom-index d n))
+    (if i
+        (sort (for/list ([k (in-pvector (dom-children d i))]
+                         #:unless (memv (dom-node d k) (list ENTRY EXIT)))
+                (dom-node d k))
+              > #:key (lambda (b) (hash-ref chain-pos b)))
+        '()))
+  (define (walk-tree d root visit!)
+    (cond
+      [(< (gcc-major-version st0) 13)
+       (let rec ([n root])
+         (unless (memv n (list ENTRY EXIT)) (visit! n))
+         (for-each rec (gcc-sons d n)))]
+      [else
+       (let loop ([work (reverse (gcc-sons d root))])
+         (unless (null? work)
+           (visit! (car work))
+           (loop (append (reverse (gcc-sons d (car work))) (cdr work)))))]))
+  (walk-tree dom ENTRY break-up-subtract-bb!)
+  (walk-tree pdom EXIT reassociate-bb!)
+  (repropagate-negates!)
   (values (mfn->gcfg m) st))
 
 

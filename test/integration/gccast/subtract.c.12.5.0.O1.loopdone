@@ -1,0 +1,52 @@
+
+;; Function s5 (s5, funcdef_no=4, decl_uid=3629, cgraph_uid=5, symbol_order=4)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+unsigned int s5 (unsigned int * a, unsigned int k, int n)
+{
+  unsigned long ivtmp.19;
+  int i;
+  unsigned int t;
+  unsigned int _4;
+  unsigned int _6;
+  void * _19;
+  unsigned long _20;
+  unsigned long _21;
+  unsigned long _22;
+  unsigned long _23;
+
+  <bb 2> [local count: 118111600]:
+  if (n_8(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  ivtmp.19_15 = (unsigned long) a_10(D);
+  _20 = (unsigned long) n_8(D);
+  _21 = _20 * 4;
+  _22 = (unsigned long) a_10(D);
+  _23 = _21 + _22;
+
+  <bb 4> [local count: 955630225]:
+  # t_16 = PHI <t_12(4), 0(3)>
+  # ivtmp.19_5 = PHI <ivtmp.19_14(4), ivtmp.19_15(3)>
+  _19 = (void *) ivtmp.19_5;
+  _4 = MEM[(unsigned int *)_19];
+  _6 = k_11(D) - _4;
+  t_12 = _6 + t_16;
+  ivtmp.19_14 = ivtmp.19_5 + 4;
+  if (ivtmp.19_14 != _23)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  # t_17 = PHI <t_12(4), 0(2)>
+  return t_17;
+
+}
+
+

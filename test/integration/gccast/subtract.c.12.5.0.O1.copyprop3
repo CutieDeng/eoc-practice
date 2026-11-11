@@ -1,0 +1,52 @@
+
+;; Function s5 (s5, funcdef_no=4, decl_uid=3629, cgraph_uid=5, symbol_order=4)
+
+unsigned int s5 (unsigned int * a, unsigned int k, int n)
+{
+  int i;
+  unsigned int t;
+  long unsigned int _1;
+  long unsigned int _2;
+  unsigned int * _3;
+  unsigned int _4;
+  unsigned int _6;
+
+  <bb 2> [local count: 118111600]:
+  if (n_8(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # t_16 = PHI <t_12(6), 0(5)>
+  # i_18 = PHI <i_13(6), 0(5)>
+  _1 = (long unsigned int) i_18;
+  _2 = _1 * 4;
+  _3 = a_10(D) + _2;
+  _4 = *_3;
+  _6 = k_11(D) - _4;
+  t_12 = _6 + t_16;
+  i_13 = i_18 + 1;
+  if (n_8(D) > i_13)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  # t_7 = PHI <t_12(3)>
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  # t_17 = PHI <t_7(8), 0(7)>
+  return t_17;
+
+}
+
+

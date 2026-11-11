@@ -1,0 +1,133 @@
+
+;; Function s1 (null)
+;; enabled by -tree-original
+
+
+{
+  return (y - z) * x;
+}
+
+
+;; Function s2 (null)
+;; enabled by -tree-original
+
+
+{
+  return (a - b) + c;
+}
+
+
+;; Function s3 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = c + d;
+
+    unsigned int t = c + d;
+  return a - t;
+}
+
+
+;; Function s4 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = -a;
+
+    unsigned int t = -a;
+  return (t - b) + c;
+}
+
+
+;; Function s5 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = 0;
+
+    unsigned int t = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3636>;
+    <D.3635>:;
+    t = (t - *(a + (sizetype) ((long unsigned int) i * 4))) + k;
+    i++ ;
+    <D.3636>:;
+    if (i < n) goto <D.3635>; else goto <D.3633>;
+    <D.3633>:;
+  }
+  return t;
+}
+
+
+;; Function s6 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = a - b;
+
+    unsigned int t = a - b;
+  return t - c;
+}
+
+
+;; Function s7 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int r;
+
+    unsigned int r;
+  if (f != 0)
+    {
+      r = (a - b) + c;
+      *p = r;
+    }
+  else
+    {
+      r = (b - c) + a;
+      *(p + 4) = r;
+    }
+  return r * 3;
+}
+
+
+;; Function s8 (null)
+;; enabled by -tree-original
+
+
+{
+  return a;
+}
+
+
+;; Function s9 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = -a;
+
+    unsigned int t = -a;
+  return t - b;
+}
+
+
+;; Function s10 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = 5 - x;
+
+    unsigned int t = 5 - x;
+  return t + y;
+}
+

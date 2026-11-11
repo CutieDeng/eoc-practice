@@ -26,7 +26,7 @@ for i,a in enumerate(args):
 S=tempfile.mkdtemp(prefix='gcc-pass-sheet-')+'/'
 FIX=os.path.join(REPO,'gccast-plugin','tests','struct.c')
 # the o1-test.rkt fixtures (gccast-plugin/tests/<name>.c)
-FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc']
+FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc','subtract']
 # fixtures compared only up to a pass that reaches an unported case
 FIXTURE_STOP={}
 def run(cmd, out):
@@ -76,7 +76,7 @@ status={
  'tree-cplxlower1':'恒等','tree-bitintlower1':'恒等（gcc ≥ 14）','tree-sra':'恒等',
  'tree-ompdevlow':'不比较（无 OpenMP）','tree-ompexpssa2':'不比较（无 OpenMP）',
  'tree-copyprop1':'完成（`opt/copyprop.rkt`：copy-of 格 + SSA 传播 + substitute_and_fold）','tree-copyprop2':'完成（同 copyprop1；basic.c 删掉 dom2 留下的单参数 PHI）',
- 'tree-reassoc1':'完成（`opt/reassoc.rkt`：rank、linearize、按 rank 排序、常量合并、串行 rewrite_expr_tree；新名字取 SSA 空闲表；range test / undistribute / 并行重写未移植）',
+ 'tree-reassoc1':'完成（`opt/reassoc.rkt`：rank、linearize、按 rank 排序、常量合并、串行 rewrite_expr_tree、减法拆分（break_up_subtract / negate_value）与 repropagate_negates、eliminate_plus_minus_pair；新名字取 SSA 空闲表；range test / undistribute / 并行重写未移植）',
  'tree-dce3':'完成（复用 dce）','tree-forwprop3':'完成（复用 forwprop）','tree-phiopt3':'恒等','tree-ccp3':'完成（复用 ccp，nonzero_p）',
  'tree-pow':'恒等','tree-sincos':'恒等','tree-laddress':'恒等','tree-lim2':'完成（`opt/lim.rkt`：语句与 PHI 的不变量外提；存储外提与内存引用分析未移植）',
  'tree-walloca2':'恒等','tree-sink1':'完成（`opt/sink.rkt`：loop_optimizer_init + split_edges_for_insertion、statement_sink_location（单用途 / 多用途的最近公共支配块 / PHI 入边块，load 不越过 store：12 版 VUSE 立即使用、15 版 virtual_operand_live）、select_best_block（12：循环深度 + 75% 频率阈值；15：do_not_sink + 后支配）、死语句删除；thread.c 的 thr_join 下沉 z = b ^ y；sink_common_stores_to_bb：sink.c 的两个 *p store 合并为 join 块中一个 PHI 值的 store）',

@@ -1,0 +1,135 @@
+unsigned int s1 (unsigned int x, unsigned int y, unsigned int z)
+{
+  unsigned int D.3666;
+
+  _1 = y - z;
+  D.3666 = x * _1;
+  return D.3666;
+}
+
+
+unsigned int s2 (unsigned int a, unsigned int b, unsigned int c)
+{
+  unsigned int D.3668;
+
+  _1 = a - b;
+  D.3668 = c + _1;
+  return D.3668;
+}
+
+
+unsigned int s3 (unsigned int a, unsigned int c, unsigned int d)
+{
+  unsigned int D.3670;
+  unsigned int t;
+
+  t = c + d;
+  D.3670 = a - t;
+  return D.3670;
+}
+
+
+unsigned int s4 (unsigned int a, unsigned int b, unsigned int c)
+{
+  unsigned int D.3672;
+  unsigned int t;
+
+  t = -a;
+  _1 = t - b;
+  D.3672 = c + _1;
+  return D.3672;
+}
+
+
+unsigned int s5 (unsigned int * a, unsigned int k, int n)
+{
+  unsigned int D.3674;
+  unsigned int t;
+
+  t = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3636>;
+    <D.3635>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 4;
+    _3 = a + _2;
+    _4 = *_3;
+    _5 = t - _4;
+    t = k + _5;
+    i = i + 1;
+    <D.3636>:
+    if (i < n) goto <D.3635>; else goto <D.3633>;
+    <D.3633>:
+  }
+  D.3674 = t;
+  return D.3674;
+}
+
+
+unsigned int s6 (unsigned int a, unsigned int b, unsigned int c)
+{
+  unsigned int D.3676;
+  unsigned int t;
+
+  t = a - b;
+  D.3676 = t - c;
+  return D.3676;
+}
+
+
+unsigned int s7 (unsigned int a, unsigned int b, unsigned int c, unsigned int * p, int f)
+{
+  unsigned int D.3681;
+  unsigned int r;
+
+  if (f != 0) goto <D.3678>; else goto <D.3679>;
+  <D.3678>:
+  _1 = a - b;
+  r = c + _1;
+  *p = r;
+  goto <D.3680>;
+  <D.3679>:
+  _2 = b - c;
+  r = a + _2;
+  _3 = p + 4;
+  *_3 = r;
+  <D.3680>:
+  D.3681 = r * 3;
+  return D.3681;
+}
+
+
+unsigned int s8 (unsigned int a, unsigned int b)
+{
+  unsigned int D.3683;
+
+  D.3683 = a;
+  return D.3683;
+}
+
+
+unsigned int s9 (unsigned int a, unsigned int b)
+{
+  unsigned int D.3685;
+  unsigned int t;
+
+  t = -a;
+  D.3685 = t - b;
+  return D.3685;
+}
+
+
+unsigned int s10 (unsigned int x, unsigned int y)
+{
+  unsigned int D.3687;
+  unsigned int t;
+
+  t = 5 - x;
+  D.3687 = t + y;
+  return D.3687;
+}
+
+
