@@ -1,0 +1,216 @@
+
+;; Function r1 (r1, funcdef_no=0, decl_uid=4463, cgraph_uid=1, symbol_order=0)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 5 3 6 4
+;;
+;; Loop 1
+;;  header 3, latch 6
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 3 6
+;; 2 succs { 5 4 }
+;; 5 succs { 3 }
+;; 3 succs { 6 4 }
+;; 6 succs { 3 }
+;; 4 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _1 = [irange] long unsigned int [0, 2147483646][18446744071562067969, +INF]
+Global Exported: _4 = [irange] long unsigned int [0, 2147483647][18446744071562067968, +INF]
+Global Exported: i_13 = [irange] int [-2147483647, +INF]
+Global Exported: i_18 = [irange] int [-2147483647, 2147483646]
+========= Done =============
+Removing basic block 5
+Removing basic block 6
+long unsigned int r1 (int * p, int n)
+{
+  int i;
+  int x;
+  long unsigned int t;
+  long unsigned int _1;
+  long unsigned int p.0_2;
+  long unsigned int _3;
+  long unsigned int _4;
+  long unsigned int _11;
+
+  <bb 2> [local count: 118111600]:
+  x_9 = *p_8(D);
+  if (n_10(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630224]:
+  # t_16 = PHI <t_12(3), 0(2)>
+  # i_18 = PHI <i_13(3), 0(2)>
+  _1 = (long unsigned int) i_18;
+  p.0_2 = (long unsigned int) p_8(D);
+  _3 = _1 + p.0_2;
+  t_12 = _3 + t_16;
+  i_13 = i_18 + 1;
+  if (n_10(D) > i_13)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  # t_17 = PHI <t_12(3), 0(2)>
+  _4 = (long unsigned int) x_9;
+  _11 = _4 + t_17;
+  return _11;
+
+}
+
+
+
+;; Function r2 (r2, funcdef_no=1, decl_uid=4475, cgraph_uid=2, symbol_order=1)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 5 3 6 4
+;;
+;; Loop 1
+;;  header 3, latch 6
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 3 6
+;; 2 succs { 5 4 }
+;; 5 succs { 3 }
+;; 3 succs { 6 4 }
+;; 6 succs { 3 }
+;; 4 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _1 = [irange] long unsigned int [0, 2147483646][18446744071562067969, +INF]
+Global Exported: _2 = [irange] long unsigned int [0, 0][4, 8589934584][18446744065119617028, 18446744073709551612] MASK 0xfffffffffffffffc VALUE 0x0
+Global Exported: i_13 = [irange] int [-2147483647, +INF]
+Global Exported: i_18 = [irange] int [-2147483647, 2147483646]
+========= Done =============
+Removing basic block 5
+Removing basic block 6
+unsigned int r2 (unsigned int * a, unsigned int k, int n)
+{
+  int i;
+  unsigned int t;
+  long unsigned int _1;
+  long unsigned int _2;
+  unsigned int * _3;
+  unsigned int _4;
+  unsigned int _5;
+
+  <bb 2> [local count: 118111600]:
+  if (n_8(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630224]:
+  # t_16 = PHI <t_12(3), 0(2)>
+  # i_18 = PHI <i_13(3), 0(2)>
+  _1 = (long unsigned int) i_18;
+  _2 = _1 * 4;
+  _3 = a_10(D) + _2;
+  _4 = *_3;
+  _5 = _4 + k_11(D);
+  t_12 = _5 + t_16;
+  i_13 = i_18 + 1;
+  if (n_8(D) > i_13)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  # t_17 = PHI <t_12(3), 0(2)>
+  return t_17;
+
+}
+
+
+
+;; Function r3 (r3, funcdef_no=2, decl_uid=4486, cgraph_uid=3, symbol_order=2)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 5 3 6 4
+;;
+;; Loop 1
+;;  header 3, latch 6
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 3 6
+;; 2 succs { 5 4 }
+;; 5 succs { 3 }
+;; 3 succs { 6 4 }
+;; 6 succs { 3 }
+;; 4 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _1 = [irange] long unsigned int [0, 2147483646][18446744071562067969, +INF]
+Global Exported: _2 = [irange] long unsigned int [0, 0][4, 8589934584][18446744065119617028, 18446744073709551612] MASK 0xfffffffffffffffc VALUE 0x0
+Global Exported: i_15 = [irange] int [-2147483647, +INF]
+Global Exported: i_20 = [irange] int [-2147483647, 2147483646]
+========= Done =============
+Removing basic block 5
+Removing basic block 6
+unsigned int r3 (unsigned int * a, unsigned int * b, int n)
+{
+  int i;
+  unsigned int t;
+  long unsigned int _1;
+  long unsigned int _2;
+  unsigned int * _3;
+  unsigned int _4;
+  unsigned int _5;
+  unsigned int * _6;
+  unsigned int _7;
+
+  <bb 2> [local count: 118111600]:
+  if (n_10(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630224]:
+  # t_18 = PHI <t_14(3), 1(2)>
+  # i_20 = PHI <i_15(3), 0(2)>
+  _1 = (long unsigned int) i_20;
+  _2 = _1 * 4;
+  _3 = a_12(D) + _2;
+  _4 = *_3;
+  _5 = _4 + t_18;
+  _6 = b_13(D) + _2;
+  _7 = *_6;
+  t_14 = _5 + _7;
+  i_15 = i_20 + 1;
+  if (n_10(D) > i_15)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  # t_19 = PHI <t_14(3), 1(2)>
+  return t_19;
+
+}
+
+

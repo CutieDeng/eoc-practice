@@ -1,0 +1,89 @@
+long unsigned int r1 (int * p, int n)
+{
+  long unsigned int D.4495;
+  long unsigned int t;
+  int x;
+
+  t = 0;
+  x = *p;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4471>;
+    <D.4470>:
+    _1 = (long unsigned int) i;
+    p.0_2 = (long unsigned int) p;
+    _3 = _1 + p.0_2;
+    t = t + _3;
+    i = i + 1;
+    <D.4471>:
+    if (i < n) goto <D.4470>; else goto <D.4468>;
+    <D.4468>:
+  }
+  _4 = (long unsigned int) x;
+  D.4495 = t + _4;
+  return D.4495;
+}
+
+
+unsigned int r2 (unsigned int * a, unsigned int k, int n)
+{
+  unsigned int D.4497;
+  unsigned int t;
+
+  t = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4482>;
+    <D.4481>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 4;
+    _3 = a + _2;
+    _4 = *_3;
+    _5 = k + _4;
+    t = t + _5;
+    i = i + 1;
+    <D.4482>:
+    if (i < n) goto <D.4481>; else goto <D.4479>;
+    <D.4479>:
+  }
+  D.4497 = t;
+  return D.4497;
+}
+
+
+unsigned int r3 (unsigned int * a, unsigned int * b, int n)
+{
+  unsigned int D.4499;
+  unsigned int t;
+
+  t = 1;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4493>;
+    <D.4492>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 4;
+    _3 = a + _2;
+    _4 = *_3;
+    _5 = t + _4;
+    _6 = (long unsigned int) i;
+    _7 = _6 * 4;
+    _8 = b + _7;
+    _9 = *_8;
+    t = _5 + _9;
+    i = i + 1;
+    <D.4493>:
+    if (i < n) goto <D.4492>; else goto <D.4490>;
+    <D.4490>:
+  }
+  D.4499 = t;
+  return D.4499;
+}
+
+

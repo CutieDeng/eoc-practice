@@ -1,0 +1,150 @@
+
+;; Function r1 (r1, funcdef_no=0, decl_uid=3606, cgraph_uid=1, symbol_order=0)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             2
+  failures:           0
+  max_depth:          1
+long unsigned int r1 (int * p, int n)
+{
+  int i;
+  int x;
+  long unsigned int t;
+  long unsigned int _1;
+  long unsigned int p.0_2;
+  long unsigned int _3;
+  long unsigned int _4;
+  long unsigned int _11;
+
+  <bb 2> [local count: 118111600]:
+  x_9 = *p_8(D);
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  _1 = (long unsigned int) i_6;
+  p.0_2 = (long unsigned int) p_8(D);
+  _3 = _1 + p.0_2;
+  t_12 = _3 + t_5;
+  i_13 = i_6 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # t_5 = PHI <0(2), t_12(3)>
+  # i_6 = PHI <0(2), i_13(3)>
+  if (i_6 < n_10(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  _4 = (long unsigned int) x_9;
+  _11 = _4 + t_5;
+  return _11;
+
+}
+
+
+
+;; Function r2 (r2, funcdef_no=1, decl_uid=3618, cgraph_uid=2, symbol_order=1)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             4
+  failures:           0
+  max_depth:          1
+unsigned int r2 (unsigned int * a, unsigned int k, int n)
+{
+  int i;
+  unsigned int t;
+  long unsigned int _1;
+  long unsigned int _2;
+  unsigned int * _3;
+  unsigned int _4;
+  unsigned int _5;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  _1 = (long unsigned int) i_7;
+  _2 = _1 * 4;
+  _3 = a_10(D) + _2;
+  _4 = *_3;
+  _5 = _4 + k_11(D);
+  t_12 = _5 + t_6;
+  i_13 = i_7 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # t_6 = PHI <0(2), t_12(3)>
+  # i_7 = PHI <0(2), i_13(3)>
+  if (i_7 < n_8(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return t_6;
+
+}
+
+
+
+;; Function r3 (r3, funcdef_no=2, decl_uid=3629, cgraph_uid=3, symbol_order=2)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             6
+  failures:           0
+  max_depth:          1
+unsigned int r3 (unsigned int * a, unsigned int * b, int n)
+{
+  int i;
+  unsigned int t;
+  long unsigned int _1;
+  long unsigned int _2;
+  unsigned int * _3;
+  unsigned int _4;
+  unsigned int _5;
+  unsigned int * _6;
+  unsigned int _7;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  _1 = (long unsigned int) i_9;
+  _2 = _1 * 4;
+  _3 = a_12(D) + _2;
+  _4 = *_3;
+  _5 = _4 + t_8;
+  _6 = b_13(D) + _2;
+  _7 = *_6;
+  t_14 = _5 + _7;
+  i_15 = i_9 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # t_8 = PHI <1(2), t_14(3)>
+  # i_9 = PHI <0(2), i_15(3)>
+  if (i_9 < n_10(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return t_8;
+
+}
+
+

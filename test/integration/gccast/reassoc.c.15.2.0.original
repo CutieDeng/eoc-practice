@@ -1,0 +1,74 @@
+
+;; Function r1 (null)
+;; enabled by -tree-original
+
+
+{
+  long unsigned int t = 0;
+  int x = *p;
+
+    long unsigned int t = 0;
+    int x = *p;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4471>;
+    <D.4470>:;
+    t = ((long unsigned int) i + (long unsigned int) p) + t;
+    i++ ;
+    <D.4471>:;
+    if (i < n) goto <D.4470>; else goto <D.4468>;
+    <D.4468>:;
+  }
+  return (long unsigned int) x + t;
+}
+
+
+;; Function r2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = 0;
+
+    unsigned int t = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4482>;
+    <D.4481>:;
+    t = (*(a + (sizetype) ((long unsigned int) i * 4)) + k) + t;
+    i++ ;
+    <D.4482>:;
+    if (i < n) goto <D.4481>; else goto <D.4479>;
+    <D.4479>:;
+  }
+  return t;
+}
+
+
+;; Function r3 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = 1;
+
+    unsigned int t = 1;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4493>;
+    <D.4492>:;
+    t = (*(a + (sizetype) ((long unsigned int) i * 4)) + t) + *(b + (sizetype) ((long unsigned int) i * 4));
+    i++ ;
+    <D.4493>:;
+    if (i < n) goto <D.4492>; else goto <D.4490>;
+    <D.4490>:;
+  }
+  return t;
+}
+

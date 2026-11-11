@@ -22,7 +22,9 @@
 ;; linearize_expr), the operands sorted (sort_by_operand_rank),
 ;; constants merged (optimize_ops_list's first rule and
 ;; eliminate_using_constants), the three-operand swap
-;; (swap_ops_for_binary_stmt) applied, and the chain rewritten
+;; (swap_ops_for_binary_stmt; GCC 12 also swaps the only operand that
+;; is the statement's accumulator PHI, is_phi_for_stmt, to the front)
+;; applied, and the chain rewritten
 ;; (rewrite_expr_tree: a changed inner statement gets a new SSA name,
 ;; placed by find_insert_point); visited statements left without uses
 ;; are removed and their names released.
@@ -299,14 +301,27 @@
          [(bit_xor_expr plus_expr minus_expr) (if (integer-zerop t) (drop-right ops 1) ops)]
          [else ops])]))
 
-  ;; swap_ops_for_binary_stmt
-  (define (swap-ops ops i)
+  ;; is_phi_for_stmt: OP is defined by a PHI that has the lhs of statement
+  ;; ID among its arguments (the accumulator of a loop)
+  (define (phi-for-stmt? id op)
+    (and (ssa-name? op)
+         (let ([did (mfn-def m op)])
+           (and did (mfn-phi? m did)
+                (let ([lhs (gassign-lhs (mfn-stmt m id))])
+                  (for/or ([a (in-pvector (gphi-args (mfn-stmt m did)))])
+                    (and (ssa-name? (cdr a)) (ssa-name=? (cdr a) lhs))))))))
+  ;; swap_ops_for_binary_stmt; GCC 12 also moves an operand that is the
+  ;; statement's accumulator PHI (and the only one) to the front
+  (define (swap-ops ops i [id #f])
     (define v (list->vector ops))
     (define o1 (vector-ref v i)) (define o2 (vector-ref v (+ i 1))) (define o3 (vector-ref v (+ i 2)))
+    (define (phi? o) (and id (< (gcc-major-version st0) 13) (phi-for-stmt? id (oe-op o))))
     (cond
-      [(and (= (oe-rank o1) (oe-rank o2)) (not (= (oe-rank o2) (oe-rank o3))))
+      [(or (and (= (oe-rank o1) (oe-rank o2)) (not (= (oe-rank o2) (oe-rank o3))))
+           (and (phi? o3) (not (phi? o1)) (not (phi? o2))))
        (vector-set! v i o3) (vector-set! v (+ i 2) o1)]
-      [(and (= (oe-rank o1) (oe-rank o3)) (not (= (oe-rank o2) (oe-rank o3))))
+      [(or (and (= (oe-rank o1) (oe-rank o3)) (not (= (oe-rank o2) (oe-rank o3))))
+           (and (phi? o2) (not (phi? o1)) (not (phi? o3))))
        (vector-set! v i o2) (vector-set! v (+ i 1) o1)])
     (vector->list v))
 
@@ -419,7 +434,7 @@
                         (define t (vector-ref v 0)) (vector-set! v 0 (vector-ref v n)) (vector-set! v n t)
                         (vector->list v))
                       ops1))
-                (define ops3 (if (>= (length ops2) 3) (swap-ops ops2 (- (length ops2) 3)) ops2))
+                (define ops3 (if (>= (length ops2) 3) (swap-ops ops2 (- (length ops2) 3) id) ops2))
                 (rewrite! id code 0 ops3 #f (not (= (length ops3) orig-len)))])]))
         ;; gsi_prev from the current position (the removed statement's predecessor)
         (loop (if (mfn-live? m id) (mfn-prev m id) prev0)))))
