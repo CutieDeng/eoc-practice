@@ -161,7 +161,11 @@
     (define ia (dom-index pdom a)) (define ib (dom-index pdom b))
     (and ia ib (dom-dominates? pdom ib ia)))
   (define (ncd a b) (dom-node dom (dom-nearest-common-dominator dom (dom-index dom a) (dom-index dom b))))
-  (define (dominates-nothing? bb) (let ([i (dom-index dom bb)]) (or (not i) (pvector-empty? (dom-children dom i)))))
+  ;; first_dom_son (CDI_DOMINATORS, BB) == NULL: calculate_dominance_info
+  ;; links the fathers with FOR_EACH_BB_FN, so EXIT is no block's son
+  (define (dominates-nothing? bb)
+    (define i (dom-index dom bb))
+    (or (not i) (for/and ([k (in-pvector (dom-children dom i))]) (= (dom-node dom k) EXIT))))
   (define (preds bb) (pvector->list (cfg-preds cfg bb)))
   (define (loop-father bb) (loop-of loops bb))
   (define (loop-depth bb) (let ([l (loop-father bb)]) (if l (Loop-depth l) 0)))

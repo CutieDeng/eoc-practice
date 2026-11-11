@@ -1,0 +1,201 @@
+int f1 (int c)
+{
+  int D.4547;
+  int x1;
+  int x2;
+  int x3;
+
+  x1 = c * 7;
+  _1 = c + 2;
+  x2 = _1 * 7;
+  _2 = c + 5;
+  x3 = _2 * 7;
+  _3 = x1 + x2;
+  D.4547 = x3 + _3;
+  return D.4547;
+}
+
+
+int f2 (int x, int y, int z)
+{
+  int D.4549;
+  int a;
+  int b;
+
+  a = x * y;
+  b = x * z;
+  D.4549 = a + b;
+  return D.4549;
+}
+
+
+unsigned int f3 (unsigned int x, unsigned int y, unsigned int z)
+{
+  unsigned int D.4551;
+  unsigned int a;
+  unsigned int b;
+
+  a = x * y;
+  b = x * z;
+  D.4551 = a + b;
+  return D.4551;
+}
+
+
+int f4 (int x)
+{
+  int D.4553;
+  int a;
+
+  a = x * 3;
+  D.4553 = a + x;
+  return D.4553;
+}
+
+
+int f5 (int x)
+{
+  int D.4555;
+  int a;
+
+  a = x * 3;
+  D.4555 = x - a;
+  return D.4555;
+}
+
+
+int f6 (int x)
+{
+  int D.4557;
+  int a;
+
+  a = x * 3;
+  D.4557 = a - x;
+  return D.4557;
+}
+
+
+int f7 (int c)
+{
+  int D.4559;
+  int a;
+
+  a = c * 5;
+  D.4559 = a + 5;
+  return D.4559;
+}
+
+
+int f8 (int c)
+{
+  int D.4561;
+  int a;
+
+  a = c * 5;
+  D.4561 = a + -10;
+  return D.4561;
+}
+
+
+unsigned int f9 (unsigned int x, unsigned int * p)
+{
+  unsigned int D.4563;
+  unsigned int a;
+  unsigned int b;
+
+  a = x * 3;
+  b = x * 5;
+  *p = a;
+  D.4563 = a + b;
+  return D.4563;
+}
+
+
+unsigned int f10 (unsigned int x, unsigned int * p, unsigned int * q)
+{
+  unsigned int D.4565;
+  unsigned int a;
+  unsigned int b;
+
+  a = x * 3;
+  b = x * 4294967294;
+  *p = a;
+  *q = b;
+  D.4565 = a + b;
+  return D.4565;
+}
+
+
+int f11 (int c, int y, int z)
+{
+  int D.4567;
+  int t;
+  int a;
+  int b;
+
+  _1 = c & 255;
+  t = _1 | 1;
+  a = t * y;
+  b = t * z;
+  D.4567 = a + b;
+  return D.4567;
+}
+
+
+unsigned int f12 (unsigned int c)
+{
+  unsigned int D.4569;
+  unsigned int a;
+
+  a = c * 6;
+  D.4569 = a + 4294967284;
+  return D.4569;
+}
+
+
+unsigned int f13 (unsigned int x, unsigned int y)
+{
+  unsigned int D.4571;
+  unsigned int a;
+
+  a = x * y;
+  D.4571 = x + a;
+  return D.4571;
+}
+
+
+unsigned int f14 (unsigned int x, unsigned int y)
+{
+  unsigned int D.4573;
+  unsigned int a;
+
+  a = x * y;
+  D.4573 = a - x;
+  return D.4573;
+}
+
+
+int f15 (int c)
+{
+  int D.4575;
+  int a;
+
+  a = c * -4;
+  D.4575 = a + -8;
+  return D.4575;
+}
+
+
+int f16 (int x, int y)
+{
+  int D.4577;
+  int a;
+  int b;
+
+  a = x * 7;
+  b = y * 7;
+  D.4577 = a - b;
+  return D.4577;
+}
+
+

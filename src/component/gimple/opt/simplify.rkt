@@ -27,8 +27,12 @@
 ;;   (T) x for a useless conversion,
 ;;   -(A + C) -> -C - A, -(A - B) -> B - A, -1 - A -> ~A, ~A + 1 -> -A,
 ;;   -A - 1 -> ~A, x == x / x != x, (a cmp b) != 0 / == 0 on booleans,
-;;   bool_var != 0 -> bool_var and the other three fold_binary forms.
-;; A rule whose result needs more than one statement is not applied.
+;;   bool_var != 0 -> bool_var and the other three fold_binary forms,
+;;   (A * C) +- (B * C) -> (A +- B) * C, A +- A * C -> A * (1 +- C),
+;;   A * C +- A -> A * (C +- 1), (>= 15) (A * B) + (-C) -> (B - C/A) * A.
+;; A nested result operation becomes a new statement before the folded
+;; one (gimple_build) only when fold-stmt runs with a state box
+;; (forwprop); otherwise it must simplify to a value.
 ;; ============================================================
 
 (require racket/list
@@ -40,6 +44,8 @@
          "../gimplify.rkt"
          "ssa-ops.rkt"
          "fold.rkt"
+         "irange.rkt"
+         "range-info.rkt"
          "mfn.rkt")
 
 (provide follow-ssa-edges? simplify-state-box fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
@@ -59,7 +65,9 @@
 ;; (genmatch's gimple_build of a nested result operand, inserted before
 ;; the folded statement); #f: such results are not applied
 (define simplify-state-box (make-parameter #f))
-;; set by fold-stmt: (code type op) -> the SSA name of a new statement
+;; set by fold-stmt: (code type op [op2]) -> the SSA name of a new
+;; statement; #f inside a result that must not build statements (lseq
+;; NULL)
 (define materialize-hook (make-parameter #f))
 
 (define (may-propagate-copy st dest orig)
@@ -279,6 +287,11 @@
         (un 'negate_expr a1)]
        [(and (eq? code 'minus_expr) (integer-onep b) (eq? ac 'negate_expr) (useless-type-conversion-p st type (tree-type a1)))
         (un 'bit_not_expr a1)]
+       ;; (A * C) +- (B * C), A +- A * C, A * C +- A
+       [(and (memq code '(plus_expr minus_expr)) integral? (factor-plusminus-mult st m valueize type code a b defr))]
+       ;; (A * B) + (-C) -> (B - C/A) * A
+       [(and (eq? code 'plus_expr) integral? (icst? b) (>= (gcc-major-version st) 15)
+             (factor-mult-plus-cst st m valueize type a b defr))]
        [else #f])]
     [(eq? cls 'unary)
      (define-values (ac a1 a2) (defr a))
@@ -302,6 +315,156 @@
        [(and (eq? code 'negate_expr) (eq? ac 'minus_expr) integral?) (bin 'minus_expr a2 a1)]
        [else #f])]
     [else #f]))
+
+;; ------------------------------------------------------------
+;; match.pd "(A * C) +- (B * C) -> (A+-B) * C and (A * C) +- A ->
+;; A * (C+-1)" (modeled after fold_plusminus_mult_expr) and, GCC >= 15,
+;; "(A * B) + (-C) -> (B - C/A) * A"
+;; ------------------------------------------------------------
+
+;; single_use: not an SSA name, or zero or one use.  M a procedure (no
+;; use lists): the caller builds no statements and keeps only value
+;; results, which do not depend on the use count
+(define (single-use? m t)
+  (or (not (ssa-name? t)) (not m) (procedure? m) (<= (mfn-num-uses m t) 1)))
+
+;; operand_equal_p (A, B, 0) on GIMPLE operands
+(define (operand-equal? st a b)
+  (cond
+    [(and (icst? a) (icst? b))
+     (and (= (integer-cst-value a) (integer-cst-value b))
+          (eqv? (type-precision* st (tree-type a)) (type-precision* st (tree-type b)))
+          (eq? (type-unsigned?* st (tree-type a)) (type-unsigned?* st (tree-type b))))]
+    [else (same-operand? a b)]))
+
+;; expr_not_equal_to (T, W), W a bit pattern of T's precision: a
+;; constant compares its bits; an integral SSA name's global range
+;; (get_range_query (cfun) is the global query outside ranger passes)
+;; must not contain W, or W must have a bit outside its nonzero bits
+(define (expr-not-equal-to? st t w)
+  (cond
+    [(icst? t) (not (= (to-pattern (integer-cst-value t) (type-precision* st (tree-type t))) w))]
+    [(and (ssa-name? t) (integral-type-p st (tree-type t)))
+     (define fn (GS-fndecl st))
+     (define ti* (tinfo st (tree-type t)))
+     (define prec (ti-prec ti*))
+     (define r (gimple-range-global st fn t))
+     (define info (range-info st fn t))
+     (define nz (if (and info (not (ir-undefined? info))) (to-pattern (ir-nonzero-bits info) prec) (to-pattern -1 prec)))
+     (or (and (not (ir-undefined? r)) (not (ir-contains? r (from-pattern w ti*))))
+         (not (zero? (to-pattern (bitwise-and w (bitwise-not nz)) prec))))]
+    [else #f]))
+
+;; tree_expr_nonzero_p of a GIMPLE operand (tree_single_nonzero_warnv_p)
+(define (tree-expr-nonzero? st t)
+  (cond
+    [(icst? t) (not (zero? (integer-cst-value t)))]
+    [(and (ssa-name? t) (integral-type-p st (tree-type t))) (expr-not-equal-to? st t 0)]
+    [else #f]))
+
+;; a nested result operation (CODE X Y) of TYPE (genmatch's gimple_match_op
+;; tem_op; resimplify; maybe_push_res_to_seq): its value when it
+;; simplifies to one, else a new statement when BUILD? and fold-stmt can
+;; build one, else #f
+(define (build-operand st m valueize build? type code x y)
+  (define hook (and build? (materialize-hook)))
+  (parameterize ([materialize-hook hook])
+    (define r (or (simplify-assign-rhs st m valueize type code x y #f) (list code x y #f)))
+    (cond
+      [(eq? (gimple-rhs-class st (car r)) 'single) (cadr r)]
+      [hook (hook (car r) type (cadr r) (caddr r))]
+      [else #f])))
+
+;; a top-level result marked `!' (force_leaf): resimplified with lseq
+;; NULL, kept only when it is a value
+(define (force-leaf st m valueize type r)
+  (parameterize ([materialize-hook #f])
+    (define r1 (or (simplify-assign-rhs st m valueize type (car r) (cadr r) (caddr r) (cadddr r)) r))
+    (and (eq? (gimple-rhs-class st (car r1)) 'single) r1)))
+
+;; (plusminus A B) in integral TYPE.  The :c variants are tried in
+;; genmatch's order (the cartesian product of the operand variants, the
+;; first operand varying slowest); a variant whose condition or nested
+;; build fails falls through to the next (next_after_fail).
+(define (factor-plusminus-mult st m valueize type code a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define (mult-ops t)
+    (define-values (dc d1 d2) (defr t))
+    (if (eq? dc 'mult_expr) (values (v d1) (v d2)) (values #f #f)))
+  (define prec (type-precision* st type))
+  (define minus-one (to-pattern -1 prec))
+  (define smax (sub1 (arithmetic-shift 1 (sub1 prec))))
+  (define smin (arithmetic-shift 1 (sub1 prec)))
+  (define wraps? (type-unsigned?* st type))     ; TYPE_OVERFLOW_WRAPS (no -fwrapv)
+  (define plus? (eq? code 'plus_expr))
+  (define (ne? t w) (expr-not-equal-to? st t w))
+  (define (nonzero? t) (tree-expr-nonzero? st t))
+  (define one (build-int-cst st type 1))
+  (define-values (a0 a1) (mult-ops a))
+  (define-values (b0 b1) (mult-ops b))
+  ;; (mult (plusminus X Y) C0), the inner operation in X's type
+  (define (result build? x y c0 [ty (tree-type x)])
+    (define in (build-operand st m valueize build? ty code x y))
+    (and in (list 'mult_expr in c0 #f)))
+  (or
+   ;; (plusminus (mult:cs@3 @0 @1) (mult:cs@4 @0 @2)): (@0 @1 @0' @2)
+   (and a0 b0
+        (for/or ([vs (in-list (list (list a0 a1 b0 b1) (list a0 a1 b1 b0) (list a1 a0 b0 b1) (list a1 a0 b1 b0)))])
+          (define c0 (car vs)) (define c1 (cadr vs)) (define c2 (cadddr vs))
+          (and (operand-equal? st (caddr vs) c0)
+               (or wraps? (and (nonzero? c0) (ne? c0 minus-one)))
+               (let* ([su3 (single-use? m a)] [su4 (single-use? m b)]
+                      ;; :s on both: lseq = NULL unless both are single-use
+                      [lseq? (and su3 su4)])
+                 (if (or su3 su4)
+                     (result lseq? c1 c2 c0)
+                     (let ([r (result #f c1 c2 c0)]) (and r (force-leaf st m valueize type r))))))))
+   ;; (plusminus @0 (mult:c@3 @0 @2)) -> (mult (plusminus 1 @2) @0)
+   (and b0
+        (for/or ([vs (in-list (list (list b0 b1) (list b1 b0)))])
+          (define c2 (cadr vs))
+          (and (operand-equal? st (car vs) a)
+               (or wraps?
+                   (and (nonzero? a) (ne? a minus-one))
+                   (if plus? (ne? c2 smax) (and (ne? c2 smin) (ne? c2 (+ smin 1)))))
+               (single-use? m b)
+               (result #t one c2 a type))))
+   ;; (plusminus (mult:c@3 @0 @2) @0) -> (mult (plusminus @2 1) @0)
+   (and a0
+        (for/or ([vs (in-list (list (list a0 a1) (list a1 a0)))])
+          (define c0 (car vs)) (define c2 (cadr vs))
+          (and (operand-equal? st c0 b)
+               (or wraps?
+                   (and (nonzero? c0) (or (not plus?) (ne? c0 minus-one)))
+                   (ne? c2 (if plus? smax smin)))
+               (single-use? m a)
+               (result #t c2 one c0))))))
+
+;; (plus (mult:cs integer_nonzerop@0 @1) INTEGER_CST@2), C = -@2 a
+;; multiple of @0 in TYPE_SIGN: (mult (plus @1 @2/@0) @0)
+(define (factor-mult-plus-cst st m valueize type a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define-values (dc d1 d2) (defr a))
+  (define prec (type-precision* st type))
+  (define (signed x) (let ([p (to-pattern x prec)]) (if (bitwise-bit-set? p (sub1 prec)) (- p (arithmetic-shift 1 prec)) p)))
+  (define uns? (type-unsigned?* st type))
+  (define c2 (signed (integer-cst-value b)))
+  (and (eq? dc 'mult_expr)
+       (eq? (type-code st type) 'integer_type)
+       (negative? c2)
+       (not (= c2 (- (arithmetic-shift 1 (sub1 prec)))))
+       (let ([x0 (v d1)] [x1 (v d2)])
+         (for/or ([vs (in-list (list (list x0 x1) (list x1 x0)))])
+           (define c0 (car vs)) (define c1 (cadr vs))
+           (and (icst? c0) (not (zero? (integer-cst-value c0)))
+                (let* ([c0s (signed (integer-cst-value c0))]
+                       [c0d (if uns? (to-pattern c0s prec) c0s)])
+                  (and (zero? (remainder (- c2) c0d))
+                       (let* ([q (quotient c2 c0s)]
+                              [div (build-int-cst st type (if uns? (to-pattern q prec) q))]
+                              ;; :s -> lseq = NULL unless the multiplication is single-use
+                              [in (build-operand st m valueize (single-use? m a) (tree-type c1) 'plus_expr c1 div)])
+                         (and in (list 'mult_expr in c0 #f))))))))))
 
 ;; match.pd "Handle cases of two conversions in a row" for integral and
 ;; pointer types: FINAL <- INTER <- INSIDE
@@ -425,16 +588,16 @@
 ;; ------------------------------------------------------------
 
 (define (fold-stmt st m id valueize)
-  (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x) (materialize! m id code type x)))])
+  (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))])
     (fold-stmt* st m id valueize)))
 
-;; gimple_build + maybe_push_res_to_seq: a new SSA name for CODE (X) in
-;; TYPE, defined right before statement ID
-(define (materialize! m id code type x)
+;; gimple_build + maybe_push_res_to_seq: a new SSA name for CODE (X [Y])
+;; in TYPE, defined right before statement ID
+(define (materialize! m id code type x [y #f])
   (define b (simplify-state-box))
   (define-values (name st1) (make-ssa-name (unbox b) type))
   (set-box! b st1)
-  (mfn-insert-before! m id (gassign #f (hasheq) name code x #f #f))
+  (mfn-insert-before! m id (gassign #f (hasheq) name code x y #f))
   name)
 
 (define (fold-stmt* st m id valueize)

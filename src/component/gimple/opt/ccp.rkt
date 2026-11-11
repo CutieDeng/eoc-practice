@@ -814,6 +814,9 @@
 ;; their known bits as range info (set_bitmask: VARYING with the bitmask,
 ;; irange::update_bitmask, set_range_info).  GCC >= 15 dumps each change as
 ;; "Global Exported: NAME = [irange] TYPE RANGES MASK 0x.. VALUE 0x..".
+;; GCC 12 (set_nonzero_bits) keeps only the possibly-nonzero bits
+;; MASK | VALUE next to the range [TYPE_MIN, TYPE_MAX]: the bounds are not
+;; narrowed from the bits and no bit is known to be one.
 ;; -> st
 (define (export-nonzero-bits c cfg st0 fndecl)
   (for/fold ([st st0]) ([name (in-pvector (ssa-names-in-version-order cfg))])
@@ -826,8 +829,14 @@
        (define prec (ti-prec t))
        (define mask (to-pattern (lv-mask v) prec))
        (define value (bitwise-and (to-pattern (integer-cst-value (lv-value v)) prec) (to-pattern (bitwise-not mask) prec)))
-       (define r (ir-update-bitmask (ir-varying t) (cons mask value)))
-       (define-values (st1 line) (set-range-info st fndecl name r))
+       (define nz (to-pattern (bitwise-ior mask value) prec))
+       (define r (if (>= (gcc-major-version st) 13)
+                     (ir-update-bitmask (ir-varying t) (cons mask value))
+                     (irange t 'range (list (cons (ti-min t) (ti-max t))) (cons nz 0))))
+       (define-values (st1 line)
+         (if (or (>= (gcc-major-version st) 13) (not (= nz (to-pattern -1 prec))))
+             (set-range-info st fndecl name r)
+             (values st #f)))
        (when (and line (>= (gcc-major-version st) 15))
          (set-C-messages! c (cons line (C-messages c))))
        st1]
