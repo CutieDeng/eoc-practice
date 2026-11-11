@@ -26,7 +26,7 @@ for i,a in enumerate(args):
 S=tempfile.mkdtemp(prefix='gcc-pass-sheet-')+'/'
 FIX=os.path.join(REPO,'gccast-plugin','tests','struct.c')
 # the o1-test.rkt fixtures (gccast-plugin/tests/<name>.c)
-FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc','subtract','vnconv']
+FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc','subtract','vnconv','rpar']
 # fixtures compared only up to a pass that reaches an unported case
 FIXTURE_STOP={}
 def run(cmd, out):
@@ -76,7 +76,7 @@ status={
  'tree-cplxlower1':'恒等','tree-bitintlower1':'恒等（gcc ≥ 14）','tree-sra':'恒等',
  'tree-ompdevlow':'不比较（无 OpenMP）','tree-ompexpssa2':'不比较（无 OpenMP）',
  'tree-copyprop1':'完成（`opt/copyprop.rkt`：copy-of 格 + SSA 传播 + substitute_and_fold）','tree-copyprop2':'完成（同 copyprop1；basic.c 删掉 dom2 留下的单参数 PHI）',
- 'tree-reassoc1':'完成（`opt/reassoc.rkt`：rank、linearize、按 rank 排序、常量合并、串行 rewrite_expr_tree、减法拆分（break_up_subtract / negate_value）与 repropagate_negates、eliminate_plus_minus_pair；新名字取 SSA 空闲表；range test / undistribute / 并行重写未移植）',
+ 'tree-reassoc1':'完成（`opt/reassoc.rkt`：rank、linearize、按 rank 排序、常量合并、串行 rewrite_expr_tree、减法拆分（break_up_subtract / negate_value）与 repropagate_negates、eliminate_plus_minus_pair；新名字取 SSA 空闲表；range test / undistribute 未移植）',
  'tree-dce3':'完成（复用 dce）','tree-forwprop3':'完成（复用 forwprop）','tree-phiopt3':'恒等','tree-ccp3':'完成（复用 ccp，nonzero_p）',
  'tree-pow':'恒等','tree-sincos':'恒等','tree-laddress':'恒等','tree-lim2':'完成（`opt/lim.rkt`：语句与 PHI 的不变量外提；存储外提与内存引用分析未移植）',
  'tree-walloca2':'恒等','tree-sink1':'完成（`opt/sink.rkt`：loop_optimizer_init + split_edges_for_insertion、statement_sink_location（单用途 / 多用途的最近公共支配块 / PHI 入边块，load 不越过 store：12 版 VUSE 立即使用、15 版 virtual_operand_live）、select_best_block（12：循环深度 + 75% 频率阈值；15：do_not_sink + 后支配）、死语句删除；thread.c 的 thr_join 下沉 z = b ^ y；sink_common_stores_to_bb：sink.c 的两个 *p store 合并为 join 块中一个 PHI 值的 store）',
@@ -95,7 +95,7 @@ status={
  'tree-veclower21':'完成（无向量运算；TODO_cleanup_cfg 删除 sink1 拆出的 forwarder）',
  'tree-switchlower1':'完成（`opt/switchlower.rkt`：simple cluster、balance_case_nodes（≤2 节点）、emit_case_nodes 的 do_jump_if_equal（GCC ≥13 缩放 false 块计数）、函数中途 dump、PHI 参数修补、.MEM 符号重命名的 update_ssa 消息；bit-test / jump-table 未移植）',
  'tree-sincos':'恒等','tree-slsr':'完成（`opt/slsr.rkt`：支配树顺序的候选发现（phi / ref / mul / add / neg / cast / copy）与选基；REF 链、已知步长、SSA 名步长三类替换（增量统计、代价分析、初始化语句插入）；PHI 隐藏基址的边上插入与 gsi_commit_edge_inserts；GCC 15 的 simple_dce；夹具 slsr.c 与 audit.c；未移植（报错）：需要拆边的插入、build_aligned_type、指针对齐信息）','tree-wrestrict':'恒等','tree-fab1':'恒等','tree-sccopy2':'恒等','tree-phiopt4':'恒等',
- 'tree-reassoc2':'完成（复用 reassoc，early_p = false）',
+ 'tree-reassoc2':'完成（复用 reassoc，early_p = false；四个及以上操作数按宽度 2 走 rewrite_expr_tree_parallel，12 与 13+ 两套算法）',
  'tree-dom3':'完成（复用 dom，may_peel_loop_headers = false；PROP_loop_opts_done 下 cancel_invalid_paths 只做出口检查；thread.c 的 thr_loop：latch → 循环头的线程被 thread_through_loop_header 的失败分支取消；gcc 15 struct.c 的线程 (4,5)(5,6)(6,9)：path ranger 判定条件、`opt/threadupdate.rkt` 复制块 / 重定向边 / update_profile、cleanup 中的 update_ssa 替换表）',
  'tree-strlen1':'完成（只有 loop_optimizer_init (LOOPS_NORMAL)；无字符串函数）',
  'tree-ccp4':'完成（复用 ccp，nonzero_p；ccp_fold 改为 gimple_simplify + valueize_op_1 跟随 SSA 定义）',

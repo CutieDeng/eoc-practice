@@ -1,0 +1,260 @@
+unsigned int p1 (unsigned int a, unsigned int b, unsigned int c, unsigned int d)
+{
+  unsigned int D.4531;
+
+  _1 = a + b;
+  _2 = c + _1;
+  D.4531 = d + _2;
+  return D.4531;
+}
+
+
+unsigned int p2 (unsigned int * a)
+{
+  unsigned int D.4533;
+
+  _1 = *a;
+  _2 = a + 4;
+  _3 = *_2;
+  _4 = _1 + _3;
+  _5 = a + 8;
+  _6 = *_5;
+  _7 = _4 + _6;
+  _8 = a + 12;
+  _9 = *_8;
+  _10 = _7 + _9;
+  _11 = a + 16;
+  _12 = *_11;
+  D.4533 = _10 + _12;
+  return D.4533;
+}
+
+
+unsigned int p3 (unsigned int * a, unsigned int x)
+{
+  unsigned int D.4535;
+
+  _1 = *a;
+  _2 = a + 4;
+  _3 = *_2;
+  _4 = _1 * _3;
+  _5 = x * _4;
+  _6 = a + 8;
+  _7 = *_6;
+  _8 = _5 * _7;
+  _9 = a + 12;
+  _10 = *_9;
+  _11 = _8 * _10;
+  _12 = a + 16;
+  _13 = *_12;
+  D.4535 = _11 * _13;
+  return D.4535;
+}
+
+
+int p4 (int * a)
+{
+  int D.4537;
+
+  _1 = *a;
+  _2 = a + 4;
+  _3 = *_2;
+  _4 = _1 & _3;
+  _5 = a + 8;
+  _6 = *_5;
+  _7 = _4 & _6;
+  _8 = a + 12;
+  _9 = *_8;
+  _10 = _7 & _9;
+  _11 = a + 16;
+  _12 = *_11;
+  _13 = _10 & _12;
+  _14 = a + 20;
+  _15 = *_14;
+  D.4537 = _13 & _15;
+  return D.4537;
+}
+
+
+unsigned int p5 (unsigned int * a, unsigned int * b, unsigned int * c, unsigned int * d, unsigned int * e, int n)
+{
+  unsigned int D.4539;
+  unsigned int t;
+
+  t = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4490>;
+    <D.4489>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 4;
+    _3 = a + _2;
+    _4 = *_3;
+    _5 = t + _4;
+    _6 = (long unsigned int) i;
+    _7 = _6 * 4;
+    _8 = b + _7;
+    _9 = *_8;
+    _10 = _5 + _9;
+    _11 = (long unsigned int) i;
+    _12 = _11 * 4;
+    _13 = c + _12;
+    _14 = *_13;
+    _15 = _10 + _14;
+    _16 = (long unsigned int) i;
+    _17 = _16 * 4;
+    _18 = d + _17;
+    _19 = *_18;
+    _20 = _15 + _19;
+    _21 = (long unsigned int) i;
+    _22 = _21 * 4;
+    _23 = e + _22;
+    _24 = *_23;
+    t = _20 + _24;
+    i = i + 1;
+    <D.4490>:
+    if (i < n) goto <D.4489>; else goto <D.4487>;
+    <D.4487>:
+  }
+  D.4539 = t;
+  return D.4539;
+}
+
+
+unsigned int p6 (unsigned int a, unsigned int b, unsigned int c, unsigned int d)
+{
+  unsigned int D.4541;
+
+  _1 = a + b;
+  _2 = _1 - d;
+  D.4541 = _2 - c;
+  return D.4541;
+}
+
+
+unsigned int p7 (unsigned int * a, unsigned int x)
+{
+  unsigned int D.4543;
+
+  _1 = *a;
+  _2 = a + 4;
+  _3 = *_2;
+  _4 = _1 + _3;
+  _5 = x + _4;
+  _6 = a + 8;
+  _7 = *_6;
+  _8 = _5 + _7;
+  _9 = a + 12;
+  _10 = *_9;
+  _11 = _8 + _10;
+  _12 = a + 16;
+  _13 = *_12;
+  _14 = _11 + _13;
+  _15 = a + 20;
+  _16 = *_15;
+  _17 = _14 + _16;
+  _18 = a + 24;
+  _19 = *_18;
+  _20 = _17 + _19;
+  D.4543 = _20 + 3;
+  return D.4543;
+}
+
+
+unsigned int p8 (unsigned int * a, unsigned int * b, unsigned int * c, unsigned int * d, int n)
+{
+  unsigned int D.4545;
+  unsigned int s;
+  unsigned int u;
+
+  s = 0;
+  u = 1;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4514>;
+    <D.4513>:
+    _1 = s + u;
+    _2 = (long unsigned int) i;
+    _3 = _2 * 4;
+    _4 = a + _3;
+    _5 = *_4;
+    _6 = _1 + _5;
+    _7 = (long unsigned int) i;
+    _8 = _7 * 4;
+    _9 = b + _8;
+    _10 = *_9;
+    _11 = _6 + _10;
+    _12 = (long unsigned int) i;
+    _13 = _12 * 4;
+    _14 = c + _13;
+    _15 = *_14;
+    _16 = _11 + _15;
+    _17 = (long unsigned int) i;
+    _18 = _17 * 4;
+    _19 = d + _18;
+    _20 = *_19;
+    s = _16 + _20;
+    u = u * 3;
+    i = i + 1;
+    <D.4514>:
+    if (i < n) goto <D.4513>; else goto <D.4511>;
+    <D.4511>:
+  }
+  D.4545 = s;
+  return D.4545;
+}
+
+
+unsigned int p9 (unsigned int * a, unsigned int * b, unsigned int * c, unsigned int * d, unsigned int * e, int n)
+{
+  unsigned int D.4547;
+  unsigned int s;
+  unsigned int t;
+
+  s = 0;
+  t = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4529>;
+    <D.4528>:
+    _1 = s + t;
+    _2 = (long unsigned int) i;
+    _3 = _2 * 4;
+    _4 = a + _3;
+    _5 = *_4;
+    _6 = _1 + _5;
+    _7 = (long unsigned int) i;
+    _8 = _7 * 4;
+    _9 = b + _8;
+    _10 = *_9;
+    _11 = _6 + _10;
+    _12 = (long unsigned int) i;
+    _13 = _12 * 4;
+    _14 = c + _13;
+    _15 = *_14;
+    _16 = _11 + _15;
+    _17 = (long unsigned int) i;
+    _18 = _17 * 4;
+    _19 = d + _18;
+    _20 = *_19;
+    s = _16 + _20;
+    _21 = (long unsigned int) i;
+    _22 = _21 * 4;
+    _23 = e + _22;
+    t = *_23;
+    i = i + 1;
+    <D.4529>:
+    if (i < n) goto <D.4528>; else goto <D.4526>;
+    <D.4526>:
+  }
+  D.4547 = s;
+  return D.4547;
+}
+
+

@@ -1,0 +1,219 @@
+
+;; Function p5 (p5, funcdef_no=4, decl_uid=3626, cgraph_uid=5, symbol_order=4)
+
+unsigned int p5 (unsigned int * a, unsigned int * b, unsigned int * c, unsigned int * d, unsigned int * e, int n)
+{
+  int i;
+  unsigned int t;
+  long unsigned int _1;
+  long unsigned int _2;
+  unsigned int * _3;
+  unsigned int _4;
+  unsigned int * _6;
+  unsigned int _7;
+  unsigned int _8;
+  unsigned int * _9;
+  unsigned int _10;
+  unsigned int _11;
+  unsigned int * _12;
+  unsigned int _13;
+  unsigned int _14;
+  unsigned int * _15;
+  unsigned int _16;
+  unsigned int _18;
+
+  <bb 2> [local count: 118111600]:
+  if (n_19(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # t_30 = PHI <t_26(6), 0(5)>
+  # i_32 = PHI <i_27(6), 0(5)>
+  _1 = (long unsigned int) i_32;
+  _2 = _1 * 4;
+  _3 = a_21(D) + _2;
+  _4 = *_3;
+  _6 = b_22(D) + _2;
+  _7 = *_6;
+  _18 = _4 + _7;
+  _8 = _18 + t_30;
+  _9 = c_23(D) + _2;
+  _10 = *_9;
+  _11 = _8 + _10;
+  _12 = d_24(D) + _2;
+  _13 = *_12;
+  _14 = _11 + _13;
+  _15 = e_25(D) + _2;
+  _16 = *_15;
+  t_26 = _14 + _16;
+  i_27 = i_32 + 1;
+  if (n_19(D) > i_27)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  # t_31 = PHI <t_26(8), 0(7)>
+  return t_31;
+
+}
+
+
+
+;; Function p8 (p8, funcdef_no=7, decl_uid=3649, cgraph_uid=8, symbol_order=7)
+
+unsigned int p8 (unsigned int * a, unsigned int * b, unsigned int * c, unsigned int * d, int n)
+{
+  int i;
+  unsigned int u;
+  unsigned int s;
+  long unsigned int _2;
+  long unsigned int _3;
+  unsigned int * _4;
+  unsigned int _5;
+  unsigned int _6;
+  unsigned int * _7;
+  unsigned int _8;
+  unsigned int _9;
+  unsigned int * _10;
+  unsigned int _11;
+  unsigned int _12;
+  unsigned int * _13;
+  unsigned int _14;
+  unsigned int _17;
+
+  <bb 2> [local count: 118111600]:
+  if (n_18(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # s_30 = PHI <s_24(6), 0(5)>
+  # u_32 = PHI <u_25(6), 1(5)>
+  # i_33 = PHI <i_26(6), 0(5)>
+  _2 = (long unsigned int) i_33;
+  _3 = _2 * 4;
+  _4 = a_20(D) + _3;
+  _5 = *_4;
+  _17 = _5 + u_32;
+  _6 = _17 + s_30;
+  _7 = b_21(D) + _3;
+  _8 = *_7;
+  _9 = _6 + _8;
+  _10 = c_22(D) + _3;
+  _11 = *_10;
+  _12 = _9 + _11;
+  _13 = d_23(D) + _3;
+  _14 = *_13;
+  s_24 = _12 + _14;
+  u_25 = u_32 * 3;
+  i_26 = i_33 + 1;
+  if (n_18(D) > i_26)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  # s_31 = PHI <s_24(8), 0(7)>
+  return s_31;
+
+}
+
+
+
+;; Function p9 (p9, funcdef_no=8, decl_uid=3664, cgraph_uid=9, symbol_order=8)
+
+unsigned int p9 (unsigned int * a, unsigned int * b, unsigned int * c, unsigned int * d, unsigned int * e, int n)
+{
+  int i;
+  unsigned int t;
+  unsigned int s;
+  long unsigned int _2;
+  long unsigned int _3;
+  unsigned int * _4;
+  unsigned int _5;
+  unsigned int _6;
+  unsigned int * _7;
+  unsigned int _8;
+  unsigned int _9;
+  unsigned int * _10;
+  unsigned int _11;
+  unsigned int _12;
+  unsigned int * _13;
+  unsigned int _14;
+  unsigned int * _15;
+  unsigned int _18;
+
+  <bb 2> [local count: 118111600]:
+  if (n_19(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # s_32 = PHI <s_25(6), 0(5)>
+  # t_34 = PHI <t_27(6), 0(5)>
+  # i_35 = PHI <i_28(6), 0(5)>
+  _2 = (long unsigned int) i_35;
+  _3 = _2 * 4;
+  _4 = a_21(D) + _3;
+  _5 = *_4;
+  _18 = _5 + t_34;
+  _6 = _18 + s_32;
+  _7 = b_22(D) + _3;
+  _8 = *_7;
+  _9 = _6 + _8;
+  _10 = c_23(D) + _3;
+  _11 = *_10;
+  _12 = _9 + _11;
+  _13 = d_24(D) + _3;
+  _14 = *_13;
+  s_25 = _12 + _14;
+  _15 = e_26(D) + _3;
+  t_27 = *_15;
+  i_28 = i_35 + 1;
+  if (n_19(D) > i_28)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  # s_33 = PHI <s_25(8), 0(7)>
+  return s_33;
+
+}
+
+

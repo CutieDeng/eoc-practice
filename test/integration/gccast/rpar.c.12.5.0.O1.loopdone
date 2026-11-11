@@ -1,0 +1,179 @@
+
+;; Function p5 (p5, funcdef_no=4, decl_uid=3626, cgraph_uid=5, symbol_order=4)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+unsigned int p5 (unsigned int * a, unsigned int * b, unsigned int * c, unsigned int * d, unsigned int * e, int n)
+{
+  sizetype ivtmp.24;
+  int i;
+  unsigned int t;
+  unsigned int _4;
+  unsigned int _7;
+  unsigned int _8;
+  unsigned int _10;
+  unsigned int _11;
+  unsigned int _13;
+  unsigned int _14;
+  unsigned int _16;
+  unsigned int _18;
+  sizetype _29;
+  sizetype _33;
+
+  <bb 2> [local count: 118111600]:
+  if (n_19(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _29 = (sizetype) n_19(D);
+  _33 = _29 * 4;
+
+  <bb 4> [local count: 955630225]:
+  # t_30 = PHI <t_26(4), 0(3)>
+  # ivtmp.24_17 = PHI <ivtmp.24_28(4), 0(3)>
+  _4 = MEM[(unsigned int *)a_21(D) + ivtmp.24_17 * 1];
+  _7 = MEM[(unsigned int *)b_22(D) + ivtmp.24_17 * 1];
+  _18 = _4 + _7;
+  _8 = _18 + t_30;
+  _10 = MEM[(unsigned int *)c_23(D) + ivtmp.24_17 * 1];
+  _11 = _8 + _10;
+  _13 = MEM[(unsigned int *)d_24(D) + ivtmp.24_17 * 1];
+  _14 = _11 + _13;
+  _16 = MEM[(unsigned int *)e_25(D) + ivtmp.24_17 * 1];
+  t_26 = _14 + _16;
+  ivtmp.24_28 = ivtmp.24_17 + 4;
+  if (ivtmp.24_28 != _33)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  # t_31 = PHI <t_26(4), 0(2)>
+  return t_31;
+
+}
+
+
+
+;; Function p8 (p8, funcdef_no=7, decl_uid=3649, cgraph_uid=8, symbol_order=7)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+unsigned int p8 (unsigned int * a, unsigned int * b, unsigned int * c, unsigned int * d, int n)
+{
+  sizetype ivtmp.38;
+  int i;
+  unsigned int u;
+  unsigned int s;
+  unsigned int _5;
+  unsigned int _6;
+  unsigned int _8;
+  unsigned int _9;
+  unsigned int _11;
+  unsigned int _12;
+  unsigned int _14;
+  unsigned int _17;
+  sizetype _27;
+  sizetype _28;
+
+  <bb 2> [local count: 118111600]:
+  if (n_18(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _27 = (sizetype) n_18(D);
+  _28 = _27 * 4;
+
+  <bb 4> [local count: 955630225]:
+  # s_30 = PHI <s_24(4), 0(3)>
+  # u_32 = PHI <u_25(4), 1(3)>
+  # ivtmp.38_16 = PHI <ivtmp.38_15(4), 0(3)>
+  _5 = MEM[(unsigned int *)a_20(D) + ivtmp.38_16 * 1];
+  _17 = _5 + u_32;
+  _6 = _17 + s_30;
+  _8 = MEM[(unsigned int *)b_21(D) + ivtmp.38_16 * 1];
+  _9 = _6 + _8;
+  _11 = MEM[(unsigned int *)c_22(D) + ivtmp.38_16 * 1];
+  _12 = _9 + _11;
+  _14 = MEM[(unsigned int *)d_23(D) + ivtmp.38_16 * 1];
+  s_24 = _12 + _14;
+  u_25 = u_32 * 3;
+  ivtmp.38_15 = ivtmp.38_16 + 4;
+  if (ivtmp.38_15 != _28)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  # s_31 = PHI <s_24(4), 0(2)>
+  return s_31;
+
+}
+
+
+
+;; Function p9 (p9, funcdef_no=8, decl_uid=3664, cgraph_uid=9, symbol_order=8)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+unsigned int p9 (unsigned int * a, unsigned int * b, unsigned int * c, unsigned int * d, unsigned int * e, int n)
+{
+  sizetype ivtmp.50;
+  int i;
+  unsigned int t;
+  unsigned int s;
+  unsigned int _5;
+  unsigned int _6;
+  unsigned int _8;
+  unsigned int _9;
+  unsigned int _11;
+  unsigned int _12;
+  unsigned int _14;
+  unsigned int _18;
+  sizetype _29;
+  sizetype _30;
+
+  <bb 2> [local count: 118111600]:
+  if (n_19(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _29 = (sizetype) n_19(D);
+  _30 = _29 * 4;
+
+  <bb 4> [local count: 955630225]:
+  # s_32 = PHI <s_25(4), 0(3)>
+  # t_34 = PHI <t_27(4), 0(3)>
+  # ivtmp.50_17 = PHI <ivtmp.50_16(4), 0(3)>
+  _5 = MEM[(unsigned int *)a_21(D) + ivtmp.50_17 * 1];
+  _18 = _5 + t_34;
+  _6 = _18 + s_32;
+  _8 = MEM[(unsigned int *)b_22(D) + ivtmp.50_17 * 1];
+  _9 = _6 + _8;
+  _11 = MEM[(unsigned int *)c_23(D) + ivtmp.50_17 * 1];
+  _12 = _9 + _11;
+  _14 = MEM[(unsigned int *)d_24(D) + ivtmp.50_17 * 1];
+  s_25 = _12 + _14;
+  t_27 = MEM[(unsigned int *)e_26(D) + ivtmp.50_17 * 1];
+  ivtmp.50_16 = ivtmp.50_17 + 4;
+  if (ivtmp.50_16 != _30)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  # s_33 = PHI <s_25(4), 0(2)>
+  return s_33;
+
+}
+
+

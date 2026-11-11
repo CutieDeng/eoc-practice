@@ -34,7 +34,10 @@
 ;; is the statement's accumulator PHI, is_phi_for_stmt, to the front)
 ;; applied, and the chain rewritten
 ;; (rewrite_expr_tree: a changed inner statement gets a new SSA name,
-;; placed by find_insert_point); visited statements left without uses
+;; placed by find_insert_point; in reassoc2 a chain of four or more
+;; operands with a reassociation width above 1 goes to
+;; rewrite_expr_tree_parallel instead, GCC 12's or GCC 13+'s algorithm,
+;; new statements placed by build_and_add_sum); visited statements left without uses
 ;; are removed and their names released.  repropagate_negates then
 ;; turns x + -y back into x - y, -x - y into -(x + y) and x - -y into
 ;; x + y (the last form has no fixture: the earlier folds already
@@ -46,8 +49,8 @@
 ;; eliminate_not_pairs, eliminate_redundant_comparison, powi and
 ;; copysign, the negate operand
 ;; of a multiplication (try_special_add_to_ops, negate_result),
-;; rank_ops_for_fma, rewrite_expr_tree_parallel (reassoc2 with a width
-;; above 1: four or more operands).
+;; rank_ops_for_fma (no FMA for integral types), the returns_twice
+;; split in build_and_add_sum.
 ;; ============================================================
 
 (require racket/list
@@ -392,6 +395,14 @@
        (vector-set! v i o2) (vector-set! v (+ i 1) o1)])
     (vector->list v))
 
+  (define (swap3! v i)
+    (define o1 (vector-ref v i)) (define o2 (vector-ref v (+ i 1))) (define o3 (vector-ref v (+ i 2)))
+    (cond
+      [(and (= (oe-rank o1) (oe-rank o2)) (not (= (oe-rank o2) (oe-rank o3))))
+       (vector-set! v i o3) (vector-set! v (+ i 2) o1)]
+      [(and (= (oe-rank o1) (oe-rank o3)) (not (= (oe-rank o2) (oe-rank o3))))
+       (vector-set! v i o2) (vector-set! v (+ i 1) o1)]))
+
   (define (same-op? a b) (and a b (or (and (ssa-name? a) (ssa-name? b) (ssa-name=? a b)) (eq? a b) (equal? a b))))
 
   ;; find_insert_point -> (values id insert-before?)
@@ -400,16 +411,43 @@
       (if (and (ssa-name? rhs1) (stmt-dominates? id (mfn-def m rhs1))) (values (mfn-def m rhs1) #f) (values id #t)))
     (if (and (ssa-name? rhs2) (stmt-dominates? p (mfn-def m rhs2))) (values (mfn-def m rhs2) #f) (values p before)))
   ;; insert_stmt_after (the insertion point is an assignment or PHI)
+  ;; (a statement that ends its block, i.e. one that can throw, does not
+  ;; define a reassociated operand in C)
   (define (insert-new! at before? g u)
     (define nid
       (cond
-        [before? (mfn-insert-before! m at g)]
-        [(mfn-phi? m at)
-         (define bb (mfn-bb m at))
-         (define first (for/first ([x (in-list (mfn-stmts m bb))] #:unless (glabel? (mfn-stmt m x))) x))
-         (if first (mfn-insert-before! m first g) (error 'reassoc "insertion into an empty block"))]
-        [else (mfn-insert-after! m at g)]))
-    (hash-set! uid nid u)
+        [before? (let ([nid (mfn-insert-before! m at g)]) (hash-set! uid nid u) nid)]
+        [else (insert-stmt-after! g at)]))
+    (hash-set! visited nid #t)
+    nid)
+  ;; insert_stmt_after: after AT, numbered like AT; after a PHI at the
+  ;; start of its block (gsi_after_labels), numbered like the statement
+  ;; found there (the last one, or 1, when there is none)
+  (define (insert-stmt-after! g at)
+    (cond
+      [(mfn-phi? m at) (insert-after-labels! (mfn-bb m at) g)]
+      [else (let ([nid (mfn-insert-after! m at g)]) (hash-set! uid nid (hash-ref uid at)) nid)]))
+  (define (insert-after-labels! bb g)
+    (define first (for/first ([x (in-list (mfn-stmts m bb))] #:unless (glabel? (mfn-stmt m x))) x))
+    (define last (mfn-last m bb))
+    (define nid (if first (mfn-insert-before! m first g) (mfn-append! m bb g)))
+    (hash-set! uid nid (cond [first (hash-ref uid first)] [last (hash-ref uid last)] [else 1]))
+    nid)
+  ;; build_and_add_sum: NAME = OP1 CODE OP2 in TYPE after the later of the
+  ;; operands' definitions (reassoc_stmt_dominates_stmt_p), or at the start
+  ;; of the entry block's successor when neither has a defining statement;
+  ;; marked visited -> the new statement
+  (define (build-and-add-sum! type op1 op2 code)
+    (define-values (nn st1) (make-ssa-name st type))
+    (set! st st1)
+    (define g (gassign #f (hasheq) nn code op1 op2 #f))
+    (define d1 (and (ssa-name? op1) (mfn-def m op1)))
+    (define d2 (and (ssa-name? op2) (mfn-def m op2)))
+    (define nid
+      (cond
+        [(and (not d1) (not d2))
+         (insert-after-labels! (GEdge-dest (pvector-ref (cfg-succs cfg ENTRY) 0)) g)]
+        [else (insert-stmt-after! g (if (or (not d1) (and d2 (stmt-dominates? d1 d2))) d2 d1))]))
     (hash-set! visited nid #t)
     nid)
 
@@ -464,6 +502,141 @@
              lhs])]
          [else lhs])]))
 
+;; ---- rewrite_expr_tree_parallel ----------------------------------------
+  ;; get_reassociation_width: the target width (aarch64_reassociation_width
+  ;; for an integral mode: int_reassoc_width = 2 in both versions' tuning,
+  ;; 12.5 cortexa73, 15.2 generic_armv8_a; --param tree-reassoc-width is 0)
+  ;; reduced to the least width with the same get_required_cycles.  The
+  ;; GCC 13+ FMA terms do not apply: no FMA for integral types (mult_num
+  ;; 0) and the loop-carried FMA check only acts on width 1
+  (define TARGET-INT-REASSOC-WIDTH 2)
+  (define (required-cycles n w)
+    (define res (quotient n (* 2 w)))
+    (define rest (- n (* res w)))
+    (+ res (if (= rest (arithmetic-shift 1 (sub1 (integer-length rest)))) (sub1 (integer-length rest)) (integer-length rest))))
+  (define (reassociation-width n)
+    (define width0 TARGET-INT-REASSOC-WIDTH)
+    (cond
+      [(= width0 1) 1]
+      [else
+       (define best (required-cycles n width0))
+       (let loop ([width width0] [wmin 1])
+         (cond
+           [(<= width wmin) width]
+           [else
+            (define mid (quotient (+ width wmin) 2))
+            (cond
+              [(= (required-cycles n mid) best) (loop mid wmin)]
+              [(< wmin mid) (loop width mid)]
+              [else width])]))]))
+  ;; the statements of the linearized chain, bottom first: the last one is
+  ;; statement ID, each other the definition of the next one's rhs1
+  (define (chain-stmts id n)
+    (define v (make-vector n #f))
+    (vector-set! v (sub1 n) id)
+    (for ([i (in-range (- n 2) -1 -1)])
+      (vector-set! v i (mfn-def m (gassign-rhs1 (mfn-stmt m (vector-ref v (add1 i)))))))
+    v)
+  (define (set-rhs! id a b)
+    (define g (mfn-stmt m id))
+    (mfn-replace! m id (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (gassign-code g) a b #f)))
+
+  ;; GCC 12: statements are emitted from the bottom of the chain; the first
+  ;; WIDTH take two operands each (swap_ops_for_binary_stmt on the last
+  ;; three left first), after that the results of the oldest unused
+  ;; statements are combined, with the next operand while one is left;
+  ;; the original statement becomes the last one
+  (define (rewrite-parallel-12! id code width ops0)
+    (define ops (list->vector ops0))
+    (define op-num (vector-length ops))
+    (define stmt-num (sub1 op-num))
+    (define last-rhs1 (gassign-rhs1 (mfn-stmt m id)))
+    (define type (tree-type last-rhs1))
+    (define stmts (chain-stmts id stmt-num))
+    (define (lhs-of k) (gassign-lhs (mfn-stmt m (vector-ref stmts k))))
+    (let loop ([i 0] [op-index (sub1 op-num)] [stmt-index 0] [ready 0])
+      (when (< i stmt-num)
+        (define ready1 (if (and (= ready 0) (or (>= (- i stmt-index) width) (< op-index 1))) i ready))
+        (define-values (op1 op2 op-index* stmt-index* ready*)
+          (cond
+            [(> ready1 0)
+             (define o1 (lhs-of stmt-index))
+             (define si1 (add1 stmt-index))
+             (define-values (o2 oi si2)
+               (cond
+                 [(> ready1 si1) (values (lhs-of si1) op-index (add1 si1))]
+                 [(>= op-index 0) (values (oe-op (vector-ref ops op-index)) (sub1 op-index) si1)]
+                 [else (values (lhs-of si1) op-index (add1 si1))]))
+             (values o1 o2 oi si2 (if (>= si2 ready1) 0 ready1))]
+            [else
+             (when (> op-index 1) (swap3! ops (- op-index 2)))
+             (values (oe-op (vector-ref ops (sub1 op-index))) (oe-op (vector-ref ops op-index))
+                     (- op-index 2) stmt-index ready1)]))
+        ;; emitting the last statement ends the loop
+        (define i* (if (and (< op-index* 0) (= stmt-index* i)) (sub1 stmt-num) i))
+        (if (= i* (sub1 stmt-num))
+            (set-rhs! (vector-ref stmts i*) op1 op2)
+            (vector-set! stmts i* (build-and-add-sum! type op1 op2 code)))
+        (loop (add1 i*) op-index* stmt-index* ready*)))
+    (remove-visited-chain! last-rhs1))
+
+  ;; GCC 13+: operands of loop-carried (biased) names are split off while
+  ;; more than four others remain; WIDTH chains (at most half the
+  ;; operands each) start with two operands, the remaining operands are
+  ;; attached round-robin, the chains are summed pairwise and the
+  ;; original statement adds the normal and the biased results
+  (struct stk (vec [n #:mutable]))
+  (define (stk-pop! s) (set-stk-n! s (sub1 (stk-n s))) (vector-ref (stk-vec s) (stk-n s)))
+  (define (rewrite-parallel! id code width ops)
+    (define op-num (length ops))
+    (define stmt-num (sub1 op-num))
+    (define last-rhs1 (gassign-rhs1 (mfn-stmt m id)))
+    (define type (tree-type last-rhs1))
+    (define stmts (chain-stmts id stmt-num))
+    (define (lhs-of k) (gassign-lhs (mfn-stmt m (vector-ref stmts k))))
+    (define-values (nrm bia normal-num)
+      (for/fold ([nrm '()] [bia '()] [nn op-num]) ([o (in-list ops)])
+        (if (and (ssa-name? (oe-op o)) (hash-ref biased (ssa-name-version (oe-op o)) #f) (> nn 4))
+            (values nrm (cons o bia) (sub1 nn))
+            (values (cons o nrm) bia nn))))
+    (define has-biased (pair? bia))
+    (define ops-normal (stk (list->vector (reverse nrm)) (length nrm)))
+    (define ops-biased (stk (list->vector (reverse bia)) (length bia)))
+    (define width-normal (min width (quotient normal-num 2)))
+    (define width-biased (min width (quotient (- op-num normal-num) 2)))
+    (define ops1 ops-normal)
+    (define width-count width-normal) (define width-active width-normal)
+    (define ops-changed #f) (define last1 0) (define last2 0)
+    (for ([i (in-range stmt-num)])
+      (when (and (= width-count 0) (eq? ops1 ops-normal))
+        (set! ops1 ops-biased) (set! width-count width-biased) (set! width-active width-biased) (set! ops-changed #t))
+      (when (> (stk-n ops1) 2) (swap3! (stk-vec ops1) (- (stk-n ops1) 3)))
+      (cond
+        [(or (< i width-active) (and ops-changed (<= i (+ last1 width-active))))
+         (define t0 (oe-op (stk-pop! ops1)))
+         (define t1 (oe-op (stk-pop! ops1)))
+         (vector-set! stmts i (build-and-add-sum! type t1 t0 code))]
+        [(= (stk-n ops1) 0)
+         ;; BIASED_END_STMT = 1, NORMAL_END_STMT = 2
+         (when (and (= width-count 1) (= last2 0)) (set! last2 (- i 1)))
+         (when (and (= width-count 2) (not has-biased)) (set! last1 (- i 1)) (set! last2 (- i 2)))
+         (cond
+           [(and (not (= last1 0)) (or (not (= last2 0)) (not has-biased)))
+            (set-rhs! (vector-ref stmts i) (lhs-of last1) (lhs-of last2))]
+           [else
+            (vector-set! stmts i (build-and-add-sum! type (lhs-of (- i width-count)) (lhs-of (+ (- i width-count) 1)) code))
+            (set! width-count (sub1 width-count))
+            (when (= width-count 1)
+              (if (> (stk-n ops-biased) 0) (set! last1 i) (set! last2 i))
+              (set! width-count (sub1 width-count)))])]
+        [else
+         (define op1 (oe-op (stk-pop! ops1)))
+         ;; SPECIAL_BIASED_END_STMT = 0: a single biased operand
+         (if (= width-count 0)
+             (set-rhs! (vector-ref stmts i) (lhs-of last1) op1)
+             (vector-set! stmts i (build-and-add-sum! type (lhs-of (- i width-active)) op1 code)))]))
+    (remove-visited-chain! last-rhs1))
+
   (define (associative? code) (memq code '(plus_expr mult_expr bit_and_expr bit_ior_expr bit_xor_expr min_expr max_expr)))
 
   ;; reassociate_bb
@@ -501,8 +674,15 @@
                         (define t (vector-ref v 0)) (vector-set! v 0 (vector-ref v n)) (vector-set! v n t)
                         (vector->list v))
                       ops1))
-                (define ops3 (if (>= (length ops2) 3) (swap-ops ops2 (- (length ops2) 3) id) ops2))
-                (rewrite! id code 0 ops3 #f (not (= (length ops3) orig-len)))])]))
+                (define width (if (and (not early?) (> (length ops2) 3)) (reassociation-width (length ops2)) 1))
+                (cond
+                  [(> width 1)
+                   (if (< (gcc-major-version st0) 13)
+                       (rewrite-parallel-12! id code width ops2)
+                       (rewrite-parallel! id code width ops2))]
+                  [else
+                   (define ops3 (if (>= (length ops2) 3) (swap-ops ops2 (- (length ops2) 3) id) ops2))
+                   (rewrite! id code 0 ops3 #f (not (= (length ops3) orig-len)))])])]))
         ;; gsi_prev from the current position (the removed statement's predecessor)
         (loop (if (mfn-live? m id) (mfn-prev m id) prev0)))))
 

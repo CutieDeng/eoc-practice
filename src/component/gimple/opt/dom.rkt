@@ -699,37 +699,40 @@
     (define killed0
       (if drop-all-phis (for/sum ([pid (in-list (mfn-phis m bb))]) (if (ssa-virtual? (gphi-result (mfn-stmt m pid))) 0 1)) 0))
     (define g (last-stmt bb))
+    ;; the dump line only after the control-statement walk: a block that
+    ;; does not end in a COND / GOTO / SWITCH returns before it
+    (cond
+      [(not (control-stmt? g)) killed0]
+      [else (estimate-killed-control bb g drop-all-phis killed0)]))
+  (define (estimate-killed-control bb g drop-all-phis killed0)
+    (define remaining (make-hasheqv))
     (define killed
-      (cond
-        [(not (control-stmt? g)) killed0]
-        [else
-         (define remaining (make-hasheqv))
-         (let loop ([work (list g)] [k (add1 killed0)])
-           (cond
-             [(null? work) k]
-             [else
-              (define s (car work))
-              (define-values (k* work*)
-                (for/fold ([k k] [w (cdr work)]) ([t (in-list (stmt-real-uses s))])
-                  (define did (mfn-def m t))
-                  (define def (and did (mfn-stmt m did)))
+      (let loop ([work (list g)] [k (add1 killed0)])
+        (cond
+          [(null? work) k]
+          [else
+           (define s (car work))
+           (define-values (k* work*)
+             (for/fold ([k k] [w (cdr work)]) ([t (in-list (stmt-real-uses s))])
+               (define did (mfn-def m t))
+               (define def (and did (mfn-stmt m did)))
+               (cond
+                 [(and def (= (mfn-bb m did) bb) (or (not (gphi? def)) (not drop-all-phis)) (not (stmt-has-side-effects? st def)))
+                  (define usesp (hash-ref remaining (ver t) #f))
+                  (define uses0 (or usesp (uses-in-bb t bb)))
+                  (when (and (not usesp) (or (< uses0 -1) (> uses0 1))) (hash-set! remaining (ver t) uses0))
                   (cond
-                    [(and def (= (mfn-bb m did) bb) (or (not (gphi? def)) (not drop-all-phis)) (not (stmt-has-side-effects? st def)))
-                     (define usesp (hash-ref remaining (ver t) #f))
-                     (define uses0 (or usesp (uses-in-bb t bb)))
-                     (when (and (not usesp) (or (< uses0 -1) (> uses0 1))) (hash-set! remaining (ver t) uses0))
+                    [(< uses0 0) (values k w)]
+                    [else
+                     (define uses (sub1 uses0))
+                     (when (hash-ref remaining (ver t) #f) (hash-set! remaining (ver t) uses))
                      (cond
-                       [(< uses0 0) (values k w)]
-                       [else
-                        (define uses (sub1 uses0))
-                        (when (hash-ref remaining (ver t) #f) (hash-set! remaining (ver t) uses))
-                        (cond
-                          [(= uses 0)
-                           (hash-remove! remaining (ver t))
-                           (values (add1 k) (if (gphi? def) w (append w (list def))))]
-                          [else (values k w)])])]
-                    [else (values k w)])))
-              (loop work* k*)]))]))
+                       [(= uses 0)
+                        (hash-remove! remaining (ver t))
+                        (values (add1 k) (if (gphi? def) w (append w (list def))))]
+                       [else (values k w)])])]
+                 [else (values k w)])))
+           (loop work* k*)])))
     (msg! "threading bb ~a kills ~a stmts" bb killed)
     killed)
 
