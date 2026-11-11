@@ -203,7 +203,21 @@
 (struct V (st m cfg dom rpo bb->rpo back exec bb-exec infos nary refs phis exec-idom
              [to-remove #:mutable] [cfg-changed #:mutable] [context-bb #:mutable]))
 
-(define (type-key v ty) (type-main-variant (V-st v) ty))
+;; vn_nary_op_eq / vn_phi_eq compare the types with types_compatible_p
+(define (type-key v ty) (type-compat-class (V-st v) ty))
+;; expressions_equal_p on a constant operand: an INTEGER_CST compares by
+;; value (tree_int_cst_equal: wi::to_widest), whatever its type
+(define (const-key v o)
+  (cond
+    [(and (Tree? o) (eq? (tree-code o) 'integer_cst))
+     (define st (V-st v))
+     (define ty (tree-type o))
+     (define prec (or (type-attr st ty 'precision #f) 64))
+     (define u (bitwise-and (integer-cst-value o) (sub1 (arithmetic-shift 1 prec))))
+     (list 'icst (if (and (not (pointer-type-p st ty)) (not (type-attr st ty 'unsigned #f)) (bitwise-bit-set? u (sub1 prec)))
+                     (- u (arithmetic-shift 1 prec))
+                     u))]
+    [else o]))
 (define (ver t) (ssa-name-version t))
 
 (define (vn-info v x)
@@ -355,7 +369,7 @@
 (define (nary-key v code type ops)
   (define vops (for/list ([o (in-list ops)]) (if (ssa-name? o) (SSA-VAL v o) o)))
   (define-values (code1 ops1) (canonical-ops v code vops))
-  (list code1 (type-key v type) (for/list ([o (in-list ops1)]) (if (ssa-name? o) (cons 'ssa (ver o)) o))))
+  (list code1 (type-key v type) (for/list ([o (in-list ops1)]) (if (ssa-name? o) (cons 'ssa (ver o)) (const-key v o)))))
 
 (define (nary-ops-of-stmt g)
   (case (gassign-code g)
@@ -900,10 +914,10 @@
               [(and (ssa-name? d) (not back?))
                (if (and (not (ssa-virtual? d)) (ssa-undefined-value? v d)) VN-TOP (SSA-VAL v d))]
               [else d]))
-          (cons (car a) (if (ssa-name? val) (cons 'ssa (ver val)) val)))))
+          (cons (car a) (if (ssa-name? val) (cons 'ssa (ver val)) (const-key v val))))))
 (define (phi-lookup v pid ph)
   (define e (hash-ref (V-phis v) (phi-key v pid ph) #f))
-  (and e (eqv? (type-key v (tree-type (gphi-result ph))) (car e)) (cdr e)))
+  (and e (equal? (type-key v (tree-type (gphi-result ph))) (car e)) (cdr e)))
 (define (phi-insert! v pid ph result)
   (hash-set! (V-phis v) (phi-key v pid ph) (cons (type-key v (tree-type (gphi-result ph))) result)))
 

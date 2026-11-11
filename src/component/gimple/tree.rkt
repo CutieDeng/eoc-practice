@@ -33,7 +33,7 @@
          boolean-type-p record-or-union-type-p func-or-method-type-p complex-type-p vector-type-p
          integer-zerop integer-onep integer-nonzerop integer-minus-onep
          is-empty-stmt is-empty-type truth-value-p
-         useless-type-conversion-p types-compatible-p tree-ssa-useless-type-conversion
+         useless-type-conversion-p types-compatible-p type-compat-class tree-ssa-useless-type-conversion
          strip-useless-type-conversion strip-nops strip-type-nops strip-sign-nops
          ;; statement lists
          make-statement-list append-to-statement-list append-to-statement-list-force expr-first expr-last
@@ -294,6 +294,27 @@
 
 (define (types-compatible-p st a b)
   (or (eqv? a b) (and (useless-type-conversion-p st a b) (useless-type-conversion-p st b a))))
+
+;; a key K with (equal? (K a) (K b)) iff (types-compatible-p a b), for the
+;; kinds useless_type_conversion_p decides structurally (integral, float,
+;; pointer, complex, aggregates with TYPE_CANONICAL); any other type is
+;; its main variant
+(define (type-compat-class st t)
+  (define mv (type-main-variant st t))
+  (define mode (type-attr st mv 'mode #f))
+  (cond
+    [(not mv) t]
+    [(and (integral-type-p st mv) (not (pointer-type-p st mv)))
+     (define prec (type-attr st mv 'precision #f))
+     (list 'int mode prec (and (type-attr st mv 'unsigned #f) #t)
+           (if (eqv? prec 1) 'any (and (boolean-type-p st mv) #t))
+           (eq? (type-code st mv) 'bitint_type))]
+    [(scalar-float-type-p st mv) (list 'float mode)]
+    [(pointer-type-p st mv) (list 'ptr mode (and (func-or-method-type-p st (type-type st mv)) #t))]
+    [(complex-type-p st mv) (list 'complex mode (type-compat-class st (type-type st mv)))]
+    [(and (aggregate-type-p st mv) (type-attr st mv 'canonical-uid #f))
+     (list 'agg (type-code st mv) (type-attr st mv 'canonical-uid #f))]
+    [else mv]))
 
 (define (tree-ssa-useless-type-conversion st expr)
   (and (or (convert-expr-p expr) (memq (tree-code expr) '(view_convert_expr non_lvalue_expr)))

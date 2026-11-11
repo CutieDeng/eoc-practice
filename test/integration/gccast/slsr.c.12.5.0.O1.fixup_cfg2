@@ -150,7 +150,50 @@ void t6 (int s, int c, int n)
 
 
 
-;; Function sq1 (sq1, funcdef_no=6, decl_uid=3643, cgraph_uid=7, symbol_order=6)
+;; Function t7 (t7, funcdef_no=6, decl_uid=3640, cgraph_uid=7, symbol_order=6)
+
+void t7 (long int * p, long int i)
+{
+  long unsigned int i.0_1;
+  long unsigned int _2;
+  long int * _3;
+  long int _4;
+  sizetype i.1_5;
+  sizetype _6;
+  sizetype _7;
+  long int * _8;
+  long int _9;
+  sizetype i.2_10;
+  sizetype _11;
+  sizetype _12;
+  long int * _13;
+  long int _14;
+
+  <bb 2> :
+  i.0_1 = (long unsigned int) i_15(D);
+  _2 = i.0_1 * 8;
+  _3 = p_16(D) + _2;
+  _4 = *_3;
+  usel (_4);
+  i.1_5 = (sizetype) i_15(D);
+  _6 = i.1_5 + 1;
+  _7 = _6 * 8;
+  _8 = p_16(D) + _7;
+  _9 = *_8;
+  usel (_9);
+  i.2_10 = (sizetype) i_15(D);
+  _11 = i.2_10 + 2;
+  _12 = _11 * 8;
+  _13 = p_16(D) + _12;
+  _14 = *_13;
+  usel (_14);
+  return;
+
+}
+
+
+
+;; Function sq1 (sq1, funcdef_no=7, decl_uid=3647, cgraph_uid=8, symbol_order=7)
 
 int sq1 (struct S * p, int i)
 {
@@ -176,7 +219,7 @@ int sq1 (struct S * p, int i)
 
 
 
-;; Function sq2 (sq2, funcdef_no=7, decl_uid=3648, cgraph_uid=8, symbol_order=7)
+;; Function sq2 (sq2, funcdef_no=8, decl_uid=3652, cgraph_uid=9, symbol_order=8)
 
 int sq2 (int s, int c, int d)
 {

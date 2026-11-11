@@ -72,6 +72,17 @@
 }
 
 
+;; Function t7 (null)
+;; enabled by -tree-original
+
+
+{
+  usel (*(p + (sizetype) ((long unsigned int) i * 8)));
+  usel (*(p + ((sizetype) i + 1) * 8));
+  usel (*(p + ((sizetype) i + 2) * 8));
+}
+
+
 ;; Function sq1 (null)
 ;; enabled by -tree-original
 

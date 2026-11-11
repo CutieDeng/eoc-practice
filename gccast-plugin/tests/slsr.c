@@ -24,6 +24,10 @@ void t5 (int c, long s) { usel ((long) c * s); usel ((long) (c + 1) * s); }
 /* a loop */
 void t6 (int s, int c, int n) { for (int i = 0; i < n; i++) use ((c + i) * s); }
 
+/* references through a pointer: the index is converted to long unsigned
+   int and to sizetype, which FRE identifies (types_compatible_p) */
+void t7 (long *p, long i) { usel (p[i]); usel (p[i + 1]); usel (p[i + 2]); }
+
 /* a chain of array references (CAND_REF) */
 struct S { int a[16]; int b; };
 int sq1 (struct S *p, int i) { return p->a[i] + p->a[i + 1] + p->a[i + 2]; }

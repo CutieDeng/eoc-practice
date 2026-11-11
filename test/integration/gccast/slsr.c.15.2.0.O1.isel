@@ -108,7 +108,7 @@ void t5 (int c, long int s)
 
 void t6 (int s, int c, int n)
 {
-  unsigned int ivtmp.18;
+  unsigned int ivtmp.22;
   int i;
   int _2;
   unsigned int _11;
@@ -126,15 +126,15 @@ void t6 (int s, int c, int n)
   <bb 3> [local count: 105119324]:
   _11 = (unsigned int) s_8(D);
   _17 = c_7(D) * s_8(D);
-  ivtmp.18_16 = (unsigned int) _17;
+  ivtmp.22_16 = (unsigned int) _17;
 
   <bb 4> [local count: 955630224]:
   # i_13 = PHI <i_10(7), 0(3)>
-  # ivtmp.18_3 = PHI <ivtmp.18_12(7), ivtmp.18_16(3)>
-  _2 = (int) ivtmp.18_3;
+  # ivtmp.22_3 = PHI <ivtmp.22_12(7), ivtmp.22_16(3)>
+  _2 = (int) ivtmp.22_3;
   use (_2);
   i_10 = i_13 + 1;
-  ivtmp.18_12 = ivtmp.18_3 + _11;
+  ivtmp.22_12 = ivtmp.22_3 + _11;
   if (n_6(D) != i_10)
     goto <bb 7>; [89.00%]
   else
@@ -152,7 +152,42 @@ void t6 (int s, int c, int n)
 
 
 
-;; Function sq1 (sq1, funcdef_no=6, decl_uid=4500, cgraph_uid=7, symbol_order=6)
+;; Function t7 (t7, funcdef_no=6, decl_uid=4497, cgraph_uid=7, symbol_order=6)
+
+void t7 (long int * p, long int i)
+{
+  long unsigned int i.0_1;
+  long unsigned int _2;
+  long int * _3;
+  long int _4;
+  sizetype _6;
+  long int * _7;
+  long int _8;
+  sizetype _10;
+  long int * _11;
+  long int _12;
+
+  <bb 2> [local count: 1073741824]:
+  i.0_1 = (long unsigned int) i_13(D);
+  _2 = i.0_1 * 8;
+  _3 = p_14(D) + _2;
+  _4 = *_3;
+  usel (_4);
+  _6 = _2 + 8;
+  _7 = p_14(D) + _6;
+  _8 = *_7;
+  usel (_8);
+  _10 = _2 + 16;
+  _11 = p_14(D) + _10;
+  _12 = *_11;
+  usel (_12);
+  return;
+
+}
+
+
+
+;; Function sq1 (sq1, funcdef_no=7, decl_uid=4504, cgraph_uid=8, symbol_order=7)
 
 int sq1 (struct S * p, int i)
 {
@@ -180,7 +215,7 @@ int sq1 (struct S * p, int i)
 
 
 
-;; Function sq2 (sq2, funcdef_no=7, decl_uid=4505, cgraph_uid=8, symbol_order=7)
+;; Function sq2 (sq2, funcdef_no=8, decl_uid=4509, cgraph_uid=9, symbol_order=8)
 
 int sq2 (int s, int c, int d)
 {

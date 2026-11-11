@@ -698,7 +698,167 @@ void t6 (int s, int c, int n)
 
 
 
-;; Function sq1 (sq1, funcdef_no=6, decl_uid=3643, cgraph_uid=7, symbol_order=6)
+;; Function t7 (t7, funcdef_no=6, decl_uid=3640, cgraph_uid=7, symbol_order=6)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+p = &NONLOCAL
+i = &NONLOCAL
+i.0_1 = i
+_2 = i.0_1
+_2 = &NONLOCAL
+_3 = p
+_4 = *_3
+callescape(15) = NONLOCAL
+CALLUSED(16) = callescape(15)
+callarg(18) = _4
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(16) = callarg(18)
+*callarg(18) = callescape(15)
+CALLCLOBBERED(17) = callarg(18)
+callescape(15) = callarg(18)
+ESCAPED = _4
+_5 = i.0_1
+_5 = &NONLOCAL
+_6 = _5
+_6 = &NONLOCAL
+_7 = p
+_8 = *_7
+callescape(23) = NONLOCAL
+CALLUSED(24) = callescape(23)
+callarg(26) = _8
+callarg(26) = callarg(26) + UNKNOWN
+callarg(26) = *callarg(26) + UNKNOWN
+CALLUSED(24) = callarg(26)
+*callarg(26) = callescape(23)
+CALLCLOBBERED(25) = callarg(26)
+callescape(23) = callarg(26)
+ESCAPED = _8
+_9 = i.0_1
+_9 = &NONLOCAL
+_10 = _9
+_10 = &NONLOCAL
+_11 = p
+_12 = *_11
+callescape(31) = NONLOCAL
+CALLUSED(32) = callescape(31)
+callarg(34) = _12
+callarg(34) = callarg(34) + UNKNOWN
+callarg(34) = *callarg(34) + UNKNOWN
+CALLUSED(32) = callarg(34)
+*callarg(34) = callescape(31)
+CALLCLOBBERED(33) = callarg(34)
+callescape(31) = callarg(34)
+ESCAPED = _12
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+p = { NONLOCAL }
+i = { NONLOCAL } same as p
+i.0_1 = { NONLOCAL } same as p
+_2 = { NONLOCAL } same as p
+_3 = { NONLOCAL } same as p
+_4 = { ESCAPED NONLOCAL }
+usel = { }
+callescape(15) = { ESCAPED NONLOCAL }
+CALLUSED(16) = { ESCAPED NONLOCAL } same as callescape(15)
+CALLCLOBBERED(17) = { ESCAPED NONLOCAL } same as callarg(18)
+callarg(18) = { ESCAPED NONLOCAL }
+_5 = { NONLOCAL } same as p
+_6 = { NONLOCAL } same as p
+_7 = { NONLOCAL } same as p
+_8 = { ESCAPED NONLOCAL }
+callescape(23) = { ESCAPED NONLOCAL }
+CALLUSED(24) = { ESCAPED NONLOCAL } same as callescape(23)
+CALLCLOBBERED(25) = { ESCAPED NONLOCAL } same as callarg(26)
+callarg(26) = { ESCAPED NONLOCAL }
+_9 = { NONLOCAL } same as p
+_10 = { NONLOCAL } same as p
+_11 = { NONLOCAL } same as p
+_12 = { ESCAPED NONLOCAL }
+callescape(31) = { ESCAPED NONLOCAL }
+CALLUSED(32) = { ESCAPED NONLOCAL } same as callescape(31)
+CALLCLOBBERED(33) = { ESCAPED NONLOCAL } same as callarg(34)
+callarg(34) = { ESCAPED NONLOCAL }
+
+
+Alias information for t7
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_3, points-to non-local, points-to NULL, points-to vars: { }
+_7, points-to non-local, points-to NULL, points-to vars: { }
+_11, points-to non-local, points-to NULL, points-to vars: { }
+p_14(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void t7 (long int * p, long int i)
+{
+  long unsigned int i.0_1;
+  long unsigned int _2;
+  long int * _3;
+  long int _4;
+  sizetype _5;
+  sizetype _6;
+  long int * _7;
+  long int _8;
+  sizetype _9;
+  sizetype _10;
+  long int * _11;
+  long int _12;
+
+  <bb 2> [local count: 1073741824]:
+  i.0_1 = (long unsigned int) i_13(D);
+  _2 = i.0_1 * 8;
+  _3 = p_14(D) + _2;
+  _4 = *_3;
+  usel (_4);
+  _5 = i.0_1 + 1;
+  _6 = _5 * 8;
+  _7 = p_14(D) + _6;
+  _8 = *_7;
+  usel (_8);
+  _9 = i.0_1 + 2;
+  _10 = _9 * 8;
+  _11 = p_14(D) + _10;
+  _12 = *_11;
+  usel (_12);
+  return;
+
+}
+
+
+
+;; Function sq1 (sq1, funcdef_no=7, decl_uid=3647, cgraph_uid=8, symbol_order=7)
 
 Points-to analysis
 
@@ -789,7 +949,7 @@ int sq1 (struct S * p, int i)
 
 
 
-;; Function sq2 (sq2, funcdef_no=7, decl_uid=3648, cgraph_uid=8, symbol_order=7)
+;; Function sq2 (sq2, funcdef_no=8, decl_uid=3652, cgraph_uid=9, symbol_order=8)
 
 Points-to analysis
 

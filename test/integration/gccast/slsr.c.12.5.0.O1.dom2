@@ -204,7 +204,53 @@ void t6 (int s, int c, int n)
 
 
 
-;; Function sq1 (sq1, funcdef_no=6, decl_uid=3643, cgraph_uid=7, symbol_order=6)
+;; Function t7 (t7, funcdef_no=6, decl_uid=3640, cgraph_uid=7, symbol_order=6)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void t7 (long int * p, long int i)
+{
+  long unsigned int i.0_1;
+  long unsigned int _2;
+  long int * _3;
+  long int _4;
+  sizetype _5;
+  sizetype _6;
+  long int * _7;
+  long int _8;
+  sizetype _9;
+  sizetype _10;
+  long int * _11;
+  long int _12;
+
+  <bb 2> [local count: 1073741824]:
+  i.0_1 = (long unsigned int) i_13(D);
+  _2 = i.0_1 * 8;
+  _3 = p_14(D) + _2;
+  _4 = *_3;
+  usel (_4);
+  _5 = i.0_1 + 1;
+  _6 = _5 * 8;
+  _7 = p_14(D) + _6;
+  _8 = *_7;
+  usel (_8);
+  _9 = i.0_1 + 2;
+  _10 = _9 * 8;
+  _11 = p_14(D) + _10;
+  _12 = *_11;
+  usel (_12);
+  return;
+
+}
+
+
+
+;; Function sq1 (sq1, funcdef_no=7, decl_uid=3647, cgraph_uid=8, symbol_order=7)
 
 ;; 1 loops found
 ;;
@@ -237,7 +283,7 @@ int sq1 (struct S * p, int i)
 
 
 
-;; Function sq2 (sq2, funcdef_no=7, decl_uid=3648, cgraph_uid=8, symbol_order=7)
+;; Function sq2 (sq2, funcdef_no=8, decl_uid=3652, cgraph_uid=9, symbol_order=8)
 
 ;; 1 loops found
 ;;

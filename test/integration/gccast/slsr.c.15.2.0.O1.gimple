@@ -78,9 +78,31 @@ void t6 (int s, int c, int n)
 }
 
 
+void t7 (long int * p, long int i)
+{
+  i.0_1 = (long unsigned int) i;
+  _2 = i.0_1 * 8;
+  _3 = p + _2;
+  _4 = *_3;
+  usel (_4);
+  i.1_5 = (sizetype) i;
+  _6 = i.1_5 + 1;
+  _7 = _6 * 8;
+  _8 = p + _7;
+  _9 = *_8;
+  usel (_9);
+  i.2_10 = (sizetype) i;
+  _11 = i.2_10 + 2;
+  _12 = _11 * 8;
+  _13 = p + _12;
+  _14 = *_13;
+  usel (_14);
+}
+
+
 int sq1 (struct S * p, int i)
 {
-  int D.4510;
+  int D.4514;
 
   _1 = p->a[i];
   _2 = i + 1;
@@ -88,28 +110,28 @@ int sq1 (struct S * p, int i)
   _4 = _1 + _3;
   _5 = i + 2;
   _6 = p->a[_5];
-  D.4510 = _4 + _6;
-  return D.4510;
+  D.4514 = _4 + _6;
+  return D.4514;
 }
 
 
 int sq2 (int s, int c, int d)
 {
-  int D.4515;
+  int D.4519;
   int t;
   int u;
 
   t = c * s;
-  if (d != 0) goto <D.4512>; else goto <D.4513>;
-  <D.4512>:
+  if (d != 0) goto <D.4516>; else goto <D.4517>;
+  <D.4516>:
   u = c + 1;
-  goto <D.4514>;
-  <D.4513>:
+  goto <D.4518>;
+  <D.4517>:
   u = c + 2;
-  <D.4514>:
+  <D.4518>:
   _1 = u * s;
-  D.4515 = t + _1;
-  return D.4515;
+  D.4519 = t + _1;
+  return D.4519;
 }
 
 

@@ -6,7 +6,7 @@ Removing basic block 7
 Removing basic block 8
 void t6 (int s, int c, int n)
 {
-  unsigned int ivtmp.18;
+  unsigned int ivtmp.22;
   int i;
   int _2;
   unsigned int _11;
@@ -21,15 +21,15 @@ void t6 (int s, int c, int n)
   <bb 3> [local count: 105119324]:
   _11 = (unsigned int) s_8(D);
   _17 = c_7(D) * s_8(D);
-  ivtmp.18_16 = (unsigned int) _17;
+  ivtmp.22_16 = (unsigned int) _17;
 
   <bb 4> [local count: 955630224]:
   # i_13 = PHI <i_10(4), 0(3)>
-  # ivtmp.18_3 = PHI <ivtmp.18_12(4), ivtmp.18_16(3)>
-  _2 = (int) ivtmp.18_3;
+  # ivtmp.22_3 = PHI <ivtmp.22_12(4), ivtmp.22_16(3)>
+  _2 = (int) ivtmp.22_3;
   use (_2);
   i_10 = i_13 + 1;
-  ivtmp.18_12 = ivtmp.18_3 + _11;
+  ivtmp.22_12 = ivtmp.22_3 + _11;
   if (i_10 != n_6(D))
     goto <bb 4>; [89.00%]
   else
