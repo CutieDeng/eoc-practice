@@ -1,0 +1,346 @@
+
+;; Function l1 (l1, funcdef_no=0, decl_uid=4465, cgraph_uid=1, symbol_order=0)
+
+Global Exported: _3 = [irange] long unsigned int [0, 0][4, +INF] MASK 0xfffffffffffffffc VALUE 0x0
+void l1 (int * a, int x, int y, int n)
+{
+  int i;
+  int _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  int * _4;
+  int _5;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = x_10(D) * y_11(D);
+  _2 = (long unsigned int) i_6;
+  _3 = _2 * 4;
+  _4 = a_12(D) + _3;
+  _5 = _1 + i_6;
+  *_4 = _5;
+  i_14 = i_6 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_6 = PHI <0(2), i_14(3)>
+  if (i_6 < n_9(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function l2 (l2, funcdef_no=1, decl_uid=4475, cgraph_uid=2, symbol_order=1)
+
+Global Exported: _2 = [irange] int [0, 1] MASK 0x1 VALUE 0x0
+int l2 (int * p, int * q, int n)
+{
+  int i;
+  int s;
+  _Bool _1;
+  int _2;
+  int _3;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = p_8(D) != q_9(D);
+  _2 = (int) _1;
+  _3 = _2 + i_5;
+  s_10 = _3 + s_4;
+  i_11 = i_5 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # s_4 = PHI <0(2), s_10(3)>
+  # i_5 = PHI <0(2), i_11(3)>
+  if (i_5 < n_6(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return s_4;
+
+}
+
+
+
+;; Function l3 (l3, funcdef_no=2, decl_uid=4485, cgraph_uid=3, symbol_order=2)
+
+int l3 (int * p, int n)
+{
+  int i;
+  int s;
+  int _1;
+  int _2;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = *p_7(D);
+  _2 = _1 + i_4;
+  s_8 = _2 + s_3;
+  i_9 = i_4 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # s_3 = PHI <0(2), s_8(3)>
+  # i_4 = PHI <0(2), i_9(3)>
+  if (i_4 < n_5(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return s_3;
+
+}
+
+
+
+;; Function l4 (l4, funcdef_no=3, decl_uid=4497, cgraph_uid=4, symbol_order=3)
+
+Global Exported: _2 = [irange] long unsigned int [0, 0][4, +INF] MASK 0xfffffffffffffffc VALUE 0x0
+int l4 (int * c, int x, int y, int n)
+{
+  int i;
+  int s;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+  int _5;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = (long unsigned int) i_8;
+  _2 = _1 * 4;
+  _3 = c_11(D) + _2;
+  _4 = *_3;
+  if (_4 != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 4> [local count: 477815112]:
+  _5 = x_12(D) * y_13(D);
+  s_14 = _5 + s_7;
+
+  <bb 5> [local count: 955630224]:
+  # s_6 = PHI <s_7(3), s_14(4)>
+  i_15 = i_8 + 1;
+
+  <bb 6> [local count: 1073741824]:
+  # s_7 = PHI <0(2), s_6(5)>
+  # i_8 = PHI <0(2), i_15(5)>
+  if (i_8 < n_9(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  return s_7;
+
+}
+
+
+
+;; Function l5 (l5, funcdef_no=4, decl_uid=4509, cgraph_uid=5, symbol_order=4)
+
+Global Exported: _2 = [irange] long unsigned int [0, 0][4, +INF] MASK 0xfffffffffffffffc VALUE 0x0
+void l5 (int * a, int x, int y, int n)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = (long unsigned int) i_5;
+  _2 = _1 * 4;
+  _3 = a_9(D) + _2;
+  _4 = x_10(D) / y_11(D);
+  *_3 = _4;
+  i_13 = i_5 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_5 = PHI <0(2), i_13(3)>
+  if (i_5 < n_8(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function l6 (l6, funcdef_no=5, decl_uid=4520, cgraph_uid=6, symbol_order=5)
+
+Global Exported: _2 = [irange] long unsigned int [0, 0][4, +INF] MASK 0xfffffffffffffffc VALUE 0x0
+int l6 (int * c, int x, int y, int n)
+{
+  int i;
+  int s;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+  int _5;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = (long unsigned int) i_8;
+  _2 = _1 * 4;
+  _3 = c_11(D) + _2;
+  _4 = *_3;
+  if (_4 != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 4> [local count: 477815112]:
+  _5 = x_12(D) / y_13(D);
+  s_14 = _5 + s_7;
+
+  <bb 5> [local count: 955630224]:
+  # s_6 = PHI <s_7(3), s_14(4)>
+  i_15 = i_8 + 1;
+
+  <bb 6> [local count: 1073741824]:
+  # s_7 = PHI <0(2), s_6(5)>
+  # i_8 = PHI <0(2), i_15(5)>
+  if (i_8 < n_9(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  return s_7;
+
+}
+
+
+
+;; Function l7 (l7, funcdef_no=6, decl_uid=4532, cgraph_uid=7, symbol_order=6)
+
+Global Exported: _2 = [irange] long unsigned int [0, 0][4, +INF] MASK 0xfffffffffffffffc VALUE 0x0
+Global Exported: _6 = [irange] unsigned int [0, 1] MASK 0x1 VALUE 0x0
+void l7 (unsigned int * a, unsigned int b, int * q, int n)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  unsigned int * _3;
+  unsigned int _4;
+  unsigned int _5;
+  unsigned int _6;
+  int * _7;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = (long unsigned int) i_8;
+  _2 = _1 * 4;
+  _3 = a_13(D) + _2;
+  _4 = *_3;
+  _5 = _4 >> b_14(D);
+  _6 = _5 & 1;
+  if (_6 != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 4> [local count: 477815112]:
+  _7 = q_15(D) + _2;
+  *_7 = 0;
+
+  <bb 5> [local count: 955630224]:
+  i_17 = i_8 + 1;
+
+  <bb 6> [local count: 1073741824]:
+  # i_8 = PHI <0(2), i_17(5)>
+  if (i_8 < n_12(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function l8 (l8, funcdef_no=7, decl_uid=4543, cgraph_uid=8, symbol_order=7)
+
+Global Exported: _2 = [irange] long unsigned int [0, 0][4, +INF] MASK 0xfffffffffffffffc VALUE 0x0
+void l8 (int * a, int x, int n, int m)
+{
+  int t;
+  int j;
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+  int _5;
+
+  <bb 2> [local count: 14598063]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = (long unsigned int) j_7;
+  _2 = _1 * 4;
+  _3 = a_14(D) + _2;
+  t_15 = *_3;
+  _4 = i_6 * x_16(D);
+  _5 = _4 + t_15;
+  *_3 = _5;
+  j_18 = j_7 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # j_7 = PHI <0(8), j_18(3)>
+  if (j_7 < m_12(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  i_13 = i_6 + 1;
+
+  <bb 6> [local count: 132709663]:
+  # i_6 = PHI <0(2), i_13(5)>
+  if (i_6 < n_11(D))
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 8> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 7> [local count: 14598063]:
+  return;
+
+}
+
+

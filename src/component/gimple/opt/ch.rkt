@@ -535,8 +535,14 @@
              (= (length chain-exits) (length (loop-exits cfg l2)))
              (for/and ([bb (in-list (intbits->list (Loop-body l2)))]
                        #:unless (for/or ([e (in-pvector (cfg-succs cfg bb))]) (not (loop-inside? l2 (GEdge-dest e)))))
-               ;; an inner loop's finite_p is not modelled: not precise
-               (and (eq? (loop-of loops2 bb) l2)
+               ;; the inner loops containing BB must be finite_p (the
+               ;; 'finite-loops flag of niter-bounds.rkt)
+               (and (let up ([il (loop-of loops2 bb)])
+                      (cond
+                        [(or (not il) (eq? il l2)) #t]
+                        [(memv (Loop-num il) (decl-flag st fndecl 'finite-loops '()))
+                         (up (and (Loop-parent il) (findf (lambda (o) (= (Loop-num o) (Loop-parent il))) loops2)))]
+                        [else #f]))
                     (not (for/or ([g (in-pvector (block-stmts bb))]) (stmt-can-terminate-bb? g)))))))
       (define upper (lbnd-upper (loop-bound st fndecl (Loop-num l))))
       (cond

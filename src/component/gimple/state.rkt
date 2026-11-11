@@ -136,7 +136,14 @@
 (define (ssa-free-queue st) (let ([fn (GS-fndecl st)]) (if fn (decl-flag st fn 'ssa-free-queue '()) '())))
 (define (ssa-queue-release st v)
   (define fn (GS-fndecl st))
-  (if fn (set-decl-flag st fn 'ssa-free-queue (cons v (ssa-free-queue st))) st))
+  (cond
+    [fn
+     ;; release_ssa_name_fn clears the node (memset): a reused version
+     ;; starts without range information
+     (define ri (decl-flag st fn 'range-info #f))
+     (define st1 (if (and ri (hash-has-key? ri v)) (set-decl-flag st fn 'range-info (hash-remove ri v)) st))
+     (set-decl-flag st1 fn 'ssa-free-queue (cons v (ssa-free-queue st1)))]
+    [else st]))
 (define (ssa-flush-free st)
   (define fn (GS-fndecl st))
   (if fn

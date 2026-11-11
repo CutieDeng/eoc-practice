@@ -23,7 +23,9 @@
 ;; tree-ssa-ccp's bit_value_binop / bit_value_unop) is ported exactly.
 ;; No relation oracle: every relation is VREL_VARYING, so the relation
 ;; effects and relop_early_resolve's relation cases never apply.
-;; Not ported: division, shifts, abs, the widening operators,
+;; lshift: operator_lshift::fold_range (wi_fold's in-bounds cross
+;; product, a constant count as a wrapping multiplication).
+;; Not ported: division, right shifts, abs, the widening operators,
 ;; operator_mult::op1_range's division path.
 ;; ============================================================
 
@@ -38,7 +40,7 @@
          wi-add wi-sub value-range-with-overflow)
 
 (define supported
-  '(plus_expr minus_expr mult_expr negate_expr bit_not_expr nop_expr convert_expr
+  '(plus_expr minus_expr mult_expr lshift_expr negate_expr bit_not_expr nop_expr convert_expr
     lt_expr le_expr gt_expr ge_expr eq_expr ne_expr bit_and_expr bit_ior_expr bit_xor_expr
     min_expr max_expr ssa_name integer_cst pointer_plus_expr))
 (define (ro-supported? code) (and (memq code supported) #t))
@@ -105,6 +107,7 @@
     [(min_expr) (value-range-with-overflow t (min a c) (min b d))]
     [(max_expr) (value-range-with-overflow t (max a c) (max b d))]
     [(mult_expr) (mult-fold t a b c d)]
+    [(lshift_expr) (lshift-wi-fold t a b c d)]
     [(bit_and_expr) (and-fold t a b c d)]
     [(bit_ior_expr) (ior-fold t a b c d)]
     [(bit_xor_expr) (xor-fold t a b c d)]
@@ -148,6 +151,52 @@
            r]
           [else (ir-varying t)])]
        [else (possibly-reversed t (wrap prod0 t) (wrap prod3 t))])]))
+
+;; operator_lshift::wi_fold: LH = [a, b] shifted by [c, d] (c >= 0 after
+;; get_shift_range); the cross product when only zeroes (or, unsigned,
+;; only ones) are shifted out, else VARYING
+(define (lshift-wi-fold t a b c d)
+  (define prec (ti-prec t))
+  (cond
+    [(and (= c d) (= d 0)) (ir-set t a b)]
+    [else
+     (define overflow-pos (if (ti-uns t) prec (sub1 prec)))
+     (define bound (to-pattern (arithmetic-shift 1 (- overflow-pos d)) prec))   ; wi::set_bit_in_zero
+     (define complement (to-pattern (bitwise-not (- bound 1)) prec))
+     (define in-bounds?
+       (if (ti-uns t)
+           (or (< b bound) (< complement a))
+           (and (< b (from-pattern bound t)) (< (from-pattern complement t) a))))
+     (cond
+       [(not in-bounds?) (ir-varying t)]
+       [else
+        ;; cross_product_operator::wi_cross_product, operator_lshift::wi_op_overflows
+        (define (op x y) (from-pattern (if (< y 0) (arithmetic-shift x y) (arithmetic-shift x y)) t))
+        (define cp1 (op a c))
+        (define cp3 (if (= a b) cp1 (op b c)))
+        (define cp2 (if (= c d) cp1 (op a d)))
+        (define cp4 (if (= a b) cp2 (op b d)))
+        (define-values (x1 x2) (if (> cp1 cp2) (values cp2 cp1) (values cp1 cp2)))
+        (define-values (x3 x4) (if (> cp3 cp4) (values cp4 cp3) (values cp3 cp4)))
+        (value-range-with-overflow t (min x1 x3) (max x2 x4))])]))
+
+;; operator_lshift::fold_range: the shift count limited to [0, prec - 1]
+;; (get_shift_range; none left: zero); a constant count is a wrapping
+;; multiplication by 1 << count
+(define (lshift-fold t lh rh)
+  (define rt (irange-ti rh))
+  (cond
+    [(ir-undefined? rh) rh]
+    [else
+     (define-values (sr _c) (ir-intersect (ir-set rt 0 (sub1 (ti-prec t))) rh))
+     (cond
+       [(ir-undefined? sr) (ir-zero t)]
+       [(ir-singleton sr)
+        => (lambda (k)
+             (define tw (ti (ti-type t) (ti-prec t) (ti-uns t) #t))
+             (define m (from-pattern (arithmetic-shift 1 k) t))
+             (ir-cast-type (base-fold 'mult_expr tw lh (ir-const tw m)) t))]
+       [else (base-fold 'lshift_expr t lh sr)])]))
 
 ;; wi_optimize_and_or -> irange or #f
 (define (optimize-and-or code t a b c d)
@@ -557,6 +606,7 @@
        [(boolean-type-p st type) (if (ir-varying? lh) lh (ir-invert lh))]
        [else (base-fold 'minus_expr t (ir-const t -1) lh)])]
     [(lt_expr le_expr gt_expr ge_expr eq_expr ne_expr) (compare-fold t code lh rh)]
+    [(lshift_expr) (lshift-fold t lh rh)]
     [(pointer_plus_expr)
      (cond
        [(or (ir-undefined? lh) (ir-undefined? rh)) (ir-varying t)]

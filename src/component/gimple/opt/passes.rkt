@@ -47,6 +47,7 @@
          (only-in "slsr.rkt" slsr-pass)
          (only-in "threadbackward.rkt" ethread)
          (only-in "mergephi.rkt" mergephi)
+         (only-in "lim.rkt" lim-pass)
          (only-in "ssa-ops.rkt" stmt-real-uses stmt-has-side-effects?)
          "../../../driver/dominance/dom.rkt")
 
@@ -175,14 +176,14 @@
          (p 'phiopt3 identity-pass) (p 'ccp3 ccp2)
          ;; pass_cse_pow (GCC 15) / pass_cse_sincos (before): no pow / sincos calls on the fixtures
          (p (if (>= major 15) 'pow 'sincos) identity-pass) (p 'laddress identity-pass)
-         ;; pass_lim: loop_optimizer_init (LOOPS_NORMAL); no invariant is moved on the fixtures
-         (p 'lim2 loops-normal-pass) (p 'walloca2 identity-pass)
+         ;; pass_lim: loop_optimizer_init (LOOPS_NORMAL), invariant motion
+         (p 'lim2 (lim-pass #f)) (p 'walloca2 identity-pass)
          (p 'sink1 (sink-pass #f)) (p 'dse3 dse) (p 'dce4 dce) (p 'fix_loops identity-pass)
          ;; pass_tree_loop: gate_loop (the function has a loop)
          (p 'loop loop-pass #:gate has-loops?)
          (lp 'loopinit loop-init-pass) (lp 'sccp sccp-pass) (lp 'cddce2 dce) (lp 'ivcanon ivcanon-pass) (lp 'copyprop3 copyprop) (lp 'cunroll cunroll-pass)
-         ;; pass_lim (lim4): nothing is invariant in the remaining loops
-         (lp 'ivopts ivopts-pass) (lp 'lim4 identity-pass) (lp 'loopdone loop-done-pass)
+         ;; pass_lim (lim4): in the loop pipeline
+         (lp 'ivopts ivopts-pass) (lp 'lim4 (lim-pass #t)) (lp 'loopdone loop-done-pass)
          ;; pass_tree_no_loop: the functions that never had a loop
          (p 'no_loop no-loop-pass #:gate not-in-loop-pipeline?)
          ;; pass_lower_vector_ssa: TODO_cleanup_cfg

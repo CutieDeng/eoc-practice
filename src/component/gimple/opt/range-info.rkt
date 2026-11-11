@@ -31,7 +31,7 @@
          "ssa-ops.rkt"
          "irange.rkt")
 
-(provide range-info set-range-info copy-range-info gimple-range-global range-type?)
+(provide range-info set-range-info copy-range-info reset-range-info gimple-range-global range-type?)
 
 (define (table st fndecl) (decl-flag st fndecl 'range-info (hasheqv)))
 
@@ -59,6 +59,13 @@
 (define (copy-range-info st fndecl from to)
   (define r (range-info st fndecl from))
   (if r (set-decl-flag st fndecl 'range-info (hash-set (table st fndecl) (ssa-name-version to) r)) st))
+
+;; reset_flow_sensitive_info: the name loses its range information
+(define (reset-range-info st fndecl name)
+  (define tab (table st fndecl))
+  (if (hash-has-key? tab (ssa-name-version name))
+      (set-decl-flag st fndecl 'range-info (hash-remove tab (ssa-name-version name)))
+      st))
 
 ;; gimple_range_global: the stored range, a parameter's default
 ;; definition from its range info, an uninitialized local UNDEFINED

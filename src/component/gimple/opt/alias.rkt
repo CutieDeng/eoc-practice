@@ -469,10 +469,11 @@
               [(<= (unbox limit) 0) #f]
               [else
                (set-box! limit (sub1 (unbox limit)))
+               ;; a clobber fails the skip: GCC asks translate in disambiguate-only
+               ;; mode (TR_DISAMBIGUATE), which never translates a reference;
+               ;; the VN callback has no further disambiguation
                (cond
-                 [(and (stmt-may-clobber-ref? st g r)
-                       (not (and translate (not (translate vuse)))))
-                  #f]
+                 [(stmt-may-clobber-ref? st g r) #f]
                  [else
                   (define bb2 (mfn-bb m did))
                   (cond
