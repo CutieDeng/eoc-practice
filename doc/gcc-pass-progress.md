@@ -7,7 +7,7 @@
 - **pass 清单**：`gcc-15 -O1 -fdump-passes` 与 `gcc-12 -O1 -fdump-passes`（Homebrew gcc 15.2.0 / gcc@12 12.5.0）打印的完整 pass 树，含 gate 关闭的 pass。这是 GCC 对 `passes.def` 的实例化结果。此前版本的表只列了夹具实际产生 dump 文件的 pass，漏掉了无 dump 名的 `*` pass 与 gate 关闭的 pass。
 - **passes.def 规模**（`gcc.git` 的 releases/gcc-15 与 releases/gcc-12 分支）：NEXT_PASS / INSERT_PASS 条目 426（gcc-15）、406（gcc-12）；不同 pass 名 294（gcc-15）。-fdump-passes 展开为 388 个实例（gcc-15）、360 个（gcc-12）。
 - **优化开关**：`gcc-15 -O{0,1,2,3} -Q --help=optimizers`：275 个开关；-O0 启用 54，-O1 新增 43（共 96），-O2 再增 46（共 142），-O3 再增 14（共 156），135 个在 -O0 到 -O3 下都不默认启用。另有 316 个 `--param`，不在本表。
-- **对齐判据**：`src/component/gimple/o1-test.rkt`，11 夹具（basic.c、calls.c、struct.c、ccp.c、thread.c、sink.c、audit.c、nonnull.c、slsr.c、factor.c、vnneg.c）× 2 版本逐函数比较 dump（去掉 `;;` 行；SSA 版本号与临时量编号按原样比较，只把 D.N 的 uid 重新编号）。状态：**完成** = 已移植且对齐；**恒等** = 未移植算法、夹具上 GCC 不改变函数、dump 对齐（换夹具可能触发差异）；**未移植**；**不比较** = 无函数 dump 或夹具上无效果；**范围外** = IPA 跨函数 / RTL 后端（后端为自有 aarch64）；**gate 关闭** = -O1 下 GCC 不执行。
+- **对齐判据**：`src/component/gimple/o1-test.rkt`，12 夹具（basic.c、calls.c、struct.c、ccp.c、thread.c、sink.c、audit.c、nonnull.c、slsr.c、factor.c、vnneg.c、ethread.c）× 2 版本逐函数比较 dump（去掉 `;;` 行；SSA 版本号与临时量编号按原样比较，只把 D.N 的 uid 重新编号）。状态：**完成** = 已移植且对齐；**恒等** = 未移植算法、夹具上 GCC 不改变函数、dump 对齐（换夹具可能触发差异）；**未移植**；**不比较** = 无函数 dump 或夹具上无效果；**范围外** = IPA 跨函数 / RTL 后端（后端为自有 aarch64）；**gate 关闭** = -O1 下 GCC 不执行。
 
 - **执行与否**：`-fdump-passes` 在编译任何函数之前对每个 gate 求值一次，所以看函数的 gate（循环 pass、postreload）打印 OFF，而关闭分组里的子 pass 可能打印 ON。GIMPLE pass 改用夹具的 dump 文件判定：4 个夹具中任一个有该 pass 的 dump 文件即为执行；两者不一致时 gcc-15 列写成 `ON（实际未执行）` / `OFF（实际执行）`。IPA、RTL 与无 dump 名的 pass 仍按 `-fdump-passes`。统计表的“执行 / 不执行”按此口径。
 
@@ -15,11 +15,11 @@
 
 | 类别 | 执行 | 不执行 | 完成 | 恒等 | 未移植（执行） |
 |---|---|---|---|---|---|
-| GIMPLE（tree-） | 110 | 116 | 59 | 39 | 0 |
+| GIMPLE（tree-） | 110 | 116 | 63 | 35 | 0 |
 | IPA（ipa-） | 19 | 17 | 4 | 0 | 0 |
 | RTL（rtl-） | 49 | 45 | 0 | 0 | 0 |
 | 无 dump 名（*） | 20 | 12 | 1 | 0 | 0 |
-| 合计 | 198 | 190 | 64 | 39 | 0 |
+| 合计 | 198 | 190 | 68 | 35 | 0 |
 
 完成的 pass 覆盖 early 序列（`ipa-build_ssa_passes` + `ipa-opt_local_passes`）到 `tree-release_ssa`，IPA 阶段的子集（inline into all callers、static 变量 readonly 发现、符号移除；见 `opt/ipa.rkt`、`opt/inline.rkt`），以及 `all_optimizations` 从 ccp2 到 optimized（其间每个 -O1 执行的 pass 都是完成或恒等）；晚期 GIMPLE 序列全部完成或恒等。 gimplify（`-fdump-tree-gimple`，不是 pass）与 genericize 已完成并对齐。
 
@@ -42,6 +42,7 @@
 | slsr.c | `135t.ch2`, `145t.forwprop3`, `151t.lim2`, `154t.sink1`, `161t.loop`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `202t.slsr`, `207t.dom3`, `208t.strlen1`, `211t.ccp4`, `213t.dse5`, `214t.dce7`, `215t.forwprop4`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 | factor.c | `117t.forwprop2`, `126t.dce2`, `143t.reassoc1`, `145t.forwprop3`, `201t.reassoc2`, `215t.forwprop4` |
 | vnneg.c | `117t.forwprop2`, `126t.dce2`, `143t.reassoc1`, `145t.forwprop3`, `201t.reassoc2`, `202t.slsr`, `215t.forwprop4` |
+| ethread.c | `121t.mergephi2`, `135t.ch2`, `140t.dom2`, `145t.forwprop3`, `151t.lim2`, `154t.sink1`, `161t.loop`, `162t.loopinit`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `208t.strlen1`, `214t.dce7`, `215t.forwprop4`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 
 **gcc-12**
 
@@ -58,10 +59,11 @@
 | slsr.c | `126t.ch2`, `135t.forwprop3`, `141t.lim2`, `144t.sink1`, `151t.loop`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21`, `190t.slsr`, `195t.dom3`, `196t.strlen1`, `199t.ccp4`, `201t.dse5`, `203t.forwprop4`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 | factor.c | `133t.reassoc1`, `135t.forwprop3`, `148t.dse3`, `189t.reassoc2`, `203t.forwprop4`, `252t.optimized` |
 | vnneg.c | `109t.forwprop2`, `112t.fre3`, `133t.reassoc1`, `135t.forwprop3`, `148t.dse3`, `189t.reassoc2`, `190t.slsr`, `201t.dse5`, `203t.forwprop4`, `252t.optimized` |
+| ethread.c | `113t.mergephi2`, `126t.ch2`, `130t.dom2`, `135t.forwprop3`, `141t.lim2`, `144t.sink1`, `151t.loop`, `152t.loopinit`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21`, `196t.strlen1`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 
-gcc-15 合并去重：已对齐 34 个（`sink1`, `forwprop4`, `lim2`, `veclower21`, `crited1`, `optimized`, `ch2`, `loop`, `no_loop`, `reassoc2`, `dom3`, `ivopts`, `loopdone`, `strlen1`, `forwprop3`, `dom2`, `loopinit`, `ccp4`, `reassoc1`, `sink2`, `dce7`, `copyprop2`, `forwprop2`, `dce2`, `slsr`, `sccp`, `cddce2`, `dse5`, `ivcanon`, `cunroll`, `fixup_cfg3`, `ccp2`, `cselim`, `switchlower1`）；仍需移植 0 个（按出现次数）：。
+gcc-15 合并去重：已对齐 35 个（`sink1`, `forwprop4`, `lim2`, `veclower21`, `crited1`, `optimized`, `ch2`, `loop`, `no_loop`, `ivopts`, `loopdone`, `strlen1`, `forwprop3`, `dom2`, `loopinit`, `reassoc2`, `dom3`, `sink2`, `ccp4`, `dce7`, `reassoc1`, `copyprop2`, `forwprop2`, `dce2`, `slsr`, `sccp`, `cddce2`, `dse5`, `ivcanon`, `cunroll`, `fixup_cfg3`, `ccp2`, `cselim`, `switchlower1`, `mergephi2`）；仍需移植 0 个（按出现次数）：。
 
-gcc-12 合并去重：已对齐 37 个（`optimized`, `sink1`, `forwprop4`, `lim2`, `veclower21`, `crited1`, `ch2`, `loop`, `no_loop`, `dom3`, `ivopts`, `loopdone`, `strlen1`, `sink2`, `forwprop3`, `dom2`, `loopinit`, `reassoc2`, `ccp4`, `reassoc1`, `copyprop2`, `dse5`, `slsr`, `sccp`, `cddce2`, `forwprop2`, `dse3`, `ivcanon`, `copyprop3`, `cunroll`, `fixup_cfg3`, `stdarg`, `ccp2`, `cselim`, `switchlower1`, `dce3`, `fre3`）；仍需移植 0 个（按出现次数）：。
+gcc-12 合并去重：已对齐 38 个（`optimized`, `sink1`, `lim2`, `veclower21`, `crited1`, `forwprop4`, `ch2`, `loop`, `no_loop`, `ivopts`, `loopdone`, `strlen1`, `sink2`, `forwprop3`, `dom2`, `loopinit`, `dom3`, `reassoc2`, `ccp4`, `reassoc1`, `copyprop2`, `dse5`, `slsr`, `sccp`, `cddce2`, `forwprop2`, `dse3`, `ivcanon`, `copyprop3`, `cunroll`, `fixup_cfg3`, `stdarg`, `ccp2`, `cselim`, `switchlower1`, `dce3`, `fre3`, `mergephi2`）；仍需移植 0 个（按出现次数）：。
 
 `optimized` 的变化来自 pass_cleanup_cfg_post_optimizing 与 out-of-SSA 前的整理。
 
@@ -109,13 +111,13 @@ gcc-12 合并去重：已对齐 37 个（`optimized`, `sink1`, `forwprop4`, `lim
 | 38 | 　　　`tree-early_objsz` | ON | ON | 不比较（夹具无 object_size） |
 | 39 | 　　　`tree-ccp1` | ON | ON | 完成 |
 | 40 | 　　　`tree-forwprop1` | ON | ON | 完成 |
-| 41 | 　　　`tree-ethread` | ON | ON | 恒等 |
+| 41 | 　　　`tree-ethread` | ON | ON | 完成（`opt/threadbackward.rkt`：back_threader BT_NONE，12 / 13 / 14 / 15 的搜索与收益判定，back_jt_path_registry 的 duplicate_thread_path） |
 | 42 | 　　　`tree-esra` | ON | ON | 恒等 |
 | 43 | 　　　`tree-ealias` | ON | ON | 恒等（PTA 未移植） |
 | 44 | 　　　`tree-phiprop1` | ON | 无 | 恒等 |
 | 45 | 　　　`tree-fre1` | ON | ON | 完成 |
 | 46 | 　　　`tree-evrp` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 47 | 　　　`tree-mergephi1` | ON | ON | 恒等 |
+| 47 | 　　　`tree-mergephi1` | ON | ON | 完成（`opt/mergephi.rkt`：pass_merge_phi） |
 | 48 | 　　　`tree-dse1` | ON | ON | 完成 |
 | 49 | 　　　`tree-cddce1` | ON | ON | 完成 |
 | 50 | 　　　`tree-phiopt1` | ON | ON | 恒等 |
@@ -138,13 +140,13 @@ gcc-12 合并去重：已对齐 37 个（`optimized`, `sink1`, `forwprop4`, `lim
 | 67 | 　　`ipa-pta1` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 68 | 　　`ipa-ipa_oacc_kernels` | ON | ON | 范围外（IPA） |
 | 69 | 　　　`tree-oacc_kernels` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 70 | 　　　　`tree-ch1` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 71 | 　　　　`tree-fre2` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 72 | 　　　　`tree-lim1` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 73 | 　　　　`tree-dom1` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 74 | 　　　　`tree-dce1` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 70 | 　　　　`tree-ch1` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 71 | 　　　　`tree-fre2` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 72 | 　　　　`tree-lim1` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 73 | 　　　　`tree-dom1` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 74 | 　　　　`tree-dce1` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 75 | 　　　　`tree-parloops1` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 76 | 　　　　`tree-ompexpssa1` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 76 | 　　　　`tree-ompexpssa1` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 77 | 　　　　`*rebuild_cgraph_edges` | ON | ON | 范围外 / 不比较 |
 | 78 | 　`ipa-targetclone` | ON | ON | 范围外（IPA） |
 | 79 | 　`ipa-afdo` | OFF | OFF | gate 关闭（-O1 不执行） |
@@ -198,7 +200,7 @@ gcc-12 合并去重：已对齐 37 个（`optimized`, `sink1`, `forwprop4`, `lim
 | 127 | 　　`tree-alias` | ON | ON | 恒等（PTA 未移植；≥13 求解器进度行；12 排除） |
 | 128 | 　　`tree-retslot` | ON | ON | 恒等 |
 | 129 | 　　`tree-fre3` | ON | ON | 完成（复用 fre） |
-| 130 | 　　`tree-mergephi2` | ON | ON | 恒等 |
+| 130 | 　　`tree-mergephi2` | ON | ON | 完成（复用 mergephi） |
 | 131 | 　　`tree-threadfull1` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 132 | 　　`tree-vrp1` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 133 | 　　`tree-bounds` | OFF | 无 | gate 关闭（-O1 不执行） |
@@ -209,7 +211,7 @@ gcc-12 合并去重：已对齐 37 个（`optimized`, `sink1`, `forwprop4`, `lim
 | 138 | 　　`tree-cselim` | ON | ON | 完成（子集：只有 loop_optimizer_init (LOOPS_NORMAL) 的 latch 重建；条件存储消除未移植，夹具无触发） |
 | 139 | 　　`tree-copyprop1` | ON | ON | 完成（`opt/copyprop.rkt`：copy-of 格 + SSA 传播 + substitute_and_fold） |
 | 140 | 　　`tree-ifcombine` | ON | ON | 恒等 |
-| 141 | 　　`tree-mergephi3` | ON | ON | 恒等 |
+| 141 | 　　`tree-mergephi3` | ON | ON | 完成（复用 mergephi） |
 | 142 | 　　`tree-phiopt2` | ON | ON | 恒等 |
 | 143 | 　　`tree-tailr2` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 144 | 　　`tree-ch2` | ON | ON | 完成（`opt/ch.rkt`：should_duplicate_loop_header_p 15/12 两版决策、do-while 判定、SEME 区域复制、update_profile_after_ch、按名字的增量 update_ssa 与其 dump、区域 VN 子集、TODO_cleanup_cfg；≥14 先估计迭代次数，复制后按 Peeled all / likely exits 调整上界） |
@@ -253,20 +255,20 @@ gcc-12 合并去重：已对齐 37 个（`optimized`, `sink1`, `forwprop4`, `lim
 | 182 | 　　　`tree-copyprop3` | ON | ON | 完成（复用 copyprop；LCSSA 下不跨循环出口边传播） |
 | 183 | 　　　`tree-graphite0` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 184 | 　　　　`tree-graphite` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 185 | 　　　　`tree-lim3` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 186 | 　　　　`tree-copyprop4` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 187 | 　　　　`tree-dce5` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 185 | 　　　　`tree-lim3` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 186 | 　　　　`tree-copyprop4` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 187 | 　　　　`tree-dce5` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 188 | 　　　`tree-parloops2` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 189 | 　　　`tree-ompexpssa2` | ON（实际未执行） | ON | 不比较（无 OpenMP） |
 | 190 | 　　　`tree-ch_vect` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 191 | 　　　`tree-ifcvt` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 192 | 　　　`tree-vect` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 193 | 　　　　`tree-dce6` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 193 | 　　　　`tree-dce6` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 194 | 　　　`tree-pcom` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 195 | 　　　`tree-cunroll` | ON | ON | 完成（`opt/cunroll.rkt`：UL_NO_GROWTH 的 try_unroll_loop_completely（tree_estimate_loop_size / estimated_unrolled_size 12、15 两版）、scale_loop_profile（≥13）、duplicate_loop_body_to_header_edge 的复制与 DLTHE 计数缩放、force_edge_cold、unloop + remove_path、update_ssa；basic.c g 完全展开） |
 | 196 | 　　　`*pre_slp_scalar_cleanup` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 197 | 　　　　`tree-fre4` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 198 | 　　　　`tree-dse4` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 198 | 　　　　`tree-dse4` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 199 | 　　　`tree-slp1` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 200 | 　　　`tree-aprefetch` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 201 | 　　　`tree-ivopts` | ON | ON | 完成（`opt/ivopts.rkt`：bivs / givs（alloc_iv 的 12 / 15 两种规范化）、nonlinear / compare / address 用途与分组、候选（标准、biv、原 biv、用途派生、公共基）、force_expr_to_var_cost / get_computation_aff / 地址代价 / 消去（may_eliminate_iv、cand_value_at）、iv_ca 贪心搜索、create_iv、create_mem_ref 子集（TARGET_MEM_REF）、adjust_iv_update_pos、remove_unused_ivs；`opt/tree-affine.rkt` 仿射组合；`opt/target-costs.rkt` aarch64 代价（expmed 代价表与 mult_by_coeff_cost 按源码移植：`opt/expmed.rkt`、`opt/aarch64-rtx-costs.rkt`）；autoinc 候选按目标宏（aarch64 关闭）；IVOPTS_DEBUG=1 输出 TDF_DETAILS 表；未移植：doloop、USE_PTR_ADDRESS、地址中的符号、add_offset_to_base） |
@@ -310,35 +312,35 @@ gcc-12 合并去重：已对齐 37 个（`optimized`, `sink1`, `forwprop4`, `lim
 | 239 | 　`*all_optimizations_g` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 240 | 　　`*remove_cgraph_callee_edges` | ON | ON | 范围外 / 不比较 |
 | 241 | 　　`*strip_predict_hints` | ON | ON | 范围外 / 不比较 |
-| 242 | 　　`tree-cplxlower2` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 243 | 　　`tree-bitintlower2` | ON（实际未执行） | 无 | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 244 | 　　`tree-veclower22` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 245 | 　　`tree-switchlower2` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 246 | 　　`tree-ccp5` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 242 | 　　`tree-cplxlower2` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 243 | 　　`tree-bitintlower2` | ON（实际未执行） | 无 | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 244 | 　　`tree-veclower22` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 245 | 　　`tree-switchlower2` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 246 | 　　`tree-ccp5` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 247 | 　　`tree-post_ipa_warn2` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 248 | 　　`tree-objsz2` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 249 | 　　`tree-fab2` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 250 | 　　`tree-strlen2` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 251 | 　　`tree-copyprop5` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 252 | 　　`tree-dce8` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 253 | 　　`tree-rebuild_frequencies2` | ON（实际未执行） | 无 | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 248 | 　　`tree-objsz2` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 249 | 　　`tree-fab2` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 250 | 　　`tree-strlen2` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 251 | 　　`tree-copyprop5` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 252 | 　　`tree-dce8` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 253 | 　　`tree-rebuild_frequencies2` | ON（实际未执行） | 无 | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 254 | 　　`tree-sancov2` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 255 | 　　`tree-asan2` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 256 | 　　`tree-tsan2` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 257 | 　　`tree-crited2` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 257 | 　　`tree-crited2` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 258 | 　　`tree-uninit2` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 259 | 　　`tree-uncprop2` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 259 | 　　`tree-uncprop2` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 260 | 　`tree-assumptions` | OFF | 无 | gate 关闭（-O1 不执行） |
 | 261 | 　`*tminit` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 262 | 　　`tree-tmmark` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 262 | 　　`tree-tmmark` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 263 | 　　`tree-tmmemopt` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 264 | 　　`tree-tmedge` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 264 | 　　`tree-tmedge` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 265 | 　`tree-simduid2` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 266 | 　`tree-vtable-verify` | OFF | OFF | gate 关闭（-O1 不执行） |
-| 267 | 　`tree-lower_vaarg` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 268 | 　`tree-veclower` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 269 | 　`tree-cplxlower0` | ON（实际未执行） | ON | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
-| 270 | 　`tree-bitintlower0` | ON（实际未执行） | 无 | 未执行（-O1 下 11 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 267 | 　`tree-lower_vaarg` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 268 | 　`tree-veclower` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 269 | 　`tree-cplxlower0` | ON（实际未执行） | ON | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
+| 270 | 　`tree-bitintlower0` | ON（实际未执行） | 无 | 未执行（-O1 下 12 个夹具都没有该 pass 的 dump：所在分组关闭或函数级 gate 为假） |
 | 271 | 　`tree-sancov_O0` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 272 | 　`tree-switchlower_O0` | OFF | OFF | gate 关闭（-O1 不执行） |
 | 273 | 　`tree-asan0` | OFF | OFF | gate 关闭（-O1 不执行） |
@@ -676,7 +678,7 @@ gcc-12 独有的 pass（gcc-15 树中不存在）：`tree-phiprop`, `rtl-tag_col
 | `-fstrict-aliasing` | ○ | ○ | ● | ● | 不在 -O1 范围（-O2） |
 | `-fstrict-enums` | available in C++, ObjC++ | available in C++, ObjC++ | available in C++, ObjC++ | available in C++, ObjC++ | 不在 -O1 范围（默认关闭） |
 | `-fstrict-volatile-bitfields` | ● | ● | ● | ● | -O0 即启用（语义 / 后端开关） |
-| `-fthread-jumps` | ○ | ● | ● | ● | 部分（dom 的前向线程化：分析、path ranger（≥13）、取消规则、`opt/threadupdate.rkt` 的 CFG 更新（含同一块多条路径的模板块复制、joiner 块复制（thread.c 的 thr_join）、thread_through_loop_header 的判定与取消（thr_loop）；循环头剥离变换未移植）；后向线程器 ethread / thread 未移植） |
+| `-fthread-jumps` | ○ | ● | ● | ● | 部分（dom 的前向线程化：分析、path ranger（≥13）、取消规则、`opt/threadupdate.rkt` 的 CFG 更新（含同一块多条路径的模板块复制、joiner 块复制（thread.c 的 thr_join）、thread_through_loop_header 的判定与取消（thr_loop）；循环头剥离变换未移植）；后向线程器 ethread 完成（`opt/threadbackward.rkt`），thread / threadfull 在 -O1 关闭） |
 | `-ftoplevel-reorder` | ○ | ● | ● | ● | 简化模型 |
 | `-ftracer` | ○ | ○ | ○ | ○ | 不在 -O1 范围（默认关闭） |
 | `-ftrapping-math` | ● | ● | ● | ● | 部分 |
@@ -748,5 +750,5 @@ gcc-12 独有的 pass（gcc-15 树中不存在）：`tree-phiprop`, `rtl-tag_col
 
 ## 6. 测试
 
-- 最近一次实测：`o1-test.rkt` 2019 项（11 夹具 × 2 版本 × 阶段）全部通过；全套 `raco test -x -j 4 src test` 2379/2380 通过（唯一的失败是 aarch64 scribble 文档模块，缺 scribble collection 无法加载，与本工作无关）。
+- 最近一次实测：`o1-test.rkt` 2210 项（12 夹具 × 2 版本 × 阶段）全部通过；全套 `raco test -x -j 4 src test` 2570/2571 通过（唯一的失败是 aarch64 scribble 文档模块，缺 scribble collection 无法加载，与本工作无关）。
 - 测试驱动按 GCC 的阶段顺序：先对全部函数 gimplify 到 SSA（`ipa-build_ssa_passes`），再逐函数跑 `ipa-opt_local_passes`；调用的 ECF 位按被调声明动态查询（`gimple_call_flags` 语义）。

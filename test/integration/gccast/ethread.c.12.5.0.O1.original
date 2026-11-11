@@ -1,0 +1,170 @@
+
+;; Function t1 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = *p;
+
+    int x = *p;
+  if (p != 0B)
+    {
+      return x + 1;
+    }
+  return 0;
+}
+
+
+;; Function t2 (null)
+;; enabled by -tree-original
+
+
+{
+  int x;
+
+    int x;
+  if (a != 0)
+    {
+      x = 1;
+      *q = b;
+    }
+  else
+    {
+      x = 0;
+    }
+  if (x != 0)
+    {
+      return b * 3;
+    }
+  return b + 7;
+}
+
+
+;; Function t3 (null)
+;; enabled by -tree-original
+
+
+{
+  int k;
+
+    int k;
+  if (a > 10)
+    {
+      k = 1;
+      *q = a;
+    }
+  else
+    {
+      k = 2;
+    }
+  switch (k)
+    {
+      case 1:;
+      return b * 5;
+      case 2:;
+      return b + -9;
+      default:;
+      return 0;
+    }
+}
+
+
+;; Function t4 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3635>;
+    <D.3634>:;
+    {
+      int v = *(q + (sizetype) ((long unsigned int) i * 4));
+
+            int v = *(q + (sizetype) ((long unsigned int) i * 4));
+      if (v > 0)
+        {
+          s = s + v;
+        }
+      else
+        {
+          s = s + -1;
+        }
+      if (v > 0)
+        {
+          *(r + (sizetype) ((long unsigned int) i * 4)) = s;
+        }
+    }
+    i++ ;
+    <D.3635>:;
+    if (i < n) goto <D.3634>; else goto <D.3632>;
+    <D.3632>:;
+  }
+  return s;
+}
+
+
+;; Function t5 (null)
+;; enabled by -tree-original
+
+
+{
+  int v = d;
+
+    int v = d;
+  if (c != 0)
+    {
+      v = *p;
+    }
+  if (p != 0B)
+    {
+      return v * 2;
+    }
+  return v + 3;
+}
+
+
+;; Function t6 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int x = a & 1;
+
+    unsigned int x = a & 1;
+  if (x != 0)
+    {
+      *q = b;
+    }
+  if (x == 0)
+    {
+      return b;
+    }
+  return a;
+}
+
+
+;; Function t7 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = d;
+
+    int x = d;
+  if (c != 0)
+    {
+      x = *p;
+    }
+  if (p != 0B)
+    {
+      return x;
+    }
+  return d + 1;
+}
+

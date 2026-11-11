@@ -15,6 +15,10 @@
 ;;       hybrid_jt_simplifier's path_range_query (resolve mode) over
 ;;       PATH (blocks, entry first): the value of the comparison
 ;;       A CODE B at the path's exit when its range is a singleton
+;;   (rg-path-query R path deps resolve?) -> (values range-of unreachable?)
+;;       path_range_query with given exit dependencies; without RESOLVE?
+;;       (the backward threader's BT_NONE) names from outside the path
+;;       have their global range
 ;;   (rg-export-global-ranges R st)    -> (values st lines)
 ;;       export_global_ranges: every name with a cached global range
 ;;       that is not VARYING goes through set_range_info; LINES are the
@@ -69,7 +73,7 @@
 
 (provide make-ranger rg-range-of-expr rg-range-of-stmt rg-range-on-edge rg-range-on-entry
          rg-export-global-ranges range-ssa? stmt-range-type rg-gori-exports rg-gori-imports
-         rg-path-range-of-cond
+         rg-path-range-of-cond rg-path-query gimple-range-ssa-names
          (struct-out R))
 
 (define ENTRY-BB 0)
@@ -157,6 +161,15 @@
        [else (values #f #f #f)])]
     [else (values #f #f #f)]))
 (define (handler? st g) (let-values ([(c a b) (handler st g)]) (and c #t)))
+;; gimple_range_ssa_names: the range-op operands that are
+;; gimple_range_ssa_p names; a COND_EXPR assignment's three operands
+(define (gimple-range-ssa-names st g)
+  (define-values (c a b) (handler st g))
+  (define (keep xs) (filter (lambda (x) (and x (range-ssa? st x))) xs))
+  (cond
+    [c (keep (list a b))]
+    [(and (gassign? g) (eq? (gassign-code g) 'cond_expr)) (keep (list (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g)))]
+    [else '()]))
 
 ;; get_tree_range for a non-SSA operand (or an unsupported SSA name)
 (define (tree-range st t)
@@ -1161,10 +1174,20 @@
       [else (values st lines)])))
 
 ;; ------------------------------------------------------------
-;; path_range_query (resolve mode, without the path relation oracle)
+;; path_range_query (without the path relation oracle)
 ;; ------------------------------------------------------------
 
-(define (rg-path-range-of-cond r path code a b)
+;; (rg-path-query R path deps resolve?) -> (values range-of unreachable?)
+;;   PATH: blocks, entry first; DEPS: the exit dependencies (SSA names;
+;;   compute_ranges with a dependency bitmap, ascending versions);
+;;   RESOLVE?: names defined outside the path take the ranger's range on
+;;   entry to the path, PHIs at the entry its range, PHI arguments on the
+;;   incoming edge their range on that edge; otherwise all of these are
+;;   the global ranges (back_threader without BT_RESOLVE).
+;;   (range-of x bb) is range_of_expr at a statement of BB (BB #f: no
+;;   statement); an UNDEFINED answer marks the path unreachable
+;;   ((unreachable?) = unreachable_path_p).
+(define (rg-path-query r path deps resolve?)
   (define st (st-of r))
   (define m (R-m r))
   (define blocks (list->vector path))
@@ -1172,6 +1195,7 @@
   (define on-path (for/hasheqv ([bb (in-list path)]) (values bb #t)))
   (define entry (vector-ref blocks 0))
   (define cache (make-hasheqv))
+  (define undefined-path #f)
   (define pos 0)
   (define (at-entry?) (= pos 0))
   (define (meet x y) (if (and x y) (let-values ([(z _c) (ir-intersect x y)]) z) (or x y)))
@@ -1179,14 +1203,19 @@
     (if (range-ssa? st x) (hash-ref cache (ver x) #f) (global-range-of r x)))
   (define (outside? x) (let ([db (def-bb r x)]) (or (not db) (not (hash-ref on-path db #f)))))
   (define (range-on-path-entry x) (rg-range-on-entry r entry x))
-  (define q (vector (lambda (x sid) (expr x sid)) (lambda (s d x) (expr x #f))))
+  ;; range_of_expr: the public entry, also the fold / GORI operand query
+  (define (expr x bb)
+    (define y (internal x bb))
+    (when (and y (ir-undefined? y)) (set! undefined-path #t))
+    y)
+  (define q (vector (lambda (x sid) (expr x (and sid (bb-of r sid)))) (lambda (s d x) (expr x #f))))
   ;; internal_range_of_expr
-  (define (expr x sid)
+  (define (internal x bb)
     (cond
       [(not (supported-type? st (tree-type x))) #f]
       [(get-cache x) => values]
-      [(outside? x) (define y (range-on-path-entry x)) (hash-set! cache (ver x) y) y]
-      [(and sid (defined-in-block x (bb-of r sid)))
+      [(and resolve? (outside? x)) (define y (range-on-path-entry x)) (hash-set! cache (ver x) y) y]
+      [(and bb (defined-in-block x bb))
        => (lambda (y)
             (define z (meet y (gimple-range-global st (R-fndecl r) x)))
             (hash-set! cache (ver x) z)
@@ -1207,55 +1236,94 @@
   ;; ssa_range_in_phi
   (define (range-in-phi x did)
     (define g (stmt r did))
+    (define ti* (tinfo st (tree-type x)))
     (cond
-      [(at-entry?) (rg-range-of-expr r x did)]
+      [(and (at-entry?) resolve?) (rg-range-of-expr r x did)]
+      [(at-entry?)
+       ;; fold the PHI with global values only: GCC >= 13 asks the ranger
+       ;; without a statement, GCC 12 this query
+       (let loop ([args (pvector->list (gphi-args g))] [acc (ir-undefined ti*)])
+         (cond
+           [(null? args) acc]
+           [else
+            (define arg (cdr (car args)))
+            (define y (if (>= (major r) 13) (ranger-global-range r arg) (expr arg #f)))
+            (if y (loop (cdr args) (let-values ([(u _c) (ir-union acc y)]) u)) (ir-varying ti*))]))]
       [else
        (define bb (bb-of r did))
        (define prev (vector-ref blocks (sub1 pos)))
        (define arg (for/first ([pa (in-pvector (gphi-args g))] #:when (= (car pa) prev)) (cdr pa)))
        (define cached (and (not (and (ssa-name? arg) (eqv? (def-bb r arg) bb))) (get-cache arg)))
-       (or cached
-           (meet (if (and (ssa-name? arg) (outside? arg))
-                     (range-on-path-entry arg)
-                     (ir-varying (tinfo st (tree-type x))))
-                 (rg-range-on-edge r prev bb arg)))]))
-  ;; compute_exit_dependencies
-  (define deps
-    (sort (append (hash-keys (rg-gori-imports r (vector-ref blocks (sub1 n))))
-                  (for/list ([x (list a b)] #:when (and (ssa-name? x) (supported-type? st (tree-type x)))) (ver x)))
-          <))
-  (define dep-names (for/list ([v (in-list (remove-duplicates deps))]) (name-of r v)))
+       (cond
+         [cached cached]
+         [resolve?
+          (meet (if (and (ssa-name? arg) (outside? arg))
+                    (range-on-path-entry arg)
+                    (ir-varying ti*))
+                (rg-range-on-edge r prev bb arg))]
+         [else (ir-varying ti*)])]))
+  (define dep-names (for/list ([x (in-list deps)] #:when (range-ssa? st x)) x))
+  (define (dep? x) (memf (lambda (d) (ssa-name=? d x)) dep-names))
   ;; compute_ranges
   (for ([i (in-range n)])
     (set! pos i)
     (define bb (vector-ref blocks i))
+    ;; compute_ranges_in_block
     (for ([x (in-list dep-names)] #:when (eqv? (def-bb r x) bb)) (hash-remove! cache (ver x)))
-    (for ([pid (in-list (mfn-phis m bb))])
-      (define x (gphi-result (stmt r pid)))
-      (when (memf (lambda (d) (ssa-name=? d x)) dep-names)
-        (define y (defined-in-block x bb))
-        (when y (hash-set! cache (ver x) y))))
+    ;; the PHIs first, simultaneously (an argument defined in BB is not
+    ;; looked up in the cache)
+    (define phi-ranges
+      (for*/list ([pid (in-list (mfn-phis m bb))]
+                  [x (in-value (gphi-result (stmt r pid)))]
+                  #:when (dep? x)
+                  [y (in-value (defined-in-block x bb))]
+                  #:when y)
+        (cons x y)))
+    (for ([p (in-list phi-ranges)]) (hash-set! cache (ver (car p)) (cdr p)))
     (for ([x (in-list dep-names)])
       (define did (def-id r x))
       (unless (and did (mfn-phi? m did))
         (define y (defined-in-block x bb))
         (when y (hash-set! cache (ver x) y))))
+    ;; the dependencies exported to the next block
+    (unless (= i (sub1 n))
+      (define next (vector-ref blocks (add1 i)))
+      (define ex (exports r bb))
+      (for ([x (in-list dep-names)] #:when (hash-ref ex (ver x) #f))
+        (define y (gori-edge-range r bb next x q))
+        (when y (hash-set! cache (ver x) (meet y (get-cache x))))))
     ;; adjust_for_non_null_uses: the pointer dependencies with an
     ;; inferred range in BB
     (for ([x (in-list dep-names)] #:when (ptr-name? r x))
       (define c (hash-ref cache (ver x) #f))
       (unless (and c (ir-nonzero? c))
         (define-values (y changed) (infer-adjust r (or c (ir-varying (tinfo st (tree-type x)))) x bb))
-        (when changed (hash-set! cache (ver x) y))))
-    (unless (= i (sub1 n))
-      (define next (vector-ref blocks (add1 i)))
-      (define ex (exports r bb))
-      (for ([x (in-list dep-names)] #:when (hash-ref ex (ver x) #f))
-        (define y (gori-edge-range r bb next x q))
-        (when y (hash-set! cache (ver x) (meet y (get-cache x)))))))
-  ;; range_of_stmt of the comparison
-  (define ra (expr a #f))
-  (define rb (expr b #f))
+        (when changed (hash-set! cache (ver x) y)))))
+  (values expr (lambda () undefined-path)))
+
+;; gimple_ranger::range_of_expr without a statement: the cached global
+;; range, else the range of the definition
+(define (ranger-global-range r x)
+  (define st (st-of r))
+  (cond
+    [(range-ssa? st x) (range-of-stmt-name r x)]
+    [(ssa-name? x) #f]
+    [else (tree-range st x)]))
+
+;; hybrid_jt_simplifier's query (resolve mode): the exit dependencies are
+;; the imports of the exit block and the SSA operands of A CODE B; the
+;; value of the comparison at the path's exit when it is a singleton
+(define (rg-path-range-of-cond r path code a b)
+  (define st (st-of r))
+  (define exit-bb (last path))
+  (define deps
+    (sort (remove-duplicates
+           (append (hash-keys (rg-gori-imports r exit-bb))
+                   (for/list ([x (list a b)] #:when (and (ssa-name? x) (supported-type? st (tree-type x)))) (ver x))))
+          <))
+  (define-values (range-of _unreachable?) (rg-path-query r path (for/list ([v (in-list deps)]) (name-of r v)) #t))
+  (define ra (range-of a #f))
+  (define rb (range-of b #f))
   (and ra rb (ro-supported? code)
        (let ([res (ro-fold st code (boolean-type st) ra rb)])
          (and res (not (ir-undefined? res)) (ir-singleton res)))))

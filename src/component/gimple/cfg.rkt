@@ -47,7 +47,7 @@
          redirect-edge-succ find-edge edge-flag? single-succ-p single-pred-p single-succ last-basic-block block-set-preds
          split-edge/st split-edges-for-insertion
          cfg-dom (struct-out Loop) find-loops loop-inside? loop-of replace-uses-by bb-set-last-stmt delete-basic-block replace-uses-folder
-         cleanup-dead-labels redirect-edge-and-branch bb-remove-last-stmt)
+         cleanup-dead-labels redirect-edge-and-branch bb-remove-last-stmt loop-protected-forwarder? label-nonlocal?)
 
 ;; ------------------------------------------------------------
 ;; Edge flags (subset of EDGE_*; values are our own)
@@ -838,28 +838,57 @@
       [(gswitch? g) (gswitch (gswitch-loc g) (gswitch-flags g) (f (gswitch-index g)) (gswitch-default-case g) (gswitch-cases g))]
       [(greturn? g) (greturn (greturn-loc g) (greturn-flags g) (f (greturn-retval g)))]
       [else g]))
-  ;; SET_USE on each replaced PHI argument, update_stmt on each changed statement
-  (for/fold ([c c] [n (cfg-next-stamp c)] #:result c) ([i (in-pvector (cfg-bbs c))])
-    (define b (cfg-block c i))
-    (define-values (phis* n1)
-      (restamp-phis (GBlock-phis b)
-                    (for/pvector ([ph (in-pvector (GBlock-phis b))])
-                      (gphi (gphi-loc ph) (gphi-flags ph) (gphi-var ph) (gphi-result ph)
-                            (for/pvector ([arg (in-pvector (gphi-args ph))])
-                              (cons (car arg) (f (cdr arg))))))
-                    n))
+  ;; SET_USE on each replaced PHI argument, update_stmt on each changed
+  ;; statement.  FOR_EACH_IMM_USE_STMT visits NAME's uses newest first and
+  ;; each one is relinked at the head of VAL's list, so the changed sites
+  ;; get fresh stamps in the order of their old stamps, newest first
+  ;; (the oldest use ends up most recent).
+  (define (fv g)
     ;; the virtual operands live in the flags: a removed virtual PHI's
     ;; result is replaced in VUSEs too
-    (define (fv g)
-      (let* ([g (if (stmt-flag g 'vuse #f) (stmt-set-flag g 'vuse (f (stmt-flag g 'vuse #f))) g)]
-             [g (if (stmt-flag g 'vdef #f) (stmt-set-flag g 'vdef (f (stmt-flag g 'vdef #f))) g)])
-        g))
-    (define-values (stmts* n2)
-      (for/fold ([acc (pvector-empty)] [n n1] #:result (values acc n)) ([g (in-pvector (GBlock-stmts b))])
-        (define g1 (fs g))
-        (define-values (g* n*) (restamp g (fv (if (equal? (stmt-core g1) (stmt-core g)) g1 (fold-replaced st g1 canonicalize))) n))
-        (values (pvector-cons-right acc g*) n*)))
-    (values (set-block c (block-set-stmts (block-set-phis b phis*) stmts*)) n2)))
+    (let* ([g (if (stmt-flag g 'vuse #f) (stmt-set-flag g 'vuse (f (stmt-flag g 'vuse #f))) g)]
+           [g (if (stmt-flag g 'vdef #f) (stmt-set-flag g 'vdef (f (stmt-flag g 'vdef #f))) g)])
+      g))
+  ;; the rewritten blocks and the changed sites: (list old-stamp key)
+  (define-values (rewritten sites)
+    (for/fold ([acc '()] [sites '()]) ([i (in-pvector (cfg-bbs c))])
+      (define b (cfg-block c i))
+      (define-values (phis* sites1)
+        (for/fold ([ps (pvector-empty)] [sites sites]) ([ph (in-pvector (GBlock-phis b))] [k (in-naturals)])
+          (define stamps (or (phi-arg-stamps ph) (pvector-empty)))
+          (define-values (args* sites2)
+            (for/fold ([as (pvector-empty)] [sites sites]) ([arg (in-pvector (gphi-args ph))] [j (in-naturals)])
+              (define nv (f (cdr arg)))
+              (values (pvector-cons-right as (cons (car arg) nv))
+                      (if (equal? nv (cdr arg)) sites
+                          (cons (list (or (and (< j (pvector-length stamps)) (pvector-ref stamps j)) 0) (list 'phi i k j)) sites)))))
+          (values (pvector-cons-right ps (gphi (gphi-loc ph) (gphi-flags ph) (gphi-var ph) (gphi-result ph) args*)) sites2)))
+      (define-values (stmts* sites3)
+        (for/fold ([gs (pvector-empty)] [sites sites1]) ([g (in-pvector (GBlock-stmts b))] [k (in-naturals)])
+          (define g1 (fs g))
+          (define g2 (fv (if (equal? (stmt-core g1) (stmt-core g)) g1 (fold-replaced st g1 canonicalize))))
+          (values (pvector-cons-right gs g2)
+                  (if (equal? (stmt-core g2) (stmt-core g)) sites
+                      (cons (list (or (stmt-stamp g) 0) (list 'stmt i k)) sites)))))
+      (values (cons (list i phis* stmts*) acc) sites3)))
+  (define n0 (cfg-next-stamp c))
+  (define new-stamp
+    (for/hash ([s (in-list (sort (reverse sites) > #:key car))] [r (in-naturals)])
+      (values (cadr s) (+ n0 r))))
+  (for/fold ([c c]) ([r (in-list (reverse rewritten))])
+    (define i (car r))
+    (define b (cfg-block c i))
+    (define phis*
+      (for/pvector ([ph (in-pvector (cadr r))] [old (in-pvector (GBlock-phis b))] [k (in-naturals)])
+        (define stamps0 (or (phi-arg-stamps old) (for/pvector ([a (in-pvector (gphi-args old))]) #f)))
+        (define stamps
+          (for/pvector ([j (in-range (pvector-length (gphi-args ph)))])
+            (hash-ref new-stamp (list 'phi i k j) (lambda () (and (< j (pvector-length stamps0)) (pvector-ref stamps0 j))))))
+        (stmt-set-flag ph 'arg-stamps stamps)))
+    (define stmts*
+      (for/pvector ([g (in-pvector (caddr r))] [old (in-pvector (GBlock-stmts b))] [k (in-naturals)])
+        (stmt-set-flag g 'stamp (hash-ref new-stamp (list 'stmt i k) (lambda () (stmt-stamp old))))))
+    (set-block c (block-set-stmts (block-set-phis b phis*) stmts*))))
 
 ;; fold_stmt (no SSA edges followed) on a statement whose uses were
 ;; replaced: the folder installed by the pass driver

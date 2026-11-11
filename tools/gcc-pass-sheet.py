@@ -26,7 +26,7 @@ for i,a in enumerate(args):
 S=tempfile.mkdtemp(prefix='gcc-pass-sheet-')+'/'
 FIX=os.path.join(REPO,'gccast-plugin','tests','struct.c')
 # the o1-test.rkt fixtures (gccast-plugin/tests/<name>.c)
-FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg']
+FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread']
 # fixtures compared only up to a pass that reaches an unported case
 FIXTURE_STOP={}
 def run(cmd, out):
@@ -58,8 +58,8 @@ status={
  'tree-fixup_cfg1':'不比较（SSA 前，夹具无变化）','tree-ssa':'完成','tree-walloca1':'不比较（诊断）','tree-waccess1':'不比较（诊断）','tree-nothrow':'不比较（C 下恒 nothrow）',
  '*rebuild_cgraph_edges':'范围外（cgraph）','ipa-opt_local_passes':'（分组）','tree-fixup_cfg2':'完成','tree-local-fnsummary1':'范围外（IPA 摘要）','tree-einline':'恒等（dump 对齐，不内联）',
  'tree-early_optimizations':'（分组）','*remove_cgraph_callee_edges':'范围外（cgraph）','tree-early_objsz':'不比较（夹具无 object_size）',
- 'tree-ccp1':'完成','tree-forwprop1':'完成','tree-ethread':'恒等','tree-esra':'恒等','tree-ealias':'恒等（PTA 未移植）','tree-phiprop1':'恒等','tree-fre1':'完成',
- 'tree-mergephi1':'恒等','tree-dse1':'完成','tree-cddce1':'完成','tree-phiopt1':'恒等','tree-iftoswitch':'恒等','tree-sccopy1':'恒等',
+ 'tree-ccp1':'完成','tree-forwprop1':'完成','tree-ethread':'完成（`opt/threadbackward.rkt`：back_threader BT_NONE，12 / 13 / 14 / 15 的搜索与收益判定，back_jt_path_registry 的 duplicate_thread_path）','tree-esra':'恒等','tree-ealias':'恒等（PTA 未移植）','tree-phiprop1':'恒等','tree-fre1':'完成',
+ 'tree-mergephi1':'完成（`opt/mergephi.rkt`：pass_merge_phi）','tree-dse1':'完成','tree-cddce1':'完成','tree-phiopt1':'恒等','tree-iftoswitch':'恒等','tree-sccopy1':'恒等',
  'tree-profile_estimate':'完成（含 estimate_numbers_of_iterations：循环迭代上界）','tree-local-pure-const1':'完成','tree-modref1':'完成','*strip_predict_hints':'完成（early 实例）','tree-release_ssa':'完成','tree-local-fnsummary2':'范围外（IPA 摘要）',
  '*warn_unused_result':'不比较（诊断）','*warn_function_return':'不比较（诊断）',
  'ipa-remove_symbols':'完成（子集：被完全内联的 static 函数移出单元）','ipa-inline':'完成（子集：inline into all callers；小函数路径 -O1 下对非 inline 声明关闭）',
@@ -68,10 +68,10 @@ status={
  'tree-fixup_cfg3':'完成（含 inline transform 的 TODO：cleanup、update_ssa、remove_unused_locals）','tree-adjust_alignment':'恒等','tree-ccp2':'完成（nonzero_p：≥15 输出 Global Exported 范围）',
  'tree-objsz1':'恒等','tree-waccess2':'不比较（pointer_query 计数器随 GCC 内部缓存变化）','tree-rebuild_frequencies1':'完成（只有 "Profile is consistent"）',
  'tree-backprop':'恒等','tree-phiprop2':'恒等','tree-phiprop':'恒等','tree-forwprop2':'完成（复用 forwprop）','tree-alias':'恒等（PTA 未移植；≥13 求解器进度行；12 排除）',
- 'tree-retslot':'恒等','tree-fre3':'完成（复用 fre）','tree-mergephi2':'恒等','tree-dse2':'完成（复用 dse）','tree-dce2':'完成（复用 dce；remove_unused_locals 仅 ≥15）',
+ 'tree-retslot':'恒等','tree-fre3':'完成（复用 fre）','tree-mergephi2':'完成（复用 mergephi）','tree-dse2':'完成（复用 dse）','tree-dce2':'完成（复用 dce；remove_unused_locals 仅 ≥15）',
  'tree-stdarg':'恒等（TODO_remove_unused_locals 在 pass 开始处）','tree-cdce':'恒等',
  'tree-cselim':'完成（子集：只有 loop_optimizer_init (LOOPS_NORMAL) 的 latch 重建；条件存储消除未移植，夹具无触发）',
- 'tree-copyprop1':'恒等','tree-ifcombine':'恒等','tree-mergephi3':'恒等','tree-phiopt2':'恒等',
+ 'tree-copyprop1':'恒等','tree-ifcombine':'恒等','tree-mergephi3':'完成（复用 mergephi）','tree-phiopt2':'恒等',
  'tree-ch2':'完成（`opt/ch.rkt`：should_duplicate_loop_header_p 15/12 两版决策、do-while 判定、SEME 区域复制、update_profile_after_ch、按名字的增量 update_ssa 与其 dump、区域 VN 子集、TODO_cleanup_cfg；≥14 先估计迭代次数，复制后按 Peeled all / likely exits 调整上界）',
  'tree-cplxlower1':'恒等','tree-bitintlower1':'恒等（gcc ≥ 14）','tree-sra':'恒等',
  'tree-ompdevlow':'不比较（无 OpenMP）','tree-ompexpssa2':'不比较（无 OpenMP）',
@@ -149,7 +149,7 @@ flag_status={
  '-ftree-ccp':'完成（ccp1）','-ftree-bit-ccp':'完成（ccp1）','-ftree-forwprop':'完成（forwprop1）','-ftree-fre':'完成（fre1）','-ftree-dse':'完成（dse1）',
  '-ftree-dce':'完成（cddce1、dce2；后续实例未）','-ftree-builtin-call-dce':'恒等（cdce）','-fguess-branch-probability':'完成（profile_estimate）',
  '-fipa-pure-const':'完成（local 实例）；IPA 传播未','-fipa-modref':'完成（local 实例）；IPA 传播未','-fipa-strict-aliasing':'-O1 无 strict aliasing，alias set 恒 0',
- '-ftree-phiprop':'恒等','-fthread-jumps':'部分（dom 的前向线程化：分析、path ranger（≥13）、取消规则、`opt/threadupdate.rkt` 的 CFG 更新（含同一块多条路径的模板块复制、joiner 块复制（thread.c 的 thr_join）、thread_through_loop_header 的判定与取消（thr_loop）；循环头剥离变换未移植）；后向线程器 ethread / thread 未移植）','-ftree-sra':'恒等（esra）/ 未移植（sra）','-ftree-pta':'恒等 / 未移植（PTA）','-fssa-phiopt':'恒等 / 未移植',
+ '-ftree-phiprop':'恒等','-fthread-jumps':'部分（dom 的前向线程化：分析、path ranger（≥13）、取消规则、`opt/threadupdate.rkt` 的 CFG 更新（含同一块多条路径的模板块复制、joiner 块复制（thread.c 的 thr_join）、thread_through_loop_header 的判定与取消（thr_loop）；循环头剥离变换未移植）；后向线程器 ethread 完成（`opt/threadbackward.rkt`），thread / threadfull 在 -O1 关闭）','-ftree-sra':'恒等（esra）/ 未移植（sra）','-ftree-pta':'恒等 / 未移植（PTA）','-fssa-phiopt':'恒等 / 未移植',
  '-fearly-inlining':'恒等（不内联）','-finline':'未移植','-finline-functions-called-once':'未移植','-finline-atomics':'未移植','-fno-inline-stringops':'未移植',
  '-fipa-profile':'范围外','-fipa-reference':'范围外','-fipa-reference-addressable':'范围外','-fipa-stack-alignment':'范围外',
  '-ftree-copy-prop':'完成（copyprop1/2）','-ftree-dominator-opts':'完成（dom2）','-ftree-reassoc':'完成（reassoc1 串行子集）','-ftree-ch':'完成（ch2）','-ftree-loop-optimize':'完成（loop 到 loopdone、no_loop）','-ftree-loop-im':'未移植',

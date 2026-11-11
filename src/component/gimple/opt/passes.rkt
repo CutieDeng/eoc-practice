@@ -45,6 +45,8 @@
          (only-in "../print.rkt" print-cond-rhs)
          (only-in "simplify.rkt" fold-stmt-no-follow)
          (only-in "slsr.rkt" slsr-pass)
+         (only-in "threadbackward.rkt" ethread)
+         (only-in "mergephi.rkt" mergephi)
          (only-in "ssa-ops.rkt" stmt-real-uses stmt-has-side-effects?)
          "../../../driver/dominance/dom.rkt")
 
@@ -130,12 +132,12 @@
   (append
    (list (p 'fixup_cfg2 fixup-cfg-pass) (p 'einline einline) (p 'ccp1 ccp)
          (p 'forwprop1 forwprop)
-         (p 'ethread identity-pass)
+         (p 'ethread ethread)
          (p 'esra identity-pass)
          (p 'ealias ealias))
    (if (>= major 13) (list (p 'phiprop1 identity-pass)) '())
    (list (p 'fre1 fre)
-         (p 'mergephi1 identity-pass)
+         (p 'mergephi1 mergephi)
          (p 'dse1 dse)
          ;; pass_cd_dce, remove_unused_locals since GCC 15
          (p 'cddce1 dce (>= major 15))
@@ -160,11 +162,11 @@
    (if (>= major 14) (list (p 'rebuild_frequencies1 rebuild-frequencies)) '())
    (list (p 'backprop identity-pass)
          (p (if (>= major 13) 'phiprop2 'phiprop) identity-pass)
-         (p 'forwprop2 forwprop) (p 'alias ealias) (p 'retslot identity-pass) (p 'fre3 fre) (p 'mergephi2 identity-pass)
+         (p 'forwprop2 forwprop) (p 'alias ealias) (p 'retslot identity-pass) (p 'fre3 fre) (p 'mergephi2 mergephi)
          (p 'dse2 dse) (p 'dce2 dce (>= major 15))
          (p 'stdarg identity-pass #t) (p 'cdce identity-pass)   ; stdarg: TODO_remove_unused_locals at start
          ;; pass_cselim: loop_optimizer_init (LOOPS_NORMAL) re-creates the simple latches
-         (p 'cselim loops-normal-pass) (p 'copyprop1 copyprop) (p 'ifcombine identity-pass) (p 'mergephi3 identity-pass)
+         (p 'cselim loops-normal-pass) (p 'copyprop1 copyprop) (p 'ifcombine identity-pass) (p 'mergephi3 mergephi)
          (p 'phiopt2 identity-pass)
          (p 'ch2 ch-pass) (p 'cplxlower1 identity-pass))
    (if (>= major 14) (list (p 'bitintlower1 identity-pass)) '())

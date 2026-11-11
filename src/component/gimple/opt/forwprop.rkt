@@ -18,7 +18,10 @@
 ;;     (may_propagate_copy), then fold_stmt (opt/simplify.rkt) and the
 ;;     per-code combiners repeated while something changes:
 ;;     comparisons / conditions with their defining statements
-;;     (forward_propagate_into_comparison), switch index casts; the
+;;     (forward_propagate_into_comparison; for a condition the dump line
+;;     "  Replaced 'COND' with 'NEW'", and a _Bool == 0 / _Bool != 1
+;;     condition becomes _Bool != 0 with its edges' TRUE / FALSE flags
+;;     exchanged), switch index casts; the
 ;;     lattice is filled from single-rhs assignments, copies queued for
 ;;     removal;
 ;;   - successor PHI arguments substituted;
@@ -54,7 +57,10 @@
 (define (icst? t) (and t (eq? (tree-code t) 'integer_cst)))
 
 ;; pass context
-(struct F (st m lattice dce to-remove-defs [cfg-changed #:mutable]))   ; lattice: hasheqv version -> tree; dce: box intbits
+(struct F (st m lattice dce to-remove-defs [cfg-changed #:mutable]
+           [messages #:mutable]          ; dump lines, newest first
+           swapped))                     ; bb -> #t: TRUE/FALSE flags of its successor edges exchanged
+;; lattice: hasheqv version -> tree; dce: box intbits
 
 (define (fwprop-ssa-val f name)
   (if (ssa-name? name) (hash-ref (F-lattice f) (ssa-name-version name) name) name))
@@ -129,12 +135,14 @@
     (cond
       [(fold-const-compare st code type op0 op1) => values]
       ;; (a cmp b) != 0 etc. with a comparison tree operand
+      ;; (fold_binary; inverting needs operands without NaNs: integral or pointer)
       [(and (memq code '(eq_expr ne_expr)) (icst? op1) (or (integer-zerop op1) (integer-onep op1))
-            (comparison-class-p st op0) (integral-type-p st (tree-type (tree-operand op0 0))))
+            (comparison-class-p st op0))
        (define keep? (eq? (eq? code 'ne_expr) (integer-zerop op1)))
+       (define opty (tree-type (tree-operand op0 0)))
        (cond
          [keep? (build2 st (tree-code op0) type (tree-operand op0 0) (tree-operand op0 1))]
-         [(invert-tree-comparison (tree-code op0))
+         [(and (or (integral-type-p st opty) (pointer-type-p st opty)) (invert-tree-comparison (tree-code op0)))
           => (lambda (ic) (build2 st ic type (tree-operand op0 0) (tree-operand op0 1)))]
          [else #f])]
       ;; ((T) b) cmp CST where b is boolean: compare b itself
@@ -143,6 +151,8 @@
        (define b (tree-operand op0 0))
        (define v (integer-cst-value op1))
        (cond
+         ;; (T) b != 0 folds to b itself
+         [(and (eq? code 'ne_expr) (= v 0)) b]
          [(or (= v 0) (= v 1)) (build2 st code type b (build-int-cst st (tree-type b) v))]
          [else (build-int-cst st type (if (eq? code 'ne_expr) 1 0))])]
       [else #f]))
@@ -197,14 +207,25 @@
   (define st (F-st f)) (define m (F-m f))
   (define g (mfn-stmt m id))
   (define rhs1 (gcond-lhs g)) (define rhs2 (gcond-rhs g))
+  (define code0 (gcond-code g))
   (define tmp (forward-propagate-into-comparison-1 f (gcond-code g) (boolean-type st) rhs1 rhs2))
+  (define (bool-like? t) (or (boolean-type-p st t) (and (integral-type-p st t) (eqv? (type-precision* st t) 1))))
   (cond
     [(and tmp (is-gimple-condexpr-for-cond st tmp))
+     (set-F-messages! f (cons (format "  Replaced '~a' with '~a'" (print-cond-rhs st g) (print-expr st tmp)) (F-messages f)))
      (define-values (code a b) (gimple-cond-get-ops-from-tree st tmp))
      (mfn-replace! m id (gcond (gcond-loc g) (gcond-flags g) code a b (gcond-true-label g) (gcond-false-label g)))
      (when (ssa-name? rhs1) (remove-prop-source-from-use! f rhs1))
      (when (ssa-name? rhs2) (remove-prop-source-from-use! f rhs2))
      (if (is-gimple-min-invariant st tmp) 2 1)]
+    ;; canonicalize _Bool == 0 and _Bool != 1 to _Bool != 0 by swapping edges
+    [(and (bool-like? (tree-type rhs1))
+          (or (and (eq? code0 'eq_expr) (integer-zerop rhs2)) (and (eq? code0 'ne_expr) (integer-onep rhs2))))
+     (define bb (mfn-bb m id))
+     (mfn-replace! m id (gcond (gcond-loc g) (gcond-flags g) 'ne_expr rhs1 (build-int-cst st (tree-type rhs1) 0)
+                               (gcond-true-label g) (gcond-false-label g)))
+     (if (hash-ref (F-swapped f) bb #f) (hash-remove! (F-swapped f) bb) (hash-set! (F-swapped f) bb #t))
+     1]
     [else 0]))
 
 ;; ------------------------------------------------------------
@@ -357,7 +378,7 @@
   (define exec (make-hash))
   (define (exec? src dest) (hash-ref exec (cons src dest) #f))
   (hash-set! exec (cons ENTRY (GEdge-dest (pvector-first (cfg-succs cfg ENTRY)))) #t)
-  (define f (F st0 m (make-hasheqv) (box intbits-empty) '() #f))
+  (define f (F st0 m (make-hasheqv) (box intbits-empty) '() #f '() (make-hasheqv)))
   (define to-remove-defs '())           ; versions, in queue order
   (define (queue-def! name) (set! to-remove-defs (cons (ssa-name-version name) to-remove-defs)))
   (define exec-walk? (>= major 13))
@@ -491,7 +512,7 @@
           (and last (let ([g (mfn-stmt m last)])
                       (cond
                         [(gcond? g) (and (gimple-cond-constant? g)
-                                         (find-taken-edge st0 (block-view m cfg bb) bb (cond-value st0 g)))]
+                                         (find-taken-edge st0 (block-view m (apply-swaps cfg (F-swapped f)) bb) bb (cond-value st0 g)))]
                         [(gswitch? g) (and (icst? (gswitch-index g)) (find-taken-edge st0 (block-view m cfg bb) bb (gswitch-index g)))]
                         [else (and (= 1 (pvector-length (cfg-succs cfg bb))) (pvector-first (cfg-succs cfg bb)))]))))
         (cond
@@ -505,9 +526,15 @@
   (for ([v (in-list to-remove-defs)])          ; LIFO = GCC's pop order
     (define id (mfn-def-of-version m v))
     (when id (mfn-remove! m id)))
-  (define cfg1 (mfn->gcfg m))
+  (define cfg1 (for/fold ([c (apply-swaps (mfn->gcfg m) (F-swapped f))]) ([l (in-list (reverse (F-messages f)))]) (cfg-add-message c l)))
   (define st-out (unbox (simplify-state-box)))
   (if (F-cfg-changed f) (cleanup-tree-cfg st-out cfg1 print-cond-rhs) (values cfg1 st-out)))
+
+;; the CFG with the successor edges' TRUE / FALSE flags exchanged in the blocks of SWAPPED
+(define (apply-swaps cfg swapped)
+  (for/fold ([c cfg]) ([bb (in-list (sort (hash-keys swapped) <))])
+    (set-succs c bb (for/pvector ([e (in-pvector (cfg-succs c bb))])
+                      (GEdge (GEdge-dest e) (bitwise-xor (GEdge-flags e) (bitwise-ior EDGE-TRUE-VALUE EDGE-FALSE-VALUE)) (GEdge-goto-locus e))))))
 
 ;; the CFG with block BB's statements as they are in the working copy
 (define (block-view m cfg bb)

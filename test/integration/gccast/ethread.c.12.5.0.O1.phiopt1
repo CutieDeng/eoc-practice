@@ -1,0 +1,253 @@
+
+;; Function t1 (t1, funcdef_no=0, decl_uid=3605, cgraph_uid=1, symbol_order=0)
+
+int t1 (int * p)
+{
+  int x;
+  int _6;
+
+  <bb 2> :
+  x_5 = *p_3(D);
+  _6 = x_5 + 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return _6;
+
+}
+
+
+
+;; Function t2 (t2, funcdef_no=1, decl_uid=3611, cgraph_uid=2, symbol_order=1)
+
+int t2 (int a, int b, int * q)
+{
+  int x;
+  int _2;
+  int _11;
+  int _12;
+
+  <bb 2> :
+  if (a_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  *q_8(D) = b_9(D);
+  _12 = b_9(D) * 3;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _11 = b_9(D) + 7;
+
+  <bb 5> :
+  # _2 = PHI <_12(3), _11(4)>
+  return _2;
+
+}
+
+
+
+;; Function t3 (t3, funcdef_no=2, decl_uid=3617, cgraph_uid=3, symbol_order=2)
+
+int t3 (int a, int b, int * q)
+{
+  int k;
+  int _2;
+  int _11;
+  int _12;
+
+  <bb 2> :
+  if (a_4(D) > 10)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  *q_8(D) = a_4(D);
+  _12 = b_10(D) * 5;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _11 = b_10(D) + -9;
+
+  <bb 5> :
+  # _2 = PHI <_12(3), _11(4)>
+<L7>:
+  return _2;
+
+}
+
+
+
+;; Function t4 (t4, funcdef_no=3, decl_uid=3627, cgraph_uid=4, symbol_order=3)
+
+int t4 (int n, int * q, int * r)
+{
+  int v;
+  int i;
+  int s;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int * _6;
+
+  <bb 2> :
+  goto <bb 9>; [INV]
+
+  <bb 3> :
+  _1 = (long unsigned int) i_9;
+  _2 = _1 * 4;
+  _3 = q_17(D) + _2;
+  v_18 = *_3;
+  if (v_18 > 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  s_20 = s_8 + v_18;
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  s_19 = s_8 + -1;
+
+  <bb 6> :
+  # s_7 = PHI <s_20(4), s_19(5)>
+  if (v_18 > 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  _6 = r_21(D) + _2;
+  *_6 = s_7;
+
+  <bb 8> :
+  i_23 = i_9 + 1;
+
+  <bb 9> :
+  # s_8 = PHI <0(2), s_7(8)>
+  # i_9 = PHI <0(2), i_23(8)>
+  if (i_9 < n_15(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 10> :
+  return s_8;
+
+}
+
+
+
+;; Function t5 (t5, funcdef_no=4, decl_uid=3639, cgraph_uid=5, symbol_order=4)
+
+int t5 (int * p, int c, int d)
+{
+  int v;
+  int _2;
+  int _9;
+  int _10;
+
+  <bb 2> :
+  if (c_5(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  v_8 = *p_7(D);
+  goto <bb 5>; [100.00%]
+
+  <bb 4> :
+  if (p_7(D) != 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  # v_11 = PHI <d_3(D)(4), v_8(3)>
+  _10 = v_11 * 2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 6> :
+  _9 = d_3(D) + 3;
+
+  <bb 7> :
+  # _2 = PHI <_10(5), _9(6)>
+  return _2;
+
+}
+
+
+
+;; Function t6 (t6, funcdef_no=5, decl_uid=3645, cgraph_uid=6, symbol_order=5)
+
+unsigned int t6 (unsigned int a, unsigned int b, unsigned int * q)
+{
+  unsigned int x;
+  unsigned int _1;
+
+  <bb 2> :
+  x_4 = a_3(D) & 1;
+  if (x_4 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  *q_6(D) = b_7(D);
+
+  <bb 5> :
+  # _1 = PHI <b_7(D)(3), a_3(D)(4)>
+  return _1;
+
+}
+
+
+
+;; Function t7 (t7, funcdef_no=6, decl_uid=3651, cgraph_uid=7, symbol_order=6)
+
+int t7 (int * p, int c, int d)
+{
+  int x;
+  int _2;
+  int _9;
+
+  <bb 2> :
+  if (c_5(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  x_8 = *p_7(D);
+  goto <bb 5>; [100.00%]
+
+  <bb 4> :
+  if (p_7(D) != 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  # x_10 = PHI <d_3(D)(4), x_8(3)>
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 6> :
+  _9 = d_3(D) + 1;
+
+  <bb 7> :
+  # _2 = PHI <x_10(5), _9(6)>
+  return _2;
+
+}
+
+

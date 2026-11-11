@@ -1,0 +1,65 @@
+
+;; Function t4 (t4, funcdef_no=3, decl_uid=3627, cgraph_uid=4, symbol_order=3)
+
+int t4 (int n, int * q, int * r)
+{
+  int v;
+  int i;
+  int s;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int * _4;
+
+  <bb 2> [local count: 118111598]:
+  if (n_11(D) > 0)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 8> [local count: 105119322]:
+
+  <bb 3> [local count: 955630225]:
+  # s_22 = PHI <s_6(9), 0(8)>
+  # i_24 = PHI <i_18(9), 0(8)>
+  _1 = (long unsigned int) i_24;
+  _2 = _1 * 4;
+  _3 = q_12(D) + _2;
+  v_13 = *_3;
+  if (v_13 > 0)
+    goto <bb 4>; [59.00%]
+  else
+    goto <bb 5>; [41.00%]
+
+  <bb 4> [local count: 563821837]:
+  s_15 = v_13 + s_22;
+  _4 = r_16(D) + _2;
+  *_4 = s_15;
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 391808389]:
+  s_14 = s_22 + -1;
+
+  <bb 6> [local count: 955630226]:
+  # s_6 = PHI <s_14(5), s_15(4)>
+  i_18 = i_24 + 1;
+  if (n_11(D) > i_18)
+    goto <bb 9>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 105119324]:
+  goto <bb 7>; [100.00%]
+
+  <bb 9> [local count: 850510902]:
+  goto <bb 3>; [100.00%]
+
+  <bb 10> [local count: 12992276]:
+
+  <bb 7> [local count: 118111600]:
+  # s_23 = PHI <s_6(11), 0(10)>
+  return s_23;
+
+}
+
+

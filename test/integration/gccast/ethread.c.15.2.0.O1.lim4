@@ -1,0 +1,63 @@
+
+;; Function t4 (t4, funcdef_no=3, decl_uid=4484, cgraph_uid=4, symbol_order=3)
+
+int t4 (int n, int * q, int * r)
+{
+  sizetype ivtmp.18;
+  int v;
+  int i;
+  int s;
+  sizetype _19;
+  sizetype _20;
+
+  <bb 2> [local count: 118111598]:
+  if (n_11(D) > 0)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 8> [local count: 105119322]:
+  _19 = (sizetype) n_11(D);
+  _20 = _19 * 4;
+
+  <bb 3> [local count: 955630224]:
+  # s_22 = PHI <s_18(9), 0(8)>
+  # ivtmp.18_5 = PHI <ivtmp.18_21(9), 0(8)>
+  v_14 = MEM[(int *)q_13(D) + ivtmp.18_5 * 1];
+  if (v_14 > 0)
+    goto <bb 4>; [59.00%]
+  else
+    goto <bb 5>; [41.00%]
+
+  <bb 4> [local count: 563821836]:
+  s_12 = v_14 + s_22;
+  MEM[(int *)r_15(D) + ivtmp.18_5 * 1] = s_12;
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 391808389]:
+  s_9 = s_22 + -1;
+
+  <bb 6> [local count: 955630226]:
+  # s_18 = PHI <s_9(5), s_12(4)>
+  ivtmp.18_21 = ivtmp.18_5 + 4;
+  if (ivtmp.18_21 != _20)
+    goto <bb 9>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 105119324]:
+  # s_6 = PHI <s_18(6)>
+  goto <bb 7>; [100.00%]
+
+  <bb 9> [local count: 850510902]:
+  goto <bb 3>; [100.00%]
+
+  <bb 10> [local count: 12992276]:
+
+  <bb 7> [local count: 118111600]:
+  # s_23 = PHI <s_6(11), 0(10)>
+  return s_23;
+
+}
+
+
