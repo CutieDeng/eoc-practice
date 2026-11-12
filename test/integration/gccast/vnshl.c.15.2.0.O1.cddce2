@@ -1,0 +1,49 @@
+
+;; Function l5 (l5, funcdef_no=4, decl_uid=4489, cgraph_uid=5, symbol_order=4)
+
+void l5 (long unsigned int x, long unsigned int * p, long unsigned int * q, int n)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  long unsigned int * _3;
+  long unsigned int _4;
+  long unsigned int * _5;
+
+  <bb 2> [local count: 118111600]:
+  if (n_9(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+  _4 = x_11(D) << 5;
+
+  <bb 3> [local count: 955630224]:
+  # i_18 = PHI <i_15(6), 0(5)>
+  _1 = (long unsigned int) i_18;
+  _2 = _1 * 8;
+  _3 = p_10(D) + _2;
+  *_3 = _4;
+  _5 = q_13(D) + _2;
+  *_5 = _4;
+  i_15 = i_18 + 1;
+  if (n_9(D) > i_15)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510900]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+

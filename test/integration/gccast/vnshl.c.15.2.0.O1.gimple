@@ -1,0 +1,78 @@
+void l1 (unsigned int x, unsigned int * p)
+{
+  unsigned int a;
+  unsigned int b;
+
+  a = x * 4;
+  b = x << 2;
+  *p = a;
+  _1 = p + 4;
+  *_1 = b;
+}
+
+
+void l2 (unsigned int x, unsigned int * p)
+{
+  unsigned int b;
+  unsigned int a;
+
+  b = x << 2;
+  a = x * 4;
+  *p = b;
+  _1 = p + 4;
+  *_1 = a;
+}
+
+
+unsigned int l3 (unsigned int x, unsigned int y)
+{
+  unsigned int D.4497;
+  unsigned int t;
+  unsigned int u;
+
+  t = x << 3;
+  u = t + y;
+  D.4497 = u * y;
+  return D.4497;
+}
+
+
+void l4 (int x, int * p)
+{
+  int a;
+  int b;
+
+  a = x * 4;
+  b = x << 2;
+  *p = a;
+  _1 = p + 4;
+  *_1 = b;
+}
+
+
+void l5 (long unsigned int x, long unsigned int * p, long unsigned int * q, int n)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.4495>;
+    <D.4494>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 8;
+    _3 = p + _2;
+    _4 = x << 5;
+    *_3 = _4;
+    _5 = (long unsigned int) i;
+    _6 = _5 * 8;
+    _7 = q + _6;
+    _8 = x * 32;
+    *_7 = _8;
+    i = i + 1;
+    <D.4495>:
+    if (i < n) goto <D.4494>; else goto <D.4492>;
+    <D.4492>:
+  }
+}
+
+

@@ -1,0 +1,48 @@
+
+;; Function l5 (l5, funcdef_no=4, decl_uid=3632, cgraph_uid=5, symbol_order=4)
+
+void l5 (long unsigned int x, long unsigned int * p, long unsigned int * q, int n)
+{
+  sizetype ivtmp.17;
+  int i;
+  long unsigned int _4;
+  long unsigned int _6;
+  sizetype _17;
+  sizetype _18;
+
+  <bb 2> [local count: 118111600]:
+  if (n_10(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+  _4 = x_12(D) << 5;
+  _6 = x_12(D) * 32;
+  _18 = (sizetype) n_10(D);
+  _17 = _18 * 8;
+
+  <bb 3> [local count: 955630225]:
+  # ivtmp.17_8 = PHI <ivtmp.17_7(6), 0(5)>
+  MEM[(long unsigned int *)p_11(D) + ivtmp.17_8 * 1] = _4;
+  MEM[(long unsigned int *)q_14(D) + ivtmp.17_8 * 1] = _6;
+  ivtmp.17_7 = ivtmp.17_8 + 8;
+  if (ivtmp.17_7 != _17)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+

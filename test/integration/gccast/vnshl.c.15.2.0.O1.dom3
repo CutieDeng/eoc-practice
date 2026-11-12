@@ -1,0 +1,171 @@
+
+;; Function l1 (l1, funcdef_no=0, decl_uid=4463, cgraph_uid=1, symbol_order=0)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+========= Done =============
+void l1 (unsigned int x, unsigned int * p)
+{
+  unsigned int a;
+
+  <bb 2> [local count: 1073741824]:
+  a_2 = x_1(D) * 4;
+  *p_4(D) = a_2;
+  MEM[(unsigned int *)p_4(D) + 4B] = a_2;
+  return;
+
+}
+
+
+
+;; Function l2 (l2, funcdef_no=1, decl_uid=4469, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+========= Done =============
+void l2 (unsigned int x, unsigned int * p)
+{
+  unsigned int b;
+
+  <bb 2> [local count: 1073741824]:
+  b_2 = x_1(D) << 2;
+  *p_4(D) = b_2;
+  MEM[(unsigned int *)p_4(D) + 4B] = b_2;
+  return;
+
+}
+
+
+
+;; Function l3 (l3, funcdef_no=2, decl_uid=4475, cgraph_uid=3, symbol_order=2)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+========= Done =============
+unsigned int l3 (unsigned int x, unsigned int y)
+{
+  unsigned int u;
+  unsigned int t;
+  unsigned int _5;
+
+  <bb 2> [local count: 1073741824]:
+  t_2 = x_1(D) << 3;
+  u_4 = t_2 + y_3(D);
+  _5 = u_4 * y_3(D);
+  return _5;
+
+}
+
+
+
+;; Function l4 (l4, funcdef_no=3, decl_uid=4481, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+========= Done =============
+void l4 (int x, int * p)
+{
+  int b;
+  int a;
+
+  <bb 2> [local count: 1073741824]:
+  a_2 = x_1(D) * 4;
+  b_3 = x_1(D) << 2;
+  *p_5(D) = a_2;
+  MEM[(int *)p_5(D) + 4B] = b_3;
+  return;
+
+}
+
+
+
+;; Function l5 (l5, funcdef_no=4, decl_uid=4489, cgraph_uid=5, symbol_order=4)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 6 5
+;;
+;; Loop 1
+;;  header 4, latch 6
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 4 6
+;; 2 succs { 3 5 }
+;; 3 succs { 4 }
+;; 4 succs { 6 5 }
+;; 6 succs { 4 }
+;; 5 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _16 = [irange] sizetype [1, 2147483647] MASK 0x7fffffff VALUE 0x0
+Global Exported: _21 = [irange] sizetype [8, 17179869176] MASK 0x3fffffff8 VALUE 0x0
+========= Done =============
+Removing basic block 6
+void l5 (long unsigned int x, long unsigned int * p, long unsigned int * q, int n)
+{
+  sizetype ivtmp.17;
+  int i;
+  long unsigned int _4;
+  sizetype _16;
+  sizetype _21;
+
+  <bb 2> [local count: 118111600]:
+  if (n_9(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _4 = x_11(D) << 5;
+  _16 = (sizetype) n_9(D);
+  _21 = _16 * 8;
+
+  <bb 4> [local count: 955630224]:
+  # ivtmp.17_6 = PHI <ivtmp.17_17(4), 0(3)>
+  MEM[(long unsigned int *)p_10(D) + ivtmp.17_6 * 1] = _4;
+  MEM[(long unsigned int *)q_13(D) + ivtmp.17_6 * 1] = _4;
+  ivtmp.17_17 = ivtmp.17_6 + 8;
+  if (ivtmp.17_17 != _21)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

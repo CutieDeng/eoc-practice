@@ -43,8 +43,10 @@
 ;; resimplification in vn_nary_build_or_lookup_1 runs with mprts_hook =
 ;; vn_lookup_simplify_result (simplify.rkt lookup-hook).
 ;;
+;; Its LSHIFT_EXPR case (GCC >= 13): X << C is valued as X * (1 << C).
+;;
 ;; Not ported: the iterating driver (-O2), unwinding, the BIT_AND load /
-;; BIT_FIELD_REF / (>= 15) shift special cases of visit_nary_op,
+;; BIT_FIELD_REF special cases of visit_nary_op,
 ;; mprts_hook in try_to_simplify,
 ;; partial definitions and constant memory folding of lookup_3, calls
 ;; with modref summaries, PHI equivalence across different blocks
@@ -798,6 +800,11 @@
           (define ch (set-ssa-val-to! v lhs r))
           (nary-insert! v (gassign-code g) type ops r)
           ch)]
+    [(shifted-operation-value v lhs g)
+     => (lambda (r)
+          (define ch (set-ssa-val-to! v lhs r))
+          (when (ssa-name? r) (nary-insert! v (gassign-code g) type ops r))
+          ch)]
     [(negated-operation-value v (gassign-code g) type g)
      => (lambda (r)
           (define ch (set-ssa-val-to! v lhs r))
@@ -855,6 +862,23 @@
                                 (vn-nary-build-or-lookup! v 'bit_and_expr type
                                                           (list w (build-int-cst st type (sub1 (arithmetic-shift 1 rp))))
                                                           #t #t))))))))))
+
+;; visit_nary_op's LSHIFT_EXPR case (GCC >= 13): X << C, C a constant
+;; below the precision of a wrapping integral type, takes the value of
+;; X * (1 << C); a product not in the table gets a needs_insertion name
+;; (vn_nary_build_or_lookup), which eliminate_insert does not rebuild (a
+;; MULT_EXPR): the name only takes an SSA version.  -> value or #f
+(define (shifted-operation-value v lhs g)
+  (define st (V-st v))
+  (define type (tree-type lhs))
+  (define c (gassign-rhs2 g))
+  (and (>= (gcc-major-version st) 13)
+       (eq? (gassign-code g) 'lshift_expr)
+       (integral-type-p st type) (type-unsigned?* st type)
+       (icst? c) (<= 0 (integer-cst-value c)) (< (integer-cst-value c) (type-precision* st type))
+       (vn-nary-build-or-lookup! v 'mult_expr type
+                                 (list (gassign-rhs1 g) (build-int-cst st type (arithmetic-shift 1 (integer-cst-value c))))
+                                 #t #t)))
 
 ;; valueized_wider_op: OP in WIDE-TYPE -- an available (WIDE-TYPE) OP, the
 ;; WIDE-TYPE operand of OP's truncating conversion when ALLOW-TRUNCATE?,

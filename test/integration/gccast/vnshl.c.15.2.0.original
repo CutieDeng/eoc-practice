@@ -1,0 +1,80 @@
+
+;; Function l1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int a = x * 4;
+  unsigned int b = x << 2;
+
+    unsigned int a = x * 4;
+    unsigned int b = x << 2;
+  *p = a;
+  *(p + 4) = b;
+}
+
+
+;; Function l2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int b = x << 2;
+  unsigned int a = x * 4;
+
+    unsigned int b = x << 2;
+    unsigned int a = x * 4;
+  *p = b;
+  *(p + 4) = a;
+}
+
+
+;; Function l3 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = x << 3;
+  unsigned int u = t + y;
+
+    unsigned int t = x << 3;
+    unsigned int u = t + y;
+  return u * y;
+}
+
+
+;; Function l4 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = x * 4;
+  int b = x << 2;
+
+    int a = x * 4;
+    int b = x << 2;
+  *p = a;
+  *(p + 4) = b;
+}
+
+
+;; Function l5 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4495>;
+    <D.4494>:;
+    *(p + (sizetype) ((long unsigned int) i * 8)) = x << 5;
+    *(q + (sizetype) ((long unsigned int) i * 8)) = x * 32;
+    i++ ;
+    <D.4495>:;
+    if (i < n) goto <D.4494>; else goto <D.4492>;
+    <D.4492>:;
+  }
+}
+
