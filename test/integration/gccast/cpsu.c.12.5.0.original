@@ -1,0 +1,64 @@
+
+;; Function w1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int x;
+  unsigned int t = -a;
+  unsigned int w = t * x;
+
+    unsigned int x;
+    unsigned int t = -a;
+  if (f > 0)
+    {
+      x = 5;
+    }
+  else
+    {
+      x = h (b);
+    }
+    unsigned int w = t * x;
+  if (b > 10)
+    {
+      if (x == 5)
+        {
+          return h (w);
+        }
+      return w + 3;
+    }
+  return w;
+}
+
+
+;; Function w2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int x;
+  unsigned int t = -a;
+  unsigned int w = t * x;
+
+    unsigned int x;
+  if (f > 0)
+    {
+      x = 5;
+    }
+  else
+    {
+      x = h (b);
+    }
+    unsigned int t = -a;
+    unsigned int w = t * x;
+  if (b > 10)
+    {
+      if (x == 5)
+        {
+          return h (w);
+        }
+      return w + 3;
+    }
+  return w;
+}
+

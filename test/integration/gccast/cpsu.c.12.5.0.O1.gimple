@@ -1,0 +1,66 @@
+unsigned int w1 (unsigned int a, int f, unsigned int b)
+{
+  unsigned int D.3630;
+  unsigned int x;
+  unsigned int t;
+  unsigned int w;
+
+  t = -a;
+  if (f > 0) goto <D.3623>; else goto <D.3624>;
+  <D.3623>:
+  x = 5;
+  goto <D.3625>;
+  <D.3624>:
+  x = h (b);
+  <D.3625>:
+  w = t * x;
+  if (b > 10) goto <D.3626>; else goto <D.3627>;
+  <D.3626>:
+  if (x == 5) goto <D.3628>; else goto <D.3629>;
+  <D.3628>:
+  D.3630 = h (w);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3630;
+  <D.3629>:
+  D.3630 = w + 3;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3630;
+  <D.3627>:
+  D.3630 = w;
+  return D.3630;
+}
+
+
+unsigned int w2 (unsigned int a, int f, unsigned int b)
+{
+  unsigned int D.3639;
+  unsigned int x;
+  unsigned int t;
+  unsigned int w;
+
+  if (f > 0) goto <D.3632>; else goto <D.3633>;
+  <D.3632>:
+  x = 5;
+  goto <D.3634>;
+  <D.3633>:
+  x = h (b);
+  <D.3634>:
+  t = -a;
+  w = t * x;
+  if (b > 10) goto <D.3635>; else goto <D.3636>;
+  <D.3635>:
+  if (x == 5) goto <D.3637>; else goto <D.3638>;
+  <D.3637>:
+  D.3639 = h (w);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3639;
+  <D.3638>:
+  D.3639 = w + 3;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3639;
+  <D.3636>:
+  D.3639 = w;
+  return D.3639;
+}
+
+

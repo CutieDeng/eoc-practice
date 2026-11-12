@@ -1,0 +1,124 @@
+
+;; Function w1 (w1, funcdef_no=0, decl_uid=3609, cgraph_uid=1, symbol_order=0)
+
+Iterations: 0
+unsigned int w1 (unsigned int a, int f, unsigned int b)
+{
+  unsigned int w;
+  unsigned int t;
+  unsigned int x;
+  unsigned int _2;
+  unsigned int _14;
+  unsigned int _15;
+  unsigned int _17;
+
+  <bb 2> :
+  t_6 = -a_5(D);
+  if (f_7(D) > 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  x_12 = 5;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  x_11 = h (b_9(D));
+
+  <bb 5> :
+  # x_1 = PHI <x_12(3), x_11(4)>
+  w_13 = t_6 * x_1;
+  if (b_9(D) > 10)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 6> :
+  if (x_1 == 5)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  _17 = h (w_13);
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 10>; [INV]
+
+  <bb 8> :
+  _15 = w_13 + 3;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 10>; [INV]
+
+  <bb 9> :
+  _14 = w_13;
+
+  <bb 10> :
+  # _2 = PHI <_17(7), _15(8), _14(9)>
+  return _2;
+
+}
+
+
+
+;; Function w2 (w2, funcdef_no=1, decl_uid=3617, cgraph_uid=2, symbol_order=1)
+
+Iterations: 0
+unsigned int w2 (unsigned int a, int f, unsigned int b)
+{
+  unsigned int w;
+  unsigned int t;
+  unsigned int x;
+  unsigned int _2;
+  unsigned int _14;
+  unsigned int _15;
+  unsigned int _17;
+
+  <bb 2> :
+  if (f_5(D) > 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  x_10 = 5;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  x_9 = h (b_7(D));
+
+  <bb 5> :
+  # x_1 = PHI <x_10(3), x_9(4)>
+  t_12 = -a_11(D);
+  w_13 = t_12 * x_1;
+  if (b_7(D) > 10)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 6> :
+  if (x_1 == 5)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  _17 = h (w_13);
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 10>; [INV]
+
+  <bb 8> :
+  _15 = w_13 + 3;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 10>; [INV]
+
+  <bb 9> :
+  _14 = w_13;
+
+  <bb 10> :
+  # _2 = PHI <_17(7), _15(8), _14(9)>
+  return _2;
+
+}
+
+

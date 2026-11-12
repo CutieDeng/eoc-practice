@@ -195,7 +195,8 @@
            (when replaced
              (set! changed #t)
              (mfn-replace! m id g1)
-             (fold-stmt st m id (lambda (t) t)))]))
+             ;; fold_stmt (&i, follow_single_use_edges)
+             (parameterize ([follow-ssa-edges? 'single-use]) (fold-stmt st m id (lambda (t) t))))]))
       ;; propagate_into_phi_args
       (for ([e (in-pvector (cfg-succs cfg bb))])
         (define d (GEdge-dest e))

@@ -1,0 +1,300 @@
+
+;; Function w1 (w1, funcdef_no=0, decl_uid=3609, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+f = &NONLOCAL
+b = &NONLOCAL
+t_6 = a
+callescape(13) = NONLOCAL
+CALLUSED(14) = callescape(13)
+callarg(16) = b
+callarg(16) = callarg(16) + UNKNOWN
+callarg(16) = *callarg(16) + UNKNOWN
+CALLUSED(14) = callarg(16)
+*callarg(16) = callescape(13)
+CALLCLOBBERED(15) = callarg(16)
+callescape(13) = callarg(16)
+ESCAPED = b
+x_11 = NONLOCAL
+x_11 = callarg(16)
+x_1 = &NONLOCAL
+x_1 = x_11
+w_13 = x_1
+w_13 = t_6
+callescape(20) = NONLOCAL
+CALLUSED(21) = callescape(20)
+callarg(23) = w_13
+callarg(23) = callarg(23) + UNKNOWN
+callarg(23) = *callarg(23) + UNKNOWN
+CALLUSED(21) = callarg(23)
+*callarg(23) = callescape(20)
+CALLCLOBBERED(22) = callarg(23)
+callescape(20) = callarg(23)
+ESCAPED = w_13
+_17 = NONLOCAL
+_17 = callarg(23)
+_15 = w_13
+_15 = &NONLOCAL
+_2 = _17
+_2 = _15
+_2 = w_13
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+f = { NONLOCAL } same as a
+b = { NONLOCAL } same as a
+t_6 = { NONLOCAL } same as a
+h = { }
+callescape(13) = { ESCAPED NONLOCAL }
+CALLUSED(14) = { ESCAPED NONLOCAL } same as callescape(13)
+CALLCLOBBERED(15) = { ESCAPED NONLOCAL } same as callarg(16)
+callarg(16) = { ESCAPED NONLOCAL }
+x_11 = { ESCAPED NONLOCAL } same as callescape(13)
+x_1 = { ESCAPED NONLOCAL } same as callescape(13)
+w_13 = { ESCAPED NONLOCAL } same as callescape(13)
+callescape(20) = { ESCAPED NONLOCAL }
+CALLUSED(21) = { ESCAPED NONLOCAL } same as callescape(20)
+CALLCLOBBERED(22) = { ESCAPED NONLOCAL } same as callescape(20)
+callarg(23) = { ESCAPED NONLOCAL } same as callescape(20)
+_17 = { ESCAPED NONLOCAL } same as callescape(20)
+_15 = { ESCAPED NONLOCAL } same as callescape(13)
+_2 = { ESCAPED NONLOCAL } same as callescape(20)
+w1 = { }
+
+
+Alias information for w1
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+unsigned int w1 (unsigned int a, int f, unsigned int b)
+{
+  unsigned int w;
+  unsigned int t;
+  unsigned int x;
+  unsigned int _2;
+  unsigned int _15;
+  unsigned int _17;
+
+  <bb 2> :
+  t_6 = -a_5(D);
+  if (f_7(D) > 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  x_11 = h (b_9(D));
+
+  <bb 4> :
+  # x_1 = PHI <5(2), x_11(3)>
+  w_13 = x_1 * t_6;
+  if (b_9(D) > 10)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 5> :
+  if (x_1 == 5)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  _17 = h (w_13);
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 7> :
+  _15 = w_13 + 3;
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 8> :
+  # _2 = PHI <_17(6), _15(7), w_13(4)>
+  return _2;
+
+}
+
+
+
+;; Function w2 (w2, funcdef_no=1, decl_uid=3617, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+f = &NONLOCAL
+b = &NONLOCAL
+callescape(12) = NONLOCAL
+CALLUSED(13) = callescape(12)
+callarg(15) = b
+callarg(15) = callarg(15) + UNKNOWN
+callarg(15) = *callarg(15) + UNKNOWN
+CALLUSED(13) = callarg(15)
+*callarg(15) = callescape(12)
+CALLCLOBBERED(14) = callarg(15)
+callescape(12) = callarg(15)
+ESCAPED = b
+x_9 = NONLOCAL
+x_9 = callarg(15)
+x_1 = &NONLOCAL
+x_1 = x_9
+t_12 = a
+w_13 = x_1
+w_13 = t_12
+callescape(20) = NONLOCAL
+CALLUSED(21) = callescape(20)
+callarg(23) = w_13
+callarg(23) = callarg(23) + UNKNOWN
+callarg(23) = *callarg(23) + UNKNOWN
+CALLUSED(21) = callarg(23)
+*callarg(23) = callescape(20)
+CALLCLOBBERED(22) = callarg(23)
+callescape(20) = callarg(23)
+ESCAPED = w_13
+_17 = NONLOCAL
+_17 = callarg(23)
+_15 = w_13
+_15 = &NONLOCAL
+_2 = _17
+_2 = _15
+_2 = w_13
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+f = { NONLOCAL } same as a
+b = { NONLOCAL } same as a
+h = { }
+callescape(12) = { ESCAPED NONLOCAL }
+CALLUSED(13) = { ESCAPED NONLOCAL } same as callescape(12)
+CALLCLOBBERED(14) = { ESCAPED NONLOCAL } same as callarg(15)
+callarg(15) = { ESCAPED NONLOCAL }
+x_9 = { ESCAPED NONLOCAL } same as callescape(12)
+x_1 = { ESCAPED NONLOCAL } same as callescape(12)
+t_12 = { NONLOCAL } same as a
+w_13 = { ESCAPED NONLOCAL } same as callescape(12)
+callescape(20) = { ESCAPED NONLOCAL }
+CALLUSED(21) = { ESCAPED NONLOCAL } same as callescape(20)
+CALLCLOBBERED(22) = { ESCAPED NONLOCAL } same as callescape(20)
+callarg(23) = { ESCAPED NONLOCAL } same as callescape(20)
+_17 = { ESCAPED NONLOCAL } same as callescape(20)
+_15 = { ESCAPED NONLOCAL } same as callescape(12)
+_2 = { ESCAPED NONLOCAL } same as callescape(20)
+w2 = { }
+
+
+Alias information for w2
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+unsigned int w2 (unsigned int a, int f, unsigned int b)
+{
+  unsigned int w;
+  unsigned int t;
+  unsigned int x;
+  unsigned int _2;
+  unsigned int _15;
+  unsigned int _17;
+
+  <bb 2> :
+  if (f_5(D) > 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  x_9 = h (b_7(D));
+
+  <bb 4> :
+  # x_1 = PHI <5(2), x_9(3)>
+  t_12 = -a_11(D);
+  w_13 = x_1 * t_12;
+  if (b_7(D) > 10)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 5> :
+  if (x_1 == 5)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  _17 = h (w_13);
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 7> :
+  _15 = w_13 + 3;
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 8> :
+  # _2 = PHI <_17(6), _15(7), w_13(4)>
+  return _2;
+
+}
+
+

@@ -59,8 +59,18 @@
 ;; may_propagate_copy (no abnormal edges)
 ;; gimple_simplify's valueization of SSA operands for looking through
 ;; their definitions: #t = follow_all_ssa_edges, #f = no_follow_ssa_edges
-;; (fold_stmt's default, gimple_fold_stmt_to_constant_1 in the threader)
+;; (fold_stmt's default, gimple_fold_stmt_to_constant_1 in the threader),
+;; 'single-use = follow_single_use_edges (substitute_and_fold's fold_stmt):
+;; a definition is looked at only through a name with exactly one use
+;; (has_single_use on the working copy's use lists, at that moment); the
+;; operands themselves are not replaced (the callback returns the name or
+;; NULL, get_def refuses on NULL)
 (define follow-ssa-edges? (make-parameter #t))
+(define (follow-def? m t)
+  (case (follow-ssa-edges?)
+    [(#f) #f]
+    [(single-use) (or (procedure? m) (and m (= 1 (mfn-num-uses m t))))]
+    [else #t]))
 
 ;; a box holding the GIMPLE state when a result may need new statements
 ;; (genmatch's gimple_build of a nested result operand, inserted before
@@ -220,7 +230,7 @@
 ;; an operand's defining assignment, looked through VALUEIZE: (values code op1 op2) or #f
 (define (def-rhs m valueize t)
   (define v (if (ssa-name? t) (valueize t) t))
-  (define g (and (ssa-name? v) (follow-ssa-edges?) (mfn-def-stmt m v)))
+  (define g (and (ssa-name? v) (follow-def? m v) (mfn-def-stmt m v)))
   (and g (gassign? g) (values (gassign-code g) (gassign-rhs1 g) (gassign-rhs2 g))))
 
 (define (all-ones? st t)
@@ -242,7 +252,7 @@
   ;; M: an mfn, or a procedure name -> defining statement / #f (the
   ;; caller's valueization of SSA edges, e.g. CCP's valueize_op_1)
   (define (def-rhs* t)
-    (define g (and (ssa-name? t) (follow-ssa-edges?) (if (procedure? m) (m t) (mfn-def-stmt m t))))
+    (define g (and (ssa-name? t) (follow-def? m t) (if (procedure? m) (m t) (mfn-def-stmt m t))))
     (if (and g (gassign? g)) (values (gassign-code g) (gassign-rhs1 g) (gassign-rhs2 g)) (values #f #f #f)))
   (cond
     ;; constants
