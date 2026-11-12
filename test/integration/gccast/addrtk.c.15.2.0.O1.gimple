@@ -1,0 +1,204 @@
+int u1 (int f)
+{
+  int D.4521;
+  int a;
+  int * p;
+
+  try
+    {
+      a = 0;
+      p = &a;
+      if (f != 0) goto <D.4519>; else goto <D.4520>;
+      <D.4519>:
+      p = &a;
+      <D.4520>:
+      *p = 5;
+      a.0_1 = a;
+      g (a.0_1);
+      D.4521 = *p;
+      return D.4521;
+    }
+  finally
+    {
+      a = {CLOBBER(eos)};
+    }
+}
+
+
+int u2 (int f)
+{
+  int D.4524;
+  int a;
+  int * p;
+
+  try
+    {
+      a = f;
+      p = &a;
+      _1 = *p;
+      D.4524 = _1 + 1;
+      return D.4524;
+    }
+  finally
+    {
+      a = {CLOBBER(eos)};
+    }
+}
+
+
+int u3 (int x)
+{
+  int D.4527;
+  int * p;
+
+  p = &x;
+  _1 = *p;
+  _2 = _1 + 1;
+  *p = _2;
+  D.4527 = x;
+  return D.4527;
+}
+
+
+int u4 (int n)
+{
+  int D.4529;
+  int s;
+  int * ps;
+
+  try
+    {
+      s = 0;
+      ps = &s;
+      {
+        int i;
+
+        i = 0;
+        goto <D.4486>;
+        <D.4485>:
+        _1 = *ps;
+        _2 = i + _1;
+        *ps = _2;
+        g (i);
+        i = i + 1;
+        <D.4486>:
+        if (i < n) goto <D.4485>; else goto <D.4483>;
+        <D.4483>:
+      }
+      D.4529 = s;
+      return D.4529;
+    }
+  finally
+    {
+      s = {CLOBBER(eos)};
+    }
+}
+
+
+int u5 (int f, int i)
+{
+  int D.4532;
+  int arr[4];
+  int * q;
+
+  try
+    {
+      q = &arr;
+      *q = f;
+      _1 = q + 4;
+      _2 = f + 1;
+      *_1 = _2;
+      _3 = i & 1;
+      D.4532 = arr[_3];
+      return D.4532;
+    }
+  finally
+    {
+      arr = {CLOBBER(eos)};
+    }
+}
+
+
+int u6 (int f)
+{
+  int D.4535;
+  int a;
+  char * c;
+
+  try
+    {
+      a = 0;
+      c = &a;
+      _1 = (char) f;
+      *c = _1;
+      D.4535 = a;
+      return D.4535;
+    }
+  finally
+    {
+      a = {CLOBBER(eos)};
+    }
+}
+
+
+int u7 (int f)
+{
+  int D.4538;
+  int a;
+
+  try
+    {
+      a = f;
+      gp = &a;
+      D.4538 = a;
+      return D.4538;
+    }
+  finally
+    {
+      a = {CLOBBER(eos)};
+    }
+}
+
+
+int u8 (int f)
+{
+  int D.4541;
+  int a;
+  int * p;
+
+  try
+    {
+      a = f;
+      p = &a;
+      g2 (p);
+      D.4541 = a;
+      return D.4541;
+    }
+  finally
+    {
+      a = {CLOBBER(eos)};
+    }
+}
+
+
+int u9 (int f)
+{
+  int D.4544;
+  int a;
+  char * c;
+
+  try
+    {
+      a = f;
+      c = &a;
+      _1 = *c;
+      D.4544 = (int) _1;
+      return D.4544;
+    }
+  finally
+    {
+      a = {CLOBBER(eos)};
+    }
+}
+
+

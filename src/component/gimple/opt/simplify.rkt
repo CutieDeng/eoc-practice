@@ -31,7 +31,8 @@
 ;;   bool_var != 0 -> bool_var and the other three fold_binary forms,
 ;;   (A * C) +- (B * C) -> (A +- B) * C, A +- A * C -> A * (1 +- C),
 ;;   A * C +- A -> A * (C +- 1), (>= 15) (A * B) + (-C) -> (B - C/A) * A,
-;;   -(A * B) -> A * -B,
+;;   -(A * B) -> A * -B, the BIT_FIELD_REF canonicalizations
+;;   (simplify-bit-field-ref),
 ;;   comparisons (comparison-rules): the constant's magnitude reduced,
 ;;   X - Y ==/!= 0, X * C cmp 0, -A cmp -B / -A cmp CST, (X ^ Y) ==/!= 0,
 ;;   X +- C1 cmp C2.
@@ -58,7 +59,7 @@
          (only-in "../gimple-fold.rkt" get-addr-base-and-unit-offset maybe-fold-reference fold-gimple-assign-single
                   fold-const-aggregate-ref/valueized fold-build-mem-ref))
 
-(provide follow-ssa-edges? simplify-state-box lookup-hook fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide follow-ssa-edges? simplify-state-box lookup-hook fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -883,6 +884,95 @@
   (mfn-insert-before! m id (gassign #f (hasheq) name code x y #f))
   name)
 
+;; gimple_simplify of the GIMPLE_SINGLE_RHS BIT_FIELD_REF <OBJ, SIZE, POS>
+;; of TYPE (gimple_extract_op: a ternary operation on the valueized
+;; object), match.pd's canonicalizations of BIT_FIELD_REFs in file order
+;; (12.5 / 15.2):
+;;   BIT_FIELD_REF <(BIT_FIELD_REF X S1 P1), S, P> -> BIT_FIELD_REF <X, S, P1 + P>;
+;;   BIT_FIELD_REF <(VIEW_CONVERT_EXPR X), S, P> -> BIT_FIELD_REF <X, S, P>
+;;     (GCC 15: X not integral, or of its mode's precision);
+;;   BIT_FIELD_REF <X, TYPE_SIZE (X), 0> -> VIEW_CONVERT_EXPR <X>;
+;;   an integral register X read in full precision at 0, or (once vectors
+;;   are lowered, PROP_gimple_lvec; little-endian) a byte-multiple low part
+;;   at 0 -> (TYPE) X.
+;; The definitions are looked through as follow-ssa-edges? allows; the
+;; complex-part case is not ported.  -> #f or (list code a b c)
+(define (simplify-bit-field-ref st m valueize type op0 size pos)
+  (define (v t) (if (ssa-name? t) (or (valueize t) t) t))
+  (define x (v op0))
+  (define xty (and (Tree? x) (tree-type x)))
+  (define (def-of t)
+    (define g (and (ssa-name? t) (follow-def? m t) (if (procedure? m) (m t) (mfn-def-stmt m t))))
+    (and g (gassign? g) (gimple-assign-single-rhs g)))
+  (define (gimple-assign-single-rhs g) (and (eq? (gimple-rhs-class st (gassign-code g)) 'single) (gassign-rhs1 g)))
+  (define (as-value t) (list (tree-code t) t #f #f))
+  (define (conv code t)
+    (cond
+      [(useless-type-conversion-p st type (tree-type t)) (as-value t)]
+      [(eq? code 'view_convert_expr) (as-value (build1 st 'view_convert_expr type t))]
+      [else (list 'nop_expr t #f #f)]))
+  (define (bfr obj s p) (as-value (build3 st 'bit_field_ref type obj s p)))
+  (define d (def-of x))
+  (define (prec t) (type-attr st t 'precision #f))
+  (cond
+    [(not xty) #f]
+    [(and d (eq? (tree-code d) 'bit_field_ref))
+     (bfr (tree-operand d 0) size
+          (build-int-cst st (tree-type (tree-operand d 2)) (+ (integer-cst-value (tree-operand d 2)) (integer-cst-value pos))))]
+    [(and d (eq? (tree-code d) 'view_convert_expr)
+          (let ([inner (tree-type (tree-operand d 0))])
+            (or (< (gcc-major-version st) 15)
+                (not (integral-type-p st inner))
+                (eqv? (prec inner) (type-attr st inner 'size #f)))))
+     (bfr (tree-operand d 0) size pos)]
+    [(and (integer-zerop pos) (icst? size) (eqv? (integer-cst-value size) (and (icst? (type-attr st xty 'size #f)) (integer-cst-value (type-attr st xty 'size #f)))))
+     (conv 'view_convert_expr x)]
+    [(and (integral-type-p st xty) (integral-type-p st type)
+          (or (ssa-name? x) (is-gimple-reg st x))
+          (icst? size) (integer-zerop pos)
+          (or (eqv? (integer-cst-value size) (prec xty))
+              (and (decl-flag st (GS-fndecl st) 'gimple-lvec #f)
+                   (zero? (remainder (prec xty) 8)) (zero? (remainder (prec type) 8)))))
+     (conv 'nop_expr x)]
+    [else #f]))
+
+;; fold_stmt_1's first step (12.5 and 15.2 alike): maybe_canonicalize_
+;; mem_ref_addr on a single assignment's rhs (a reference or an address)
+;; and lhs (a reference), then &MEM[ssa, CST] -> ssa p+ CST (not in
+;; place); on a call's reference arguments and reference lhs (the
+;; commutative internal-function argument swap is not modelled).
+;; -> (values g changed?)
+(define (canonicalize-stmt-refs st g0)
+  (define (ref? t) (and t (Tree? t) (eq? (tree-code-class st (tree-code t)) 'tcc_reference)))
+  (cond
+    [(and (gassign? g0) (gassign-single-p st g0))
+     (define rhs (gassign-rhs1 g0)) (define lhs (gassign-lhs g0))
+     (define-values (rhs1 ch1)
+       (if (or (ref? rhs) (eq? (tree-code rhs) 'addr_expr)) (canonicalize-mem-ref-addr st rhs) (values rhs #f)))
+     (define-values (lhs1 ch2) (if (ref? lhs) (canonicalize-mem-ref-addr st lhs) (values lhs #f)))
+     (cond
+       [(and (eq? (tree-code rhs1) 'addr_expr)
+             (let ([inner (tree-operand rhs1 0)])
+               (and (eq? (tree-code inner) 'mem_ref) (ssa-name? (tree-operand inner 0)) (icst? (tree-operand inner 1)))))
+        (define inner (tree-operand rhs1 0))
+        (values (gassign (gassign-loc g0) (gassign-flags g0) lhs1 'pointer_plus_expr (tree-operand inner 0)
+                         (fold-convert st (sizetype st) (tree-operand inner 1)) #f)
+                #t)]
+       [(or ch1 ch2) (values (gassign (gassign-loc g0) (gassign-flags g0) lhs1 (tree-code rhs1) rhs1 #f #f) #t)]
+       [else (values g0 #f)])]
+    [(gcall? g0)
+     (define-values (args ch1)
+       (for/fold ([v (pvector-empty)] [ch #f]) ([a (in-pvector (gcall-args g0))])
+         (if (ref? a)
+             (let-values ([(a1 c) (canonicalize-mem-ref-addr st a)]) (values (pvector-cons-right v a1) (or ch c)))
+             (values (pvector-cons-right v a) ch))))
+     (define lhs (gcall-lhs g0))
+     (define-values (lhs1 ch2) (if (ref? lhs) (canonicalize-mem-ref-addr st lhs) (values lhs #f)))
+     (if (or ch1 ch2)
+         (values (gcall (gcall-loc g0) (gcall-flags g0) lhs1 (gcall-fn g0) args (gcall-fntype g0) (gcall-internal? g0) (gcall-ecf g0)) #t)
+         (values g0 #f))]
+    [else (values g0 #f)]))
+
 (define (fold-stmt* st m id valueize)
   (define g0 (mfn-stmt m id))
   (define changed #f)
@@ -890,26 +980,14 @@
   ;; 1-2: references and operand order
   (define g1
     (cond
+      [(gcall? g0)
+       (define-values (g ch) (canonicalize-stmt-refs st g0))
+       (if ch (note! g) g0)]
       [(gassign? g0)
        (cond
          [(gassign-single-p st g0)
-          (define rhs (gassign-rhs1 g0)) (define lhs (gassign-lhs g0))
-          (define-values (rhs1 ch1)
-            (if (or (eq? (tree-code-class st (tree-code rhs)) 'tcc_reference) (eq? (tree-code rhs) 'addr_expr))
-                (canonicalize-mem-ref-addr st rhs)
-                (values rhs #f)))
-          (define-values (lhs1 ch2)
-            (if (eq? (tree-code-class st (tree-code lhs)) 'tcc_reference) (canonicalize-mem-ref-addr st lhs) (values lhs #f)))
-          (when (or ch1 ch2) (set! changed #t))
-          ;; &MEM[ssa + cst] -> ssa p+ cst
-          (cond
-            [(and (eq? (tree-code rhs1) 'addr_expr)
-                  (let ([inner (tree-operand rhs1 0)])
-                    (and (eq? (tree-code inner) 'mem_ref) (ssa-name? (tree-operand inner 0)) (icst? (tree-operand inner 1)))))
-             (define inner (tree-operand rhs1 0))
-             (note! (gassign (gassign-loc g0) (gassign-flags g0) lhs1 'pointer_plus_expr (tree-operand inner 0)
-                             (fold-convert st (sizetype st) (tree-operand inner 1)) #f))]
-            [else (gassign (gassign-loc g0) (gassign-flags g0) lhs1 (tree-code rhs1) rhs1 #f #f)])]
+          (define-values (g ch) (canonicalize-stmt-refs st g0))
+          (if ch (note! g) g0)]
          [else
           (define code (gassign-code g0))
           (define-values (code1 a b swapped?)
@@ -930,9 +1008,12 @@
     (cond
       [(gassign? g1)
        (define lhs (gassign-lhs g1))
-       (define r (and (not (eq? (gimple-rhs-class st (gassign-code g1)) 'single))
+       (define r (if (eq? (gassign-code g1) 'bit_field_ref)
+                     (let ([t (gassign-rhs1 g1)])
+                       (simplify-bit-field-ref st m valueize (tree-type lhs) (tree-operand t 0) (tree-operand t 1) (tree-operand t 2)))
+                     (and (not (eq? (gimple-rhs-class st (gassign-code g1)) 'single))
                       (simplify-assign-rhs st m valueize (tree-type lhs) (gassign-code g1)
-                                           (gassign-rhs1 g1) (gassign-rhs2 g1) (gassign-rhs3 g1))))
+                                           (gassign-rhs1 g1) (gassign-rhs2 g1) (gassign-rhs3 g1)))))
        (cond
          [(and r (let ([rt (if (eq? (gimple-rhs-class st (car r)) 'single) (tree-type (cadr r)) (tree-type lhs))])
                    (useless-type-conversion-p st (tree-type lhs) rt)))

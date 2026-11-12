@@ -333,6 +333,8 @@
            (string-append (pe (tree-operand base 0)) "->" (decl-print-name st field))]
           [else (string-append (pe base) "." (decl-print-name st field))])]
        [(array_ref) (format "~a[~a]" (pe (tree-operand e 0)) (pe (tree-operand e 1)))]
+       ;; dump_generic_node: BIT_FIELD_REF <object, size, position>
+       [(bit_field_ref) (format "BIT_FIELD_REF <~a, ~a, ~a>" (pe (tree-operand e 0)) (pe (tree-operand e 1)) (pe (tree-operand e 2)))]
        [(nop_expr convert_expr float_expr fix_trunc_expr)
         (format "(~a) ~a" (print-type st (tree-type e)) (pe-prio (tree-operand e 0) e <))]
        [(view_convert_expr) (format "VIEW_CONVERT_EXPR<~a>(~a)" (print-type st (tree-type e)) (pe (tree-operand e 0)))]

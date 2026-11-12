@@ -59,7 +59,7 @@
          "range-info.rkt"
          "mfn.rkt"
          (only-in "../gimple-fold.rkt" fold-const-aggregate-ref/valueized)
-         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? simplify-assign-rhs-at simplify-cond-at fold-assign-main simplify-state-box))
+         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-state-box))
 
 (provide ccp dce-from-worklist)
 
@@ -185,6 +185,32 @@
       (lv 'varying (lv-value val) (zext (lv-mask val) (type-prec c ty)))
       val))
 
+;; operand_equal_p (A, B, 0) on lattice values: constants by value and
+;; type precision / sign, declarations by uid, SSA names by version, other
+;; trees by code and operands; locations and flags are not compared (two
+;; &a from different statements are equal)
+(define (lattice-value-equal? st a b)
+  (define (same-type? x y)
+    (and (eqv? (type-prec* st (tree-type x)) (type-prec* st (tree-type y)))
+         (eq? (type-uns* st (tree-type x)) (type-uns* st (tree-type y)))))
+  (cond
+    [(eq? a b) #t]
+    [(or (not (Tree? a)) (not (Tree? b))) (equal? a b)]
+    [(not (eq? (tree-code a) (tree-code b))) #f]
+    [else
+     (case (tree-code a)
+       [(integer_cst) (and (= (integer-cst-value a) (integer-cst-value b)) (same-type? a b))]
+       [(real_cst) (and (equal? (tree-attr a 'real #f) (tree-attr b 'real #f)) (same-type? a b))]
+       [(string_cst) (equal? (string-cst-bytes a) (string-cst-bytes b))]
+       [(ssa_name) (= (ssa-name-version a) (ssa-name-version b))]
+       [(var_decl parm_decl result_decl function_decl label_decl const_decl field_decl) (eqv? (decl-uid a) (decl-uid b))]
+       [else
+        (and (= (tree-operand-length a) (tree-operand-length b))
+             (for/and ([i (in-range (tree-operand-length a))])
+               (lattice-value-equal? st (tree-operand a i) (tree-operand b i))))])]))
+(define (type-prec* st ty) (and ty (type-attr st ty 'precision #f)))
+(define (type-uns* st ty) (and ty (or (pointer-type-p st ty) (and (type-attr st ty 'unsigned #f) #t))))
+
 ;; ccp_lattice_meet: the meet of V1 and V2 (V1 is the accumulator)
 (define (ccp-lattice-meet c v1 v2)
   (define (copy? v) (and (lat? v 'constant) (ssa-name? (lv-value v))))
@@ -198,7 +224,7 @@
      (if (= (sext mask (type-prec c (tree-type (lv-value v1)))) -1)
          (varying)
          (lv 'constant (lv-value v1) mask))]
-    [(and (lat? v1 'constant) (lat? v2 'constant) (equal? (lv-value v1) (lv-value v2))) v1]
+    [(and (lat? v1 'constant) (lat? v2 'constant) (lattice-value-equal? (C-st c) (lv-value v1) (lv-value v2))) v1]
     [(and (lat? v1 'constant) (lat? v2 'constant)
           (or (eq? (tree-code (lv-value v1)) 'addr_expr) (eq? (tree-code (lv-value v2)) 'addr_expr)))
      (define a (if (eq? (tree-code (lv-value v1)) 'addr_expr) (get-value-for-expr c (lv-value v1) #t) v1))
@@ -228,7 +254,7 @@
                       (or (not (= (lv-mask new) (lv-mask old)))
                           (not (= (bit-and-not (integer-cst-value (lv-value old)) (lv-mask new))
                                   (bit-and-not (integer-cst-value (lv-value new)) (lv-mask new))))))
-                 (and (not (icst? (lv-value new))) (not (equal? (lv-value new) (lv-value old))))))))
+                 (and (not (icst? (lv-value new))) (not (lattice-value-equal? (C-st c) (lv-value new) (lv-value old))))))))
   (when changed? (vector-set! vals i new))
   changed?)
 
@@ -545,7 +571,10 @@
 ;; an assignment (fold-assign-main: the boolean X ==/!= 0/1 forms,
 ;; fold_gimple_assign).  -> changed?
 (define (fold-stmt-generic c m id)
-  (define changed (fold-stmt-simplify c m id))
+  ;; step 1: the [TARGET_]MEM_REF addresses after propagation
+  (define-values (g0 ch0) (canonicalize-stmt-refs (C-st c) (mfn-stmt m id)))
+  (when ch0 (mfn-replace! m id g0))
+  (define changed (or (fold-stmt-simplify c m id) ch0))
   (define g (mfn-stmt m id))
   (define g* (and (gassign? g) (fold-assign-main (C-st c) g)))
   (when g* (mfn-replace! m id g*))

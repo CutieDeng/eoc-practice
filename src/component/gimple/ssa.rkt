@@ -39,7 +39,8 @@
          "gimplify.rkt"
          "cfg.rkt")
 
-(provide build-ssa update-ssa-vars ssa-names-in-version-order virtual-operand? stmt-vuse stmt-vdef remove-unused-locals map-stmt-trees)
+(provide build-ssa update-ssa-vars ssa-names-in-version-order virtual-operand? stmt-vuse stmt-vdef stmt-vops remove-unused-locals
+         remove-unused-locals/release map-stmt-trees)
 
 ;; adapter value
 (struct ga (st cfg vop stamp [only #:auto #:mutable]) #:auto-value #f)     ; vop: the .MEM declaration; stamp: next use-list stamp; only: uids of the variables to rename (update_ssa) or #f
@@ -197,8 +198,16 @@
   (values kills ups))
 
 (define (new-name a var kind)
-  (define-values (name st) (make-ssa-name (ga-st a) var))
-  (values (if (eq? kind 'default) (tree-set-attr name 'default-def #t) name) (ga* st (ga-cfg a) (ga-vop a) (ga-stamp a) (ga-only a))))
+  (define-values (name0 st0) (make-ssa-name (ga-st a) var))
+  (define name (if (eq? kind 'default) (tree-set-attr name0 'default-def #t) name0))
+  ;; update_ssa: a default definition (get_or_create_ssa_default_def) joins
+  ;; the function's ssa_default_def table, used or not
+  (define st
+    (if (and (eq? kind 'default) (ga-only a))
+        (let ([fn (GS-fndecl st0)])
+          (set-decl-flag st0 fn 'default-defs (append (decl-flag st0 fn 'default-defs '()) (list (cons (decl-uid var) name)))))
+        st0))
+  (values name (ga* st (ga-cfg a) (ga-vop a) (ga-stamp a) (ga-only a))))
 
 (define (insert-phi a i var name)
   (define args (for/pvector ([p (in-pvector (cfg-preds (ga-cfg a) i))]) (cons p #f)))
@@ -245,8 +254,13 @@
             [else (let-values ([(n a acc) (use a acc u)]) (values (intmap-set m (decl-uid u) n) a acc))])))
       (define-values (vdef a3 acc3) (if vd? (def a2 acc2 vop) (values #f a2 acc2)))
       (define d (let ([d (stmt-def st g)]) (and d (ga-only? a d) d)))
-      (define-values (dn a4 acc4) (if d (def a3 acc3 d) (values #f a3 acc3)))
+      ;; a clobber of a variable put into SSA form: the statement goes and
+      ;; the variable's default definition becomes current
+      ;; (rewrite_stmt / maybe_register_def)
+      (define clobber? (and d (gassign? g) (tree-clobber-p (gassign-rhs1 g))))
+      (define-values (dn a4 acc4) (if d (def a3 acc3 d clobber?) (values #f a3 acc3)))
       (cond
+        [clobber? (values out a4 acc4)]
         [(and (ga-only a) (not d) (intmap-empty? map1))
          ;; update_ssa leaves untouched statements alone
          (values (pvector-cons-right out g) a4 acc4)]
@@ -305,7 +319,7 @@
 ;; pass_build_ssa anonymizes the names of DECL_IGNORED_P variables; update_ssa does not
 (define (finish a) (ga* (ga-st a) (if (ga-only a) (ga-cfg a) (anonymize-cfg (ga-st a) (ga-cfg a))) (ga-vop a) (ga-stamp a) (ga-only a)))
 
-(define gimple-port
+(define (gimple-port* child-order)
   (ssa-port (lambda (a) ENTRY)
             (lambda (a) (pvector-cons-left (pvector-cons-left (cfg-bbs (ga-cfg a)) EXIT) ENTRY))
             (lambda (a i) (for/pvector ([e (in-pvector (cfg-succs (ga-cfg a) i))]) (GEdge-dest e)))
@@ -316,7 +330,14 @@
             block-summary
             (lambda (a) (pvector-empty))
             new-name insert-phi phis set-phi-result set-phi-arg rename-stmts finish
-            #t 'rpo 'insert))
+            #t child-order 'insert))
+(define gimple-port (gimple-port* 'rpo))
+;; update_ssa's rewrite walk (rewrite_update_dom_walker) visits dominator
+;; sons in RPO for GCC 12 (dom_walker sorts them) and in the order they
+;; were attached for GCC >= 13 (no RPO given; dominators freshly
+;; computed: block-chain order), as update-ssa.rkt models it
+(define gimple-update-port-12 (gimple-port* 'rpo))
+(define gimple-update-port-13 (gimple-port* 'blocks))
 
 ;; create_vop_var: the ".MEM" VAR_DECL (artificial, ignored, virtual);
 ;; its uid is fresh, so it sorts after every real declaration
@@ -345,7 +366,8 @@
     [(null? vars) (values cfg st)]
     [else
      (define only (for/fold ([s intbits-empty]) ([v (in-list vars)]) (intbits-set s (decl-uid v))))
-     (define a (ssa-construct gimple-port (ga* (gs-set-fndecl st fndecl) cfg #f (cfg-next-stamp cfg) only)))
+     (define a (ssa-construct (if (< (gcc-major-version st) 13) gimple-update-port-12 gimple-update-port-13)
+                              (ga* (gs-set-fndecl st fndecl) cfg #f (cfg-next-stamp cfg) only)))
      (values (ga-cfg a) (ga-st a))]))
 
 ;; all SSA names of the function in version order (for the dump's
@@ -378,6 +400,21 @@
 ;; part that affects the dumps: when optimizing, a local declaration
 ;; survives only if some statement or PHI mentions it, directly or as
 ;; the variable of an SSA name.  Nothing is removed at -O0.
+;; remove_unused_locals with its release of the default definition of
+;; every local it drops (in local-decl order): -> (values locals st).  It is
+;; the last step of execute_function_todo, so the released versions top
+;; the free list after the pass's own (queued, then flushed here).
+(define (remove-unused-locals/release st0 fndecl cfg locals)
+  (define st (gs-set-fndecl st0 fndecl))
+  (define kept (remove-unused-locals st cfg locals))
+  (define kept-uids (for/hasheqv ([d (in-pvector kept)]) (values (decl-uid d) #t)))
+  (define dds (decl-flag st fndecl 'default-defs '()))
+  (define-values (st1 dds1)
+    (for/fold ([st st] [dds dds]) ([d (in-pvector locals)] #:unless (hash-ref kept-uids (decl-uid d) #f))
+      (define e (assv (decl-uid d) dds))
+      (if e (values (ssa-queue-release st (ssa-name-version (cdr e))) (remove e dds)) (values st dds))))
+  (values kept (if (eq? dds1 dds) st1 (ssa-flush-free (set-decl-flag st1 fndecl 'default-defs dds1)))))
+
 (define (remove-unused-locals st cfg locals)
   (cond
     [(not (optimize? st)) locals]

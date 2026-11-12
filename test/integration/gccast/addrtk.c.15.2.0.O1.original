@@ -1,0 +1,147 @@
+
+;; Function u1 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = 0;
+  int * p = &a;
+
+    int a = 0;
+    int * p = &a;
+  if (f != 0)
+    {
+      p = &a;
+    }
+  *p = 5;
+  g (a);
+  return *p;
+}
+
+
+;; Function u2 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = f;
+  int * p = &a;
+
+    int a = f;
+    int * p = &a;
+  return *p + 1;
+}
+
+
+;; Function u3 (null)
+;; enabled by -tree-original
+
+
+{
+  int * p = &x;
+
+    int * p = &x;
+  *p = *p + 1;
+  return x;
+}
+
+
+;; Function u4 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+  int * ps = &s;
+
+    int s = 0;
+    int * ps = &s;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4486>;
+    <D.4485>:;
+    *ps = *ps + i;
+    g (i);
+    i++ ;
+    <D.4486>:;
+    if (i < n) goto <D.4485>; else goto <D.4483>;
+    <D.4483>:;
+  }
+  return s;
+}
+
+
+;; Function u5 (null)
+;; enabled by -tree-original
+
+
+{
+  int arr[4];
+  int * q = (int *) &arr;
+
+    int arr[4];
+    int * q = (int *) &arr;
+  *q = f;
+  *(q + 4) = f + 1;
+  return arr[i & 1];
+}
+
+
+;; Function u6 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = 0;
+  char * c = (char *) &a;
+
+    int a = 0;
+    char * c = (char *) &a;
+  *c = (char) f;
+  return a;
+}
+
+
+;; Function u7 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = f;
+
+    int a = f;
+  gp = &a;
+  return a;
+}
+
+
+;; Function u8 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = f;
+  int * p = &a;
+
+    int a = f;
+    int * p = &a;
+  g2 (p);
+  return a;
+}
+
+
+;; Function u9 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = f;
+  char * c = (char *) &a;
+
+    int a = f;
+    char * c = (char *) &a;
+  return (int) *c;
+}
+

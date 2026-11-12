@@ -1,0 +1,37 @@
+
+;; Function u4 (u4, funcdef_no=3, decl_uid=3621, cgraph_uid=4, symbol_order=3)
+
+Removing basic block 5
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+int u4 (int n)
+{
+  int i;
+  int s;
+  int _1;
+
+  <bb 2> [local count: 118111600]:
+  if (n_5(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630225]:
+  # i_13 = PHI <i_7(3), 0(2)>
+  # s_16 = PHI <_1(3), 0(2)>
+  _1 = i_13 + s_16;
+  g (i_13);
+  i_7 = i_13 + 1;
+  if (i_7 != n_5(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  # s_17 = PHI <_1(3), 0(2)>
+  return s_17;
+
+}
+
+

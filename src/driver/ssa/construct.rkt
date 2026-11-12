@@ -54,7 +54,11 @@
 ;;   set-phi-arg  : A bid var pred-bid name -> A
 ;;   rename-stmts : A bid acc use def -> (values A acc)
 ;;                  use : A acc var -> (values name A acc)
-;;                  def : A acc var -> (values name A acc)
+;;                  def : A acc var [default?] -> (values name A acc)
+;;                        DEFAULT?: the variable's default definition
+;;                        (created on demand, shared with the uses) becomes
+;;                        the current definition instead of a new name
+;;                        (GCC: a clobber of a variable put into SSA form)
 ;;                  the port threads (A, acc) through its statements in
 ;;                  order, calling use for every use before def for the
 ;;                  statement's definitions; acc is opaque to the port
@@ -147,9 +151,18 @@
       [else
        (let-values ([(dd a) (new-name a v 'default)])
          (values dd a (cons (car acc) (intmap-set (cdr acc) (vkey v) dd))))]))
-  (define (def a acc v)
-    (let-values ([(name a) (new-name a v 'def)])
-      (values name a (cons (push (car acc) v name) (cdr acc)))))
+  (define (def a acc v [default? #f])
+    (cond
+      [default?
+       (define-values (dd a1 acc1)
+         (cond
+           [(intmap-ref (cdr acc) (vkey v) #f) => (lambda (dd) (values dd a acc))]
+           [else (let-values ([(dd a) (new-name a v 'default)])
+                   (values dd a (cons (car acc) (intmap-set (cdr acc) (vkey v) dd))))]))
+       (values dd a1 (cons (push (car acc1) v dd) (cdr acc1)))]
+      [else
+       (let-values ([(name a) (new-name a v 'def)])
+         (values name a (cons (push (car acc) v name) (cdr acc))))]))
 
   (define (rename-block a acc i)
     (define b (bid i))

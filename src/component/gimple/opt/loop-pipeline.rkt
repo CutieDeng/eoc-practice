@@ -30,7 +30,8 @@
 ;;     loop_optimizer_finalize (fn, true): clean_up_loop_closed_phi, the
 ;;     loops state back to LOOPS_MAY_HAVE_MULTIPLE_LATCHES; TODO_cleanup_cfg
 ;;
-;; Not ported: TODO_update_address_taken at the start of loopinit.
+;; TODO_update_address_taken at the start of loopinit: passes.rkt
+;; (todo-address-taken-start, addresses-taken.rkt).
 ;; ============================================================
 
 (require racket/list

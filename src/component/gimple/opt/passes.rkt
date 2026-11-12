@@ -29,6 +29,7 @@
          "pure-const.rkt"
          "modref.rkt"
          "release-ssa.rkt"
+         "addresses-taken.rkt"
          "fixup-cfg.rkt"
          "loops.rkt"
          "ch.rkt"
@@ -110,6 +111,20 @@
 ;; a pass without effect: a fresh dump_file, nothing else
 (define (identity-pass st fndecl cfg) (values (cfg-clear-messages cfg) st))
 
+;; TODO_update_address_taken (execute_function_todo, after the CFG
+;; cleanup): in todo_flags_finish (or a pass's returned todo), and in
+;; todo_flags_start, where its dump lines come before the pass's own
+(define ((todo-address-taken f) st decl cfg)
+  (define-values (cfg1 st1) (f st decl cfg))
+  (update-addresses-taken st1 decl cfg1))
+(define ((todo-address-taken-start f) st decl cfg)
+  (define-values (cfg1 st1) (update-addresses-taken st decl (cfg-clear-messages cfg)))
+  (define-values (cfg2 st2) (f st1 decl (cfg-clear-messages cfg1)))
+  (values (for/fold ([c (for/fold ([c (cfg-clear-messages cfg2)]) ([m (in-pvector (GCfg-messages cfg1))]) (cfg-add-message c m))])
+                    ([m (in-pvector (GCfg-messages cfg2))])
+            (cfg-add-message c m))
+          st2))
+
 ;; pass_build_ealias: points-to analysis is not ported; GCC >= 13 prints
 ;; the constraint solver's progress lines for every function
 ;; (solve_constraints, `if (dump_file)`), GCC 12 also dumps the
@@ -131,7 +146,7 @@
   (define major (gcc-major-version st))
   (define (p name fn [locals? #f]) (list name fn locals?))
   (append
-   (list (p 'fixup_cfg2 fixup-cfg-pass) (p 'einline einline) (p 'ccp1 ccp)
+   (list (p 'fixup_cfg2 fixup-cfg-pass) (p 'einline einline) (p 'ccp1 (todo-address-taken ccp))
          (p 'forwprop1 forwprop)
          (p 'ethread ethread)
          (p 'esra identity-pass)
@@ -145,7 +160,7 @@
          (p 'phiopt1 identity-pass)
          (p 'iftoswitch identity-pass))
    (if (>= major 14) (list (p 'sccopy1 identity-pass)) '())
-   (list (p 'profile_estimate profile-estimate) (p 'local-pure-const1 local-pure-const) (p 'modref1 modref) (p 'release_ssa release-ssa #t))))
+   (list (p 'profile_estimate profile-estimate) (p 'local-pure-const1 local-pure-const) (p 'modref1 modref) (p 'release_ssa release-ssa 'start))))
 
 ;; all_optimizations (after the IPA stage): the instances ported so far,
 ;; in GCC's order.  fixup_cfg3 = pass_fixup_cfg right after the inline
@@ -161,22 +176,22 @@
    (list (p 'fixup_cfg3 fixup-cfg-pass) (p 'adjust_alignment identity-pass)
          ;; pass_all_optimizations: pass_strip_predict_hints (late, no dump file) before ccp2
          (p 'strip_predict_hints2 strip-predict-hints-late)
-         (p 'ccp2 ccp2) (p 'objsz1 identity-pass)
+         (p 'ccp2 (todo-address-taken ccp2)) (p 'objsz1 identity-pass)
          (p 'waccess2 identity-pass))
    (if (>= major 14) (list (p 'rebuild_frequencies1 rebuild-frequencies)) '())
    (list (p 'backprop identity-pass)
          (p (if (>= major 13) 'phiprop2 'phiprop) identity-pass)
          (p 'forwprop2 forwprop) (p 'alias ealias) (p 'retslot identity-pass) (p 'fre3 fre) (p 'mergephi2 mergephi)
          (p 'dse2 dse) (p 'dce2 dce (>= major 15))
-         (p 'stdarg identity-pass #t) (p 'cdce identity-pass)   ; stdarg: TODO_remove_unused_locals at start
+         (p 'stdarg identity-pass 'start) (p 'cdce identity-pass)   ; stdarg: TODO_remove_unused_locals at start
          ;; pass_cselim: loop_optimizer_init (LOOPS_NORMAL) re-creates the simple latches
          (p 'cselim loops-normal-pass) (p 'copyprop1 copyprop) (p 'ifcombine identity-pass) (p 'mergephi3 mergephi)
          (p 'phiopt2 identity-pass)
          (p 'ch2 ch-pass) (p 'cplxlower1 identity-pass))
    (if (>= major 14) (list (p 'bitintlower1 identity-pass)) '())
-   (list (p 'sra identity-pass) (p 'dom2 (dom-pass* #t))
+   (list (p 'sra (todo-address-taken-start identity-pass)) (p 'dom2 (dom-pass* #t))
          (p 'copyprop2 copyprop) (p 'reassoc1 (reassoc-pass #t)) (p 'dce3 dce) (p 'forwprop3 forwprop)
-         (p 'phiopt3 identity-pass) (p 'ccp3 ccp2)
+         (p 'phiopt3 identity-pass) (p 'ccp3 (todo-address-taken ccp2))
          ;; pass_cse_pow (GCC 15) / pass_cse_sincos (before): no pow / sincos calls on the fixtures
          (p (if (>= major 15) 'pow 'sincos) identity-pass) (p 'laddress identity-pass)
          ;; pass_lim: loop_optimizer_init (LOOPS_NORMAL), invariant motion
@@ -184,20 +199,20 @@
          (p 'sink1 (sink-pass #f)) (p 'dse3 dse) (p 'dce4 dce) (p 'fix_loops identity-pass)
          ;; pass_tree_loop: gate_loop (the function has a loop)
          (p 'loop loop-pass #:gate has-loops?)
-         (lp 'loopinit loop-init-pass) (lp 'sccp sccp-pass) (lp 'cddce2 dce) (lp 'ivcanon ivcanon-pass) (lp 'copyprop3 copyprop) (lp 'cunroll cunroll-pass)
+         (lp 'loopinit (todo-address-taken-start loop-init-pass)) (lp 'sccp sccp-pass) (lp 'cddce2 dce) (lp 'ivcanon ivcanon-pass) (lp 'copyprop3 copyprop) (lp 'cunroll cunroll-pass)
          ;; pass_lim (lim4): in the loop pipeline
          (lp 'ivopts ivopts-pass) (lp 'lim4 (lim-pass #t)) (lp 'loopdone loop-done-pass)
          ;; pass_tree_no_loop: the functions that never had a loop
          (p 'no_loop no-loop-pass #:gate not-in-loop-pipeline?)
          ;; pass_lower_vector_ssa: TODO_cleanup_cfg
-         (p 'veclower21 cleanup-pass) (p 'switchlower1 switchlower-pass))
+         (p 'veclower21 lower-vector-ssa-pass) (p 'switchlower1 switchlower-pass))
    (if (>= major 15) (list (p 'sincos identity-pass)) '())
    (list (p 'reassoc2 (reassoc-pass #f)) (p 'slsr slsr-pass) (p 'dom3 (dom-pass* #f)) (p 'strlen1 loops-normal-pass)
-         (p 'ccp4 ccp2) (p 'wrestrict identity-pass) (p 'dse5 dse))
+         (p 'ccp4 (todo-address-taken ccp2)) (p 'wrestrict identity-pass) (p 'dse5 dse))
    (if (>= major 15)
-       (list (p 'dce7 dce #t) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 identity-pass)
+       (list (p 'dce7 (todo-address-taken dce) #t) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 identity-pass)
              (p 'fab1 identity-pass) (p 'cddce3 dce) (p 'sccopy2 identity-pass))
-       (list (p 'cddce3 dce) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 identity-pass)
+       (list (p 'cddce3 (todo-address-taken dce)) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 identity-pass)
              (p 'fab1 identity-pass) (p 'dce7 dce)))
    (list (p 'crited1 crited)
          (p 'local-pure-const2 (lambda (st fndecl cfg) (local-pure-const st fndecl cfg #:after-inlining? #t))) (p 'modref2 (lambda (st fndecl cfg) (modref st fndecl cfg #:after-inlining? #t))) (p 'uncprop1 identity-pass)
@@ -225,6 +240,10 @@
   (values (cleanup-dead-labels s2 c2) s2))
 
 ;; a pass whose only effect is TODO_cleanup_cfg
+;; pass_lower_vector_ssa: no vector operations to lower here; it
+;; provides PROP_gimple_lvec (canonicalize_math_after_vectorization_p)
+(define (lower-vector-ssa-pass st fndecl cfg)
+  (cleanup-pass (set-decl-flag st fndecl 'gimple-lvec #t) fndecl cfg))
 (define (cleanup-pass st fndecl cfg)
   (cleanup-tree-cfg (gs-set-fndecl st fndecl) (cfg-clear-messages cfg) print-cond-rhs))
 
