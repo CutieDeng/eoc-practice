@@ -1,0 +1,86 @@
+unsigned int m1 (unsigned int a, unsigned int b)
+{
+  unsigned int D.3645;
+  unsigned int t;
+
+  t = -a;
+  D.3645 = t * b;
+  return D.3645;
+}
+
+
+unsigned int m2 (unsigned int a, unsigned int b, unsigned int c)
+{
+  unsigned int D.3647;
+  unsigned int t;
+  unsigned int u;
+
+  t = -a;
+  u = t * b;
+  D.3647 = u * c;
+  return D.3647;
+}
+
+
+unsigned int m3 (unsigned int a, unsigned int b, unsigned int c)
+{
+  unsigned int D.3649;
+  unsigned int t;
+  unsigned int u;
+  unsigned int v;
+
+  t = -a;
+  u = t * c;
+  v = -b;
+  D.3649 = u * v;
+  return D.3649;
+}
+
+
+unsigned int m5 (unsigned int a, unsigned int b, unsigned int c, unsigned int d)
+{
+  unsigned int D.3651;
+  unsigned int t;
+  unsigned int u;
+
+  t = -c;
+  u = a * b;
+  u = u * t;
+  D.3651 = u * d;
+  return D.3651;
+}
+
+
+unsigned int m6 (unsigned int * p, unsigned int b, int n)
+{
+  unsigned int D.3653;
+  unsigned int s;
+
+  s = 1;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3643>;
+    <D.3642>:
+    {
+      unsigned int t;
+
+      _1 = (long unsigned int) i;
+      _2 = _1 * 4;
+      _3 = p + _2;
+      _4 = *_3;
+      t = -_4;
+      _5 = s * t;
+      s = b * _5;
+    }
+    i = i + 1;
+    <D.3643>:
+    if (i < n) goto <D.3642>; else goto <D.3640>;
+    <D.3640>:
+  }
+  D.3653 = s;
+  return D.3653;
+}
+
+

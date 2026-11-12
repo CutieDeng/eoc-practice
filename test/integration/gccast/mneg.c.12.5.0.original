@@ -1,0 +1,86 @@
+
+;; Function m1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = -a;
+
+    unsigned int t = -a;
+  return t * b;
+}
+
+
+;; Function m2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = -a;
+  unsigned int u = t * b;
+
+    unsigned int t = -a;
+    unsigned int u = t * b;
+  return u * c;
+}
+
+
+;; Function m3 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = -a;
+  unsigned int u = t * c;
+  unsigned int v = -b;
+
+    unsigned int t = -a;
+    unsigned int u = t * c;
+    unsigned int v = -b;
+  return u * v;
+}
+
+
+;; Function m5 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = -c;
+  unsigned int u = a * b;
+
+    unsigned int t = -c;
+    unsigned int u = a * b;
+  u = u * t;
+  return u * d;
+}
+
+
+;; Function m6 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int s = 1;
+
+    unsigned int s = 1;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3643>;
+    <D.3642>:;
+    {
+      unsigned int t = -*(p + (sizetype) ((long unsigned int) i * 4));
+
+            unsigned int t = -*(p + (sizetype) ((long unsigned int) i * 4));
+      s = (s * t) * b;
+    }
+    i++ ;
+    <D.3643>:;
+    if (i < n) goto <D.3642>; else goto <D.3640>;
+    <D.3640>:;
+  }
+  return s;
+}
+

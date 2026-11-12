@@ -47,10 +47,17 @@
 ;; / optimize_range_tests, undistribute_ops_list, the bit-ref vector
 ;; case, transform_add_to_multiply, eliminate_duplicate_pair,
 ;; eliminate_not_pairs, eliminate_redundant_comparison, powi and
-;; copysign, the negate operand
-;; of a multiplication (try_special_add_to_ops, negate_result),
-;; rank_ops_for_fma (no FMA for integral types), the returns_twice
-;; split in build_and_add_sum.
+;; copysign, rank_ops_for_fma (no FMA for integral types), the
+;; returns_twice split in build_and_add_sum.
+;;
+;; A single-use negate operand of a multiplication enters the operand
+;; list as its operand and -1 (try_special_add_to_ops; after the operand
+;; swap and after linearize_expr GCC tests the operand against the old
+;; right operand's definition, so only the two operands of a chain
+;; bottom and the right operand of a statement whose left one recurses
+;; qualify); a trailing -1 is dropped (negate_result): the chain is
+;; rewritten as changed, the root statement gets a new name and LHS =
+;; -result follows it, after which the walk sees the root again.
 ;; ============================================================
 
 (require racket/list
@@ -244,21 +251,40 @@
     (define (reassoc-def t) (and (ssa-name? t) (let ([d (mfn-def m t)]) (and d (reassociable-op? d code l) d))))
     (define binlhs (gassign-rhs1 g)) (define binrhs (gassign-rhs2 g))
     (define lhs-r (reassoc-def binlhs)) (define rhs-r (reassoc-def binrhs))
+    (define (special t) (try-special-add-to-ops code t))
     (cond
       [(and (not lhs-r) (not rhs-r))
-       (append ops (list (new-oe binrhs) (new-oe binlhs)))]
+       (define r-ops (special binrhs))
+       (define ops1 (append ops (or r-ops (list (new-oe binrhs)))))
+       (define ops2 (append ops1 (or (special binlhs) (list (new-oe binlhs)))))
+       ;; the right operand expanded: swapped so that the rewrite reaches
+       ;; it through the left
+       (when r-ops (swap-operands! id))
+       ops2]
       [(not lhs-r)
-       ;; the RHS is reassociable: swap so that the LHS is
+       ;; the RHS is reassociable: swap so that the LHS is (the old LHS is
+       ;; then tested against the old RHS's definition: never special)
        (swap-operands! id)
-       (linearize-rest! id ops binrhs binlhs)]
+       (linearize-rest! id ops binrhs binlhs #f)]
       [rhs-r
        (linearize-expr! id)
        (define g2 (mfn-stmt m id))
-       (linearize-rest! id ops (gassign-rhs1 g2) (gassign-rhs2 g2))]
-      [else (linearize-rest! id ops binlhs binrhs)]))
-  (define (linearize-rest! id ops binlhs binrhs)
+       (linearize-rest! id ops (gassign-rhs1 g2) (gassign-rhs2 g2) #f)]
+      [else (linearize-rest! id ops binlhs binrhs #t)]))
+  (define (linearize-rest! id ops binlhs binrhs special?)
     (define ops1 (linearize! (mfn-def m binlhs) ops))
-    (append ops1 (list (new-oe binrhs))))
+    (define code (gassign-code (mfn-stmt m id)))
+    (append ops1 (or (and special? (try-special-add-to-ops code binrhs)) (list (new-oe binrhs)))))
+  ;; try_special_add_to_ops: a single-use negate operand of a
+  ;; multiplication enters as its operand and -1 (the negate is marked
+  ;; visited) -> list of oe or #f
+  (define (try-special-add-to-ops code t)
+    (define d (and (ssa-name? t) (mfn-single-use? m t) (mfn-def m t)))
+    (define dg (and d (mfn-stmt m d)))
+    (and dg (eq? code 'mult_expr) (gassign? dg) (eq? (gassign-code dg) 'negate_expr)
+         (let* ([o1 (new-oe (gassign-rhs1 dg))] [o2 (new-oe (build-int-cst st (tree-type t) -1))])
+           (hash-set! visited d #t)
+           (list o1 o2))))
 
   ;; linearize_expr: (a op b) op (c op d) -> ((a op b) op d) op c
   (define (linearize-expr! id)
@@ -661,11 +687,17 @@
              (hash-set! visited id #t)
              (define ops0 (linearize! id '()))
              (define orig-len (length ops0))
-             (define ops1 (optimize-ops code (sort ops0 oe<?)))
-             (cond
+             (define ops1a (optimize-ops code (sort ops0 oe<?)))
+             ;; negate_result: a trailing -1 of a multiplication is dropped
+             ;; and the result negated
+             (define negate? (and (eq? code 'mult_expr) (> (length ops1a) 1) (minus-one? (oe-op (last ops1a)))))
+             (define ops1 (if negate? (drop-right ops1a 1) ops1a))
+             (define new-lhs
+              (cond
                [(= 1 (length ops1))
                 (define op (oe-op (car ops1)))
-                (mfn-replace! m id (gassign (gassign-loc g) (gassign-flags g) lhs (tree-code op) op #f #f))]
+                (mfn-replace! m id (gassign (gassign-loc g) (gassign-flags g) lhs (tree-code op) op #f #f))
+                lhs]
                [else
                 (define ops2
                   (if (and (> (length ops1) 2) (memq code '(bit_and_expr bit_ior_expr bit_xor_expr)) (icst? (oe-op (last ops1))))
@@ -679,12 +711,31 @@
                   [(> width 1)
                    (if (< (gcc-major-version st0) 13)
                        (rewrite-parallel-12! id code width ops2)
-                       (rewrite-parallel! id code width ops2))]
+                       (rewrite-parallel! id code width ops2))
+                   lhs]
                   [else
                    (define ops3 (if (>= (length ops2) 3) (swap-ops ops2 (- (length ops2) 3) id) ops2))
-                   (rewrite! id code 0 ops3 #f (not (= (length ops3) orig-len)))])])]))
-        ;; gsi_prev from the current position (the removed statement's predecessor)
-        (loop (if (mfn-live? m id) (mfn-prev m id) prev0)))))
+                   (rewrite! id code 0 ops3 negate? (not (= (length ops3) orig-len)))])]))
+             ;; the statement defining LHS now defines a new name, and
+             ;; LHS = -(the chain's result) follows it
+             (when negate?
+               (define rg (mfn-stmt m id))
+               (define-values (tmp st1) (make-ssa-name st (tree-type lhs)))
+               (set! st st1)
+               (mfn-replace! m id (gassign (gassign-loc rg) (gassign-flags rg) tmp (gassign-code rg) (gassign-rhs1 rg) (gassign-rhs2 rg) (gassign-rhs3 rg)))
+               (define nid (mfn-insert-after! m id (gassign #f (hasheq) lhs 'negate_expr (if (same-op? new-lhs lhs) tmp new-lhs) #f #f)))
+               (hash-set! uid nid (hash-ref uid id))
+               (hash-set! negated id #t))]))
+        (cond
+          ;; gsi_prev from the inserted negate: the statement again
+          [(hash-ref negated id #f) (hash-remove! negated id) (loop id)]
+          ;; gsi_prev from the current position (the removed statement's predecessor)
+          [else (loop (if (mfn-live? m id) (mfn-prev m id) prev0))]))))
+  (define negated (make-hasheqv))
+  ;; integer_minus_onep
+  (define (minus-one? t)
+    (and (icst? t)
+         (= (integer-cst-value t) (if (type-unsigned?* st (tree-type t)) (sub1 (expt 2 (type-precision* st (tree-type t)))) -1))))
 
   ;; ---- break_up_subtract_bb --------------------------------------------
   ;; negate_value: the negation of T, computed before statement AT; a
