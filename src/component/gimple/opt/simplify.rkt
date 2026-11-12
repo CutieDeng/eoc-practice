@@ -260,6 +260,8 @@
        [(and (memq code '(mult_expr trunc_div_expr exact_div_expr)) (integer-onep b)) (val a)]
        ;; x * 0, x & 0
        [(and (memq code '(mult_expr bit_and_expr)) (integer-zerop b) integral?) (val (build-int-cst st type 0))]
+       ;; (-A) * (-B) -> A * B
+       [(and (eq? code 'mult_expr) (negate-negate-mult st m valueize type a b defr))]
        ;; x & -1
        [(and (eq? code 'bit_and_expr) (all-ones? st b)) (val a)]
        ;; x | -1
@@ -271,6 +273,8 @@
        ;; x == x, x != x
        [(and (memq code '(eq_expr ne_expr)) integral? (same-operand? a b) (integral-type-p st (tree-type a)))
         (val (build-int-cst st type (if (eq? code 'eq_expr) 1 0)))]
+       ;; A + (-B) -> A - B, A - (-B) -> A + B
+       [(and (memq code '(plus_expr minus_expr)) (contract-negate st m valueize type code a b defr))]
        ;; (A +- CST1) +- CST2 -> A + CST3, through a nop conversion
        [(and (memq code '(plus_expr minus_expr)) (icst? b) (assoc-constants st type code a b defr))]
        ;; -1 - A -> ~A
@@ -297,6 +301,18 @@
        ;; (A * B) + (-C) -> (B - C/A) * A
        [(and (eq? code 'plus_expr) integral? (icst? b) (>= (gcc-major-version st) 15)
              (factor-mult-plus-cst st m valueize type a b defr))]
+       ;; x + x -> x * 2 (GCC >= 15: an integral type of precision above
+       ;; 2 - TYPE_UNSIGNED only)
+       [(and (eq? code 'plus_expr) (same-operand? a b) (scalar-float-type-p st type))
+        (bin 'mult_expr a (build-real-cst type 2.0))]
+       [(and (eq? code 'plus_expr) (same-operand? a b) integral?
+             (or (< (gcc-major-version st) 15)
+                 (> (type-precision* st type) (- 2 (if (type-unsigned?* st type) 1 0)))))
+        (bin 'mult_expr a (build-int-cst st type 2))]
+       ;; x * -1 -> -x
+       [(and (eq? code 'mult_expr) (icst? b) (integer-minus-onep* st b)) (un 'negate_expr a)]
+       ;; (X * CST) * Y -> (X * Y) * CST
+       [(and (eq? code 'mult_expr) (reassoc-mult-cst st m valueize type a b defr))]
        ;; (bit_and (op:s (convert@2 @0) (convert@3 @1)) INTEGER_CST@4)
        [(and (eq? code 'bit_and_expr) integral? (icst? b) (memq ac '(plus_expr minus_expr)))
         (narrow-bit-and st m valueize type ac a a1 a2 b defr)]
@@ -451,6 +467,92 @@
                    (ne? c2 (if plus? smax smin)))
                (single-use? m a)
                (result #t c2 one c0))))))
+
+;; integer_minus_onep
+(define (integer-minus-onep* st t)
+  (define ty (tree-type t))
+  (= (integer-cst-value t) (if (type-unsigned?* st ty) (sub1 (arithmetic-shift 1 (type-precision* st ty))) -1)))
+;; tree_nop_conversion_p for integral / pointer types
+(define (nop-conversion-types? st outer inner)
+  (and (or (integral-type-p st outer) (pointer-type-p st outer))
+       (or (integral-type-p st inner) (pointer-type-p st inner))
+       (= (type-precision* st outer) (type-precision* st inner))))
+
+;; match.pd "Contract negates" (12.5 and 15.2 alike, under !TYPE_SATURATING):
+;; (plus:c @0 (convert? (negate @1))) -> (convert (minus (convert:t1 @0)
+;; (convert:t1 @1))) and (minus @0 (convert? (negate @1))) -> the same
+;; with plus, when the conversion to TYPE is a nop; t1 is TYPE unless
+;; TYPE and @1's type differ in TYPE_OVERFLOW_WRAPS, then the wrapping
+;; one.  Variants: the conversion kept before stripped, each operand
+;; order before its swap
+(define (contract-negate st m valueize type code a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define (def-op t codes) (let-values ([(dc d1 _d2) (defr t)]) (and (memq dc codes) (v d1))))
+  (define (wraps? t) (and (integral-type-p st t) (type-unsigned?* st t)))
+  (define rcode (if (eq? code 'plus_expr) 'minus_expr 'plus_expr))
+  (define (to t1 x) (if (useless-type-conversion-p st t1 (tree-type x)) x (build-operand st m valueize #t t1 'nop_expr x #f)))
+  (for*/or ([conv? (in-list '(#t #f))] [swap? (in-list (if (eq? code 'plus_expr) '(#f #t) '(#f)))])
+    (define x (if swap? b a)) (define y (if swap? a b))
+    (define y1 (if conv? (def-op y '(nop_expr convert_expr)) y))
+    (define b1 (and y1 (def-op y1 '(negate_expr))))
+    (and b1
+         (or (useless-type-conversion-p st type (tree-type b1)) (nop-conversion-types? st type (tree-type b1)))
+         (let* ([tb (tree-type b1)]
+                [t1 (if (and (integral-type-p st type) (not (eq? (wraps? type) (wraps? tb)))) (if (wraps? type) type tb) type)]
+                [cx (to t1 x)] [cy (and cx (to t1 b1))])
+           ;; the inner operation is a nested result (a new statement
+           ;; when one may be built); the outer conversion is useless when
+           ;; t1 is TYPE, leaving its value
+           (define in (and cy (build-operand st m valueize #t t1 rcode cx cy)))
+           (and in
+                (if (useless-type-conversion-p st type t1)
+                    (list (tree-code in) in #f #f)
+                    (list 'nop_expr in #f #f)))))))
+
+;; match.pd "(-A) * (-B) -> A * B" (12.5 and 15.2 alike):
+;; (mult:c (convert1? (negate @0)) (convert2? negate_expr_p@1)) with nop
+;; conversions to TYPE -> (mult (convert @0) (convert (negate @1))).
+;; negate_expr_p of a GIMPLE operand: an INTEGER_CST that negates
+;; without overflow, an SSA name defined by a NEGATE_EXPR, or by a
+;; MINUS_EXPR in a wrapping integral type.  The variants come in
+;; genmatch's order: each optional conversion kept before it is
+;; stripped, each operand order before its swap
+(define (negate-negate-mult st m valueize type a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define (def-op t codes) (let-values ([(dc d1 _d2) (defr t)]) (and (memq dc codes) (v d1))))
+  (define (negatable? t)
+    (or (and (icst? t) (negate-expr-p st t))
+        (and (ssa-name? t)
+             (let-values ([(dc _1 _2) (defr t)])
+               (or (eq? dc 'negate_expr)
+                   (and (eq? dc 'minus_expr) (integral-type-p st (tree-type t)) (type-unsigned?* st (tree-type t))))))))
+  (define (to-type x) (if (useless-type-conversion-p st type (tree-type x)) x (build-operand st m valueize #t type 'nop_expr x #f)))
+  (for*/or ([c1? (in-list '(#t #f))] [c2? (in-list '(#t #f))] [swap? (in-list '(#f #t))])
+    (define x (if swap? b a)) (define y (if swap? a b))
+    (define x1 (if c1? (def-op x '(nop_expr convert_expr)) x))
+    (define a0 (and x1 (def-op x1 '(negate_expr))))
+    (define b1 (if c2? (def-op y '(nop_expr convert_expr)) y))
+    (and a0 b1 (negatable? b1)
+         (nop-conversion-types? st type (tree-type a0)) (nop-conversion-types? st type (tree-type b1))
+         (let* ([n (build-operand st m valueize #t (tree-type b1) 'negate_expr b1 #f)]
+                [cb (and n (to-type n))]
+                [ca (to-type a0)])
+           (and ca cb (list 'mult_expr ca cb #f))))))
+
+;; match.pd "Reassociate (X * CST) * Y to (X * Y) * CST" (12.5 and 15.2
+;; alike): (mult:c (mult:s@3 @0 INTEGER_CST@1) @2), @2 not a constant,
+;; @3 single-use, CST neither 0 nor -1 -> (mult (mult @0 @2) @1)
+(define (reassoc-mult-cst st m valueize type a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (for/or ([pr (in-list (list (cons a b) (cons b a)))])
+    (define x (car pr)) (define y (cdr pr))
+    (define-values (dc d1 d2) (defr x))
+    (and (eq? dc 'mult_expr)
+         (let ([x0 (v d1)] [c (v d2)])
+           (and (icst? c) (not (icst? y)) (single-use? m x)
+                (not (integer-zerop c)) (not (integer-minus-onep* st c))
+                (let ([in (build-operand st m valueize #t (tree-type x0) 'mult_expr x0 y)])
+                  (and in (list 'mult_expr in c #f))))))))
 
 ;; match.pd's second narrowing case (12.5 and 15.2 alike):
 ;; (bit_and (op:s (convert@2 @0) (convert@3 @1)) INTEGER_CST@4) for op

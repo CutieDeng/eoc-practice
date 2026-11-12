@@ -1,0 +1,56 @@
+
+;; Function x2 (x2, funcdef_no=1, decl_uid=4470, cgraph_uid=2, symbol_order=1)
+
+void x2 (long unsigned int x, long unsigned int * p, int n)
+{
+  long unsigned int ivtmp.14;
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  long unsigned int _6;
+  sizetype _20;
+  long unsigned int * _21;
+  long unsigned int _22;
+  long unsigned int _23;
+  long unsigned int _24;
+
+  <bb 2> [local count: 118111600]:
+  if (n_10(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+  _1 = x_11(D) << 5;
+  _2 = _1 * 2;
+  ivtmp.14_15 = _1 * 2;
+  _22 = _1 * 2;
+  _23 = (long unsigned int) n_10(D);
+  _24 = _22 + _23;
+
+  <bb 3> [local count: 955630224]:
+  # ivtmp.14_7 = PHI <ivtmp.14_16(6), ivtmp.14_15(5)>
+  _6 = ivtmp.14_7;
+  _20 = _1 * 18446744073709551600;
+  _21 = p_12(D) + _20;
+  MEM[(long unsigned int *)_21 + ivtmp.14_7 * 8] = _6;
+  ivtmp.14_16 = ivtmp.14_7 + 1;
+  if (ivtmp.14_16 != _24)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510900]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+

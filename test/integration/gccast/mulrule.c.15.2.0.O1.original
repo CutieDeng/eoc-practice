@@ -1,0 +1,100 @@
+
+;; Function r1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = -a;
+  unsigned int v = -b;
+  unsigned int u = t * v;
+
+    unsigned int t = -a;
+    unsigned int v = -b;
+    unsigned int u = t * v;
+  return u * c;
+}
+
+
+;; Function r2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = -a;
+  unsigned int u = t * 5;
+
+    unsigned int t = -a;
+    unsigned int u = t * 5;
+  return u * b;
+}
+
+
+;; Function r3 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = -a;
+  unsigned int u = t * b;
+  unsigned int w = c * 7;
+
+    unsigned int t = -a;
+    unsigned int u = t * b;
+    unsigned int w = c * 7;
+  return u * w;
+}
+
+
+;; Function r4 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = -a;
+
+    int t = -a;
+  return t + b;
+}
+
+
+;; Function r5 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = -a;
+  unsigned int d = b - c;
+
+    unsigned int t = -a;
+    unsigned int d = b - c;
+  return t * d;
+}
+
+
+;; Function r6 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = -a;
+
+    int t = -a;
+  return t * 3 + b;
+}
+
+
+;; Function r7 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = -1;
+
+    int c = -1;
+  if (b != 0)
+    {
+      c = -1;
+    }
+  return a * c + b;
+}
+

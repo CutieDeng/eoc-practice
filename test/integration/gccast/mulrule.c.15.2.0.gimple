@@ -1,0 +1,95 @@
+unsigned int r1 (unsigned int a, unsigned int b, unsigned int c)
+{
+  unsigned int D.4506;
+  unsigned int t;
+  unsigned int v;
+  unsigned int u;
+
+  t = -a;
+  v = -b;
+  u = t * v;
+  D.4506 = u * c;
+  return D.4506;
+}
+
+
+unsigned int r2 (unsigned int a, unsigned int b)
+{
+  unsigned int D.4508;
+  unsigned int t;
+  unsigned int u;
+
+  t = -a;
+  u = t * 5;
+  D.4508 = u * b;
+  return D.4508;
+}
+
+
+unsigned int r3 (unsigned int a, unsigned int b, unsigned int c)
+{
+  unsigned int D.4510;
+  unsigned int t;
+  unsigned int u;
+  unsigned int w;
+
+  t = -a;
+  u = t * b;
+  w = c * 7;
+  D.4510 = u * w;
+  return D.4510;
+}
+
+
+int r4 (int a, int b)
+{
+  int D.4512;
+  int t;
+
+  t = -a;
+  D.4512 = t + b;
+  return D.4512;
+}
+
+
+unsigned int r5 (unsigned int a, unsigned int b, unsigned int c)
+{
+  unsigned int D.4514;
+  unsigned int t;
+  unsigned int d;
+
+  t = -a;
+  d = b - c;
+  D.4514 = t * d;
+  return D.4514;
+}
+
+
+int r6 (int a, int b)
+{
+  int D.4516;
+  int t;
+
+  t = -a;
+  _1 = t * 3;
+  D.4516 = b + _1;
+  return D.4516;
+}
+
+
+int r7 (int a, int b)
+{
+  int D.4520;
+  int c;
+
+  c = -1;
+  if (b != 0) goto <D.4518>; else goto <D.4519>;
+  <D.4518>:
+  c = -1;
+  <D.4519>:
+  _1 = a * c;
+  D.4520 = b + _1;
+  return D.4520;
+}
+
+

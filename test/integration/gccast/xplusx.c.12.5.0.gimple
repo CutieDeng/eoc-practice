@@ -1,0 +1,82 @@
+unsigned int x1 (int a, int b)
+{
+  unsigned int D.3636;
+  unsigned int u;
+  int t;
+
+  a.0_1 = (unsigned int) a;
+  b.1_2 = (unsigned int) b;
+  u = a.0_1 * b.1_2;
+  t = a * b;
+  t.2_3 = (unsigned int) t;
+  D.3636 = u + t.2_3;
+  return D.3636;
+}
+
+
+void x2 (long unsigned int x, long unsigned int * p, int n)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.3619>;
+    <D.3618>:
+    _1 = x << 5;
+    _2 = x * 32;
+    _3 = _1 + _2;
+    _4 = (long unsigned int) i;
+    _5 = (long unsigned int) i;
+    _6 = _5 * 8;
+    _7 = p + _6;
+    _8 = _3 + _4;
+    *_7 = _8;
+    i = i + 1;
+    <D.3619>:
+    if (i < n) goto <D.3618>; else goto <D.3616>;
+    <D.3616>:
+  }
+}
+
+
+unsigned int x3 (unsigned int a, unsigned int b)
+{
+  unsigned int D.3640;
+  unsigned int c;
+
+  c = a;
+  if (b != 0) goto <D.3638>; else goto <D.3639>;
+  <D.3638>:
+  c = a;
+  <D.3639>:
+  D.3640 = a + c;
+  return D.3640;
+}
+
+
+int x4 (int * p)
+{
+  int D.3642;
+  int b;
+  int c;
+
+  b = *p;
+  c = *p;
+  D.3642 = b + c;
+  return D.3642;
+}
+
+
+double x5 (double * p)
+{
+  double D.3644;
+  double b;
+  double c;
+
+  b = *p;
+  c = *p;
+  D.3644 = b + c;
+  return D.3644;
+}
+
+

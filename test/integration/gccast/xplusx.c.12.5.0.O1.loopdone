@@ -1,0 +1,50 @@
+
+;; Function x2 (x2, funcdef_no=1, decl_uid=3613, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+void x2 (long unsigned int x, long unsigned int * p, int n)
+{
+  long unsigned int ivtmp.14;
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  long unsigned int _7;
+  long unsigned int * _16;
+  sizetype _17;
+  long unsigned int _21;
+  long unsigned int _22;
+
+  <bb 2> [local count: 118111600]:
+  if (n_11(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _1 = x_12(D) << 5;
+  _2 = x_12(D) * 32;
+  _3 = _1 + _2;
+  _21 = (long unsigned int) n_11(D);
+  _22 = _3 + _21;
+  _17 = _3 * 18446744073709551608;
+  _16 = p_13(D) + _17;
+
+  <bb 4> [local count: 955630225]:
+  # ivtmp.14_9 = PHI <ivtmp.14_8(4), _3(3)>
+  _7 = ivtmp.14_9;
+  MEM[(long unsigned int *)_16 + ivtmp.14_9 * 8] = _7;
+  ivtmp.14_8 = ivtmp.14_9 + 1;
+  if (ivtmp.14_8 != _22)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

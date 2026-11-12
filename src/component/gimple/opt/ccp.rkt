@@ -49,7 +49,7 @@
          "bit-value.rkt"
          "irange.rkt"
          "range-info.rkt"
-         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges?))
+         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? simplify-assign-rhs))
 
 (provide ccp dce-from-worklist)
 
@@ -526,8 +526,12 @@
     [(unlt_expr) 'ungt_expr] [(ungt_expr) 'unlt_expr] [(unle_expr) 'unge_expr] [(unge_expr) 'unle_expr]
     [else code]))
 
-;; fold_stmt (gimple-fold.cc): constant folding and the operand-order
-;; canonicalization of gimple_resimplify2: (values g changed?)
+;; fold_stmt (gimple-fold.cc): constant folding, then gimple_simplify of
+;; an assignment's right-hand side to an expression that needs no new
+;; statement, and the operand-order canonicalization of
+;; gimple_resimplify2: (values g changed?).  GCC folds with
+;; follow_single_use_edges; definitions are not followed here (the
+;; propagator's use lists predate the substitution)
 (define (fold-stmt-generic c g)
   (define st (C-st c))
   (define r (gimple-simplify-const st g values))
@@ -540,6 +544,11 @@
        [(gcond? g) (values (gimple-cond-make c g (not (integer-zerop r))) #t)]
        [(gassign? g) (values (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (tree-code r) r #f #f) #t)]
        [else (values g #f)])]
+    [(and (gassign? g) (not (eq? (gimple-rhs-class st (gassign-code g)) 'single))
+          (parameterize ([follow-ssa-edges? #f])
+            (simplify-assign-rhs st (lambda (t) #f) values (tree-type (gassign-lhs g)) (gassign-code g)
+                                 (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g))))
+     => (lambda (r) (values (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (car r) (cadr r) (caddr r) (cadddr r)) #t))]
     [(and (gcond? g) (swap? (gcond-code g) (gcond-lhs g) (gcond-rhs g)))
      (values (gcond (gcond-loc g) (gcond-flags g) (swap-tree-comparison (gcond-code g)) (gcond-rhs g) (gcond-lhs g)
                     (gcond-true-label g) (gcond-false-label g))

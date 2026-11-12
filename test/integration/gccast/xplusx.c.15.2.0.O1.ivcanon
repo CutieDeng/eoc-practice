@@ -1,0 +1,50 @@
+
+;; Function x2 (x2, funcdef_no=1, decl_uid=4470, cgraph_uid=2, symbol_order=1)
+
+void x2 (long unsigned int x, long unsigned int * p, int n)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  long unsigned int * _5;
+  long unsigned int _6;
+
+  <bb 2> [local count: 118111600]:
+  if (n_10(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+  _1 = x_11(D) << 5;
+  _2 = _1 * 2;
+
+  <bb 3> [local count: 955630224]:
+  # i_17 = PHI <i_14(6), 0(5)>
+  _3 = (long unsigned int) i_17;
+  _4 = _3 * 8;
+  _5 = p_12(D) + _4;
+  _6 = _2 + _3;
+  *_5 = _6;
+  i_14 = i_17 + 1;
+  if (n_10(D) > i_14)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510900]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+

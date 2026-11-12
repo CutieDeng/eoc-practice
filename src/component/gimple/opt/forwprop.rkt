@@ -522,10 +522,19 @@
           [else (for ([e (in-pvector (cfg-succs cfg bb))]) (hash-set! exec (cons bb (GEdge-dest e)) #t))]))))
 
   ;; removals
-  (when dce-walk? (simple-dce! (F-st f) m (unbox (F-dce f))))
-  (for ([v (in-list to-remove-defs)])          ; LIFO = GCC's pop order
-    (define id (mfn-def-of-version m v))
-    (when id (mfn-remove! m id)))
+  ;; the released names go to the free list in release order
+  (define dce-released (if dce-walk? (simple-dce! (F-st f) m (unbox (F-dce f))) '()))
+  (define removed-released
+    (for/fold ([acc '()] #:result (reverse acc)) ([v (in-list to-remove-defs)])          ; LIFO = GCC's pop order
+      (define id (mfn-def-of-version m v))
+      (cond
+        [id (define defs (stmt-def-names (mfn-stmt m id)))
+            (mfn-remove! m id)
+            (append (reverse (map ssa-name-version defs)) acc)]
+        [else acc])))
+  (set-box! (simplify-state-box)
+            (for/fold ([st (unbox (simplify-state-box))]) ([v (in-list (append dce-released removed-released))])
+              (ssa-queue-release st v)))
   (define cfg1 (for/fold ([c (apply-swaps (mfn->gcfg m) (F-swapped f))]) ([l (in-list (reverse (F-messages f)))]) (cfg-add-message c l)))
   (define st-out (unbox (simplify-state-box)))
   (if (F-cfg-changed f) (cleanup-tree-cfg st-out cfg1 print-cond-rhs) (values cfg1 st-out)))
@@ -554,8 +563,10 @@
          (and d (gphi? d)
               (for/or ([a (in-pvector (gphi-args d))]) (and (ssa-name? (cdr a)) (ssa-name=? (cdr a) lhs)))))))
 
-;; simple_dce_from_worklist over the working copy
+;; simple_dce_from_worklist over the working copy -> the released
+;; versions in release order
 (define (simple-dce! st m worklist0)
+  (define released '())
   (let loop ([wl worklist0])
     (unless (intbits-empty? wl)
       (define v (intbits-first wl))
@@ -574,10 +585,13 @@
            [(and (not (gphi? g)) (stmt-has-side-effects? st g))
             (when (gcall? g)
               (mfn-replace! m id (gcall (gcall-loc g) (gcall-flags g) #f (gcall-fn g) (gcall-args g) (gcall-fntype g) (gcall-internal? g) (gcall-ecf g)))
-              (mfn-release-name! m def))
+              (mfn-release-name! m def)
+              (set! released (cons (ssa-name-version def) released)))
             (loop wl1)]
            [else
             (define used (if (gphi? g) (map cdr (phi-ssa-args g)) (stmt-real-uses g)))
+            (set! released (cons (ssa-name-version def) released))
             (mfn-remove! m id)
             (loop (for/fold ([wl wl1]) ([u (in-list used)])
-                    (if (ssa-default-def? u) wl (intbits-set wl (ssa-name-version u)))))])]))))
+                    (if (ssa-default-def? u) wl (intbits-set wl (ssa-name-version u)))))])])))
+  (reverse released))
