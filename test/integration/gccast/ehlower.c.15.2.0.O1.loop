@@ -1,0 +1,111 @@
+
+;; Function e4 (e4, funcdef_no=3, decl_uid=4484, cgraph_uid=4, symbol_order=3)
+
+int e4 (int n)
+{
+  int a;
+  int i;
+  int s;
+  int _1;
+
+  <bb 2> [local count: 114863530]:
+  if (n_10(D) > 0)
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 6>; [5.50%]
+
+  <bb 3> [local count: 1014686025]:
+  # i_23 = PHI <i_16(4), 0(2)>
+  a = i_23;
+  _1 = g (&a);
+  if (_1 != 0)
+    goto <bb 5>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 4> [local count: 958878295]:
+  a ={v} {CLOBBER(eos)};
+  i_16 = i_23 + 1;
+  if (n_10(D) > i_16)
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 6>; [5.50%]
+
+  <bb 5> [local count: 55807731]:
+  a ={v} {CLOBBER(eos)};
+
+  <bb 6> [local count: 114863531]:
+  return 0;
+
+}
+
+
+
+;; Function e7 (e7, funcdef_no=6, decl_uid=4503, cgraph_uid=7, symbol_order=6)
+
+int e7 (int n)
+{
+  int a;
+  int i;
+  int s;
+  int _1;
+  int a.4_2;
+
+  <bb 2> [local count: 113634474]:
+  if (n_8(D) > 0)
+    goto <bb 8>; [96.34%]
+  else
+    goto <bb 10>; [3.66%]
+
+  <bb 10> [local count: 4159022]:
+  goto <bb 7>; [100.00%]
+
+  <bb 8> [local count: 109475452]:
+
+  <bb 3> [local count: 1034442871]:
+  # s_18 = PHI <s_11(9), 0(8)>
+  # i_20 = PHI <i_13(9), 0(8)>
+  a = i_20;
+  _1 = g (&a);
+  if (_1 != 0)
+    goto <bb 11>; [3.66%]
+  else
+    goto <bb 4>; [96.34%]
+
+  <bb 4> [local count: 996582261]:
+  a.4_2 = a;
+  if (a.4_2 > 5)
+    goto <bb 12>; [3.66%]
+  else
+    goto <bb 5>; [96.34%]
+
+  <bb 12> [local count: 36474912]:
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 960107350]:
+  s_11 = a.4_2 + s_18;
+  a ={v} {CLOBBER(eos)};
+  i_13 = i_20 + 1;
+  if (n_8(D) > i_13)
+    goto <bb 9>; [96.34%]
+  else
+    goto <bb 13>; [3.66%]
+
+  <bb 13> [local count: 35139930]:
+  goto <bb 7>; [100.00%]
+
+  <bb 9> [local count: 924967420]:
+  goto <bb 3>; [100.00%]
+
+  <bb 11> [local count: 37860610]:
+
+  <bb 6> [local count: 74335522]:
+  a ={v} {CLOBBER(eos)};
+
+  <bb 7> [local count: 113634474]:
+  # s_19 = PHI <s_18(6), s_11(13), 0(10)>
+  return s_19;
+
+}
+
+

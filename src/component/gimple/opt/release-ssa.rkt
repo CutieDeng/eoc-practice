@@ -5,10 +5,14 @@
 ;; dump "release_ssa"
 ;; ============================================================
 ;;
-;; strip_predict_hints (early_p): GIMPLE_PREDICT statements of
-;; PRED_TREE_EARLY_RETURN are removed (the other predictors stay until
-;; the late instance), TODO_cleanup_cfg when anything went.  The pass
-;; has no dump file ("*strip_predict_hints").
+;; strip_predict_hints (12.5 and 15.2 alike): the early instance removes
+;; the GIMPLE_PREDICTs of PRED_TREE_EARLY_RETURN (strip_predictor_early);
+;; the late one (strip-predict-hints-late, at the start of
+;; pass_all_optimizations) every GIMPLE_PREDICT, and turns a
+;; __builtin_expect (two arguments) / __builtin_expect_with_probability
+;; (three) call into a copy of its first argument, removed without a lhs
+;; (IFN_BUILTIN_EXPECT is not modelled).  TODO_cleanup_cfg when anything
+;; went.  Neither has a dump file ("*strip_predict_hints").
 ;; release_free_names_and_compact_live_names: the SSA version space is
 ;; compacted keeping the relative order ("Released N names, P%, removed
 ;; H holes": N = the free list, P = N / the compacted count, H = the
@@ -28,19 +32,39 @@
          "../print.rkt"
          "ssa-ops.rkt")
 
-(provide release-ssa)
+(provide release-ssa strip-predict-hints-late)
 
-(define (strip-predict-hints st cfg)
+(define (expect-call? g)
+  (define d (and (gcall? g) (not (gcall-internal? g)) (gcall-fndecl g)))
+  (define n (pvector-length (if (gcall? g) (gcall-args g) (pvector-empty))))
+  (and d (let ([name (tree-attr d 'name #f)])
+           (or (and (equal? name "__builtin_expect") (= n 2))
+               (and (equal? name "__builtin_expect_with_probability") (= n 3))))))
+
+(define (strip-predict-hints st cfg [early? #t])
   (define changed #f)
   (define cfg1
     (for/fold ([c cfg]) ([bb (in-pvector (cfg-bbs cfg))])
       (define b (cfg-block c bb))
-      (define stmts
-        (for/pvector ([g (in-pvector (GBlock-stmts b))]
-                      #:unless (and (gpredict? g) (eq? (gpredict-predictor g) 'PRED_TREE_EARLY_RETURN) (begin (set! changed #t) #t)))
-          g))
-      (if (= (pvector-length stmts) (pvector-length (GBlock-stmts b))) c (set-block c (block-set-stmts b stmts)))))
+      (define-values (stmts ch?)
+        (for/fold ([out (pvector-empty)] [ch? #f]) ([g (in-pvector (GBlock-stmts b))])
+          (cond
+            [(and (gpredict? g) (or (not early?) (eq? (gpredict-predictor g) 'PRED_TREE_EARLY_RETURN)))
+             (values out #t)]
+            [(and (not early?) (expect-call? g))
+             (define lhs (gcall-lhs g))
+             (define a0 (pvector-ref (gcall-args g) 0))
+             (values (if lhs (pvector-cons-right out (gassign (gcall-loc g) (hasheq) lhs (tree-code a0) a0 #f #f)) out) #t)]
+            [else (values (pvector-cons-right out g) ch?)])))
+      (when ch? (set! changed #t))
+      (if ch? (set-block c (block-set-stmts b stmts)) c)))
   (if changed (cleanup-tree-cfg st cfg1 print-cond-rhs) (values cfg1 st)))
+
+;; pass_strip_predict_hints (early_p = false): no dump file, so its CFG
+;; cleanup messages are dropped
+(define (strip-predict-hints-late st fndecl cfg0)
+  (define-values (cfg1 st1) (strip-predict-hints (gs-set-fndecl st fndecl) cfg0 #f))
+  (values (cfg-clear-messages cfg1) st1))
 
 (define (release-ssa st fndecl cfg0)
   (define st0 (gs-set-fndecl st fndecl))

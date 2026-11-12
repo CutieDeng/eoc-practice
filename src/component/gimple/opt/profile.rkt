@@ -34,7 +34,8 @@
 ;; ("Dropping frequency of recursive call").  rebuild-frequencies is
 ;; pass_rebuild_frequencies (GCC >= 14).
 ;;
-;; Not ported: fake exit edges for infinite loops, the hot attribute and
+;; Not ported: fake exit edges for infinite loops (the noreturn ones of
+;; add_noreturn_fake_exit_edges are), the hot attribute and
 ;; the cgraph frequency of analyzed callees (NODE_FREQUENCY_UNLIKELY_EXECUTED
 ;; when not from the cold attribute), __builtin_expect, the
 ;; irreducible-loop marking, counts from IPA profiles, the profile quality
@@ -1006,7 +1007,13 @@
   (define nodes (pvector-cons-left (pvector-cons-left (cfg-bbs cfg) EXIT) ENTRY))
   (define succs (lambda (i) (for/pvector ([e (in-pvector (cfg-succs cfg i))]) (GEdge-dest e))))
   (define dom (compute-dom nodes ENTRY succs))
-  (define pdom (compute-post-dom nodes EXIT succs))
+  ;; add_noreturn_fake_exit_edges: a block without successors gets a fake
+  ;; edge to EXIT for the post-dominators (removed again before the
+  ;; frequencies are estimated)
+  (define (succs+fake i)
+    (define s (succs i))
+    (if (and (pvector-empty? s) (not (= i EXIT))) (pvector EXIT) s))
+  (define pdom (compute-post-dom nodes EXIT succs+fake))
   (define-values (loops back) (find-loops cfg dom))
   (define p (P st0 m cfg dom pdom loops back (make-hasheqv) (make-hash) (make-hash) (make-hasheqv) '()))
   (determine-unlikely-bbs! p)

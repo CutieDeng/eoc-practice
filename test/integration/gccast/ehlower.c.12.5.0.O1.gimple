@@ -1,0 +1,211 @@
+int e1 (int f)
+{
+  int D.3656;
+  int a;
+
+  try
+    {
+      a = f;
+      g (&a);
+      D.3656 = a;
+      return D.3656;
+    }
+  finally
+    {
+      a = {CLOBBER(eol)};
+    }
+}
+
+
+void e2 (int f)
+{
+  int a;
+
+  try
+    {
+      a = f;
+      g (&a);
+    }
+  finally
+    {
+      a = {CLOBBER(eol)};
+    }
+}
+
+
+int e3 (int f)
+{
+  int D.3661;
+  int a;
+
+  try
+    {
+      a = f;
+      _1 = g (&a);
+      if (_1 != 0) goto <D.3659>; else goto <D.3660>;
+      <D.3659>:
+      D.3661 = 1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.3661;
+      <D.3660>:
+      D.3661 = a;
+      return D.3661;
+    }
+  finally
+    {
+      a = {CLOBBER(eol)};
+    }
+}
+
+
+int e4 (int n)
+{
+  int D.3667;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3635>;
+    <D.3634>:
+    {
+      int a;
+
+      try
+        {
+          a = i;
+          _1 = g (&a);
+          if (_1 != 0) goto <D.3632>; else goto <D.3664>;
+          <D.3664>:
+          a.0_2 = a;
+          if (a.0_2 != 0) goto <D.3665>; else goto <D.3666>;
+          <D.3665>:
+          // predicted unlikely by continue predictor.
+          goto <D.3633>;
+          <D.3666>:
+          a.1_3 = a;
+          s = s + a.1_3;
+        }
+      finally
+        {
+          a = {CLOBBER(eol)};
+        }
+    }
+    <D.3633>:
+    i = i + 1;
+    <D.3635>:
+    if (i < n) goto <D.3634>; else goto <D.3632>;
+    <D.3632>:
+  }
+  D.3667 = s;
+  return D.3667;
+}
+
+
+int e5 (int f)
+{
+  int D.3674;
+  int a;
+
+  try
+    {
+      a = f;
+      g (&a);
+      {
+        int b;
+
+        try
+          {
+            a.2_1 = a;
+            b = a.2_1;
+            g (&b);
+            b.3_2 = b;
+            if (b.3_2 != 0) goto <D.3672>; else goto <D.3673>;
+            <D.3672>:
+            D.3674 = b;
+            // predicted unlikely by early return (on trees) predictor.
+            return D.3674;
+            <D.3673>:
+          }
+        finally
+          {
+            b = {CLOBBER(eol)};
+          }
+      }
+      D.3674 = a;
+      return D.3674;
+    }
+  finally
+    {
+      a = {CLOBBER(eol)};
+    }
+}
+
+
+void e6 (int f)
+{
+  if (f != 0) goto <D.3679>; else goto <D.3680>;
+  <D.3679>:
+  {
+    int a;
+
+    try
+      {
+        a = f;
+        g (&a);
+        stop ();
+      }
+    finally
+      {
+        a = {CLOBBER(eol)};
+      }
+  }
+  <D.3680>:
+  h (f);
+}
+
+
+int e7 (int n)
+{
+  int D.3683;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3654>;
+    <D.3653>:
+    {
+      int a;
+
+      try
+        {
+          a = i;
+          _1 = g (&a);
+          if (_1 != 0) goto <D.3651>; else goto <D.3681>;
+          <D.3681>:
+          a.4_2 = a;
+          if (a.4_2 > 5) goto <D.3651>; else goto <D.3682>;
+          <D.3682>:
+          a.5_3 = a;
+          s = s + a.5_3;
+        }
+      finally
+        {
+          a = {CLOBBER(eol)};
+        }
+    }
+    i = i + 1;
+    <D.3654>:
+    if (i < n) goto <D.3653>; else goto <D.3651>;
+    <D.3651>:
+  }
+  D.3683 = s;
+  return D.3683;
+}
+
+

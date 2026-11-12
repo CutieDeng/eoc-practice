@@ -1,0 +1,195 @@
+
+;; Function e4 (e4, funcdef_no=3, decl_uid=4484, cgraph_uid=4, symbol_order=3)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 7 3 4 8 5 6
+;;
+;; Loop 1
+;;  header 3, latch 8
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483647
+;;  iterations by profile: 8.347979 (unreliable, maybe flat) entry count:108546036 (estimated locally, freq 0.9450)
+;;  nodes: 3 8 4
+;; 2 succs { 7 6 }
+;; 7 succs { 3 }
+;; 3 succs { 5 4 }
+;; 4 succs { 8 6 }
+;; 8 succs { 3 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+.MEM_2 -> { .MEM_12 }
+Incremental SSA update started at block: 3
+Number of blocks in CFG: 9
+Number of blocks to update: 3 ( 33%)
+
+
+int e4 (int n)
+{
+  int a;
+  int i;
+  int s;
+  int _1;
+
+  <bb 2> [local count: 114863530]:
+  if (n_10(D) > 0)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 6>; [5.50%]
+
+  <bb 7> [local count: 108546036]:
+
+  <bb 3> [local count: 1014686025]:
+  # i_23 = PHI <i_16(8), 0(7)>
+  a = i_23;
+  _1 = g (&a);
+  if (_1 != 0)
+    goto <bb 5>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 4> [local count: 958878295]:
+  a ={v} {CLOBBER(eos)};
+  i_16 = i_23 + 1;
+  if (n_10(D) > i_16)
+    goto <bb 8>; [94.50%]
+  else
+    goto <bb 6>; [5.50%]
+
+  <bb 8> [local count: 906139989]:
+  goto <bb 3>; [100.00%]
+
+  <bb 5> [local count: 55807731]:
+  a ={v} {CLOBBER(eos)};
+
+  <bb 6> [local count: 114863531]:
+  return 0;
+
+}
+
+
+
+;; Function e7 (e7, funcdef_no=6, decl_uid=4503, cgraph_uid=7, symbol_order=6)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 10 8 3 4 12 5 13 9 11 6 7
+;;
+;; Loop 1
+;;  header 3, latch 9
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483647
+;;  iterations by profile: 8.449085 (unreliable, maybe flat) entry count:109475452 (estimated locally, freq 0.9634)
+;;  nodes: 3 9 5 4
+;; 2 succs { 8 10 }
+;; 10 succs { 7 }
+;; 8 succs { 3 }
+;; 3 succs { 11 4 }
+;; 4 succs { 12 5 }
+;; 12 succs { 6 }
+;; 5 succs { 9 13 }
+;; 13 succs { 7 }
+;; 9 succs { 3 }
+;; 11 succs { 6 }
+;; 6 succs { 7 }
+;; 7 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+s_3 -> { s_11 }
+.MEM_4 -> { .MEM_10 }
+.MEM_5 -> { .MEM_10 }
+s_15 -> { s_18 }
+s_16 -> { s_18 }
+.MEM_17 -> { .MEM_12 }
+.MEM_22 -> { .MEM_10 }
+s_23 -> { s_18 }
+Incremental SSA update started at block: 2
+Number of blocks in CFG: 14
+Number of blocks to update: 9 ( 64%)
+
+
+int e7 (int n)
+{
+  int a;
+  int i;
+  int s;
+  int _1;
+  int a.4_2;
+
+  <bb 2> [local count: 113634474]:
+  if (n_8(D) > 0)
+    goto <bb 8>; [96.34%]
+  else
+    goto <bb 10>; [3.66%]
+
+  <bb 10> [local count: 4159022]:
+  goto <bb 7>; [100.00%]
+
+  <bb 8> [local count: 109475452]:
+
+  <bb 3> [local count: 1034442871]:
+  # s_18 = PHI <s_11(9), 0(8)>
+  # i_20 = PHI <i_13(9), 0(8)>
+  a = i_20;
+  _1 = g (&a);
+  if (_1 != 0)
+    goto <bb 11>; [3.66%]
+  else
+    goto <bb 4>; [96.34%]
+
+  <bb 4> [local count: 996582261]:
+  a.4_2 = a;
+  if (a.4_2 > 5)
+    goto <bb 12>; [3.66%]
+  else
+    goto <bb 5>; [96.34%]
+
+  <bb 12> [local count: 36474912]:
+  # s_16 = PHI <s_18(4)>
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 960107350]:
+  s_11 = a.4_2 + s_18;
+  a ={v} {CLOBBER(eos)};
+  i_13 = i_20 + 1;
+  if (n_8(D) > i_13)
+    goto <bb 9>; [96.34%]
+  else
+    goto <bb 13>; [3.66%]
+
+  <bb 13> [local count: 35139930]:
+  # s_3 = PHI <s_11(5)>
+  goto <bb 7>; [100.00%]
+
+  <bb 9> [local count: 924967420]:
+  goto <bb 3>; [100.00%]
+
+  <bb 11> [local count: 37860610]:
+  # s_15 = PHI <s_18(3)>
+
+  <bb 6> [local count: 74335522]:
+  # s_23 = PHI <s_15(11), s_16(12)>
+  a ={v} {CLOBBER(eos)};
+
+  <bb 7> [local count: 113634474]:
+  # s_19 = PHI <s_23(6), s_3(13), 0(10)>
+  return s_19;
+
+}
+
+

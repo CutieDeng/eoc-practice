@@ -17,8 +17,8 @@
 ;;   noreturn call/return) is dropped.
 ;; - A body that may fall through gets `return;` appended (or reuses a
 ;;   registered void return).
-;; - GIMPLE_TRY is kept (pass_lower_eh expands it later); its eval and
-;;   cleanup sequences are lowered in place.
+;; - GIMPLE_TRY is kept (pass_lower_eh, lower-eh.rkt, expands it next);
+;;   its eval and cleanup sequences are lowered in place.
 ;;
 ;; (lower-function st fndecl outer-bind) -> (values body local-decls st)
 ;; ============================================================

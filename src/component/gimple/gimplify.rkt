@@ -1194,6 +1194,53 @@
   (case code [(lt_expr) 'gt_expr] [(gt_expr) 'lt_expr] [(le_expr) 'ge_expr] [(ge_expr) 'le_expr]
     [(unlt_expr) 'ungt_expr] [(ungt_expr) 'unlt_expr] [(unle_expr) 'unge_expr] [(unge_expr) 'unle_expr] [else code]))
 
+;; enum br_predictor: predict.def order (12.5 / 15.2; 13 and 14 are
+;; taken as 15.2, not checked)
+(define br-predictors-12
+  #(
+    PRED_COMBINED PRED_DS_THEORY PRED_FIRST_MATCH PRED_NO_PREDICTION PRED_UNCONDITIONAL
+    PRED_MALLOC_NONNULL PRED_LOOP_ITERATIONS PRED_COMPARE_AND_SWAP PRED_BUILTIN_EXPECT
+    PRED_BUILTIN_EXPECT_WITH_PROBABILITY PRED_HOT_LABEL PRED_COLD_LABEL PRED_LOOP_ITERATIONS_GUESSED
+    PRED_LOOP_ITERATIONS_MAX PRED_CONTINUE PRED_NORETURN PRED_COLD_FUNCTION PRED_LOOP_EXIT
+    PRED_LOOP_EXIT_WITH_RECURSION PRED_LOOP_EXTRA_EXIT PRED_POINTER PRED_TREE_POINTER
+    PRED_OPCODE_POSITIVE PRED_OPCODE_NONEQUAL PRED_FPOPCODE PRED_TREE_OPCODE_POSITIVE
+    PRED_TREE_OPCODE_NONEQUAL PRED_TREE_FPOPCODE PRED_CALL PRED_INDIR_CALL PRED_POLYMORPHIC_CALL
+    PRED_RECURSIVE_CALL PRED_TREE_EARLY_RETURN PRED_GOTO PRED_CONST_RETURN PRED_NEGATIVE_RETURN
+    PRED_NULL_RETURN PRED_LOOP_IV_COMPARE_GUESS PRED_LOOP_IV_COMPARE PRED_LOOP_GUARD
+    PRED_LOOP_GUARD_WITH_RECURSION PRED_FORTRAN_OVERFLOW PRED_FORTRAN_FAIL_ALLOC
+    PRED_FORTRAN_REALLOC PRED_FORTRAN_FAIL_IO PRED_FORTRAN_WARN_ONCE PRED_FORTRAN_SIZE_ZERO
+    PRED_FORTRAN_INVALID_BOUND PRED_FORTRAN_ABSENT_DUMMY PRED_FORTRAN_LOOP_PREHEADER
+    PRED_FORTRAN_CONTIGUOUS))
+(define br-predictors-15
+  #(
+    PRED_COMBINED PRED_DS_THEORY PRED_FIRST_MATCH PRED_NO_PREDICTION PRED_UNCONDITIONAL
+    PRED_LOOP_ITERATIONS PRED_BUILTIN_EXPECT_WITH_PROBABILITY PRED_COMPARE_AND_SWAP
+    PRED_BUILTIN_EXPECT PRED_HOT_LABEL PRED_COLD_LABEL PRED_MALLOC_NONNULL
+    PRED_LOOP_ITERATIONS_GUESSED PRED_LOOP_ITERATIONS_MAX PRED_COMBINED_VALUE_PREDICTIONS
+    PRED_COMBINED_VALUE_PREDICTIONS_PHI PRED_CONTINUE PRED_NORETURN PRED_COLD_FUNCTION
+    PRED_LOOP_EXIT PRED_LOOP_EXIT_WITH_RECURSION PRED_LOOP_EXTRA_EXIT PRED_POINTER PRED_TREE_POINTER
+    PRED_OPCODE_POSITIVE PRED_OPCODE_NONEQUAL PRED_FPOPCODE PRED_TREE_OPCODE_POSITIVE
+    PRED_TREE_OPCODE_NONEQUAL PRED_TREE_FPOPCODE PRED_CALL PRED_INDIR_CALL PRED_POLYMORPHIC_CALL
+    PRED_RECURSIVE_CALL PRED_TREE_EARLY_RETURN PRED_GOTO PRED_CONST_RETURN PRED_NEGATIVE_RETURN
+    PRED_NULL_RETURN PRED_LOOP_IV_COMPARE_GUESS PRED_LOOP_IV_COMPARE PRED_LOOP_GUARD
+    PRED_LOOP_GUARD_WITH_RECURSION PRED_FORTRAN_OVERFLOW PRED_FORTRAN_FAIL_ALLOC
+    PRED_FORTRAN_REALLOC PRED_FORTRAN_FAIL_IO PRED_FORTRAN_WARN_ONCE PRED_FORTRAN_SIZE_ZERO
+    PRED_FORTRAN_INVALID_BOUND PRED_FORTRAN_ABSENT_DUMMY PRED_FORTRAN_LOOP_PREHEADER
+    PRED_FORTRAN_CONTIGUOUS))
+;; PREDICT_EXPR_PREDICTOR / PREDICT_EXPR_OUTCOME of a front-end
+;; PREDICT_EXPR (build_predict_expr): operand 0 is the predictor, the
+;; outcome is TREE_ADDRESSABLE (the plugin dumps no such flag on
+;; expressions: NOT_TAKEN, which every C front-end prediction but the
+;; hot-label one uses); the predict_exprs built here (genericize) carry the
+;; two as attributes
+(define (predict-expr-parts st e)
+  (cond
+    [(tree-attr e 'predictor #f) (values (tree-attr e 'predictor) (tree-attr e 'outcome))]
+    [else
+     (define v (integer-cst-value (tree-operand e 0)))
+     (define tab (if (< (gcc-major-version st) 13) br-predictors-12 br-predictors-15))
+     (values (vector-ref tab v) (if (tree-attr e 'addressable #f) 'TAKEN 'NOT_TAKEN))]))
+
 ;; maybe_fold_stmt -> fold_stmt_1 on the last statement of SEQ: the parts
 ;; observable at -O0 on plain C: canonical operand order of commutative
 ;; assigns and of conditions, loads from readonly symbols with constant
@@ -1544,7 +1591,8 @@
            (values e1 rr pre post st)
            (values #f GS-ALL-DONE (pvector-cons-right pre (gimple-build-goto (goto-destination e1))) post st)))]
     [(predict_expr)
-     (values #f GS-ALL-DONE (pvector-cons-right pre (gimple-build-predict (tree-attr e 'predictor) (tree-attr e 'outcome))) post st)]
+     (define-values (predictor outcome) (predict-expr-parts st e))
+     (values #f GS-ALL-DONE (pvector-cons-right pre (gimple-build-predict predictor outcome)) post st)]
     [(label_expr) (with-post (lambda () (gimplify-label-expr st e pre)))]
     [(case_label_expr) (with-post (lambda () (gimplify-case-label-expr st e pre)))]
     [(return_expr) (with-post (lambda () (gimplify-return-expr st e pre)))]

@@ -1,0 +1,17 @@
+void n1 (int f)
+{
+  int a;
+
+  try
+    {
+      a = f;
+      g (&a);
+      stop ();
+    }
+  finally
+    {
+      a = {CLOBBER(eol)};
+    }
+}
+
+

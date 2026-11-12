@@ -13,7 +13,7 @@
          "../../kernel/ir/gccast/types.rkt"
          "../../frontend/gccast/reader.rkt"
          (only-in "gimplify-test.rkt" normalize-gimple-text first-diff)
-         "state.rkt" "import.rkt" "genericize.rkt" "gimplify.rkt" "lower.rkt" "cfg.rkt" "ssa.rkt" "print.rkt"
+         "state.rkt" "import.rkt" "genericize.rkt" "gimplify.rkt" "lower.rkt" "lower-eh.rkt" "cfg.rkt" "ssa.rkt" "print.rkt"
          "opt/passes.rkt"
          "opt/ipa.rkt"
          "opt/inline.rkt"
@@ -79,9 +79,11 @@
       (define st2 st)
       (define-values (bind st3) (gimplify-function st2 decl body*))
       (print-function st3 decl bind (out 'gimple))
-      (define-values (lowered locals st4) (lower-function st3 decl bind))
-      (print-lowered-function st4 decl locals lowered (out 'lower))
-      (define-values (cfg st5) (build-cfg st4 decl lowered #:cond->string print-cond-rhs))
+      (define-values (lowered locals st4a) (lower-function st3 decl bind))
+      (print-lowered-function st4a decl locals lowered (out 'lower))
+      (define-values (eh st4) (lower-eh st4a decl lowered))
+      (print-lowered-function st4 decl locals eh (out 'eh))
+      (define-values (cfg st5) (build-cfg st4 decl eh #:cond->string print-cond-rhs))
       (print-cfg-function st5 decl locals cfg (out 'cfg))
       (define-values (cfg* st6) (build-ssa st5 decl cfg))
       (define locals-ssa (remove-unused-locals st6 cfg* locals))
@@ -141,7 +143,7 @@
 
 ;; the stages compared, in dump order; a stage without a GCC dump file
 ;; for that version (a pass GCC does not run there) is skipped
-(define lowering-stages '(gimple lower cfg ssa))
+(define lowering-stages '(gimple lower eh cfg ssa))
 ;; ealias at GCC 12 dumps the points-to constraints and sets, which are not reproduced
 ;; waccess2 dumps pointer_query cache counters that depend on GCC internals
 (define (stage-excluded? ver stage)
@@ -149,9 +151,12 @@
       (eq? stage 'waccess2)))
 
 ;; fixtures that reach an unported case: that pass runs as the identity
-;; and only the stages before it are compared (none at present)
-(define fixture-stop '())
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c"))
+;; and only the stages before it are compared.  noret.c: a function
+;; ending in a noreturn call; modref1 (GCC 15) prints "Always executed
+;; bbbs" differently and local-pure-const2 needs the IPA pure-const
+;; propagation (not ported)
+(define fixture-stop '(("noret.c" . modref1)))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))

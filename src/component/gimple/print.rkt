@@ -140,6 +140,17 @@
     [else (format "  <bb ~a> :\n" bb)]))
 ;; -vops: "# .MEM_N = VDEF <.MEM_M>" / "# VUSE <.MEM_M>" before a statement
 (define print-vops? (make-parameter #f))
+;; dump_gimple_assign prints "={v}" for gimple_has_volatile_ops, a flag the
+;; operand scanner sets (an operand with TREE_THIS_VOLATILE, e.g. a
+;; clobber's CONSTRUCTOR); statements have scanned operands from
+;; pass_build_ssa on
+(define print-volatile-ops? (make-parameter #f))
+(define (tree-volatile? t)
+  (and t (Tree? t) (or (and (tree-this-volatile t) #t)
+                       (for/or ([o (in-pvector (tree-ops t))]) (tree-volatile? o)))))
+(define (assign-volatile-ops? g)
+  (or (tree-volatile? (gassign-lhs g)) (tree-volatile? (gassign-rhs1 g))
+      (tree-volatile? (gassign-rhs2 g)) (tree-volatile? (gassign-rhs3 g))))
 
 ;; SSA_NAME: identifier_version, var-name_version or _version; default
 ;; definitions carry "(D)"
@@ -353,9 +364,62 @@
 ;; Statements
 ;; ------------------------------------------------------------
 
+;; the predictor names of predict.def (12.5 and 15.2)
 (define predictor-names
-  (hash 'PRED_TREE_EARLY_RETURN "early return (on trees)" 'PRED_CONTINUE "continue"
-        'PRED_COLD_LABEL "cold label" 'PRED_HOT_LABEL "hot label"))
+  (hash
+        'PRED_BUILTIN_EXPECT "__builtin_expect"
+        'PRED_BUILTIN_EXPECT_WITH_PROBABILITY "__builtin_expect_with_probability"
+        'PRED_CALL "call"
+        'PRED_COLD_FUNCTION "cold function call"
+        'PRED_COLD_LABEL "cold label"
+        'PRED_COMBINED "combined"
+        'PRED_COMBINED_VALUE_PREDICTIONS "combined value predictions"
+        'PRED_COMBINED_VALUE_PREDICTIONS_PHI "combined value predictions"
+        'PRED_COMPARE_AND_SWAP "compare and swap"
+        'PRED_CONST_RETURN "const return"
+        'PRED_CONTINUE "continue"
+        'PRED_DS_THEORY "DS theory"
+        'PRED_FIRST_MATCH "first match"
+        'PRED_FORTRAN_ABSENT_DUMMY "Fortran absent dummy"
+        'PRED_FORTRAN_CONTIGUOUS "Fortran contiguous"
+        'PRED_FORTRAN_FAIL_ALLOC "Fortran fail alloc"
+        'PRED_FORTRAN_FAIL_IO "Fortran fail IO"
+        'PRED_FORTRAN_INVALID_BOUND "Fortran invalid bound"
+        'PRED_FORTRAN_LOOP_PREHEADER "Fortran loop preheader"
+        'PRED_FORTRAN_OVERFLOW "Fortran overflow"
+        'PRED_FORTRAN_REALLOC "Fortran repeated allocation/deallocation"
+        'PRED_FORTRAN_SIZE_ZERO "Fortran zero-sized array"
+        'PRED_FORTRAN_WARN_ONCE "Fortran warn once"
+        'PRED_FPOPCODE "fp_opcode"
+        'PRED_GOTO "goto"
+        'PRED_HOT_LABEL "hot label"
+        'PRED_INDIR_CALL "indirect call"
+        'PRED_LOOP_EXIT "loop exit"
+        'PRED_LOOP_EXIT_WITH_RECURSION "loop exit with recursion"
+        'PRED_LOOP_EXTRA_EXIT "extra loop exit"
+        'PRED_LOOP_GUARD "loop guard"
+        'PRED_LOOP_GUARD_WITH_RECURSION "loop guard with recursion"
+        'PRED_LOOP_ITERATIONS "loop iterations"
+        'PRED_LOOP_ITERATIONS_GUESSED "guessed loop iterations"
+        'PRED_LOOP_ITERATIONS_MAX "guessed loop iterations"
+        'PRED_LOOP_IV_COMPARE "loop iv compare"
+        'PRED_LOOP_IV_COMPARE_GUESS "guess loop iv compare"
+        'PRED_MALLOC_NONNULL "malloc returned non-NULL"
+        'PRED_NEGATIVE_RETURN "negative return"
+        'PRED_NORETURN "noreturn call"
+        'PRED_NO_PREDICTION "no prediction"
+        'PRED_NULL_RETURN "null return"
+        'PRED_OPCODE_NONEQUAL "opcode values nonequal"
+        'PRED_OPCODE_POSITIVE "opcode values positive"
+        'PRED_POINTER "pointer"
+        'PRED_POLYMORPHIC_CALL "polymorphic call"
+        'PRED_RECURSIVE_CALL "recursive call"
+        'PRED_TREE_EARLY_RETURN "early return (on trees)"
+        'PRED_TREE_FPOPCODE "fp_opcode (on trees)"
+        'PRED_TREE_OPCODE_NONEQUAL "opcode values nonequal (on trees)"
+        'PRED_TREE_OPCODE_POSITIVE "opcode values positive (on trees)"
+        'PRED_TREE_POINTER "pointer (on trees)"
+        'PRED_UNCONDITIONAL "unconditional jump"))
 
 (define (print-rhs st g)
   (define code (gassign-code g))
@@ -410,7 +474,8 @@
                             (format "~a(~a)" (if (cdr arg) (print-expr st (cdr arg)) "<null>") (car arg)))
                           ", "))]
     [else
-     (define s (parameterize ([print-cfg-mode #t] [current-print-block (cons cfg bb)])
+     ;; callers are passes on SSA form: operands are scanned ({v})
+     (define s (parameterize ([print-cfg-mode #t] [current-print-block (cons cfg bb)] [print-volatile-ops? #t])
                  (with-output-to-string (lambda () (print-stmt st g 0 (current-output-port))))))
      (if (and (positive? (string-length s)) (char=? (string-ref s (sub1 (string-length s))) #\newline))
          (substring s 0 (sub1 (string-length s)))
@@ -430,7 +495,8 @@
      (unless (pvector-empty? vars) (fprintf out "\n"))
      (for ([s (in-pvector body)]) (print-stmt st s (+ indent 2) out))
      (fprintf out "~a}\n" pad)]
-    [(gassign _ _ lhs _ _ _ _) (fprintf out "~a~a = ~a;\n" pad (pe lhs) (print-rhs st g))]
+    [(gassign _ _ lhs _ _ _ _)
+     (fprintf out "~a~a =~a ~a;\n" pad (pe lhs) (if (and (print-volatile-ops?) (assign-volatile-ops? g)) "{v}" "") (print-rhs st g))]
     [(gcall _ _ lhs fn args _ _ _)
      (fprintf out "~a~a~a (~a);\n" pad (if lhs (string-append (pe lhs) " = ") "")
               (pe (if (eq? (tree-code fn) 'addr_expr) (tree-operand fn 0) fn))
@@ -536,6 +602,9 @@
 ;; .ssa dump (dump_function_to_file with PROP_ssa): local decls, then the
 ;; SSA names without a named variable as "type name;", in version order
 (define (print-ssa-function st fndecl local-decls cfg out)
+  (parameterize ([print-volatile-ops? #t])
+    (print-ssa-function* st fndecl local-decls cfg out)))
+(define (print-ssa-function* st fndecl local-decls cfg out)
   (for ([m (in-pvector (GCfg-messages cfg))]) (fprintf out "~a\n" m))
   (print-header st fndecl out)
   (fprintf out "{\n")

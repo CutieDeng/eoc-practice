@@ -1,0 +1,13 @@
+
+;; Function n1 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = f;
+
+    int a = f;
+  g (&a);
+  stop ();
+}
+

@@ -158,7 +158,10 @@
   (define (has-loops? st decl cfg) (function-has-loops? cfg))
   (define (ccp2 st fndecl cfg) (ccp st fndecl cfg #:nonzero? #t))
   (append
-   (list (p 'fixup_cfg3 fixup-cfg-pass) (p 'adjust_alignment identity-pass) (p 'ccp2 ccp2) (p 'objsz1 identity-pass)
+   (list (p 'fixup_cfg3 fixup-cfg-pass) (p 'adjust_alignment identity-pass)
+         ;; pass_all_optimizations: pass_strip_predict_hints (late, no dump file) before ccp2
+         (p 'strip_predict_hints2 strip-predict-hints-late)
+         (p 'ccp2 ccp2) (p 'objsz1 identity-pass)
          (p 'waccess2 identity-pass))
    (if (>= major 14) (list (p 'rebuild_frequencies1 rebuild-frequencies)) '())
    (list (p 'backprop identity-pass)
@@ -196,7 +199,8 @@
              (p 'fab1 identity-pass) (p 'cddce3 dce) (p 'sccopy2 identity-pass))
        (list (p 'cddce3 dce) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 identity-pass)
              (p 'fab1 identity-pass) (p 'dce7 dce)))
-   (list (p 'crited1 crited) (p 'local-pure-const2 local-pure-const) (p 'modref2 modref) (p 'uncprop1 identity-pass)
+   (list (p 'crited1 crited)
+         (p 'local-pure-const2 (lambda (st fndecl cfg) (local-pure-const st fndecl cfg #:after-inlining? #t))) (p 'modref2 (lambda (st fndecl cfg) (modref st fndecl cfg #:after-inlining? #t))) (p 'uncprop1 identity-pass)
          (p 'nrv identity-pass) (p 'isel identity-pass) (p 'waccess3 waccess-late)
          ;; pass_cleanup_cfg_post_optimizing: TODO_remove_unused_locals
          (p 'optimized cleanup-post-optimizing #t))))

@@ -1,0 +1,104 @@
+
+;; Function e4 (e4, funcdef_no=3, decl_uid=3627, cgraph_uid=4, symbol_order=3)
+
+Removing basic block 7
+Removing basic block 8
+int e4 (int n)
+{
+  int a;
+  int i;
+  int s;
+  int _1;
+
+  <bb 2> [local count: 114863530]:
+  if (n_10(D) > 0)
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 6>; [5.50%]
+
+  <bb 3> [local count: 1014686026]:
+  # i_23 = PHI <i_16(4), 0(2)>
+  a = i_23;
+  _1 = g (&a);
+  if (_1 != 0)
+    goto <bb 5>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 4> [local count: 958878296]:
+  a ={v} {CLOBBER(eol)};
+  i_16 = i_23 + 1;
+  if (i_16 != n_10(D))
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 6>; [5.50%]
+
+  <bb 5> [local count: 55807731]:
+  a ={v} {CLOBBER(eol)};
+
+  <bb 6> [local count: 114863531]:
+  return 0;
+
+}
+
+
+
+;; Function e7 (e7, funcdef_no=6, decl_uid=3646, cgraph_uid=7, symbol_order=6)
+
+Removing basic block 8
+Removing basic block 9
+Removing basic block 10
+Removing basic block 11
+Removing basic block 12
+Removing basic block 13
+int e7 (int n)
+{
+  int a;
+  int i;
+  int s;
+  int _1;
+  int a.4_2;
+
+  <bb 2> [local count: 113634474]:
+  if (n_8(D) > 0)
+    goto <bb 3>; [96.34%]
+  else
+    goto <bb 7>; [3.66%]
+
+  <bb 3> [local count: 1034442872]:
+  # s_18 = PHI <s_11(5), 0(2)>
+  # i_20 = PHI <i_13(5), 0(2)>
+  a = i_20;
+  _1 = g (&a);
+  if (_1 != 0)
+    goto <bb 6>; [3.66%]
+  else
+    goto <bb 4>; [96.34%]
+
+  <bb 4> [local count: 996582262]:
+  a.4_2 = a;
+  if (a.4_2 > 5)
+    goto <bb 6>; [3.66%]
+  else
+    goto <bb 5>; [96.34%]
+
+  <bb 5> [local count: 960107351]:
+  s_11 = a.4_2 + s_18;
+  a ={v} {CLOBBER(eol)};
+  i_13 = i_20 + 1;
+  if (i_13 != n_8(D))
+    goto <bb 3>; [96.34%]
+  else
+    goto <bb 7>; [3.66%]
+
+  <bb 6> [local count: 74335522]:
+  # s_17 = PHI <s_18(3), s_18(4)>
+  a ={v} {CLOBBER(eol)};
+
+  <bb 7> [local count: 113634474]:
+  # s_19 = PHI <s_17(6), s_11(5), 0(2)>
+  return s_19;
+
+}
+
+

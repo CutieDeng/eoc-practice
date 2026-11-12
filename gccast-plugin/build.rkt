@@ -98,6 +98,7 @@
                 (string-append "-fdump-tree-original=" (path->string (build-path out (string-append name ".original"))))
                 (string-append "-fdump-tree-gimple=" (path->string (build-path out (string-append name ".gimple"))))
                 (string-append "-fdump-tree-lower=" (path->string (build-path out (string-append name ".lower"))))
+                (string-append "-fdump-tree-eh=" (path->string (build-path out (string-append name ".eh"))))
                 (string-append "-fdump-tree-cfg=" (path->string (build-path out (string-append name ".cfg"))))
                 (string-append "-fdump-tree-ssa-vops=" (path->string (build-path out (string-append name ".ssavops"))))
                 "-c" name "-o" (if (eq? (system-type 'os) 'windows) "NUL" "/dev/null")))
@@ -131,13 +132,13 @@
       (when fixtures
         (make-directory* fixtures)
         (copy-file dat (build-path fixtures (string-append name "." ver ".dat")) #t)
-        (for ([ext '("original" "gimple" "lower" "cfg" "ssa" "ssavops")])
+        (for ([ext '("original" "gimple" "lower" "eh" "cfg" "ssa" "ssavops")])
           (define src (build-path out (string-append name "." ext)))
           (when (file-exists? src)
             (copy-file src (build-path fixtures (string-append name "." ver "." ext)) #t)))
         ;; -O1 dumps: <name>.<ver>.O1.<pass> for the early pipeline and the final form
         (copy-file dat-o1 (build-path fixtures (string-append name "." ver ".O1.dat")) #t)
-        (define keep '("original" "gimple" "lower" "cfg" "ssa" "fixup_cfg2" "einline" "ccp1" "forwprop1" "ethread" "esra" "ealias" "phiprop1"
+        (define keep '("original" "gimple" "lower" "eh" "cfg" "ssa" "fixup_cfg2" "einline" "ccp1" "forwprop1" "ethread" "esra" "ealias" "phiprop1"
                        "fre1" "mergephi1" "dse1" "cddce1" "phiopt1" "iftoswitch" "sccopy1" "profile_estimate"
                        "local-pure-const1" "modref1" "release_ssa"
                        ;; all_optimizations

@@ -2,7 +2,7 @@
 
 ;; Alignment test: ... + build-cfg + build-ssa + print must reproduce GCC's
 ;; -fdump-tree-ssa (pass_build_ssa, -O0) for the fixtures, modulo the
-;; numbering of artificial names.  locals.c waits for pass_lower_eh.
+;; numbering of artificial names (lower-eh runs before build-cfg).
 
 (require rackunit racket/runtime-path racket/string racket/file
          "../../kernel/data/data.rkt"
@@ -12,6 +12,7 @@
          "../../frontend/gccast/reader.rkt"
          (only-in "gimplify-test.rkt" normalize-gimple-text first-diff)
          (only-in "lower-test.rkt" lower-fn)
+         "lower-eh.rkt"
          "state.rkt" "import.rkt" "cfg.rkt" "ssa.rkt" "print.rkt")
 
 (provide ssa-tu ssa-fn)
@@ -20,7 +21,8 @@
 
 ;; one function through SSA: (values decl cfg locals st)
 (define (ssa-fn st fn)
-  (define-values (decl body locals st1) (lower-fn st fn))
+  (define-values (decl body0 locals st0) (lower-fn st fn))
+  (define-values (body st1) (lower-eh st0 decl body0))
   (define-values (cfg st2) (build-cfg st1 decl body #:cond->string print-cond-rhs))
   (define-values (cfg* st3) (build-ssa st2 decl cfg))
   (values decl cfg* locals st3))
@@ -38,7 +40,7 @@
 
 (module+ test
   (for* ([ver '("15.2.0" "12.5.0")]
-         [name '("basic.c" "calls.c" "struct.c" "ccp.c")]
+         [name '("basic.c" "calls.c" "struct.c" "locals.c" "ccp.c")]
          [oracle '("ssa" "ssavops")])
     (test-case (format "~a ~a: ~a dump aligns with GCC" name ver oracle)
       (define tu (read-gccast-file (build-path fixtures (format "~a.~a.dat" name ver))))

@@ -1,0 +1,18 @@
+
+;; Function n1 (n1, funcdef_no=0, decl_uid=3609, cgraph_uid=1, symbol_order=0)
+
+void n1 (int f)
+{
+  int a;
+
+  <bb 2> :
+  # .MEM_3 = VDEF <.MEM_1(D)>
+  a = f_2(D);
+  # .MEM_4 = VDEF <.MEM_3>
+  g (&a);
+  # .MEM_5 = VDEF <.MEM_4>
+  stop ();
+
+}
+
+

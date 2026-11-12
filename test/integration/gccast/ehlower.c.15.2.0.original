@@ -1,0 +1,159 @@
+
+;; Function e1 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = f;
+
+    int a = f;
+  g (&a);
+  return a;
+}
+
+
+;; Function e2 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = f;
+
+    int a = f;
+  g (&a);
+}
+
+
+;; Function e3 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = f;
+
+    int a = f;
+  if (g (&a) != 0)
+    {
+      return 1;
+    }
+  return a;
+}
+
+
+;; Function e4 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4492>;
+    <D.4491>:;
+    {
+      int a = i;
+
+            int a = i;
+      if (g (&a) != 0)
+        {
+          goto <D.4489>;
+        }
+      if (a != 0)
+        {
+          // predicted unlikely by continue predictor.;
+          goto <D.4490>;
+        }
+      s = s + a;
+    }
+    <D.4490>:;
+    i++ ;
+    <D.4492>:;
+    if (i < n) goto <D.4491>; else goto <D.4489>;
+    <D.4489>:;
+  }
+  return s;
+}
+
+
+;; Function e5 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = f;
+
+    int a = f;
+  g (&a);
+  {
+    int b = a;
+
+        int b = a;
+    g (&b);
+    if (b != 0)
+      {
+        return b;
+      }
+  }
+  return a;
+}
+
+
+;; Function e6 (null)
+;; enabled by -tree-original
+
+
+{
+  if (f != 0)
+    {
+      {
+        int a = f;
+
+                int a = f;
+        g (&a);
+        stop ();
+      }
+    }
+  h (f);
+}
+
+
+;; Function e7 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4511>;
+    <D.4510>:;
+    {
+      int a = i;
+
+            int a = i;
+      if (g (&a) != 0)
+        {
+          goto <D.4508>;
+        }
+      if (a > 5)
+        {
+          goto <D.4508>;
+        }
+      s = s + a;
+    }
+    i++ ;
+    <D.4511>:;
+    if (i < n) goto <D.4510>; else goto <D.4508>;
+    <D.4508>:;
+  }
+  return s;
+}
+

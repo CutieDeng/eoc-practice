@@ -685,8 +685,10 @@
 ;; the pass
 ;; ------------------------------------------------------------
 
-(define (modref st fndecl cfg0)
+;; AFTER-INLINING? is cfun->after_inlining (modref2)
+(define (modref st fndecl cfg0 #:after-inlining? [after-inlining? #f])
   (define st0 (gs-set-fndecl st fndecl))
+  (define (clobber? g) (and (gassign? g) (tree-clobber-p (gassign-rhs1 g))))
   (define cfg (cfg-clear-messages cfg0))
   (define m (gcfg->mfn cfg))
   (define major (gcc-major-version st0))
@@ -887,7 +889,8 @@
               (msg! "~a  ssa name saved to memory" (indent (* depth 4)))
               (lat-merge! l 0)]
              [(and (gassign? g) (memory-access-to? (gassign-lhs g) name))
-              (lat-merge-direct-store! l)]
+              ;; a clobber is no store once inlining is done
+              (unless (and after-inlining? (clobber? g)) (lat-merge-direct-store! l))]
              [(not (gassign? g))
               (msg! "~a  Unhandled store" (indent (* depth 4)))
               (lat-merge! l 0)])]
@@ -1222,8 +1225,19 @@
   ;; to the IPA propagation
   (define ipa-mode? #f)
   (define (analyze-stmt! g bb)
-    (walk-stmt-loads-stores st0 g analyze-load! analyze-store!)
-    (when (and (gcall? g) (or (not ipa-mode?) (gcall-internal? g))) (analyze-call! g bb)))
+    (cond
+      ;; clobbers are barriers for code motion only before IPA / inlining:
+      ;; then just a kill when always executed
+      [(and (or ipa-mode? after-inlining?) (clobber? g))
+       (define lhs (gassign-lhs g))
+       (when (and always-executed (record-access-p? lhs))
+         (define a (get-access (make-ao-ref st0 lhs)))
+         (when (acc-useful-for-kill? a)
+           (msg! "   - Recording kill")
+           (insert-kill! (msum-kills summary) (copy-acc a) #f)))]
+      [else
+       (walk-stmt-loads-stores st0 g analyze-load! analyze-store!)
+       (when (and (gcall? g) (or (not ipa-mode?) (gcall-internal? g))) (analyze-call! g bb))]))
 
   ;; find_always_executed_bbs (assume_return_or_eh = true)
   (define (always-executed-bbs)

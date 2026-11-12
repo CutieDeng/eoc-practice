@@ -1,0 +1,36 @@
+
+;; Function n1 (n1, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0) (executed once)
+
+
+
+modref analyzing 'n1/1' (ipa=0) (pure)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: f_2(D)
+  Analyzing stmt: a = f_2(D);
+  ssa name saved to memory
+  current flags of f_2(D)
+flags of ssa name f_2(D)
+ - Analyzing store: a
+   - Read-only or local, ignoring.
+ - Analyzing call:g (&a);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void n1 (int f)
+{
+  int a;
+
+  <bb 2> [local count: 1073741824]:
+  a = f_2(D);
+  g (&a);
+  stop ();
+
+}
+
+

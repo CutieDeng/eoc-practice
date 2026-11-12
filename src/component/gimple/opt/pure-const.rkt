@@ -229,7 +229,10 @@
 ;; ------------------------------------------------------------
 
 ;; analyze_function (NODE, IPA = false), then the local pass
-(define (local-pure-const st fndecl cfg0) (pure-const-body st fndecl cfg0 #f))
+;; AFTER-INLINING? is cfun->after_inlining (set by inline_transform for
+;; every function of the late pipeline: local-pure-const2)
+(define (local-pure-const st fndecl cfg0 #:after-inlining? [after-inlining? #f])
+  (pure-const-body st fndecl cfg0 #f after-inlining?))
 ;; pure_const_generate_summary: analyze_function (NODE, IPA = true) for a
 ;; defined function.  Accesses to declarations are left to the
 ;; propagation (ipa_ref) and calls other than internal ones to the call
@@ -249,7 +252,7 @@
     [cannot-return? (values 'pure #t)]
     [else (values 'neither #t)]))
 
-(define (pure-const-body st fndecl cfg0 ipa?)
+(define (pure-const-body st fndecl cfg0 ipa? [after-inlining? #f])
   (define st0 (gs-set-fndecl st fndecl))
   (define cfg (cfg-clear-messages cfg0))
   (define m (gcfg->mfn cfg))
@@ -315,6 +318,10 @@
 
   ;; -------- check_stmt
   (define (check-stmt! g bb)
+    ;; clobbers count as side effects only before IPA / inlining
+    (unless (and (or ipa? after-inlining?) (gassign? g) (tree-clobber-p (gassign-rhs1 g)))
+      (check-stmt-1! g bb)))
+  (define (check-stmt-1! g bb)
     (msg! "~a  scanning: ~a" (if first-scan " " "") (stmt->string st0 cfg bb g))
     (set! first-scan #f)
     (when (and (stmt-has-volatile-ops? g) (not (and (gassign? g) (tree-clobber-p (gassign-rhs1 g)))))
@@ -342,9 +349,12 @@
 
 (define (local-finish st-f state0 looping0 cfg fndecl msg! msgs-box)
   (define state state0) (define looping looping0)
-  ;; better_state with the previously known state: a plain function adds nothing
+  ;; better_state with the previously known state: a plain function adds
+  ;; nothing; cgraph_node::cannot_return_p is the declaration's ECF_NORETURN
+  ;; (no -fexceptions), not the shape of the CFG
   (define-values (known-state known-looping)
-    (state-from-flags (decl-ecf-flags st-f fndecl) (zero? (pvector-length (cfg-preds cfg EXIT)))))
+    (let ([flags (decl-ecf-flags st-f fndecl)])
+      (state-from-flags flags (not (zero? (bitwise-and flags ECF-NORETURN))))))
   (when (< (state-rank known-state) (state-rank state))
     (set! looping (if (eq? state 'neither) known-looping (and looping known-looping)))
     (set! state known-state))
