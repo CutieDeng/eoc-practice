@@ -1,0 +1,116 @@
+
+;; Function ea (ea, funcdef_no=0, decl_uid=4463, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of ea/1
+   scanning: _7 = a_5(D) * 4294967291;
+  scanning: return _7;
+Function is locally const.
+Function found to be const: ea/1
+Declaration updated to be const: ea/1
+unsigned int ea (unsigned int a, int f)
+{
+  unsigned int _7;
+
+  <bb 2> [local count: 1073741824]:
+  _7 = a_5(D) * 4294967291;
+  return _7;
+
+}
+
+
+
+;; Function eb (eb, funcdef_no=1, decl_uid=4469, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of eb/2
+   scanning: _8 = a_6(D) * 4294967290;
+  scanning: return _8;
+Function is locally const.
+Function found to be const: eb/2
+Declaration updated to be const: eb/2
+unsigned int eb (unsigned int a, int f)
+{
+  unsigned int _8;
+
+  <bb 2> [local count: 1073741824]:
+  _8 = a_6(D) * 4294967290;
+  return _8;
+
+}
+
+
+
+;; Function ec (ec, funcdef_no=2, decl_uid=4475, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of ec/3
+   scanning: _9 = 5 - a_5(D);
+  scanning: return _9;
+Function is locally const.
+Function found to be const: ec/3
+Declaration updated to be const: ec/3
+unsigned int ec (unsigned int a, int f)
+{
+  unsigned int _9;
+
+  <bb 2> [local count: 1073741824]:
+  _9 = 5 - a_5(D);
+  return _9;
+
+}
+
+
+
+;; Function ed (ed, funcdef_no=3, decl_uid=4482, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of ed/4
+   scanning: *p_14(D) = 0;
+    Indirect ref write is not const/pure
+  scanning: _3 = a_11(D) * 4294967291;
+  scanning: MEM[(unsigned int *)p_14(D) + 4B] = _3;
+    Indirect ref write is not const/pure
+  scanning: return;
+void ed (unsigned int a, int f, unsigned int * p)
+{
+  unsigned int _3;
+
+  <bb 2> [local count: 1073741824]:
+  *p_14(D) = 0;
+  _3 = a_11(D) * 4294967291;
+  MEM[(unsigned int *)p_14(D) + 4B] = _3;
+  return;
+
+}
+
+
+
+;; Function eb2 (eb2, funcdef_no=4, decl_uid=4490, cgraph_uid=5, symbol_order=4)
+
+
+
+ local analysis of eb2/5
+   scanning: t_6 = -a_5(D);
+  scanning: *p_8(D) = t_6;
+    Indirect ref write is not const/pure
+  scanning: _10 = a_5(D) * 4294967291;
+  scanning: return _10;
+unsigned int eb2 (unsigned int a, int f, unsigned int * p)
+{
+  unsigned int t;
+  unsigned int _10;
+
+  <bb 2> [local count: 1073741824]:
+  t_6 = -a_5(D);
+  *p_8(D) = t_6;
+  _10 = a_5(D) * 4294967291;
+  return _10;
+
+}
+
+

@@ -49,7 +49,7 @@
          "range-info.rkt"
          "mfn.rkt")
 
-(provide follow-ssa-edges? simplify-state-box lookup-hook fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide follow-ssa-edges? simplify-state-box lookup-hook fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -774,6 +774,13 @@
 (define (fold-stmt st m id valueize)
   (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))])
     (fold-stmt* st m id valueize)))
+
+;; gimple_simplify of statement ID's right-hand side with a sequence
+;; (fold_stmt_1 not in place): nested results become statements before
+;; ID when simplify-state-box holds the GIMPLE state
+(define (simplify-assign-rhs-at st m id valueize type code a b c)
+  (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))])
+    (simplify-assign-rhs st m valueize type code a b c)))
 
 ;; gimple_build + maybe_push_res_to_seq: a new SSA name for CODE (X [Y])
 ;; in TYPE, defined right before statement ID

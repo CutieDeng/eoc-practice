@@ -1,0 +1,95 @@
+
+;; Function ea (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int c = 5;
+  unsigned int t = -a;
+
+    unsigned int c = 5;
+  if (f != 0)
+    {
+      c = 5;
+    }
+    unsigned int t = -a;
+  return t * c;
+}
+
+
+;; Function eb (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int c = 5;
+  unsigned int t = -a;
+
+    unsigned int c = 5;
+  if (f != 0)
+    {
+      c = 5;
+    }
+    unsigned int t = -a;
+  return (c + 1) * t;
+}
+
+
+;; Function ec (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int c = 5;
+  unsigned int t = -a;
+
+    unsigned int c = 5;
+  if (f != 0)
+    {
+      c = 5;
+    }
+    unsigned int t = -a;
+  return c + t;
+}
+
+
+;; Function ed (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int z = 0;
+  unsigned int c = 5;
+  unsigned int t = -a;
+
+    unsigned int z = 0;
+    unsigned int c = 5;
+  if (f != 0)
+    {
+      z = 0;
+      c = 5;
+    }
+    unsigned int t = -a;
+  *p = t * z;
+  *(p + 4) = t * c;
+}
+
+
+;; Function eb2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int c = 5;
+  unsigned int t = -a;
+
+    unsigned int c = 5;
+  if (f != 0)
+    {
+      c = 5;
+    }
+    unsigned int t = -a;
+  *p = t;
+  return t * c;
+}
+

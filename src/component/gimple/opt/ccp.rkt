@@ -8,10 +8,15 @@
 ;; -ftree-bit-ccp (on at -O1): every SSA name is UNINITIALIZED,
 ;; UNDEFINED, CONSTANT (value + mask of unknown bits; a VARYING SSA
 ;; operand enters as a CONSTANT copy of itself with mask -1) or
-;; VARYING.  The propagation runs on opt/propagate.rkt; ccp_finalize is
-;; substitute_and_fold over the dominator tree followed by
-;; simple_dce_from_worklist; when anything changed the pass asks for
-;; TODO_cleanup_cfg, i.e. cleanup_tree_cfg runs.
+;; VARYING.  The propagation runs on opt/propagate.rkt; ccp_finalize
+;; exports the nonzero bits, then runs substitute_and_fold over the
+;; dominator tree on a working copy (opt/mfn.rkt: live use lists, new
+;; statements) followed by simple_dce_from_worklist; when anything
+;; changed the pass asks for TODO_cleanup_cfg, i.e. cleanup_tree_cfg
+;; runs.  A statement with a substitution is folded as fold_stmt (&i,
+;; follow_single_use_edges): constants, then gimple_simplify looking
+;; through definitions of single-use names only (statements queued for
+;; removal still count) and building nested results as statements.
 ;;
 ;; (ccp st fndecl cfg #:cond->string f) -> (values cfg st)
 ;;
@@ -29,7 +34,8 @@
 ;; aligned/bswap/...), ipa-cp parameter bits, SSA_NAME_PTR_INFO
 ;; alignment, the pointer alignment of anything but &DECL
 ;; (the dump carries no DECL_ALIGN: TYPE_ALIGN of the object is used),
-;; EH and abnormal edges, match.pd beyond constant folding (opt/fold.rkt).
+;; EH and abnormal edges, gimple_simplify of conditions and
+;; fold_gimple_assign after a substitution.
 ;; ============================================================
 
 (require racket/list
@@ -49,7 +55,8 @@
          "bit-value.rkt"
          "irange.rkt"
          "range-info.rkt"
-         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? simplify-assign-rhs))
+         "mfn.rkt"
+         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? simplify-assign-rhs-at simplify-state-box))
 
 (provide ccp dce-from-worklist)
 
@@ -67,7 +74,7 @@
 
 ;; pass context: the state, the input CFG, its dominators, the lattice
 ;; (vector indexed by SSA version) and the engine once it exists
-(struct C (st cfg dom vals [eng #:mutable] [messages #:mutable] [stamp #:mutable]))   ; messages: dump_file lines, reversed; stamp: next use-list stamp
+(struct C ([st #:mutable] cfg dom vals [eng #:mutable] [messages #:mutable] [stamp #:mutable]))   ; messages: dump_file lines, reversed; stamp: next use-list stamp
 
 (define (type-prec c ty) (type-precision* (C-st c) ty))
 (define (type-uns? c ty) (type-unsigned?* (C-st c) ty))
@@ -526,39 +533,43 @@
     [(unlt_expr) 'ungt_expr] [(ungt_expr) 'unlt_expr] [(unle_expr) 'unge_expr] [(unge_expr) 'unle_expr]
     [else code]))
 
-;; fold_stmt (gimple-fold.cc): constant folding, then gimple_simplify of
-;; an assignment's right-hand side to an expression that needs no new
-;; statement, and the operand-order canonicalization of
-;; gimple_resimplify2: (values g changed?).  GCC folds with
-;; follow_single_use_edges; definitions are not followed here (the
-;; propagator's use lists predate the substitution)
-(define (fold-stmt-generic c g)
+;; fold_stmt (&i, follow_single_use_edges) on statement ID of the working
+;; copy M (gimple-fold.cc fold_stmt_1, not in place): constant folding,
+;; then gimple_simplify of an assignment's right-hand side -- definitions
+;; looked through only for single-use names (the live use lists of M), a
+;; nested result built as a statement before ID -- and the operand-order
+;; canonicalization of gimple_resimplify2.  -> changed?
+(define (fold-stmt-generic c m id)
   (define st (C-st c))
+  (define g (mfn-stmt m id))
   (define r (gimple-simplify-const st g values))
   (define (swap? code a b)
     (and (or (comparison-class-p st (make-tree code)) (memq code commutative-codes))
          (tree-swap-operands-p st a b)))
+  (define (replace! g*) (mfn-replace! m id g*) #t)
   (cond
     [r
      (cond
-       [(gcond? g) (values (gimple-cond-make c g (not (integer-zerop r))) #t)]
-       [(gassign? g) (values (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (tree-code r) r #f #f) #t)]
-       [else (values g #f)])]
+       [(gcond? g) (replace! (gimple-cond-make c g (not (integer-zerop r))))]
+       [(gassign? g) (replace! (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (tree-code r) r #f #f))]
+       [else #f])]
     [(and (gassign? g) (not (eq? (gimple-rhs-class st (gassign-code g)) 'single))
-          (parameterize ([follow-ssa-edges? #f])
-            (simplify-assign-rhs st (lambda (t) #f) values (tree-type (gassign-lhs g)) (gassign-code g)
-                                 (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g))))
-     => (lambda (r) (values (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (car r) (cadr r) (caddr r) (cadddr r)) #t))]
+          (let ([lhs (gassign-lhs g)])
+            (parameterize ([follow-ssa-edges? 'single-use])
+              (define r (simplify-assign-rhs-at st m id values (tree-type lhs) (gassign-code g)
+                                                (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g)))
+              (and r (useless-type-conversion-p st (tree-type lhs)
+                                                (if (eq? (gimple-rhs-class st (car r)) 'single) (tree-type (cadr r)) (tree-type lhs)))
+                   r))))
+     => (lambda (r) (replace! (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (car r) (cadr r) (caddr r) (cadddr r))))]
     [(and (gcond? g) (swap? (gcond-code g) (gcond-lhs g) (gcond-rhs g)))
-     (values (gcond (gcond-loc g) (gcond-flags g) (swap-tree-comparison (gcond-code g)) (gcond-rhs g) (gcond-lhs g)
-                    (gcond-true-label g) (gcond-false-label g))
-             #t)]
+     (replace! (gcond (gcond-loc g) (gcond-flags g) (swap-tree-comparison (gcond-code g)) (gcond-rhs g) (gcond-lhs g)
+                      (gcond-true-label g) (gcond-false-label g)))]
     [(and (gassign? g) (eq? (gimple-rhs-class st (gassign-code g)) 'binary)
           (swap? (gassign-code g) (gassign-rhs1 g) (gassign-rhs2 g)))
-     (values (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (swap-tree-comparison (gassign-code g))
-                      (gassign-rhs2 g) (gassign-rhs1 g) #f)
-             #t)]
-    [else (values g #f)]))
+     (replace! (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (swap-tree-comparison (gassign-code g))
+                        (gassign-rhs2 g) (gassign-rhs1 g) #f))]
+    [else #f]))
 
 ;; ccp_folder::fold_stmt: (values g changed?)
 (define (ccp-folder-fold-stmt c g)
@@ -622,55 +633,51 @@
                        [else u]))))
   (values g* replaced))
 
-;; update_stmt / SET_USE bookkeeping: NEW replaces OLD (gimple.rkt restamp)
-(define (restamp! c old new)
-  (define-values (g n) (restamp old new (C-stamp c)))
-  (set-C-stamp! c n)
-  g)
-
-;; substitute_and_fold_dom_walker::before_dom_children on one block:
-;; (values cfg changed? dce-worklist)
-(define (fold-block c cfg bb dce0)
+;; substitute_and_fold_dom_walker::before_dom_children on block BB of the
+;; working copy M (its use lists are live: substituted and folded
+;; statements count as they are now, the ones queued for removal still
+;; count, the blocks not yet visited as they were): (values changed? dce)
+(define (fold-block c m bb dce0)
   (define st (C-st c))
   (define e (C-eng c))
+  (define cfg (C-cfg c))
   (define changed #f)
   (define dce dce0)
-  (define b (cfg-block cfg bb))
   ;; PHIs
-  (define phis*
-    (for/pvector ([ph (in-pvector (GBlock-phis b))])
-      (define res (gphi-result ph))
+  (for ([pid (in-list (mfn-phis m bb))])
+    (define ph (mfn-stmt m pid))
+    (define res (gphi-result ph))
+    (unless (ssa-virtual? res)
+      (define sprime (get-constant-value c res))
       (cond
-        [(ssa-virtual? res) ph]
+        [(and sprime (not (equal? sprime res)) (may-propagate-copy c res sprime))
+         (set! dce (intbits-set dce (ssa-ver res)))]
         [else
-         (define sprime (get-constant-value c res))
-         (cond
-           [(and sprime (not (equal? sprime res)) (may-propagate-copy c res sprime))
-            (set! dce (intbits-set dce (ssa-ver res)))
-            ph]
-           [else
-            (restamp! c ph
-                      (phi-set-args ph (for/pvector ([arg (in-pvector (gphi-args ph))])
-                                         (define a (cdr arg))
-                                         (define val (and (ssa-name? a) (get-constant-value c a)))
-                                         (cond
-                                           [(and val (not (equal? val a)) (may-propagate-copy c a val)) (set! changed #t) (cons (car arg) val)]
-                                           [else arg]))))])])))
-  ;; statements
+         (define args* (for/pvector ([arg (in-pvector (gphi-args ph))])
+                         (define a (cdr arg))
+                         (define val (and (ssa-name? a) (get-constant-value c a)))
+                         (cond
+                           [(and val (not (equal? val a)) (may-propagate-copy c a val)) (set! changed #t) (cons (car arg) val)]
+                           [else arg])))
+         (unless (equal? args* (gphi-args ph)) (mfn-replace! m pid (phi-set-args ph args*)))])))
+  ;; statements (a statement built by folding goes before the folded one)
   (define succs (cfg-succs cfg bb))
-  (define stmts*
-    (for/pvector ([g (in-pvector (GBlock-stmts b))])
+  (let loop ([id (mfn-first m bb)])
+    (when id
+      (define next (mfn-next m id))
+      (define g (mfn-stmt m id))
       (define lhs (stmt-ssa-lhs g))
       (define sprime (and lhs (get-constant-value c lhs)))
       (cond
         [(and sprime (not (equal? sprime lhs)) (may-propagate-copy c lhs sprime) (not (stmt-has-side-effects? (C-st c) g)))
-         (set! dce (intbits-set dce (ssa-ver lhs)))
-         g]
+         (set! dce (intbits-set dce (ssa-ver lhs)))]
         [else
          (define-values (g1 replaced?) (replace-uses-in c g))
-         (define-values (g2 folded1?) (if replaced? (fold-stmt-generic c g1) (values g1 #f)))
-         (define-values (g3 folded2?) (ccp-folder-fold-stmt c g2))
-         (define-values (g4 fixed?)
+         (when replaced? (mfn-replace! m id g1))
+         (define folded1? (and replaced? (fold-stmt-generic c m id)))
+         (define-values (g3 folded2?) (ccp-folder-fold-stmt c (mfn-stmt m id)))
+         (when folded2? (mfn-replace! m id g3))
+         (define fixed?
            (cond
              [(and (gcond? g3) (= 2 (pvector-length succs)))
               (define e0 (pvector-ref succs 0)) (define e1 (pvector-ref succs 1))
@@ -678,34 +685,29 @@
               (define x1 (eng-edge-executable? e bb (GEdge-dest e1)))
               (cond
                 [(not (eq? x0 x1))
-                 (values (gimple-cond-make c g3 (eq? (not (zero? (bitwise-and (GEdge-flags e0) EDGE-TRUE-VALUE))) x0)) #t)]
-                [else (values g3 #f)])]
-             [else (values g3 #f)]))
-         (when (or replaced? folded1? folded2? fixed?) (set! changed #t))
-         (restamp! c g g4)])))
-  (define cfg1 (set-block cfg (block-set-stmts (block-set-phis b phis*) stmts*)))
+                 (mfn-replace! m id (gimple-cond-make c g3 (eq? (not (zero? (bitwise-and (GEdge-flags e0) EDGE-TRUE-VALUE))) x0)))
+                 #t]
+                [else #f])]
+             [else #f]))
+         (when (or replaced? folded1? folded2? fixed?) (set! changed #t))])
+      (loop next)))
   ;; propagate_into_phi_args
-  (define cfg2
-    (for/fold ([cfg cfg1]) ([ed (in-pvector succs)])
-      (define d (GEdge-dest ed))
-      (define db (cfg-block cfg d))
-      (cond
-        [(or (not db) (pvector-empty? (GBlock-phis db))) cfg]
-        [else
-         (set-block cfg (block-set-phis
-                         db (for/pvector ([ph (in-pvector (GBlock-phis db))])
-                              (restamp! c ph
-                               (phi-set-args ph (for/pvector ([arg (in-pvector (gphi-args ph))])
-                                                 (define a (cdr arg))
-                                                 (cond
-                                                   [(and (= (car arg) bb) (ssa-name? a) (not (ssa-virtual? a)))
-                                                    (define val (get-constant-value c a))
-                                                    (cond
-                                                      [(and val (is-gimple-min-invariant st val) (may-propagate-copy c a val))
-                                                       (set! changed #t) (cons (car arg) val)]
-                                                      [else arg])]
-                                                   [else arg])))))))])))
-  (values cfg2 changed dce))
+  (for ([ed (in-pvector succs)])
+    (define d (GEdge-dest ed))
+    (for ([pid (in-list (mfn-phis m d))])
+      (define ph (mfn-stmt m pid))
+      (define args* (for/pvector ([arg (in-pvector (gphi-args ph))])
+                      (define a (cdr arg))
+                      (cond
+                        [(and (= (car arg) bb) (ssa-name? a) (not (ssa-virtual? a)))
+                         (define val (get-constant-value c a))
+                         (cond
+                           [(and val (is-gimple-min-invariant st val) (may-propagate-copy c a val))
+                            (set! changed #t) (cons (car arg) val)]
+                           [else arg])]
+                        [else arg])))
+      (unless (equal? args* (gphi-args ph)) (mfn-replace! m pid (phi-set-args ph args*)))))
+  (values changed dce))
 
 ;; simple_dce_from_worklist over the folded CFG
 (define (simple-dce c cfg worklist0)
@@ -802,16 +804,22 @@
   (define c (C st cfg #f #f #f '() 0))
   (if (>= (gcc-major-version st) 14) (simple-dce c cfg wl) (remove-queued c cfg wl)))
 
-;; substitute_and_fold: (values cfg changed?)
+;; substitute_and_fold over a working copy of the CFG (new statements and
+;; SSA names come from folding): (values cfg changed?), C-st updated
 (define (ccp-finalize c)
   (define dom (C-dom c))
-  (define-values (cfg changed dce)
-    (let walk ([idx 0] [cfg (C-cfg c)] [changed #f] [dce intbits-empty])
-      (define bb (dom-node dom idx))
-      (define-values (cfg1 ch1 dce1)
-        (if (or (= bb ENTRY) (= bb EXIT)) (values cfg #f dce) (fold-block c cfg bb dce)))
-      (for/fold ([cfg cfg1] [changed (or changed ch1)] [dce dce1]) ([ch (in-pvector (dom-children dom idx))])
-        (walk ch cfg changed dce))))
+  (define m (gcfg->mfn (C-cfg c)))
+  (define sbox (box (C-st c)))
+  (define-values (changed dce)
+    (parameterize ([simplify-state-box sbox])
+      (let walk ([idx 0] [changed #f] [dce intbits-empty])
+        (define bb (dom-node dom idx))
+        (define-values (ch1 dce1)
+          (if (or (= bb ENTRY) (= bb EXIT)) (values #f dce) (fold-block c m bb dce)))
+        (for/fold ([changed (or changed ch1)] [dce dce1]) ([ch (in-pvector (dom-children dom idx))])
+          (walk ch changed dce)))))
+  (set-C-st! c (unbox sbox))
+  (define cfg (mfn->gcfg m))
   ;; GCC >= 14 (r14-402): simple_dce_from_worklist
   (values (if (>= (gcc-major-version (C-st c)) 14) (simple-dce c cfg dce) (remove-queued c cfg dce)) changed))
 
@@ -861,7 +869,10 @@
                  #:init (lambda (e) (set-C-eng! c e) (ccp-initialize! c e))
                  #:visit-stmt (lambda (e uid g) (visit-stmt c (eng-uid-bb e uid) g))
                  #:visit-phi (lambda (e uid ph) (visit-phi c (eng-uid-bb e uid) ph)))
+  ;; ccp_finalize: the nonzero bits are exported before substitute_and_fold
   (define st1 (if nonzero? (export-nonzero-bits c cfg st0 fndecl) st0))
+  (set-C-st! c st1)
   (define-values (cfg1 changed?) (ccp-finalize c))
+  (define st2 (C-st c))
   (define cfg2 (for/fold ([cfg cfg1]) ([m (in-list (reverse (C-messages c)))]) (cfg-add-message cfg m)))
-  (if changed? (cleanup-tree-cfg st1 cfg2 print-cond-rhs) (values cfg2 st1)))
+  (if changed? (cleanup-tree-cfg st2 cfg2 print-cond-rhs) (values cfg2 st2)))

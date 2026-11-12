@@ -1,0 +1,92 @@
+unsigned int ea (unsigned int a, int f)
+{
+  unsigned int D.4497;
+  unsigned int c;
+  unsigned int t;
+
+  c = 5;
+  if (f != 0) goto <D.4495>; else goto <D.4496>;
+  <D.4495>:
+  c = 5;
+  <D.4496>:
+  t = -a;
+  D.4497 = t * c;
+  return D.4497;
+}
+
+
+unsigned int eb (unsigned int a, int f)
+{
+  unsigned int D.4501;
+  unsigned int c;
+  unsigned int t;
+
+  c = 5;
+  if (f != 0) goto <D.4499>; else goto <D.4500>;
+  <D.4499>:
+  c = 5;
+  <D.4500>:
+  t = -a;
+  _1 = c + 1;
+  D.4501 = t * _1;
+  return D.4501;
+}
+
+
+unsigned int ec (unsigned int a, int f)
+{
+  unsigned int D.4505;
+  unsigned int c;
+  unsigned int t;
+
+  c = 5;
+  if (f != 0) goto <D.4503>; else goto <D.4504>;
+  <D.4503>:
+  c = 5;
+  <D.4504>:
+  t = -a;
+  D.4505 = c + t;
+  return D.4505;
+}
+
+
+void ed (unsigned int a, int f, unsigned int * p)
+{
+  unsigned int z;
+  unsigned int c;
+  unsigned int t;
+
+  z = 0;
+  c = 5;
+  if (f != 0) goto <D.4507>; else goto <D.4508>;
+  <D.4507>:
+  z = 0;
+  c = 5;
+  <D.4508>:
+  t = -a;
+  _1 = t * z;
+  *p = _1;
+  _2 = p + 4;
+  _3 = t * c;
+  *_2 = _3;
+}
+
+
+unsigned int eb2 (unsigned int a, int f, unsigned int * p)
+{
+  unsigned int D.4511;
+  unsigned int c;
+  unsigned int t;
+
+  c = 5;
+  if (f != 0) goto <D.4509>; else goto <D.4510>;
+  <D.4509>:
+  c = 5;
+  <D.4510>:
+  t = -a;
+  *p = t;
+  D.4511 = t * c;
+  return D.4511;
+}
+
+

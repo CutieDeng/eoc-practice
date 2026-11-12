@@ -1,0 +1,92 @@
+unsigned int ea (unsigned int a, int f)
+{
+  unsigned int D.3640;
+  unsigned int c;
+  unsigned int t;
+
+  c = 5;
+  if (f != 0) goto <D.3638>; else goto <D.3639>;
+  <D.3638>:
+  c = 5;
+  <D.3639>:
+  t = -a;
+  D.3640 = t * c;
+  return D.3640;
+}
+
+
+unsigned int eb (unsigned int a, int f)
+{
+  unsigned int D.3644;
+  unsigned int c;
+  unsigned int t;
+
+  c = 5;
+  if (f != 0) goto <D.3642>; else goto <D.3643>;
+  <D.3642>:
+  c = 5;
+  <D.3643>:
+  t = -a;
+  _1 = c + 1;
+  D.3644 = t * _1;
+  return D.3644;
+}
+
+
+unsigned int ec (unsigned int a, int f)
+{
+  unsigned int D.3648;
+  unsigned int c;
+  unsigned int t;
+
+  c = 5;
+  if (f != 0) goto <D.3646>; else goto <D.3647>;
+  <D.3646>:
+  c = 5;
+  <D.3647>:
+  t = -a;
+  D.3648 = c + t;
+  return D.3648;
+}
+
+
+void ed (unsigned int a, int f, unsigned int * p)
+{
+  unsigned int z;
+  unsigned int c;
+  unsigned int t;
+
+  z = 0;
+  c = 5;
+  if (f != 0) goto <D.3650>; else goto <D.3651>;
+  <D.3650>:
+  z = 0;
+  c = 5;
+  <D.3651>:
+  t = -a;
+  _1 = t * z;
+  *p = _1;
+  _2 = p + 4;
+  _3 = t * c;
+  *_2 = _3;
+}
+
+
+unsigned int eb2 (unsigned int a, int f, unsigned int * p)
+{
+  unsigned int D.3654;
+  unsigned int c;
+  unsigned int t;
+
+  c = 5;
+  if (f != 0) goto <D.3652>; else goto <D.3653>;
+  <D.3652>:
+  c = 5;
+  <D.3653>:
+  t = -a;
+  *p = t;
+  D.3654 = t * c;
+  return D.3654;
+}
+
+
