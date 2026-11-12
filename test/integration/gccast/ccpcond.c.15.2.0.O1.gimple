@@ -1,0 +1,332 @@
+int k1 (int x, int f)
+{
+  int D.4558;
+  int c;
+  int t;
+
+  c = 5;
+  if (f != 0) goto <D.4554>; else goto <D.4555>;
+  <D.4554>:
+  c = 5;
+  <D.4555>:
+  t = x + 3;
+  if (t == c) goto <D.4556>; else goto <D.4557>;
+  <D.4556>:
+  D.4558 = g (1);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4558;
+  <D.4557>:
+  D.4558 = 0;
+  return D.4558;
+}
+
+
+int k2 (int x, int f)
+{
+  int D.4564;
+  int c;
+  int t;
+
+  c = 5;
+  if (f != 0) goto <D.4560>; else goto <D.4561>;
+  <D.4560>:
+  c = 5;
+  <D.4561>:
+  t = -x;
+  if (t == c) goto <D.4562>; else goto <D.4563>;
+  <D.4562>:
+  D.4564 = g (2);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4564;
+  <D.4563>:
+  D.4564 = 0;
+  return D.4564;
+}
+
+
+int k3 (int x, int y, int f)
+{
+  int D.4570;
+  int c;
+  int t;
+
+  c = 0;
+  if (f != 0) goto <D.4566>; else goto <D.4567>;
+  <D.4566>:
+  c = 0;
+  <D.4567>:
+  t = x ^ y;
+  if (t == c) goto <D.4568>; else goto <D.4569>;
+  <D.4568>:
+  D.4570 = g (3);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4570;
+  <D.4569>:
+  D.4570 = 0;
+  return D.4570;
+}
+
+
+int k4 (int x, int y, int f)
+{
+  int D.4576;
+  int c;
+  int t;
+
+  c = 0;
+  if (f != 0) goto <D.4572>; else goto <D.4573>;
+  <D.4572>:
+  c = 0;
+  <D.4573>:
+  t = x - y;
+  if (t != c) goto <D.4574>; else goto <D.4575>;
+  <D.4574>:
+  D.4576 = g (4);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4576;
+  <D.4575>:
+  D.4576 = 0;
+  return D.4576;
+}
+
+
+int k5 (int x, int f)
+{
+  int D.4582;
+  int c;
+  int t;
+
+  c = 0;
+  if (f != 0) goto <D.4578>; else goto <D.4579>;
+  <D.4578>:
+  c = 0;
+  <D.4579>:
+  t = x * 4;
+  if (t == c) goto <D.4580>; else goto <D.4581>;
+  <D.4580>:
+  D.4582 = g (5);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4582;
+  <D.4581>:
+  D.4582 = 0;
+  return D.4582;
+}
+
+
+int k6 (unsigned int x, int f)
+{
+  int D.4588;
+  unsigned int c;
+  unsigned int t;
+
+  c = 7;
+  if (f != 0) goto <D.4584>; else goto <D.4585>;
+  <D.4584>:
+  c = 7;
+  <D.4585>:
+  t = x + 3;
+  if (t < c) goto <D.4586>; else goto <D.4587>;
+  <D.4586>:
+  D.4588 = g (6);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4588;
+  <D.4587>:
+  D.4588 = 0;
+  return D.4588;
+}
+
+
+int k7 (int x, int f)
+{
+  int D.4594;
+  int c;
+  int t;
+
+  c = 5;
+  if (f != 0) goto <D.4590>; else goto <D.4591>;
+  <D.4590>:
+  c = 5;
+  <D.4591>:
+  t = x + 3;
+  g (t);
+  if (t == c) goto <D.4592>; else goto <D.4593>;
+  <D.4592>:
+  D.4594 = g (7);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4594;
+  <D.4593>:
+  D.4594 = 0;
+  return D.4594;
+}
+
+
+int k8 (int x, int y, int f)
+{
+  int D.4600;
+  int c;
+  int t;
+
+  c = 0;
+  if (f != 0) goto <D.4596>; else goto <D.4597>;
+  <D.4596>:
+  c = 0;
+  <D.4597>:
+  t = x ^ y;
+  g (t);
+  if (t == c) goto <D.4598>; else goto <D.4599>;
+  <D.4598>:
+  D.4600 = g (8);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4600;
+  <D.4599>:
+  D.4600 = 0;
+  return D.4600;
+}
+
+
+int k9 (int x, int f)
+{
+  int D.4606;
+  int c;
+  int t;
+
+  c = 5;
+  if (f != 0) goto <D.4602>; else goto <D.4603>;
+  <D.4602>:
+  c = 5;
+  <D.4603>:
+  t = -x;
+  g (t);
+  if (t == c) goto <D.4604>; else goto <D.4605>;
+  <D.4604>:
+  D.4606 = g (9);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4606;
+  <D.4605>:
+  D.4606 = 0;
+  return D.4606;
+}
+
+
+int k10 (unsigned int x, int f)
+{
+  int D.4612;
+  unsigned int c;
+  unsigned int t;
+
+  c = 5;
+  if (f != 0) goto <D.4608>; else goto <D.4609>;
+  <D.4608>:
+  c = 5;
+  <D.4609>:
+  t = -x;
+  if (t == c) goto <D.4610>; else goto <D.4611>;
+  <D.4610>:
+  D.4612 = g (10);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4612;
+  <D.4611>:
+  D.4612 = 0;
+  return D.4612;
+}
+
+
+int k11 (int x, int f)
+{
+  int D.4618;
+  int c;
+  int t;
+
+  c = -2147483648;
+  if (f != 0) goto <D.4614>; else goto <D.4615>;
+  <D.4614>:
+  c = -2147483648;
+  <D.4615>:
+  t = x + 1;
+  if (t < c) goto <D.4616>; else goto <D.4617>;
+  <D.4616>:
+  D.4618 = g (11);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4618;
+  <D.4617>:
+  D.4618 = 0;
+  return D.4618;
+}
+
+
+int k12 (int x, int f)
+{
+  int D.4624;
+  int c;
+  int t;
+
+  c = -2147483648;
+  if (f != 0) goto <D.4620>; else goto <D.4621>;
+  <D.4620>:
+  c = -2147483648;
+  <D.4621>:
+  t = x + 1;
+  if (t == c) goto <D.4622>; else goto <D.4623>;
+  <D.4622>:
+  D.4624 = g (12);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4624;
+  <D.4623>:
+  D.4624 = 0;
+  return D.4624;
+}
+
+
+int k13 (int x, int y)
+{
+  int D.4628;
+  int t;
+
+  t = x - y;
+  g (t);
+  if (t == 0) goto <D.4626>; else goto <D.4627>;
+  <D.4626>:
+  D.4628 = g (13);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4628;
+  <D.4627>:
+  D.4628 = 0;
+  return D.4628;
+}
+
+
+int k14 (int x, int y)
+{
+  int D.4632;
+  int t;
+
+  t = x ^ y;
+  g (t);
+  if (t == 0) goto <D.4630>; else goto <D.4631>;
+  <D.4630>:
+  D.4632 = g (14);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4632;
+  <D.4631>:
+  D.4632 = 0;
+  return D.4632;
+}
+
+
+int k15 (int x, int y)
+{
+  int D.4636;
+  int t;
+
+  t = x - y;
+  if (t != 0) goto <D.4634>; else goto <D.4635>;
+  <D.4634>:
+  D.4636 = g (15);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4636;
+  <D.4635>:
+  D.4636 = 0;
+  return D.4636;
+}
+
+

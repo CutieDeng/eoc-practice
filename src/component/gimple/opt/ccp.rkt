@@ -16,7 +16,8 @@
 ;; runs.  A statement with a substitution is folded as fold_stmt (&i,
 ;; follow_single_use_edges): constants, then gimple_simplify looking
 ;; through definitions of single-use names only (statements queued for
-;; removal still count) and building nested results as statements.
+;; removal still count) and building nested results as statements; a
+;; condition goes through gimple_simplify the same way (simplify-cond-at).
 ;;
 ;; (ccp st fndecl cfg #:cond->string f) -> (values cfg st)
 ;;
@@ -34,8 +35,7 @@
 ;; aligned/bswap/...), ipa-cp parameter bits, SSA_NAME_PTR_INFO
 ;; alignment, the pointer alignment of anything but &DECL
 ;; (the dump carries no DECL_ALIGN: TYPE_ALIGN of the object is used),
-;; EH and abnormal edges, gimple_simplify of conditions and
-;; fold_gimple_assign after a substitution.
+;; EH and abnormal edges, fold_gimple_assign after a substitution.
 ;; ============================================================
 
 (require racket/list
@@ -56,7 +56,7 @@
          "irange.rkt"
          "range-info.rkt"
          "mfn.rkt"
-         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? simplify-assign-rhs-at simplify-state-box))
+         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? simplify-assign-rhs-at simplify-cond-at simplify-state-box))
 
 (provide ccp dce-from-worklist)
 
@@ -562,6 +562,14 @@
                                                 (if (eq? (gimple-rhs-class st (car r)) 'single) (tree-type (cadr r)) (tree-type lhs)))
                    r))))
      => (lambda (r) (replace! (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (car r) (cadr r) (caddr r) (cadddr r))))]
+    [(and (gcond? g)
+          (parameterize ([follow-ssa-edges? 'single-use])
+            (simplify-cond-at st m id values (gcond-code g) (gcond-lhs g) (gcond-rhs g))))
+     => (lambda (r)
+          (define g1 (mfn-stmt m id))
+          (replace! (if (eq? (car r) 'const)
+                        (gimple-cond-make c g1 (cadr r))
+                        (gcond (gcond-loc g1) (gcond-flags g1) (cadr r) (caddr r) (cadddr r) (gcond-true-label g1) (gcond-false-label g1)))))]
     [(and (gcond? g) (swap? (gcond-code g) (gcond-lhs g) (gcond-rhs g)))
      (replace! (gcond (gcond-loc g) (gcond-flags g) (swap-tree-comparison (gcond-code g)) (gcond-rhs g) (gcond-lhs g)
                       (gcond-true-label g) (gcond-false-label g)))]

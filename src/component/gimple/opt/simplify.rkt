@@ -30,7 +30,13 @@
 ;;   bool_var != 0 -> bool_var and the other three fold_binary forms,
 ;;   (A * C) +- (B * C) -> (A +- B) * C, A +- A * C -> A * (1 +- C),
 ;;   A * C +- A -> A * (C +- 1), (>= 15) (A * B) + (-C) -> (B - C/A) * A,
-;;   -(A * B) -> A * -B.
+;;   -(A * B) -> A * -B,
+;;   comparisons (comparison-rules): the constant's magnitude reduced,
+;;   X - Y ==/!= 0, X * C cmp 0, -A cmp -B / -A cmp CST, (X ^ Y) ==/!= 0,
+;;   X +- C1 cmp C2.
+;; (simplify-cond-at st m id valueize code a b) -> #f, (list 'cond code a b)
+;;    or (list 'const true?): gimple_simplify of the condition of a
+;;    GIMPLE_COND, taken as replace_stmt_with_simplification does.
 ;; A nested result operation becomes a new statement before the folded
 ;; one (gimple_build) only when fold-stmt runs with a state box
 ;; (forwprop); otherwise it must simplify to a value.
@@ -49,7 +55,7 @@
          "range-info.rkt"
          "mfn.rkt")
 
-(provide follow-ssa-edges? simplify-state-box lookup-hook fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide follow-ssa-edges? simplify-state-box lookup-hook fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -280,6 +286,8 @@
        [(and (memq code '(minus_expr bit_xor_expr)) integral? (same-operand? a b)) (val (build-int-cst st type 0))]
        ;; x & x, x | x
        [(and (memq code '(bit_and_expr bit_ior_expr)) (same-operand? a b)) (val a)]
+       ;; comparisons with a constant or a defined operand
+       [(and (comparison-code? st code) (comparison-rules st m valueize type code a b defr))]
        ;; x == x, x != x
        [(and (memq code '(eq_expr ne_expr)) integral? (same-operand? a b) (integral-type-p st (tree-type a)))
         (val (build-int-cst st type (if (eq? code 'eq_expr) 1 0)))]
@@ -477,6 +485,97 @@
                    (ne? c2 (if plus? smax smin)))
                (single-use? m a)
                (result #t c2 one c0))))))
+
+;; match.pd's comparison simplifications, in file order (12.5 and 15.2
+;; alike unless noted):
+;;  - the constant's magnitude reduced: X <= C / X > C with C < 0 ->
+;;    X < C+1 / X >= C+1, X >= C / X < C with C > 0 -> X > C-1 / X <= C-1;
+;;  - (eq/ne (minus:s X Y) 0) -> X eq/ne Y (also pointer_diff);
+;;  - (cmp (mult:s X C) 0) -> X cmp 0 (the comparison swapped when C < 0)
+;;    for an integral X of undefined overflow; C = 0 -> 0 cmp 0;
+;;  - -A cmp -B -> B scmp A, -A cmp CST -> A scmp -CST (no overflow) for a
+;;    float or for an integral A of undefined overflow (GCC >= 14 also for
+;;    eq / ne whatever the overflow);
+;;  - (eq/ne (bit_xor X Y) 0) -> X eq/ne Y;
+;;  - (cmp (op:s X C1) C2), op plus / minus: eq / ne -> X cmp C2 -+ C1 (an
+;;    overflowing C2 -+ C1 of undefined overflow: the constant result);
+;;    lt / le / gt / ge only for undefined overflow, an overflow giving
+;;    the constant (lt/le) == (C1 < 0 != op is minus).
+;;  Not ported: GCC 15's wrapping-type X +- C1 CMP C2 cases, x * C1 == C2.
+;;  -> #f or (list code op1 op2 op3)
+(define (comparison-rules st m valueize type code a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define (bin c x y) (list c x y #f))
+  (define (bool-cst t?) (let ([k (build-int-cst st type (if t? 1 0))]) (list (tree-code k) k #f #f)))
+  (define ta (and a (tree-type a)))
+  (define (undef? t) (and t (integral-type-p st t) (not (type-unsigned?* st t))))
+  (define (sgn c)
+    (define x (integer-cst-value c))
+    (cond [(zero? x) 0] [(type-unsigned?* st (tree-type c)) 1] [(< x 0) -1] [else 1]))
+  (define-values (ac a1 a2) (defr a))
+  (or
+   ;; the constant's magnitude
+   (and (icst? b) (memq code '(le_expr gt_expr)) (= (sgn b) -1)
+        (bin (if (eq? code 'le_expr) 'lt_expr 'ge_expr) a (build-int-cst st (tree-type b) (add1 (integer-cst-value b)))))
+   (and (icst? b) (memq code '(ge_expr lt_expr)) (= (sgn b) 1)
+        (bin (if (eq? code 'ge_expr) 'gt_expr 'le_expr) a (build-int-cst st (tree-type b) (sub1 (integer-cst-value b)))))
+   ;; X - Y eq/ne 0
+   (and (memq code '(eq_expr ne_expr)) (icst? b) (integer-zerop b) (memq ac '(minus_expr pointer_diff_expr))
+        (single-use? m a)
+        (bin code (v a1) (v a2)))
+   ;; X * C cmp 0
+   (and (memq code '(lt_expr le_expr eq_expr ne_expr ge_expr gt_expr)) (icst? b) (integer-zerop b) (eq? ac 'mult_expr)
+        (icst? (v a2))
+        (let ([x0 (v a1)] [c (v a2)])
+          (cond
+            [(integer-zerop c) (bin code c b)]
+            [(and (undef? (tree-type x0)) (single-use? m a))
+             (bin (if (< (sgn c) 0) (swap-tree-comparison code) code) x0 b)]
+            [else #f])))
+   ;; -A cmp -B, -A cmp CST
+   (and (eq? ac 'negate_expr)
+        (let* ([x0 (v a1)] [t0 (tree-type x0)])
+          (and (or (scalar-float-type-p st t0)
+                   (and (integral-type-p st t0)
+                        (or (undef? t0)
+                            (and (>= (gcc-major-version st) 14) (memq code '(eq_expr ne_expr))))))
+               (let-values ([(bc b1 _b2) (defr b)])
+                 (cond
+                   [(eq? bc 'negate_expr) (bin (swap-tree-comparison code) x0 (v b1))]
+                   [(icst? b)
+                    (define x (integer-cst-value b))
+                    (define prec (type-precision* st t0))
+                    ;; const_unop (NEGATE_EXPR): TREE_OVERFLOW for the most negative signed value
+                    (and (not (and (undef? t0) (= x (- (arithmetic-shift 1 (sub1 prec))))))
+                         (bin (swap-tree-comparison code) x0 (build-int-cst st t0 (- x))))]
+                   [(and (Tree? b) (eq? (tree-code b) 'real_cst))
+                    (bin (swap-tree-comparison code) x0 (build-real-cst t0 (- (tree-attr b 'real))))]
+                   [else #f])))))
+   ;; (X ^ Y) eq/ne 0
+   (and (memq code '(eq_expr ne_expr)) (icst? b) (integer-zerop b) (eq? ac 'bit_xor_expr)
+        (bin code (v a1) (v a2)))
+   ;; X +- C1 cmp C2
+   (and (icst? b) (memq ac '(plus_expr minus_expr)) (icst? (v a2)) ta (integral-type-p st ta)
+        (let* ([x0 (v a1)] [c1 (v a2)] [t0 (tree-type x0)]
+               [raw ((if (eq? ac 'plus_expr) - +) (integer-cst-value b) (integer-cst-value c1))]
+               [prec (type-precision* st t0)]
+               ;; int_const_binop: TREE_OVERFLOW only for a signed type
+               [ovf? (and (not (type-unsigned?* st t0))
+                          (or (> raw (sub1 (arithmetic-shift 1 (sub1 prec)))) (< raw (- (arithmetic-shift 1 (sub1 prec))))))]
+               [res (build-int-cst st (tree-type b) raw)])
+          (cond
+            [(memq code '(eq_expr ne_expr))
+             (cond
+               [(and ovf? (undef? t0)) (bool-cst (eq? code 'ne_expr))]
+               [(single-use? m a) (bin code x0 res)]
+               [else #f])]
+            [(and (memq code '(lt_expr le_expr gt_expr ge_expr)) (undef? t0))
+             (cond
+               [ovf? (bool-cst (eq? (and (memq code '(le_expr lt_expr)) #t)
+                                    (not (eq? (< (integer-cst-value c1) 0) (eq? ac 'minus_expr)))))]
+               [(single-use? m a) (bin code x0 res)]
+               [else #f])]
+            [else #f])))))
 
 ;; integer_minus_onep
 (define (integer-minus-onep* st t)
@@ -774,6 +873,30 @@
 (define (fold-stmt st m id valueize)
   (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))])
     (fold-stmt* st m id valueize)))
+
+;; gimple_simplify of the condition (CODE A B) of statement ID with a
+;; sequence, taken as replace_stmt_with_simplification does for a
+;; GIMPLE_COND (12.5 and 15.2 alike): a comparison becomes the condition,
+;; an SSA name X becomes X != 0, a constant the canonical true / false, any
+;; other result a new statement R before ID and R != 0.
+;; -> #f, (list 'cond code a b) or (list 'const true?)
+(define (simplify-cond-at st m id valueize code a b)
+  (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))])
+    (define bool (boolean-type st))
+    (define r (simplify-assign-rhs st m valueize bool code a b #f))
+    (cond
+      [(not r) #f]
+      [(comparison-code? st (car r)) (list 'cond (car r) (cadr r) (caddr r))]
+      [(eq? (gimple-rhs-class st (car r)) 'single)
+       (define x (cadr r))
+       (cond
+         [(icst? x) (list 'const (not (integer-zerop x)))]
+         [(ssa-name? x) (list 'cond 'ne_expr x (build-zero-cst st (tree-type x)))]
+         [else #f])]
+      [(materialize-hook)
+       (define n ((materialize-hook) (car r) bool (cadr r) (caddr r)))
+       (list 'cond 'ne_expr n (build-zero-cst st bool))]
+      [else #f])))
 
 ;; gimple_simplify of statement ID's right-hand side with a sequence
 ;; (fold_stmt_1 not in place): nested results become statements before
