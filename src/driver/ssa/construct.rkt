@@ -30,7 +30,9 @@
 ;; matches GCC:
 ;;   prune?      #t: pruned SSA (GCC); #f: PHIs at the whole IDF (Java)
 ;;   child-order 'rpo (GCC's dom_walker) or 'blocks (the port's block
-;;               order, Java)
+;;               order, Java), or a procedure bid -> list of the
+;;               dominator children in visiting order (children it does
+;;               not list come after, in block order)
 ;;   phi-names   'insert: PHI results are named when inserted (GCC);
 ;;               'rename: when the renamer reaches the block (Java)
 ;;   entry-vars  variables defined at the entry before anything else
@@ -88,9 +90,16 @@
   (define n (dom-size d))
   (define (bid i) (dom-node d i))
   (define (idx b) (dom-index d b))
+  (define co (ssa-port-child-order p))
   (define children
-    (case (ssa-port-child-order p)
+    (case (and (symbol? co) co)
       [(rpo) (lambda (i) (dom-children d i))]
+      [(#f)
+       (define pos (for/hash ([b (in-pvector ((ssa-port-blocks p) a0))] [k (in-naturals)]) (values b k)))
+       (lambda (i)
+         (define order (co (bid i)))
+         (define (rank c) (let ([m (memv (bid c) order)]) (if m (- (length order) (length m)) (+ (length order) (hash-ref pos (bid c))))))
+         (list->pvector (sort (pvector->list (dom-children d i)) < #:key rank)))]
       [else
        (define pos (for/hash ([b (in-pvector ((ssa-port-blocks p) a0))] [k (in-naturals)]) (values b k)))
        (lambda (i) (list->pvector (sort (pvector->list (dom-children d i)) < #:key (lambda (c) (hash-ref pos (bid c))))))]))

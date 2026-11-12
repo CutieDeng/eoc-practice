@@ -1,0 +1,137 @@
+int d1 (int n, int m)
+{
+  int D.4508;
+  int s;
+  int * ps;
+
+  try
+    {
+      s = 0;
+      ps = &s;
+      {
+        int i;
+
+        i = 0;
+        goto <D.4478>;
+        <D.4477>:
+        {
+          int j;
+
+          j = 0;
+          goto <D.4476>;
+          <D.4475>:
+          _1 = *ps;
+          _2 = j + _1;
+          *ps = _2;
+          j = j + 1;
+          <D.4476>:
+          if (j < m) goto <D.4475>; else goto <D.4473>;
+          <D.4473>:
+        }
+        i = i + 1;
+        <D.4478>:
+        if (i < n) goto <D.4477>; else goto <D.4471>;
+        <D.4471>:
+      }
+      D.4508 = s;
+      return D.4508;
+    }
+  finally
+    {
+      s = {CLOBBER(eos)};
+    }
+}
+
+
+int d2 (int n, int f)
+{
+  int D.4515;
+  int s;
+  int * ps;
+  int c;
+
+  try
+    {
+      s = 0;
+      ps = &s;
+      c = 0;
+      if (f != 0) goto <D.4511>; else goto <D.4512>;
+      <D.4511>:
+      c = 0;
+      <D.4512>:
+      if (c != 0) goto <D.4513>; else goto <D.4514>;
+      <D.4513>:
+      g (1);
+      <D.4514>:
+      {
+        int i;
+
+        i = 0;
+        goto <D.4490>;
+        <D.4489>:
+        _1 = *ps;
+        _2 = i + _1;
+        *ps = _2;
+        i = i + 1;
+        <D.4490>:
+        if (i < n) goto <D.4489>; else goto <D.4487>;
+        <D.4487>:
+      }
+      D.4515 = s;
+      return D.4515;
+    }
+  finally
+    {
+      s = {CLOBBER(eos)};
+    }
+}
+
+
+int d3 (int n, int m)
+{
+  int D.4518;
+  int s;
+  int * ps;
+
+  try
+    {
+      s = 0;
+      ps = &s;
+      {
+        int i;
+
+        i = 0;
+        goto <D.4502>;
+        <D.4501>:
+        _1 = *ps;
+        _2 = i + _1;
+        *ps = _2;
+        i = i + 1;
+        <D.4502>:
+        if (i < n) goto <D.4501>; else goto <D.4499>;
+        <D.4499>:
+      }
+      {
+        int j;
+
+        j = 0;
+        goto <D.4506>;
+        <D.4505>:
+        _3 = *ps;
+        _4 = j + _3;
+        *ps = _4;
+        j = j + 1;
+        <D.4506>:
+        if (j < m) goto <D.4505>; else goto <D.4503>;
+        <D.4503>:
+      }
+      D.4518 = s;
+      return D.4518;
+    }
+  finally
+    {
+      s = {CLOBBER(eos)};
+    }
+}
+
+

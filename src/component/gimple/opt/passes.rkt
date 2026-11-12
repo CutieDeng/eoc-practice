@@ -87,7 +87,9 @@
              (for/list ([(k v) (in-hash (decl-flag st decl 'loop-bounds (hasheqv)))]) (cons k v))))
   (define before (live-versions cfg))
   (define log (box (hash)))
-  (define-values (cfg1 st1) (parameterize ([ssa-pass-log log] [replace-uses-folder fold-stmt-no-follow]) ((pass-fn p) st decl cfg)))
+  ;; the dominator son order recorded by a CFG cleanup is this pass's only
+  (define-values (cfg1 st1) (parameterize ([ssa-pass-log log] [replace-uses-folder fold-stmt-no-follow])
+                              ((pass-fn p) (set-decl-flag st decl 'dom-sons #f) decl cfg)))
   (define st2 (gs-set-fndecl st1 decl))
   (cond
     [(eq? (pass-name p) 'release_ssa) (values cfg1 (ssa-clear-free st2))]

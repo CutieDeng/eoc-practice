@@ -1,0 +1,179 @@
+
+;; Function d1 (d1, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=0)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7
+;;
+;; Loop 1
+;;  header 6, latch 5
+;;  depth 1, outer 0
+;;  nodes: 6 5 4 3
+;;
+;; Loop 2
+;;  header 4, latch 3
+;;  depth 2, outer 1
+;;  nodes: 4 3
+;; 2 succs { 6 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 6 }
+;; 6 succs { 4 7 }
+;; 7 succs { 1 }
+int d1 (int n, int m)
+{
+  int j;
+  int i;
+  int * ps;
+  int s;
+  int _2;
+
+  <bb 2> :
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  _2 = j_4 + s_19;
+  j_18 = j_4 + 1;
+
+  <bb 4> :
+  # j_4 = PHI <0(6), j_18(3)>
+  # s_19 = PHI <s_20(6), _2(3)>
+  if (j_4 < m_15(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  i_16 = i_3 + 1;
+
+  <bb 6> :
+  # i_3 = PHI <0(2), i_16(5)>
+  # s_20 = PHI <0(2), s_19(5)>
+  if (i_3 < n_11(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  return s_20;
+
+}
+
+
+
+;; Function d2 (d2, funcdef_no=1, decl_uid=3624, cgraph_uid=2, symbol_order=1)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+int d2 (int n, int f)
+{
+  int i;
+  int c;
+  int * ps;
+  int s;
+  int _2;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _2 = i_4 + s_20;
+  i_19 = i_4 + 1;
+
+  <bb 4> :
+  # i_4 = PHI <0(2), i_19(3)>
+  # s_20 = PHI <0(2), _2(3)>
+  if (i_4 < n_15(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return s_20;
+
+}
+
+
+
+;; Function d3 (d3, funcdef_no=2, decl_uid=3636, cgraph_uid=3, symbol_order=2)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7
+;;
+;; Loop 2
+;;  header 6, latch 5
+;;  depth 1, outer 0
+;;  nodes: 6 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 6 }
+;; 5 succs { 6 }
+;; 6 succs { 5 7 }
+;; 7 succs { 1 }
+int d3 (int n, int m)
+{
+  int j;
+  int i;
+  int * ps;
+  int s;
+  int _2;
+  int _4;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _2 = i_5 + s_22;
+  i_21 = i_5 + 1;
+
+  <bb 4> :
+  # i_5 = PHI <0(2), i_21(3)>
+  # s_22 = PHI <0(2), _2(3)>
+  if (i_5 < n_13(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _4 = j_6 + s_23;
+  j_19 = j_6 + 1;
+
+  <bb 6> :
+  # j_6 = PHI <0(4), j_19(5)>
+  # s_23 = PHI <s_22(4), _4(5)>
+  if (j_6 < m_15(D))
+    goto <bb 5>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  return s_23;
+
+}
+
+

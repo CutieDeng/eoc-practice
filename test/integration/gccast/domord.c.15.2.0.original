@@ -1,0 +1,111 @@
+
+;; Function d1 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+  int * ps = &s;
+
+    int s = 0;
+    int * ps = &s;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4478>;
+    <D.4477>:;
+    {
+      int j = 0;
+
+            int j = 0;
+      goto <D.4476>;
+      <D.4475>:;
+      *ps = *ps + j;
+      j++ ;
+      <D.4476>:;
+      if (j < m) goto <D.4475>; else goto <D.4473>;
+      <D.4473>:;
+    }
+    i++ ;
+    <D.4478>:;
+    if (i < n) goto <D.4477>; else goto <D.4471>;
+    <D.4471>:;
+  }
+  return s;
+}
+
+
+;; Function d2 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+  int * ps = &s;
+  int c = 0;
+
+    int s = 0;
+    int * ps = &s;
+    int c = 0;
+  if (f != 0)
+    {
+      c = 0;
+    }
+  if (c != 0)
+    {
+      g (1);
+    }
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4490>;
+    <D.4489>:;
+    *ps = *ps + i;
+    i++ ;
+    <D.4490>:;
+    if (i < n) goto <D.4489>; else goto <D.4487>;
+    <D.4487>:;
+  }
+  return s;
+}
+
+
+;; Function d3 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+  int * ps = &s;
+
+    int s = 0;
+    int * ps = &s;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4502>;
+    <D.4501>:;
+    *ps = *ps + i;
+    i++ ;
+    <D.4502>:;
+    if (i < n) goto <D.4501>; else goto <D.4499>;
+    <D.4499>:;
+  }
+  {
+    int j = 0;
+
+        int j = 0;
+    goto <D.4506>;
+    <D.4505>:;
+    *ps = *ps + j;
+    j++ ;
+    <D.4506>:;
+    if (j < m) goto <D.4505>; else goto <D.4503>;
+    <D.4503>:;
+  }
+  return s;
+}
+

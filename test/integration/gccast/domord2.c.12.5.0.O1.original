@@ -1,0 +1,49 @@
+
+;; Function d4 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+  int * ps = &s;
+
+    int s = 0;
+    int * ps = &s;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3626>;
+    <D.3625>:;
+    {
+      int j = 0;
+
+            int j = 0;
+      goto <D.3620>;
+      <D.3619>:;
+      *ps = *ps + j;
+      j++ ;
+      <D.3620>:;
+      if (j < m) goto <D.3619>; else goto <D.3617>;
+      <D.3617>:;
+    }
+    {
+      int k = 0;
+
+            int k = 0;
+      goto <D.3624>;
+      <D.3623>:;
+      *ps = *ps + k;
+      k++ ;
+      <D.3624>:;
+      if (k < m) goto <D.3623>; else goto <D.3621>;
+      <D.3621>:;
+    }
+    i++ ;
+    <D.3626>:;
+    if (i < n) goto <D.3625>; else goto <D.3615>;
+    <D.3615>:;
+  }
+  return s;
+}
+

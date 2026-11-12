@@ -33,6 +33,7 @@
          "../../kernel/data/data.rkt"
          "../../kernel/ir/gimple/types.rkt"
          "../../driver/ssa/construct.rkt"
+         (only-in "../../driver/dominance/dom.rkt" dom-idom-node)
          "state.rkt"
          "tree.rkt"
          "gimple.rkt"
@@ -361,12 +362,27 @@
 ;; update_ssa for VARS (declarations with non-SSA definitions inserted
 ;; by inlining): only those variables are renamed, virtual operands and
 ;; existing SSA names stay; new names in dominator-walk order
-(define (update-ssa-vars st fndecl cfg vars)
+;; DOM-SONS: the dominator sons as the last CFG cleanup left them (bb ->
+;; sons, newest first; cfg.rkt), or #f for freshly computed dominators;
+;; GCC >= 13 visits them in attachment order (dom_walker pushes
+;; first_dom_son .. next_dom_son and pops the last first)
+(define (update-ssa-vars st fndecl cfg vars #:dom-sons [dom-sons #f])
   (cond
     [(null? vars) (values cfg st)]
     [else
      (define only (for/fold ([s intbits-empty]) ([v (in-list vars)]) (intbits-set s (decl-uid v))))
-     (define a (ssa-construct (if (< (gcc-major-version st) 13) gimple-update-port-12 gimple-update-port-13)
+     ;; the recorded sons must be the dominator tree of CFG (same idoms),
+     ;; else the dominators are taken as freshly computed
+     (define sons-ok?
+       (and dom-sons
+            (let ([d (cfg-dom cfg)])
+              (for/and ([b (in-pvector (cfg-bbs cfg))])
+                (define p (dom-idom-node d b))
+                (or (not p) (and (memv b (hash-ref dom-sons p '())) #t))))))
+     (define a (ssa-construct (cond
+                                [(< (gcc-major-version st) 13) gimple-update-port-12]
+                                [sons-ok? (gimple-port* (lambda (b) (reverse (hash-ref dom-sons b '()))))]
+                                [else gimple-update-port-13])
                               (ga* (gs-set-fndecl st fndecl) cfg #f (cfg-next-stamp cfg) only)))
      (values (ga-cfg a) (ga-st a))]))
 

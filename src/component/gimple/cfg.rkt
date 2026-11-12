@@ -1330,6 +1330,53 @@
                     (if (and a b) (hash-set h (cons a b) v) h))))))
   (GCfg blocks edges l->bb (GCfg-next-label-uid c) (GCfg-messages c) intbits-empty intbits-empty prof #f))
 
+;; ------------------------------------------------------------
+;; The dominator tree as cleanup_tree_cfg leaves it (son order).
+;; GCC keeps CDI_DOMINATORS as et-forest nodes: et_set_father makes a
+;; node the newest son of its father, and first_dom_son / next_dom_son
+;; iterate newest first.  cleanup_tree_cfg_noloop computes the tree
+;; (calculate_dominance_info: et_set_father in FOR_ALL_BB_FN order) once
+;; cleanup_control_flow_pre is done (that phase frees it whenever it
+;; changes anything; the passes before the cleanups here free theirs),
+;; then remove_forwarder_block (set_immediate_dominator of the
+;; destination, then delete_basic_block) and merge_blocks
+;; (redirect_immediate_dominators: the sons of B, first to last, each
+;; become the newest son of A) update it in place.  idom: bb -> bb;
+;; sons: bb -> sons, newest first.  A CFG change in the altered-block
+;; loop (cleanup_control_flow_bb: remove_edge_and_dominated_blocks,
+;; iterate_fix_dominators) is not modelled: the tree is then dropped.
+(struct domtrack (idom sons))
+(define (domtrack-fresh c)
+  (define d (cfg-dom c))
+  (for/fold ([idom (hasheqv)] [sons (hasheqv)] #:result (domtrack idom sons)) ([b (in-pvector (cfg-bbs c))])
+    (define p (dom-idom-node d b))
+    (if p (values (hash-set idom b p) (hash-set sons p (cons b (hash-ref sons p '())))) (values idom sons))))
+(define (domtrack-set-idom t b p)
+  (define old (hash-ref (domtrack-idom t) b #f))
+  (define sons (if old (hash-set (domtrack-sons t) old (remv b (hash-ref (domtrack-sons t) old '()))) (domtrack-sons t)))
+  (domtrack (hash-set (domtrack-idom t) b p) (hash-set sons p (cons b (hash-ref sons p '())))))
+(define (domtrack-delete t b)
+  (define old (hash-ref (domtrack-idom t) b #f))
+  (define sons (if old (hash-set (domtrack-sons t) old (remv b (hash-ref (domtrack-sons t) old '()))) (domtrack-sons t)))
+  (domtrack (hash-remove (domtrack-idom t) b) (hash-remove sons b)))
+(define (domtrack-nca t a b)
+  (define (chain x) (let loop ([x x] [acc '()]) (if x (loop (hash-ref (domtrack-idom t) x #f) (cons x acc)) (reverse acc))))
+  (define ca (chain a))
+  (for/first ([x (in-list (chain b))] #:when (memv x ca)) x))
+;; remove_forwarder_block's update for the removed forwarder BB into DEST
+(define (domtrack-forwarder t bb dest)
+  (define dombb (hash-ref (domtrack-idom t) bb #f))
+  (define domdest (hash-ref (domtrack-idom t) dest #f))
+  (define dom (if (eqv? domdest bb) dombb (domtrack-nca t domdest dombb)))
+  (domtrack-delete (if dom (domtrack-set-idom t dest dom) t) bb))
+;; merge_blocks (A, B)
+(define (domtrack-merge t a b)
+  (domtrack-delete (for/fold ([t t]) ([s (in-list (hash-ref (domtrack-sons t) b '()))]) (domtrack-set-idom t s a)) b))
+;; compact_blocks' renumbering
+(define (domtrack-remap t r)
+  (domtrack (for/hasheqv ([(k v) (in-hash (domtrack-idom t))]) (values (r k) (r v)))
+            (for/hasheqv ([(k v) (in-hash (domtrack-sons t))]) (values (r k) (map r v)))))
+
 ;; cleanup_tree_cfg_noloop: (values cfg st).  Not ported: the
 ;; loop-header forwarder blocks created at its start
 ;; (make_forwarder_block for headers with several entries) and
@@ -1347,10 +1394,21 @@
   ;; (update_ssa) releases the unregistered ones before its own
   (define pre-released (let ([l (logged)]) (reverse (take l (- (length l) logged0)))))
   (define-values (c1 st) (if after-pre (after-pre st0 c1a pre-released) (values c1a st0)))
+  (define dt (domtrack-fresh c1))
+  ;; cleanup_tree_cfg_bb, the dominator tree updated as GCC does
+  (define (tracked-bb st c i)
+    (define succ (and (single-succ-p c i) (single-succ c i)))
+    (define-values (ch c* st*) (cleanup-tree-cfg-bb st c i))
+    (when dt
+      (cond
+        [(not (cfg-block c* i)) (set! dt (and succ (domtrack-forwarder dt i succ)))]
+        [(and succ (not (cfg-block c* succ))) (set! dt (domtrack-merge dt i succ))]
+        [else (void)]))
+    (values ch c* st*))
   (define-values (c2 st2)
     (for/fold ([c c1] [st st] #:result (values c st)) ([i (in-range 2 (last-basic-block c1))])
       (cond
-        [(cfg-block c i) (let-values ([(_ch c st) (cleanup-tree-cfg-bb st c i)]) (values c st))]
+        [(cfg-block c i) (let-values ([(_ch c st) (tracked-bb st c i)]) (values c st))]
         [else (values c st)])))
   ;; the worklist of altered blocks, smallest index first
   (define-values (c3 st3)
@@ -1363,7 +1421,8 @@
          (cond
            [(and (>= i 2) (cfg-block c1 i))
             (define-values (_ch c2) (cleanup-control-flow-bb st c1 i cond->string))
-            (define-values (_ch2 c3 st3) (cleanup-tree-cfg-bb st c2 i))
+            (unless (equal? (GCfg-edges c2) (GCfg-edges c1)) (set! dt #f))
+            (define-values (_ch2 c3 st3) (tracked-bb st c2 i))
             (loop c3 st3)]
            [else (loop c1 st)])])))
   ;; end_recording_case_labels
@@ -1373,7 +1432,13 @@
       (if (gswitch? g) (bb-set-last-stmt c i (group-case-labels-stmt c g)) c)))
   ;; compact_blocks unless the SCEV cache (indexed by block number) is active
   (define scev? (let ([d (GS-fndecl st3)]) (and d (memq 'scev (decl-flag st3 d 'loops-state '())))))
-  (values (if scev? c4 (compact-blocks c4)) st3))
+  (define dt* (and dt (if scev? dt
+                          (let ([remap (for/hasheqv ([b (in-pvector (cfg-bbs c4))] [k (in-naturals 2)]) (values b k))])
+                            (domtrack-remap dt (lambda (b) (hash-ref remap b b)))))))
+  ;; the function's dominator son order (newest first), for update_ssa's walk
+  (define fn (GS-fndecl st3))
+  (define st4 (if fn (set-decl-flag st3 fn 'dom-sons (and dt* (domtrack-sons dt*))) st3))
+  (values (if scev? c4 (compact-blocks c4)) st4))
 
 ;; ------------------------------------------------------------
 ;; Entry point: execute_build_cfg: (values cfg st)

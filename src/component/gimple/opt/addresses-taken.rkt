@@ -32,11 +32,11 @@
 ;; Not ported: the vector and complex lvalue rewrites (BIT_INSERT_EXPR,
 ;; COMPLEX_EXPR; an error if reached), __atomic_compare_exchange,
 ;; ASAN marks, GIMPLE_ASM, debug binds, GCC 15's _BitInt case,
-;; rewrite_into_loop_closed_ssa (the loop pipeline's LCSSA update), the
-;; dominator son order left by the CFG cleanup's incremental updates
-;; (remove_forwarder_block attaches the destination as the newest son of
-;; its new dominator; update_ssa's walk then visits it last): the walk
-;; uses freshly computed dominators.
+;; rewrite_into_loop_closed_ssa (the loop pipeline's LCSSA update).  The
+;; renaming walk follows the dominator son order the pass's last CFG
+;; cleanup left (cfg.rkt 'dom-sons; freshly computed dominators when the
+;; pass ran no cleanup); dominators kept from an earlier pass are not
+;; modelled.
 ;; ============================================================
 
 (require racket/list
@@ -338,7 +338,8 @@
 
      ;; ---- 4. update_ssa (TODO_update_ssa) ----
      (define syms (sort suitable < #:key decl-uid))
-     (define-values (cfg2 st2) (update-ssa-vars st1 fndecl cfg1 syms))
+     ;; the walk follows the dominator tree the TODO's CFG cleanup left
+     (define-values (cfg2 st2) (update-ssa-vars st1 fndecl cfg1 syms #:dom-sons (decl-flag st1 fndecl 'dom-sons #f)))
      (msg! "")
      (msg! "Symbols to be put in SSA form")
      (msg! "{ ~a}" (apply string-append (for/list ([d (in-list syms)]) (format "D.~a " (decl-uid d)))))

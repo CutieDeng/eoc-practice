@@ -1,0 +1,112 @@
+
+;; Function d4 (d4, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=0)
+
+Created preheader block for loop 1
+Created preheader block for loop 3
+Created preheader block for loop 2
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 8 10 3 13 9 4 12 5 11 6 7
+;;
+;; Loop 1
+;;  header 6, latch 11
+;;  depth 1, outer 0
+;;  nodes: 6 11 5 4 12 9 3 13 10
+;;
+;; Loop 3
+;;  header 4, latch 12
+;;  depth 2, outer 1
+;;  nodes: 4 12
+;;
+;; Loop 2
+;;  header 3, latch 13
+;;  depth 2, outer 1
+;;  nodes: 3 13
+;; 2 succs { 8 7 }
+;; 8 succs { 6 }
+;; 10 succs { 3 }
+;; 3 succs { 13 9 }
+;; 13 succs { 3 }
+;; 9 succs { 4 }
+;; 4 succs { 12 5 }
+;; 12 succs { 4 }
+;; 5 succs { 11 7 }
+;; 11 succs { 6 }
+;; 6 succs { 10 5 }
+;; 7 succs { 1 }
+int d4 (int n, int m)
+{
+  int k;
+  int j;
+  int i;
+  int s;
+  int _1;
+  int _2;
+
+  <bb 2> [local count: 14598063]:
+  if (n_10(D) > 0)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 8> [local count: 12992276]:
+  goto <bb 6>; [100.00%]
+
+  <bb 10> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # j_29 = PHI <j_14(13), 0(10)>
+  # s_37 = PHI <_1(13), s_42(10)>
+  _1 = j_29 + s_37;
+  j_14 = j_29 + 1;
+  if (j_14 != m_11(D))
+    goto <bb 13>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 13> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 9> [local count: 105119324]:
+
+  <bb 4> [local count: 955630225]:
+  # k_30 = PHI <k_13(12), 0(9)>
+  # s_39 = PHI <_2(12), _1(9)>
+  _2 = k_30 + s_39;
+  k_13 = k_30 + 1;
+  if (k_13 != j_14)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 12> [local count: 850510901]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 118111600]:
+  # s_40 = PHI <_2(4), s_42(6)>
+  i_12 = i_28 + 1;
+  if (i_12 != n_10(D))
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 11> [local count: 105119324]:
+
+  <bb 6> [local count: 118111600]:
+  # i_28 = PHI <i_12(11), 0(8)>
+  # s_42 = PHI <s_40(11), 0(8)>
+  if (m_11(D) > 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 7> [local count: 14598063]:
+  # s_41 = PHI <s_40(5), 0(2)>
+  return s_41;
+
+}
+
+
