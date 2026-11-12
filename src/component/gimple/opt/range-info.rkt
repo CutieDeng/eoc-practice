@@ -10,7 +10,11 @@
 ;; CCP (nonzero_p) and the ranger's export_global_ranges store it,
 ;; duplicate_ssa_name copies it, later range queries start from it.
 ;; The table is the 'range-info flag of the function declaration: an
-;; immutable hash SSA version -> irange.
+;; immutable hash SSA version -> irange.  The non-null bit of a pointer's
+;; SSA_NAME_PTR_INFO (pt.null clear) is the 'ptr-nonnull flag: SSA
+;; version -> #t.  PTA keeps it (find_what_p_points_to sets pt.null and
+;; re-applies a non-null global range), reset_flow_sensitive_info and
+;; the release of the name clear it, duplicate_ssa_name copies it.
 ;;
 ;;   (range-info st fndecl name)             -> irange or #f
 ;;   (set-range-info st fndecl name r)       -> (values st line-or-#f)
@@ -19,7 +23,12 @@
 ;;       when the intersection does not change the stored range.  The
 ;;       line is the dump text "Global Exported: NAME = RANGE" (GCC
 ;;       prints it whenever dump_file is set; the caller decides).
-;;       Pointer names (ptr_info nonnull) are not modelled: #f.
+;;       A pointer name only gets the non-null bit of its points-to
+;;       information (set_ptr_nonnull): GCC 12's evrp_range_analyzer
+;;       sets it for any range without zero and prints nothing; GCC
+;;       >= 13's set_range_info for a nonzero_p range ([1, +INF]) of a
+;;       name not yet non-null, printed as "[prange] TYPE [1, +INF]"
+;;       (GCC >= 15).
 ;;   (copy-range-info st fndecl from to)     -> st
 ;;   (gimple-range-global st fndecl name)    -> irange
 ;; ============================================================
@@ -27,11 +36,11 @@
 (require "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
          "../tree.rkt"
-         (only-in "../print.rkt" print-expr)
+         (only-in "../print.rkt" print-expr print-type)
          "ssa-ops.rkt"
          "irange.rkt")
 
-(provide range-info set-range-info copy-range-info reset-range-info gimple-range-global range-type?)
+(provide range-info set-range-info copy-range-info reset-range-info gimple-range-global range-type? ptr-nonnull?)
 
 (define (table st fndecl) (decl-flag st fndecl 'range-info (hasheqv)))
 
@@ -41,10 +50,32 @@
 (define (range-info st fndecl name)
   (hash-ref (table st fndecl) (ssa-name-version name) #f))
 
+(define (nn-table st fndecl) (decl-flag st fndecl 'ptr-nonnull (hasheqv)))
+;; get_ptr_nonnull
+(define (ptr-nonnull? st fndecl name)
+  (hash-ref (nn-table st fndecl) (ssa-name-version name) #f))
+;; set_ptr_nonnull
+(define (set-ptr-nonnull st fndecl name)
+  (set-decl-flag st fndecl 'ptr-nonnull (hash-set (nn-table st fndecl) (ssa-name-version name) #t)))
+;; prange::nonzero_p / irange's [1, +INF] of an unsigned type
+(define (exact-nonzero? r)
+  (define t (irange-ti r))
+  (and (ir-range? r) (= 1 (ir-num-pairs r)) (= 1 (ir-lower r)) (= (ti-max t) (ir-upper r))))
+
 (define (set-range-info st fndecl name r)
   (define ty (tree-type name))
   (cond
     [(or (ir-undefined? r) (ir-varying? r)) (values st #f)]
+    [(pointer-type-p st ty)
+     (cond
+       [(< (gcc-major-version st) 13)
+        ;; evrp_range_analyzer::set_ssa_range_info: range_includes_zero_p == 0
+        (values (if (ir-contains? r 0) st (set-ptr-nonnull st fndecl name)) #f)]
+       [(and (exact-nonzero? r) (not (ptr-nonnull? st fndecl name)))
+        (values (set-ptr-nonnull st fndecl name)
+                (format "Global Exported: ~a = [~a] ~a [1, +INF]" (print-expr st name)
+                        (if (>= (gcc-major-version st) 15) "prange" "irange") (print-type st ty)))]
+       [else (values st #f)])]
     [(not (range-type? st ty)) (values st #f)]
     [else
      (define t (tinfo st ty))
@@ -58,14 +89,18 @@
 
 (define (copy-range-info st fndecl from to)
   (define r (range-info st fndecl from))
-  (if r (set-decl-flag st fndecl 'range-info (hash-set (table st fndecl) (ssa-name-version to) r)) st))
+  (define st1 (if r (set-decl-flag st fndecl 'range-info (hash-set (table st fndecl) (ssa-name-version to) r)) st))
+  ;; duplicate_ssa_name_ptr_info
+  (if (ptr-nonnull? st1 fndecl from) (set-ptr-nonnull st1 fndecl to) st1))
 
 ;; reset_flow_sensitive_info: the name loses its range information
 (define (reset-range-info st fndecl name)
   (define tab (table st fndecl))
-  (if (hash-has-key? tab (ssa-name-version name))
-      (set-decl-flag st fndecl 'range-info (hash-remove tab (ssa-name-version name)))
-      st))
+  (define nn (nn-table st fndecl))
+  (define v (ssa-name-version name))
+  (define st1 (if (hash-has-key? tab v) (set-decl-flag st fndecl 'range-info (hash-remove tab v)) st))
+  ;; a pointer's pt.null is set again
+  (if (hash-has-key? nn v) (set-decl-flag st1 fndecl 'ptr-nonnull (hash-remove nn v)) st1))
 
 ;; gimple_range_global: the stored range, a parameter's default
 ;; definition from its range info, an uninitialized local UNDEFINED
@@ -76,11 +111,15 @@
     [(ssa-default-def? name)
      (define sym (ssa-name-var name))
      (cond
+       ;; (the nonnull attribute of a pointer parameter is not ported)
+       [(and sym (eq? (tree-code sym) 'parm_decl) (pointer-type-p st ty))
+        (if (ptr-nonnull? st fndecl name) (ir-nonzero t) (ir-varying t))]
        [(and sym (eq? (tree-code sym) 'parm_decl))
-        (define r (and (not (pointer-type-p st ty)) (range-info st fndecl name)))
+        (define r (range-info st fndecl name))
         (if (and r (not (ir-undefined? r))) r (ir-varying t))]
        [(and sym (eq? (tree-code sym) 'result_decl)) (ir-varying t)]
        [else (ir-undefined t)])]
+    [(pointer-type-p st ty) (if (ptr-nonnull? st fndecl name) (ir-nonzero t) (ir-varying t))]
     [else
-     (define r (and (not (pointer-type-p st ty)) (range-info st fndecl name)))
+     (define r (range-info st fndecl name))
      (if (and r (not (ir-undefined? r))) r (ir-varying t))]))

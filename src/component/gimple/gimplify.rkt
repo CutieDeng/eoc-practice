@@ -1137,8 +1137,10 @@
            (gimplify-init-constructor st e pre post want-value))]
       [(cond_expr)
        (cond
+         ;; GCC >= 15 also for a register target (no extra temporary)
          [(or (not (is-gimple-reg-type st (tree-type from)))
-              (and (is-gimple-reg st to) (not (gctx-allow-rhs-cond-expr (ctx st)))))
+              (and (>= (gcc-major-version st) 15)
+                   (is-gimple-reg st to) (not (gctx-allow-rhs-cond-expr (ctx st)))))
           (define code (tree-code e))
           (let/st st ([(result r1 pre post) (gimplify-expr st to pre post is-gimple-lvalue fb-lvalue)])
             (define r2 (if (= r1 GS-ERROR) r1 GS-OK))

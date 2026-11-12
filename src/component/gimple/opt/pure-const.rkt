@@ -29,6 +29,12 @@
 ;; (loops persist between passes), and a later query prints "Assume
 ;; loop N to be finite: ... loop was previously finite."; the port keeps
 ;; the proved loop numbers in the 'finite-loops declaration flag.
+;; The IPA summary (pure_const_generate_summary, ipa-pure-const-summary,
+;; called by opt/ipa.rkt) runs the same analysis in IPA mode: accesses
+;; to declarations and non-internal calls do not lower the state, so a
+;; function with calls may still reach finite_function_p and record its
+;; loops' bounds; its dump (the IPA pass's) and the propagation are not
+;; reproduced.
 ;;
 ;; Not ported: exceptions (stmt_could_throw_p, nothrow discovery: the C
 ;; front end marks every function nothrow already), malloc discovery,
@@ -59,7 +65,7 @@
 
 (provide local-pure-const
          dump-name walk-stmt-loads-stores refs-local-or-readonly? points-to-local-or-readonly? auto-var? get-base-address*
-         ipa-make-function-const ipa-make-function-pure finite-function? fixup-cfg
+         ipa-make-function-const ipa-make-function-pure finite-function? fixup-cfg ipa-pure-const-summary
          binds-to-current-def? function-available?)
 
 ;; pure_const_state_e: IPA_CONST < IPA_PURE < IPA_NEITHER
@@ -222,12 +228,33 @@
 ;; the pass
 ;; ------------------------------------------------------------
 
-(define (local-pure-const st fndecl cfg0)
+;; analyze_function (NODE, IPA = false), then the local pass
+(define (local-pure-const st fndecl cfg0) (pure-const-body st fndecl cfg0 #f))
+;; pure_const_generate_summary: analyze_function (NODE, IPA = true) for a
+;; defined function.  Accesses to declarations are left to the
+;; propagation (ipa_ref) and calls other than internal ones to the call
+;; graph, so a function with calls can still be a const / pure candidate
+;; and run finite_function_p, which records the loop iteration bounds
+;; (and, GCC >= 15, finite_p) that later passes see.  The summary itself
+;; (IPA propagation) is not ported: -> st
+(define (ipa-pure-const-summary st fndecl cfg0) (pure-const-body st fndecl cfg0 #t))
+
+;; state_from_flags
+(define (state-from-flags flags cannot-return?)
+  (define (f? b) (not (zero? (bitwise-and flags b))))
+  (define l (f? ECF-LOOPING))
+  (cond
+    [(f? ECF-CONST) (values 'const l)]
+    [(f? ECF-PURE) (values 'pure l)]
+    [cannot-return? (values 'pure #t)]
+    [else (values 'neither #t)]))
+
+(define (pure-const-body st fndecl cfg0 ipa?)
   (define st0 (gs-set-fndecl st fndecl))
   (define cfg (cfg-clear-messages cfg0))
   (define m (gcfg->mfn cfg))
-  (define msgs '())
-  (define (msg! fmt . args) (set! msgs (cons (apply format fmt args) msgs)))
+  (define msgs-box (box '()))
+  (define (msg! fmt . args) (set-box! msgs-box (cons (apply format fmt args) (unbox msgs-box))))
   (define state 'const)
   (define looping #f)
   (define (set-state! s) (set! state (state-max state s)))
@@ -240,6 +267,8 @@
        (set-state! 'neither)
        (msg! "    Volatile operand is not const/pure")]
       [(and (not (tree-static t)) (not (decl-external t))) (void)]
+      ;; in IPA mode loads and stores of declarations go to ipa_ref
+      [ipa? (void)]
       [write?
        (set-state! 'neither)
        (msg! "    static/global memory write is not const/pure")]
@@ -266,15 +295,7 @@
        (set-state! 'pure)]))
   (define (visit! b t write?) (if (decl-p st0 b) (check-decl! b write?) (check-op! b write?)))
 
-  ;; -------- state_from_flags / worse_state
-  (define (state-from-flags flags cannot-return?)
-    (define (f? b) (not (zero? (bitwise-and flags b))))
-    (define l (f? ECF-LOOPING))
-    (cond
-      [(f? ECF-CONST) (values 'const l)]
-      [(f? ECF-PURE) (values 'pure l)]
-      [cannot-return? (values 'pure #t)]
-      [else (values 'neither #t)]))
+  ;; -------- worse_state
   (define (worse-state! s l) (set-state! s) (set! looping (or looping l)))
 
   ;; -------- check_call
@@ -282,9 +303,11 @@
     (define flags (call-ecf st0 g))
     (define callee (call-fndecl g))
     (cond
-      [(and callee (decl-eq? callee fndecl))
+      [(and (not ipa?) callee (decl-eq? callee fndecl))
        (msg! "    Recursive call can loop.")
        (set! looping #t)]
+      ;; direct and indirect calls are handled by the IPA propagation
+      [(and ipa? (not (gcall-internal? g))) (void)]
       [else
        (define noreturn? (not (zero? (bitwise-and flags ECF-NORETURN))))
        (define-values (s l) (state-from-flags flags noreturn?))   ; !flag_exceptions && ECF_NORETURN
@@ -315,6 +338,10 @@
        st1]
       [else st0]))
 
+  (if ipa? st-f (local-finish st-f state looping cfg fndecl msg! msgs-box)))
+
+(define (local-finish st-f state0 looping0 cfg fndecl msg! msgs-box)
+  (define state state0) (define looping looping0)
   ;; better_state with the previously known state: a plain function adds nothing
   (define-values (known-state known-looping)
     (state-from-flags (decl-ecf-flags st-f fndecl) (zero? (pvector-length (cfg-preds cfg EXIT)))))
@@ -344,5 +371,5 @@
                  [(pure) (let-values ([(ch st) (ipa-make-function-pure st fndecl looping msg!)]) (when ch (set! changed #t)) st)]
                  [else st])])
       st))
-  (define cfg1 (for/fold ([c cfg]) ([mm (in-list (reverse msgs))]) (cfg-add-message c mm)))
+  (define cfg1 (for/fold ([c cfg]) ([mm (in-list (reverse (unbox msgs-box)))]) (cfg-add-message c mm)))
   (if changed (fixup-cfg st1 cfg1) (values cfg1 st1)))

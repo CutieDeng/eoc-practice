@@ -379,7 +379,10 @@
        [(memq code angle-ops) (format "~a <~a, ~a>" up (pe a) (pe b))]
        [(hash-ref binary-op code #f) => (lambda (op) (format "~a ~a ~a" (pe a) op (pe b)))]
        [else (format "~a <~a, ~a>" up (pe a) (pe b))])]
-    [(ternary) (format "~a <~a, ~a, ~a>" up (pe a) (pe b) (pe (gassign-rhs3 g)))]
+    [(ternary)
+     (if (eq? code 'cond_expr)                ; dump_ternary_rhs
+         (format "~a ? ~a : ~a" (pe a) (pe b) (pe (gassign-rhs3 g)))
+         (format "~a <~a, ~a, ~a>" up (pe a) (pe b) (pe (gassign-rhs3 g))))]
     [else "<?>"]))
 
 (define (print-case st c)

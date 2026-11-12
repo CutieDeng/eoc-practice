@@ -25,6 +25,10 @@
 ;;   (the 'readonly declaration flag), which lets the late ccp fold
 ;;   its loads.
 ;;
+;; * pure_const_generate_summary: analyze_function in IPA mode for each
+;;   function, kept only for what it leaves on the loops
+;;   (finite_function_p: iteration bounds, GCC >= 15 finite_p).
+;;
 ;; Not ported: inlining of functions declared inline, IPA propagation
 ;; of pure/const / modref, profile propagation, cdtor merging, ICF,
 ;; devirtualization, IPA-CP / SRA (-O1 off), symbol visibility changes.
@@ -190,7 +194,10 @@
 
 ;; fns: list of (vector decl cfg locals ssa-version); returns
 ;; (values st remaining-fns plan) with plan : hash caller-uid -> hash callee-uid -> fn record
-(define (ipa-stage st fns)
+(define (ipa-stage st-in fns)
+  ;; pure_const_generate_summary (its loop bounds and finite_p)
+  (define st (for/fold ([st st-in]) ([f (in-list fns)])
+               (ipa-pure-const-summary (gs-set-ssa-version st (vector-ref f 3)) (vector-ref f 0) (vector-ref f 1))))
   (define by-uid (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) f)))
   (define sums (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) (summarize st (vector-ref f 0) (vector-ref f 1)))))
   ;; callers: callee uid -> list of (vector caller-uid call-size bb)

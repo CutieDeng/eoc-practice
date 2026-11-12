@@ -1,0 +1,264 @@
+
+;; Function e3 (e3, funcdef_no=2, decl_uid=3617, cgraph_uid=3, symbol_order=2)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+unsigned int e3 (unsigned int * a, unsigned int * b, int n)
+{
+  sizetype ivtmp.21;
+  int i;
+  unsigned int u;
+  unsigned int s;
+  unsigned int _5;
+  unsigned int _6;
+  unsigned int _8;
+  unsigned int _9;
+  unsigned int _13;
+  unsigned int _14;
+  unsigned int _16;
+  unsigned int _19;
+  sizetype _27;
+  sizetype _28;
+  unsigned int * _29;
+  unsigned int * _34;
+
+  <bb 2> [local count: 118111600]:
+  if (n_20(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _27 = (sizetype) n_20(D);
+  _28 = _27 * 4;
+
+  <bb 4> [local count: 955630225]:
+  # s_30 = PHI <s_24(4), 0(3)>
+  # u_32 = PHI <u_25(4), 1(3)>
+  # ivtmp.21_18 = PHI <ivtmp.21_17(4), 0(3)>
+  _5 = MEM[(unsigned int *)a_22(D) + ivtmp.21_18 * 1];
+  _19 = _5 + u_32;
+  _6 = _19 + s_30;
+  _8 = MEM[(unsigned int *)b_23(D) + ivtmp.21_18 * 1];
+  _9 = _6 + _8;
+  _29 = a_22(D) + 4;
+  _13 = MEM[(unsigned int *)_29 + ivtmp.21_18 * 1];
+  _14 = _9 + _13;
+  _34 = b_23(D) + 4;
+  _16 = MEM[(unsigned int *)_34 + ivtmp.21_18 * 1];
+  s_24 = _14 + _16;
+  u_25 = u_32 * 3;
+  ivtmp.21_17 = ivtmp.21_18 + 4;
+  if (ivtmp.21_17 != _28)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  # s_31 = PHI <s_24(4), 0(2)>
+  return s_31;
+
+}
+
+
+
+;; Function e4 (e4, funcdef_no=3, decl_uid=3628, cgraph_uid=4, symbol_order=3)
+
+Removing basic block 5
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+unsigned int * e4 (unsigned int * a, int n)
+{
+  int i;
+  unsigned int * p;
+
+  <bb 2> [local count: 118111600]:
+  p_4 = a_3(D) + 8;
+  if (n_6(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630225]:
+  # i_11 = PHI <i_8(3), 0(2)>
+  g (p_4);
+  i_8 = i_11 + 1;
+  if (i_8 != n_6(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  return p_4;
+
+}
+
+
+
+;; Function e9 (e9, funcdef_no=4, decl_uid=3639, cgraph_uid=5, symbol_order=4)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+void e9 (unsigned int * a, int f, int n)
+{
+  int i;
+  unsigned int * iftmp.0_7;
+  unsigned int * iftmp.0_8;
+  unsigned int * iftmp.0_11;
+
+  <bb 2> [local count: 118111600]:
+  if (n_4(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  iftmp.0_7 = a_6(D) + 32;
+  iftmp.0_8 = a_6(D) + 16;
+  iftmp.0_11 = f_5(D) != 0 ? iftmp.0_8 : iftmp.0_7;
+
+  <bb 4> [local count: 955630225]:
+  # i_14 = PHI <i_10(4), 0(3)>
+  g (iftmp.0_11);
+  i_10 = i_14 + 1;
+  if (i_10 != n_4(D))
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function e12 (e12, funcdef_no=5, decl_uid=3648, cgraph_uid=6, symbol_order=5)
+
+void e12 (unsigned int * * b)
+{
+  unsigned int * p;
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  unsigned int * * _3;
+  unsigned int * _4;
+  long unsigned int _6;
+  unsigned int ivtmp_12;
+  unsigned int * * _15;
+  long unsigned int _16;
+  unsigned int * _20;
+  unsigned int ivtmp_24;
+
+  <bb 2> [local count: 357878154]:
+  _6 = 0;
+  _16 = _6 * 8;
+  _15 = b_10(D) + _16;
+  _20 = *_15;
+  p_21 = _20 + 16;
+  g (p_21);
+  i_23 = 1;
+  ivtmp_24 = 1;
+  _1 = (long unsigned int) i_23;
+  _2 = _1 * 8;
+  _3 = b_10(D) + _2;
+  _4 = *_3;
+  p_11 = _4 + 16;
+  g (p_11);
+  i_14 = i_23 + 1;
+  ivtmp_12 = ivtmp_24 + 4294967295;
+  return;
+
+}
+
+
+
+;; Function e13 (e13, funcdef_no=6, decl_uid=3658, cgraph_uid=7, symbol_order=6)
+
+void e13 (unsigned int * * b, int f)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  unsigned int * * _3;
+  unsigned int * _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  unsigned int * * _7;
+  unsigned int * _8;
+  unsigned int ivtmp_10;
+  unsigned int * iftmp.1_14;
+  unsigned int * iftmp.1_15;
+  unsigned int * iftmp.1_18;
+  long unsigned int _24;
+  long unsigned int _25;
+  unsigned int * * _26;
+  unsigned int * _27;
+  unsigned int * iftmp.1_28;
+  long unsigned int _29;
+  long unsigned int _30;
+  unsigned int * * _31;
+  unsigned int * _32;
+  unsigned int * iftmp.1_33;
+  unsigned int * iftmp.1_34;
+  unsigned int ivtmp_37;
+
+  <bb 2> [local count: 357878154]:
+  if (f_12(D) != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 3> [local count: 178939077]:
+  _24 = 0;
+  _25 = _24 * 8;
+  _26 = b_13(D) + _25;
+  _27 = *_26;
+  iftmp.1_28 = _27 + 32;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 178939077]:
+  _29 = 0;
+  _30 = _29 * 8;
+  _31 = b_13(D) + _30;
+  _32 = *_31;
+  iftmp.1_33 = _32 + 16;
+
+  <bb 5> [local count: 357878154]:
+  # iftmp.1_34 = PHI <iftmp.1_28(3), iftmp.1_33(4)>
+  g (iftmp.1_34);
+  i_36 = 1;
+  ivtmp_37 = 1;
+  if (f_12(D) != 0)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 6> [local count: 178939077]:
+  _1 = (long unsigned int) i_36;
+  _2 = _1 * 8;
+  _3 = b_13(D) + _2;
+  _4 = *_3;
+  iftmp.1_15 = _4 + 16;
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 178939077]:
+  _5 = (long unsigned int) i_36;
+  _6 = _5 * 8;
+  _7 = b_13(D) + _6;
+  _8 = *_7;
+  iftmp.1_14 = _8 + 32;
+
+  <bb 8> [local count: 357878154]:
+  # iftmp.1_18 = PHI <iftmp.1_14(7), iftmp.1_15(6)>
+  g (iftmp.1_18);
+  i_17 = i_36 + 1;
+  ivtmp_10 = ivtmp_37 + 4294967295;
+  return;
+
+}
+
+

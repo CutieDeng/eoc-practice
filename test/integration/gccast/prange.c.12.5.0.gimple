@@ -1,0 +1,208 @@
+unsigned int e1 (unsigned int * a)
+{
+  unsigned int D.3667;
+
+  _1 = a + 16;
+  g (_1);
+  D.3667 = *a;
+  return D.3667;
+}
+
+
+unsigned int * e2 (unsigned int * a, int f)
+{
+  unsigned int * D.3671;
+  unsigned int * p;
+
+  p = a + 16;
+  if (f != 0) goto <D.3669>; else goto <D.3670>;
+  <D.3669>:
+  p = a + 32;
+  <D.3670>:
+  g (p);
+  D.3671 = p;
+  return D.3671;
+}
+
+
+unsigned int e3 (unsigned int * a, unsigned int * b, int n)
+{
+  unsigned int D.3673;
+  unsigned int s;
+  unsigned int u;
+
+  s = 0;
+  u = 1;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3625>;
+    <D.3624>:
+    _1 = s + u;
+    _2 = (long unsigned int) i;
+    _3 = _2 * 4;
+    _4 = a + _3;
+    _5 = *_4;
+    _6 = _1 + _5;
+    _7 = (long unsigned int) i;
+    _8 = _7 * 4;
+    _9 = b + _8;
+    _10 = *_9;
+    _11 = _6 + _10;
+    _12 = (sizetype) i;
+    _13 = _12 + 1;
+    _14 = _13 * 4;
+    _15 = a + _14;
+    _16 = *_15;
+    _17 = _11 + _16;
+    _18 = (sizetype) i;
+    _19 = _18 + 1;
+    _20 = _19 * 4;
+    _21 = b + _20;
+    _22 = *_21;
+    s = _17 + _22;
+    u = u * 3;
+    i = i + 1;
+    <D.3625>:
+    if (i < n) goto <D.3624>; else goto <D.3622>;
+    <D.3622>:
+  }
+  D.3673 = s;
+  return D.3673;
+}
+
+
+unsigned int * e4 (unsigned int * a, int n)
+{
+  unsigned int * D.3675;
+  unsigned int * p;
+
+  p = a + 8;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3635>;
+    <D.3634>:
+    g (p);
+    i = i + 1;
+    <D.3635>:
+    if (i < n) goto <D.3634>; else goto <D.3632>;
+    <D.3632>:
+  }
+  D.3675 = p;
+  return D.3675;
+}
+
+
+void e9 (unsigned int * a, int f, int n)
+{
+  unsigned int * iftmp.0;
+
+  {
+    int i;
+
+    i = 0;
+    goto <D.3646>;
+    <D.3645>:
+    {
+      unsigned int * p;
+
+      if (f != 0) goto <D.3678>; else goto <D.3679>;
+      <D.3678>:
+      iftmp.0 = a + 16;
+      goto <D.3680>;
+      <D.3679>:
+      iftmp.0 = a + 32;
+      <D.3680>:
+      p = iftmp.0;
+      if (p == 0B) goto <D.3681>; else goto <D.3682>;
+      <D.3681>:
+      g (a);
+      <D.3682>:
+      g (p);
+    }
+    i = i + 1;
+    <D.3646>:
+    if (i < n) goto <D.3645>; else goto <D.3643>;
+    <D.3643>:
+  }
+}
+
+
+void e12 (unsigned int * * b)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.3655>;
+    <D.3654>:
+    {
+      unsigned int * p;
+
+      _1 = (long unsigned int) i;
+      _2 = _1 * 8;
+      _3 = b + _2;
+      _4 = *_3;
+      p = _4 + 16;
+      if (p == 0B) goto <D.3683>; else goto <D.3684>;
+      <D.3683>:
+      _5 = *b;
+      g (_5);
+      <D.3684>:
+      g (p);
+    }
+    i = i + 1;
+    <D.3655>:
+    if (i <= 1) goto <D.3654>; else goto <D.3652>;
+    <D.3652>:
+  }
+}
+
+
+void e13 (unsigned int * * b, int f)
+{
+  unsigned int * iftmp.1;
+
+  {
+    int i;
+
+    i = 0;
+    goto <D.3665>;
+    <D.3664>:
+    {
+      unsigned int * p;
+
+      if (f != 0) goto <D.3686>; else goto <D.3687>;
+      <D.3686>:
+      _1 = (long unsigned int) i;
+      _2 = _1 * 8;
+      _3 = b + _2;
+      _4 = *_3;
+      iftmp.1 = _4 + 16;
+      goto <D.3688>;
+      <D.3687>:
+      _5 = (long unsigned int) i;
+      _6 = _5 * 8;
+      _7 = b + _6;
+      _8 = *_7;
+      iftmp.1 = _8 + 32;
+      <D.3688>:
+      p = iftmp.1;
+      if (p == 0B) goto <D.3689>; else goto <D.3690>;
+      <D.3689>:
+      _9 = *b;
+      g (_9);
+      <D.3690>:
+      g (p);
+    }
+    i = i + 1;
+    <D.3665>:
+    if (i <= 1) goto <D.3664>; else goto <D.3662>;
+    <D.3662>:
+  }
+}
+
+

@@ -619,6 +619,9 @@
              (define-values (ta fa) (controlled-args dom-bb bb g))
              (define t
                (cond
+                 ;; GCC 12: the comparison inside the COND_EXPR (a GENERIC
+                 ;; condition operand; 13+ need a gimple value)
+                 [(< major 13) (build2 st (gcond-code c) (boolean-type st) (gcond-lhs c) (gcond-rhs c))]
                  [(and (>= major 15) (eq? (gcond-code c) 'ne_expr) (integer-zerop (gcond-rhs c))
                        (boolean-type-p st (tree-type (gcond-lhs c))))
                   (gcond-lhs c)]

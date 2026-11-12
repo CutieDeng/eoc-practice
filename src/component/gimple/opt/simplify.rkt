@@ -747,6 +747,10 @@
           [(not logical-not?) (gassign (gassign-loc g2) (gassign-flags g2) (gassign-lhs g2) (tree-code op1) op1 #f #f)]
           [(eqv? (type-precision* st type) 1) (gassign (gassign-loc g2) (gassign-flags g2) (gassign-lhs g2) 'bit_not_expr op1 #f #f)]
           [else (gassign (gassign-loc g2) (gassign-flags g2) (gassign-lhs g2) 'bit_xor_expr op1 (build-int-cst st type 1) #f)]))]
+      ;; fold_gimple_assign's GIMPLE_TERNARY_RHS: fold_ternary on a COND_EXPR
+      [(and (gassign? g2) (eq? (gassign-code g2) 'cond_expr)
+            (fold-cond-expr st (tree-type (gassign-lhs g2)) (gassign-rhs1 g2) (gassign-rhs2 g2) (gassign-rhs3 g2)))
+       => (lambda (r) (note! (gassign (gassign-loc g2) (gassign-flags g2) (gassign-lhs g2) (car r) (cadr r) (caddr r) (cadddr r))))]
       [(and (greturn? g2) (ssa-name? (greturn-retval g2)))
        (define ret (greturn-retval g2))
        (define val (valueize ret))
@@ -756,6 +760,36 @@
       [else g2]))
   (when changed (mfn-replace! m id g3))
   changed)
+
+;; fold_ternary_loc's COND_EXPR rules up to "A ? 0 : 1" (fold-const.cc,
+;; 12.5 and 15.2 alike) on ARG0 ? OP1 : OP2 of TYPE -> #f or (list code
+;; a b c): a constant condition picks its arm; A op B ? A : C and the
+;; inverted form go to fold_cond_expr_with_comparison (not ported: no
+;; folding); a truth-valued condition (a comparison inside the COND_EXPR,
+;; GCC 12) is inverted and the arms swapped when tree_swap_operands_p
+;; (OP1, OP2) (the result is folded again, fold_build3); A ? 1 : 0 -> A
+;; when A has TYPE; A ? 0 : 1 -> !A
+(define (fold-cond-expr st type arg0 op1 op2)
+  (define (cmp? t) (and (Tree? t) (comparison-code? st (tree-code t))))
+  (define (truth? t) (and (Tree? t) (or (cmp? t) (truth-value-p (tree-code t)))))
+  ;; fold_invert_truthvalue (comparisons on integral / pointer operands)
+  (define (invert t)
+    (and (cmp? t)
+         (let ([ic (invert-tree-comparison (tree-code t))]
+               [ot (tree-type (tree-operand t 0))])
+           (and ic (or (integral-type-p st ot) (pointer-type-p st ot))
+                (build2 st ic (tree-type t) (tree-operand t 0) (tree-operand t 1))))))
+  (define (as-rhs t)
+    (if (cmp? t) (list (tree-code t) (tree-operand t 0) (tree-operand t 1) #f) (list (tree-code t) t #f #f)))
+  (cond
+    [(icst? arg0) (as-rhs (if (integer-zerop arg0) op2 op1))]
+    [(and (cmp? arg0) (or (same-operand? (tree-operand arg0 0) op1) (same-operand? (tree-operand arg0 0) op2))) #f]
+    [(and (truth? arg0) (tree-swap-operands-p st op1 op2) (invert arg0))
+     => (lambda (inv) (or (fold-cond-expr st type inv op2 op1) (list 'cond_expr inv op2 op1)))]
+    [(and (integer-onep op1) (integer-zerop op2) (eqv? type (tree-type arg0))) (as-rhs arg0)]
+    [(and (integer-zerop op1) (integer-onep op2) (truth? arg0) (invert arg0))
+     => (lambda (inv) (as-rhs (if (eqv? (tree-type inv) type) inv (build2 st (tree-code inv) type (tree-operand inv 0) (tree-operand inv 1)))))]
+    [else #f]))
 
 ;; ------------------------------------------------------------
 ;; gimple_fold_stmt_to_constant_1 with one valueization function: a

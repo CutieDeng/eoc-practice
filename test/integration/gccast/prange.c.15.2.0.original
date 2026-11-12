@@ -1,0 +1,165 @@
+
+;; Function e1 (null)
+;; enabled by -tree-original
+
+
+{
+  g (a + 16);
+  return *a;
+}
+
+
+;; Function e2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int * p = a + 16;
+
+    unsigned int * p = a + 16;
+  if (f != 0)
+    {
+      p = a + 32;
+    }
+  g (p);
+  return p;
+}
+
+
+;; Function e3 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int s = 0;
+  unsigned int u = 1;
+
+    unsigned int s = 0;
+    unsigned int u = 1;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4482>;
+    <D.4481>:;
+    s = ((((s + u) + *(a + (sizetype) ((long unsigned int) i * 4))) + *(b + (sizetype) ((long unsigned int) i * 4))) + *(a + ((sizetype) i + 1) * 4)) + *(b + ((sizetype) i + 1) * 4);
+    u = u * 3;
+    i++ ;
+    <D.4482>:;
+    if (i < n) goto <D.4481>; else goto <D.4479>;
+    <D.4479>:;
+  }
+  return s;
+}
+
+
+;; Function e4 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int * p = a + 8;
+
+    unsigned int * p = a + 8;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4492>;
+    <D.4491>:;
+    g (p);
+    i++ ;
+    <D.4492>:;
+    if (i < n) goto <D.4491>; else goto <D.4489>;
+    <D.4489>:;
+  }
+  return p;
+}
+
+
+;; Function e9 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4503>;
+    <D.4502>:;
+    {
+      unsigned int * p = f != 0 ? a + 16 : a + 32;
+
+            unsigned int * p = f != 0 ? a + 16 : a + 32;
+      if (p == 0B)
+        {
+          g (a);
+        }
+      g (p);
+    }
+    i++ ;
+    <D.4503>:;
+    if (i < n) goto <D.4502>; else goto <D.4500>;
+    <D.4500>:;
+  }
+}
+
+
+;; Function e12 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4512>;
+    <D.4511>:;
+    {
+      unsigned int * p = *(b + (sizetype) ((long unsigned int) i * 8)) + 16;
+
+            unsigned int * p = *(b + (sizetype) ((long unsigned int) i * 8)) + 16;
+      if (p == 0B)
+        {
+          g (*b);
+        }
+      g (p);
+    }
+    i++ ;
+    <D.4512>:;
+    if (i <= 1) goto <D.4511>; else goto <D.4509>;
+    <D.4509>:;
+  }
+}
+
+
+;; Function e13 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4522>;
+    <D.4521>:;
+    {
+      unsigned int * p = f != 0 ? *(b + (sizetype) ((long unsigned int) i * 8)) + 16 : *(b + (sizetype) ((long unsigned int) i * 8)) + 32;
+
+            unsigned int * p = f != 0 ? *(b + (sizetype) ((long unsigned int) i * 8)) + 16 : *(b + (sizetype) ((long unsigned int) i * 8)) + 32;
+      if (p == 0B)
+        {
+          g (*b);
+        }
+      g (p);
+    }
+    i++ ;
+    <D.4522>:;
+    if (i <= 1) goto <D.4521>; else goto <D.4519>;
+    <D.4519>:;
+  }
+}
+

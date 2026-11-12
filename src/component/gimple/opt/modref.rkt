@@ -991,7 +991,20 @@
              (vector-set! (msum-arg-flags summary) i EAF-UNUSED))]
           [else
            (define flags0 (lat-flags (lat-of (ssa-name-version name))))
-           (define flags (remove-useless-eaf flags0 ecf-flags returns-void?))
+           (define flags1 (remove-useless-eaf flags0 ecf-flags returns-void?))
+           ;; the late instance combines with the past summary's flags
+           ;; (past_flags), the read flags excepted (PR111613)
+           (define past-flags (and past (msum-arg-flags past)))
+           (define flags
+             (cond
+               [(and past-flags (< i (vector-length past-flags)))
+                (define pst (bitwise-and (remove-useless-eaf (vector-ref past-flags i) ecf-flags returns-void?)
+                                         (fnot (bitwise-ior EAF-NDR EAF-NIR))))
+                (when (and (not (= (bitwise-ior flags1 pst) flags1)) (not (f? flags1 EAF-UNUSED)))
+                  (msg! "  Flags for param ~a combined with IPA pass:~a determined: ~a" i
+                        (eaf-flags-string pst) (eaf-flags-string flags1)))
+                (if (f? flags1 EAF-UNUSED) flags1 (bitwise-ior flags1 pst))]
+               [else flags1]))
            (unless (zero? flags)
              (grow!)
              (vector-set! (msum-arg-flags summary) i flags))]))))
