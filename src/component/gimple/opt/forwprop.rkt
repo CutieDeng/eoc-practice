@@ -52,7 +52,7 @@
          "mfn.rkt"
          "simplify.rkt")
 
-(provide forwprop)
+(provide forwprop simple-dce!)
 
 (define (icst? t) (and t (eq? (tree-code t) 'integer_cst)))
 
@@ -589,7 +589,11 @@
               (set! released (cons (ssa-name-version def) released)))
             (loop wl1)]
            [else
-            (define used (if (gphi? g) (map cdr (phi-ssa-args g)) (stmt-real-uses g)))
+            ;; FOR_EACH_PHI_OR_STMT_USE (SSA_OP_USE): a virtual PHI has none
+            (define used (cond
+                           [(and (gphi? g) (ssa-virtual? def)) '()]
+                           [(gphi? g) (map cdr (phi-ssa-args g))]
+                           [else (stmt-real-uses g)]))
             (set! released (cons (ssa-name-version def) released))
             (mfn-remove! m id)
             (loop (for/fold ([wl wl1]) ([u (in-list used)])

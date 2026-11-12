@@ -32,7 +32,11 @@
 ;; Not ported: the vector and complex lvalue rewrites (BIT_INSERT_EXPR,
 ;; COMPLEX_EXPR; an error if reached), __atomic_compare_exchange,
 ;; ASAN marks, GIMPLE_ASM, debug binds, GCC 15's _BitInt case,
-;; rewrite_into_loop_closed_ssa (the loop pipeline's LCSSA update).
+;; rewrite_into_loop_closed_ssa (the loop pipeline's LCSSA update), the
+;; dominator son order left by the CFG cleanup's incremental updates
+;; (remove_forwarder_block attaches the destination as the newest son of
+;; its new dominator; update_ssa's walk then visits it last): the walk
+;; uses freshly computed dominators.
 ;; ============================================================
 
 (require racket/list

@@ -1,0 +1,114 @@
+int s1 (int n)
+{
+  int D.3643;
+  int s;
+  int * ps;
+
+  try
+    {
+      s = 0;
+      ps = &s;
+      {
+        int i;
+
+        i = 0;
+        goto <D.3615>;
+        <D.3614>:
+        _1 = *ps;
+        _2 = i + _1;
+        *ps = _2;
+        i = i + 1;
+        <D.3615>:
+        if (i < n) goto <D.3614>; else goto <D.3612>;
+        <D.3612>:
+      }
+      D.3643 = s;
+      return D.3643;
+    }
+  finally
+    {
+      s = {CLOBBER(eol)};
+    }
+}
+
+
+int s4 (int n, int m)
+{
+  int D.3646;
+  int s;
+  int * ps;
+
+  try
+    {
+      s = 0;
+      ps = &s;
+      {
+        int i;
+
+        i = 0;
+        goto <D.3631>;
+        <D.3630>:
+        {
+          int j;
+
+          j = i + 1;
+          goto <D.3629>;
+          <D.3628>:
+          _1 = *ps;
+          _2 = j + _1;
+          *ps = _2;
+          j = j + 1;
+          <D.3629>:
+          if (j < m) goto <D.3628>; else goto <D.3626>;
+          <D.3626>:
+        }
+        i = i + 1;
+        <D.3631>:
+        if (i < n) goto <D.3630>; else goto <D.3624>;
+        <D.3624>:
+      }
+      D.3646 = s;
+      return D.3646;
+    }
+  finally
+    {
+      s = {CLOBBER(eol)};
+    }
+}
+
+
+int s6 (int n)
+{
+  int D.3649;
+  int s;
+  int * ps;
+
+  try
+    {
+      s = 0;
+      ps = &s;
+      {
+        int i;
+
+        i = 0;
+        goto <D.3641>;
+        <D.3640>:
+        _1 = *ps;
+        _2 = i + _1;
+        *ps = _2;
+        g (i);
+        i = i + 1;
+        <D.3641>:
+        if (i < n) goto <D.3640>; else goto <D.3638>;
+        <D.3638>:
+      }
+      D.3649 = s;
+      return D.3649;
+    }
+  finally
+    {
+      s = {CLOBBER(eol)};
+    }
+}
+
+

@@ -30,6 +30,7 @@
          "modref.rkt"
          "release-ssa.rkt"
          "addresses-taken.rkt"
+         "sccopy.rkt"
          "fixup-cfg.rkt"
          "loops.rkt"
          "ch.rkt"
@@ -159,7 +160,7 @@
          (p 'cddce1 dce (>= major 15))
          (p 'phiopt1 identity-pass)
          (p 'iftoswitch identity-pass))
-   (if (>= major 14) (list (p 'sccopy1 identity-pass)) '())
+   (if (>= major 14) (list (p 'sccopy1 sccopy)) '())
    (list (p 'profile_estimate profile-estimate) (p 'local-pure-const1 local-pure-const) (p 'modref1 modref) (p 'release_ssa release-ssa 'start))))
 
 ;; all_optimizations (after the IPA stage): the instances ported so far,
@@ -211,7 +212,7 @@
          (p 'ccp4 (todo-address-taken ccp2)) (p 'wrestrict identity-pass) (p 'dse5 dse))
    (if (>= major 15)
        (list (p 'dce7 (todo-address-taken dce) #t) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 identity-pass)
-             (p 'fab1 identity-pass) (p 'cddce3 dce) (p 'sccopy2 identity-pass))
+             (p 'fab1 identity-pass) (p 'cddce3 dce) (p 'sccopy2 sccopy))
        (list (p 'cddce3 (todo-address-taken dce)) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 identity-pass)
              (p 'fab1 identity-pass) (p 'dce7 dce)))
    (list (p 'crited1 crited)

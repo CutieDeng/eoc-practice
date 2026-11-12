@@ -1,0 +1,168 @@
+
+;; Function s1 (s1, funcdef_no=0, decl_uid=3607, cgraph_uid=1, symbol_order=0)
+
+int s1 (int n)
+{
+  int i;
+  int * ps;
+  int s;
+  int D.3643;
+  int _1;
+  int _2;
+  int _10;
+
+  <bb 2> :
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  s = 0;
+  ps_7 = &s;
+  i_8 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  # VUSE <.MEM_4>
+  _1 = *ps_7;
+  _2 = i_3 + _1;
+  # .MEM_12 = VDEF <.MEM_4>
+  *ps_7 = _2;
+  i_13 = i_3 + 1;
+
+  <bb 4> :
+  # i_3 = PHI <i_8(2), i_13(3)>
+  # .MEM_4 = PHI <.MEM_6(2), .MEM_12(3)>
+  if (i_3 < n_9(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  # VUSE <.MEM_4>
+  _10 = s;
+  # .MEM_11 = VDEF <.MEM_4>
+  s ={v} {CLOBBER(eol)};
+
+  <bb 6> :
+<L4>:
+  # VUSE <.MEM_11>
+  return _10;
+
+}
+
+
+
+;; Function s4 (s4, funcdef_no=1, decl_uid=3618, cgraph_uid=2, symbol_order=1)
+
+int s4 (int n, int m)
+{
+  int j;
+  int i;
+  int * ps;
+  int s;
+  int D.3646;
+  int _1;
+  int _2;
+  int _12;
+
+  <bb 2> :
+  # .MEM_8 = VDEF <.MEM_7(D)>
+  s = 0;
+  ps_9 = &s;
+  i_10 = 0;
+  goto <bb 7>; [INV]
+
+  <bb 3> :
+  j_14 = i_3 + 1;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  # VUSE <.MEM_5>
+  _1 = *ps_9;
+  _2 = j_4 + _1;
+  # .MEM_17 = VDEF <.MEM_5>
+  *ps_9 = _2;
+  j_18 = j_4 + 1;
+
+  <bb 5> :
+  # j_4 = PHI <j_14(3), j_18(4)>
+  # .MEM_5 = PHI <.MEM_6(3), .MEM_17(4)>
+  if (j_4 < m_15(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  i_16 = i_3 + 1;
+
+  <bb 7> :
+  # i_3 = PHI <i_10(2), i_16(6)>
+  # .MEM_6 = PHI <.MEM_8(2), .MEM_5(6)>
+  if (i_3 < n_11(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 8> :
+  # VUSE <.MEM_6>
+  _12 = s;
+  # .MEM_13 = VDEF <.MEM_6>
+  s ={v} {CLOBBER(eol)};
+
+  <bb 9> :
+<L7>:
+  # VUSE <.MEM_13>
+  return _12;
+
+}
+
+
+
+;; Function s6 (s6, funcdef_no=2, decl_uid=3633, cgraph_uid=3, symbol_order=2)
+
+int s6 (int n)
+{
+  int i;
+  int * ps;
+  int s;
+  int D.3649;
+  int _1;
+  int _2;
+  int _10;
+
+  <bb 2> :
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  s = 0;
+  ps_7 = &s;
+  i_8 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  # VUSE <.MEM_4>
+  _1 = *ps_7;
+  _2 = i_3 + _1;
+  # .MEM_12 = VDEF <.MEM_4>
+  *ps_7 = _2;
+  # .MEM_13 = VDEF <.MEM_12>
+  g (i_3);
+  i_14 = i_3 + 1;
+
+  <bb 4> :
+  # i_3 = PHI <i_8(2), i_14(3)>
+  # .MEM_4 = PHI <.MEM_6(2), .MEM_13(3)>
+  if (i_3 < n_9(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  # VUSE <.MEM_4>
+  _10 = s;
+  # .MEM_11 = VDEF <.MEM_4>
+  s ={v} {CLOBBER(eol)};
+
+  <bb 6> :
+<L4>:
+  # VUSE <.MEM_11>
+  return _10;
+
+}
+
+
