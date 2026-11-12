@@ -17,9 +17,10 @@
 ;;         (gimple_match_op); the rules below are the match.pd
 ;;         patterns ported so far, result re-simplified like
 ;;         gimple_resimplify
-;;      4. the post-simplification rules of fold_stmt_1: `_1 == 0/1`
-;;         on same-typed operands (copy / BIT_NOT / BIT_XOR), the
-;;         return value through VALUEIZE
+;;      4. the main computation of fold_stmt_1 (fold-assign-main):
+;;         `_1 == 0/1` on same-typed operands (copy / BIT_NOT /
+;;         BIT_XOR), otherwise fold_gimple_assign; the return value
+;;         through VALUEIZE
 ;;
 ;; match.pd rules ported (fold.rkt holds the constant folding):
 ;;   x + 0, x - 0, x * 1, x * 0, x & 0, x & -1, x | 0, x | -1, x ^ 0,
@@ -55,7 +56,7 @@
          "range-info.rkt"
          "mfn.rkt")
 
-(provide follow-ssa-edges? simplify-state-box lookup-hook fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide follow-ssa-edges? simplify-state-box lookup-hook fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -973,26 +974,10 @@
        (define r (simplify-cond st m valueize (gcond-code g1) (gcond-lhs g1) (gcond-rhs g1)))
        (if r (note! (gcond (gcond-loc g1) (gcond-flags g1) (car r) (cadr r) (caddr r) (gcond-true-label g1) (gcond-false-label g1))) g1)]
       [else g1]))
-  ;; 4: post rules
+  ;; 4: the main computation
   (define g3
     (cond
-      [(and (gassign? g2) (memq (gassign-code g2) '(eq_expr ne_expr))
-            (let ([op2 (gassign-rhs2 g2)])
-              (and (icst? op2) (or (integer-zerop op2) (integer-onep op2))
-                   (useless-type-conversion-p st (tree-type (gassign-lhs g2)) (tree-type (gassign-rhs1 g2))))))
-       (define op1 (gassign-rhs1 g2)) (define op2 (gassign-rhs2 g2))
-       (define type (tree-type op1))
-       (define logical-not? (or (and (eq? (gassign-code g2) 'eq_expr) (integer-zerop op2))
-                                (and (eq? (gassign-code g2) 'ne_expr) (integer-onep op2))))
-       (note!
-        (cond
-          [(not logical-not?) (gassign (gassign-loc g2) (gassign-flags g2) (gassign-lhs g2) (tree-code op1) op1 #f #f)]
-          [(eqv? (type-precision* st type) 1) (gassign (gassign-loc g2) (gassign-flags g2) (gassign-lhs g2) 'bit_not_expr op1 #f #f)]
-          [else (gassign (gassign-loc g2) (gassign-flags g2) (gassign-lhs g2) 'bit_xor_expr op1 (build-int-cst st type 1) #f)]))]
-      ;; fold_gimple_assign's GIMPLE_TERNARY_RHS: fold_ternary on a COND_EXPR
-      [(and (gassign? g2) (eq? (gassign-code g2) 'cond_expr)
-            (fold-cond-expr st (tree-type (gassign-lhs g2)) (gassign-rhs1 g2) (gassign-rhs2 g2) (gassign-rhs3 g2)))
-       => (lambda (r) (note! (gassign (gassign-loc g2) (gassign-flags g2) (gassign-lhs g2) (car r) (cadr r) (caddr r) (cadddr r))))]
+      [(and (gassign? g2) (fold-assign-main st g2)) => note!]
       [(and (greturn? g2) (ssa-name? (greturn-retval g2)))
        (define ret (greturn-retval g2))
        (define val (valueize ret))
@@ -1002,6 +987,84 @@
       [else g2]))
   (when changed (mfn-replace! m id g3))
   changed)
+
+;; fold_stmt_1's main computation of a GIMPLE_ASSIGN G (12.5 and 15.2
+;; alike; GCC 15's optimize_memcpy_to_memset for aggregate copies is not
+;; ported): X == 0 / X != 1 -> ~X (one-bit precision) or X ^ 1, X == 1 /
+;; X != 0 -> X, for X of the left-hand side's type; otherwise
+;; fold_gimple_assign, the result converted to the left-hand side's type
+;; when that is not a useless conversion.  -> #f or the new statement
+(define (fold-assign-main st g)
+  (define lhs (gassign-lhs g))
+  (define (rhs code a [b #f] [c #f]) (gassign (gassign-loc g) (gassign-flags g) lhs code a b c))
+  (define op2 (gassign-rhs2 g))
+  (cond
+    [(and (memq (gassign-code g) '(eq_expr ne_expr))
+          (icst? op2) (or (integer-zerop op2) (integer-onep op2))
+          (useless-type-conversion-p st (tree-type lhs) (tree-type (gassign-rhs1 g))))
+     (define op1 (gassign-rhs1 g))
+     (define type (tree-type op1))
+     (cond
+       [(not (or (and (eq? (gassign-code g) 'eq_expr) (integer-zerop op2))
+                 (and (eq? (gassign-code g) 'ne_expr) (integer-onep op2))))
+        (rhs (tree-code op1) op1)]
+       [(eqv? (type-precision* st type) 1) (rhs 'bit_not_expr op1)]
+       [else (rhs 'bit_xor_expr op1 (build-int-cst st type 1))])]
+    [(fold-gimple-assign st g)
+     => (lambda (r)
+          (cond
+            [(and (eq? (gimple-rhs-class st (car r)) 'single)
+                  (not (useless-type-conversion-p st (tree-type lhs) (tree-type (cadr r)))))
+             (define-values (code a b c) (extract-ops-from-tree st (fold-convert st (tree-type lhs) (cadr r))))
+             (rhs code a b c)]
+            [else (rhs (car r) (cadr r) (caddr r) (cadddr r))]))]
+    [else #f]))
+
+;; fold_gimple_assign (gimple-fold.cc, 12.5 and 15.2 alike) on G's
+;; right-hand side -> #f or (list code a b c): a reference through
+;; maybe_fold_reference, &MEM[p + 0] -> p (a NOP_EXPR to the address's
+;; type unless useless), a register-typed DECL through
+;; get_symbol_constant_value, a COND_EXPR through fold_ternary.  C has no
+;; OBJ_TYPE_REF; vector CONSTRUCTORs and the other ternary codes are not
+;; ported.
+(define (fold-gimple-assign st g)
+  (define code (gassign-code g))
+  (define rhs (gassign-rhs1 g))
+  (define (single t) (list (tree-code t) t #f #f))
+  (case (gimple-rhs-class st code)
+    [(single)
+     (cond
+       [(tree-clobber-p rhs) #f]
+       [(eq? (tree-code-class st (tree-code rhs)) 'tcc_reference)
+        (let ([r (maybe-fold-reference st rhs)]) (and r (single r)))]
+       [(eq? (tree-code rhs) 'addr_expr)
+        (define ref (tree-operand rhs 0))
+        (and (eq? (tree-code ref) 'mem_ref) (icst? (tree-operand ref 1)) (integer-zerop (tree-operand ref 1))
+             (let ([p (tree-operand ref 0)])
+               (if (useless-type-conversion-p st (tree-type rhs) (tree-type p))
+                   (single p)
+                   (list 'nop_expr p #f #f))))]
+       [(and (decl-p st rhs) (is-gimple-reg-type st (tree-type rhs)))
+        (let ([r (get-symbol-constant-value st rhs)]) (and r (single r)))]
+       [else #f])]
+    [(ternary)
+     (and (eq? code 'cond_expr)
+          (fold-cond-expr st (tree-type (gassign-lhs g)) rhs (gassign-rhs2 g) (gassign-rhs3 g)))]
+    [else #f]))
+
+;; maybe_fold_reference (12.5 and 15.2 alike): VIEW_CONVERT_EXPR /
+;; REALPART_EXPR / IMAGPART_EXPR of a constant through fold_unary (as far
+;; as fold-const-unop goes), otherwise fold_const_aggregate_ref without
+;; valueization (BIT_FIELD_REF of a constant is not ported); the result
+;; only when it is a gimple invariant
+(define (maybe-fold-reference st e)
+  (define r
+    (case (tree-code e)
+      [(view_convert_expr realpart_expr imagpart_expr)
+       (and (constant-class-p st (tree-operand e 0)) (fold-const-unop st (tree-code e) (tree-type e) (tree-operand e 0)))]
+      [(bit_field_ref) #f]
+      [else (fold-const-aggregate-ref st e (lambda (t) t))]))
+  (and r (is-gimple-min-invariant st r) r))
 
 ;; fold_ternary_loc's COND_EXPR rules up to "A ? 0 : 1" (fold-const.cc,
 ;; 12.5 and 15.2 alike) on ARG0 ? OP1 : OP2 of TYPE -> #f or (list code

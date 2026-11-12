@@ -1,0 +1,67 @@
+
+;; Function h1 (h1, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of h1/0
+   scanning: t_6 = ~b_5(D);
+  scanning: return t_6;
+Function is locally const.
+Function found to be const: h1/0
+Declaration updated to be const: h1/0
+_Bool h1 (_Bool b, int f)
+{
+  _Bool t;
+  _Bool c;
+
+  <bb 2> [local count: 1073741824]:
+  t_6 = ~b_5(D);
+  return t_6;
+
+}
+
+
+
+;; Function h2 (h2, funcdef_no=1, decl_uid=3614, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of h2/1
+   scanning: t_6 = ~b_5(D);
+  scanning: return t_6;
+Function is locally const.
+Function found to be const: h2/1
+Declaration updated to be const: h2/1
+_Bool h2 (_Bool b, int f)
+{
+  _Bool t;
+  _Bool c;
+
+  <bb 2> [local count: 1073741824]:
+  t_6 = ~b_5(D);
+  return t_6;
+
+}
+
+
+
+;; Function h3 (h3, funcdef_no=2, decl_uid=3620, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of h3/2
+   scanning: return b_5(D);
+Function is locally const.
+Function found to be const: h3/2
+Declaration updated to be const: h3/2
+_Bool h3 (_Bool b, int f)
+{
+  _Bool t;
+  _Bool c;
+
+  <bb 2> [local count: 1073741824]:
+  return b_5(D);
+
+}
+
+

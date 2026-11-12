@@ -26,7 +26,7 @@ for i,a in enumerate(args):
 S=tempfile.mkdtemp(prefix='gcc-pass-sheet-')+'/'
 FIX=os.path.join(REPO,'gccast-plugin','tests','struct.c')
 # the o1-test.rkt fixtures (gccast-plugin/tests/<name>.c)
-FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc','subtract','vnconv','rpar','rauid','prange','mneg','vnshl','xplusx','mulrule','cpsu','ccpsu','ccpcond']
+FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc','subtract','vnconv','rpar','rauid','prange','mneg','vnshl','xplusx','mulrule','cpsu','ccpsu','ccpcond','ccpfga']
 # fixtures compared only up to a pass that reaches an unported case
 FIXTURE_STOP={}
 def run(cmd, out):

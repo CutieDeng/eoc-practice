@@ -1,0 +1,84 @@
+
+;; Function h1 (h1, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=0)
+
+_Bool h1 (_Bool b, int f)
+{
+  _Bool t;
+  _Bool c;
+  _Bool _7;
+
+  <bb 2> :
+  c_2 = 0;
+  if (f_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_4 = 0;
+
+  <bb 4> :
+  # c_1 = PHI <c_2(2), c_4(3)>
+  t_6 = b_5(D) == c_1;
+  _7 = t_6;
+  return _7;
+
+}
+
+
+
+;; Function h2 (h2, funcdef_no=1, decl_uid=3614, cgraph_uid=2, symbol_order=1)
+
+_Bool h2 (_Bool b, int f)
+{
+  _Bool t;
+  _Bool c;
+  _Bool _7;
+
+  <bb 2> :
+  c_2 = 1;
+  if (f_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_4 = 1;
+
+  <bb 4> :
+  # c_1 = PHI <c_2(2), c_4(3)>
+  t_6 = b_5(D) != c_1;
+  _7 = t_6;
+  return _7;
+
+}
+
+
+
+;; Function h3 (h3, funcdef_no=2, decl_uid=3620, cgraph_uid=3, symbol_order=2)
+
+_Bool h3 (_Bool b, int f)
+{
+  _Bool t;
+  _Bool c;
+  _Bool _7;
+
+  <bb 2> :
+  c_2 = 1;
+  if (f_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_4 = 1;
+
+  <bb 4> :
+  # c_1 = PHI <c_2(2), c_4(3)>
+  t_6 = b_5(D) == c_1;
+  _7 = t_6;
+  return _7;
+
+}
+
+

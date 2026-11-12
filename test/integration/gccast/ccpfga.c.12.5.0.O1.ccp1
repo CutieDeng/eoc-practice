@@ -1,0 +1,50 @@
+
+;; Function h1 (h1, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=0)
+
+Removing basic block 3
+Merging blocks 2 and 4
+_Bool h1 (_Bool b, int f)
+{
+  _Bool t;
+  _Bool c;
+
+  <bb 2> :
+  t_6 = ~b_5(D);
+  return t_6;
+
+}
+
+
+
+;; Function h2 (h2, funcdef_no=1, decl_uid=3614, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 3
+Merging blocks 2 and 4
+_Bool h2 (_Bool b, int f)
+{
+  _Bool t;
+  _Bool c;
+
+  <bb 2> :
+  t_6 = ~b_5(D);
+  return t_6;
+
+}
+
+
+
+;; Function h3 (h3, funcdef_no=2, decl_uid=3620, cgraph_uid=3, symbol_order=2)
+
+Removing basic block 3
+Merging blocks 2 and 4
+_Bool h3 (_Bool b, int f)
+{
+  _Bool t;
+  _Bool c;
+
+  <bb 2> :
+  return b_5(D);
+
+}
+
+

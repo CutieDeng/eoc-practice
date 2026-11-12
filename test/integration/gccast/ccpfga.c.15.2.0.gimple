@@ -1,0 +1,51 @@
+_Bool h1 (_Bool b, int f)
+{
+  _Bool D.4484;
+  _Bool c;
+  _Bool t;
+
+  c = 0;
+  if (f != 0) goto <D.4482>; else goto <D.4483>;
+  <D.4482>:
+  c = 0;
+  <D.4483>:
+  t = b == c;
+  D.4484 = t;
+  return D.4484;
+}
+
+
+_Bool h2 (_Bool b, int f)
+{
+  _Bool D.4488;
+  _Bool c;
+  _Bool t;
+
+  c = 1;
+  if (f != 0) goto <D.4486>; else goto <D.4487>;
+  <D.4486>:
+  c = 1;
+  <D.4487>:
+  t = b != c;
+  D.4488 = t;
+  return D.4488;
+}
+
+
+_Bool h3 (_Bool b, int f)
+{
+  _Bool D.4492;
+  _Bool c;
+  _Bool t;
+
+  c = 1;
+  if (f != 0) goto <D.4490>; else goto <D.4491>;
+  <D.4490>:
+  c = 1;
+  <D.4491>:
+  t = b == c;
+  D.4492 = t;
+  return D.4492;
+}
+
+

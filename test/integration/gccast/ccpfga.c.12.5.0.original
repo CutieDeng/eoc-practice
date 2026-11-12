@@ -1,0 +1,54 @@
+
+;; Function h1 (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool c = 0;
+  _Bool t = b == c;
+
+    _Bool c = 0;
+  if (f != 0)
+    {
+      c = 0;
+    }
+    _Bool t = b == c;
+  return t;
+}
+
+
+;; Function h2 (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool c = 1;
+  _Bool t = b != c;
+
+    _Bool c = 1;
+  if (f != 0)
+    {
+      c = 1;
+    }
+    _Bool t = b != c;
+  return t;
+}
+
+
+;; Function h3 (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool c = 1;
+  _Bool t = b == c;
+
+    _Bool c = 1;
+  if (f != 0)
+    {
+      c = 1;
+    }
+    _Bool t = b == c;
+  return t;
+}
+

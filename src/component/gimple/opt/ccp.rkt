@@ -17,7 +17,9 @@
 ;; follow_single_use_edges): constants, then gimple_simplify looking
 ;; through definitions of single-use names only (statements queued for
 ;; removal still count) and building nested results as statements; a
-;; condition goes through gimple_simplify the same way (simplify-cond-at).
+;; condition goes through gimple_simplify the same way (simplify-cond-at);
+;; an assignment then gets fold_stmt_1's main computation (the boolean
+;; X ==/!= 0/1 forms, fold_gimple_assign).
 ;;
 ;; (ccp st fndecl cfg #:cond->string f) -> (values cfg st)
 ;;
@@ -35,7 +37,7 @@
 ;; aligned/bswap/...), ipa-cp parameter bits, SSA_NAME_PTR_INFO
 ;; alignment, the pointer alignment of anything but &DECL
 ;; (the dump carries no DECL_ALIGN: TYPE_ALIGN of the object is used),
-;; EH and abnormal edges, fold_gimple_assign after a substitution.
+;; EH and abnormal edges, gimple_fold_call after a substitution.
 ;; ============================================================
 
 (require racket/list
@@ -56,7 +58,7 @@
          "irange.rkt"
          "range-info.rkt"
          "mfn.rkt"
-         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? simplify-assign-rhs-at simplify-cond-at simplify-state-box))
+         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? simplify-assign-rhs-at simplify-cond-at fold-assign-main simplify-state-box))
 
 (provide ccp dce-from-worklist)
 
@@ -538,8 +540,17 @@
 ;; then gimple_simplify of an assignment's right-hand side -- definitions
 ;; looked through only for single-use names (the live use lists of M), a
 ;; nested result built as a statement before ID -- and the operand-order
-;; canonicalization of gimple_resimplify2.  -> changed?
+;; canonicalization of gimple_resimplify2; then the main computation of
+;; an assignment (fold-assign-main: the boolean X ==/!= 0/1 forms,
+;; fold_gimple_assign).  -> changed?
 (define (fold-stmt-generic c m id)
+  (define changed (fold-stmt-simplify c m id))
+  (define g (mfn-stmt m id))
+  (define g* (and (gassign? g) (fold-assign-main (C-st c) g)))
+  (when g* (mfn-replace! m id g*))
+  (or changed (and g* #t)))
+
+(define (fold-stmt-simplify c m id)
   (define st (C-st c))
   (define g (mfn-stmt m id))
   (define r (gimple-simplify-const st g values))
