@@ -1,0 +1,190 @@
+
+;; Function a1 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 2;
+
+    int c = 2;
+  if (f != 0)
+    {
+      c = 2;
+    }
+  return (int) tab[c] + (int) tab[i];
+}
+
+
+;; Function a2 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 3;
+
+    int c = 3;
+  if (f != 0)
+    {
+      c = 3;
+    }
+  return (int) tz[c];
+}
+
+
+;; Function a3 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 1;
+
+    int c = 1;
+  if (f != 0)
+    {
+      c = 1;
+    }
+  return (int) ss[c].b + (int) ss[c].c;
+}
+
+
+;; Function a4 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 4;
+
+    int c = 4;
+  if (f != 0)
+    {
+      c = 4;
+    }
+  return (int) str[c];
+}
+
+
+;; Function a5 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 1;
+
+    int c = 1;
+  if (f != 0)
+    {
+      c = 1;
+    }
+  return (int) gtab[c];
+}
+
+
+;; Function a6 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 1;
+
+    int c = 1;
+  if (f != 0)
+    {
+      c = 1;
+    }
+  mtab[0] = f;
+  return mtab[c];
+}
+
+
+;; Function a7 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 5;
+
+    int c = 5;
+  if (f != 0)
+    {
+      c = 5;
+    }
+  return (int) tab[c];
+}
+
+
+;; Function a8 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 1;
+  const int * p = (const int *) &tab;
+
+    int c = 1;
+  if (f != 0)
+    {
+      c = 1;
+    }
+    const int * p = (const int *) &tab;
+  return (int) *(p + (sizetype) ((long unsigned int) c * 4));
+}
+
+
+;; Function a9 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 1;
+
+    int c = 1;
+  if (f != 0)
+    {
+      c = 1;
+    }
+  return (int) m2[c][1];
+}
+
+
+;; Function b1 (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) tab[2] + (int) ss[1].c;
+}
+
+
+;; Function b2 (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) sz + (int) pz;
+}
+
+
+;; Function b3 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 1;
+
+    int c = 1;
+  if (f != 0)
+    {
+      c = 1;
+    }
+  return (int) sza[c];
+}
+
+
+;; Function b4 (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) sza[2];
+}
+

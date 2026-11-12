@@ -58,6 +58,7 @@
          "irange.rkt"
          "range-info.rkt"
          "mfn.rkt"
+         (only-in "../gimple-fold.rkt" fold-const-aggregate-ref/valueized)
          (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? simplify-assign-rhs-at simplify-cond-at fold-assign-main simplify-state-box))
 
 (provide ccp dce-from-worklist)
@@ -319,7 +320,7 @@
             (cond
               [(ssa-name? rhs) (valueize rhs)]
               [(eq? (tree-code rhs) 'constructor) #f]
-              [(eq? (tree-code-class st (tree-code rhs)) 'tcc_reference) (fold-const-aggregate-ref st rhs valueize)]
+              [(eq? (tree-code-class st (tree-code rhs)) 'tcc_reference) (fold-const-aggregate-ref/valueized st rhs valueize)]
               [(decl-p st rhs) (get-symbol-constant-value st rhs)]
               [else rhs])]
            [(binary)

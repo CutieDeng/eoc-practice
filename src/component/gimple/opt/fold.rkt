@@ -13,6 +13,7 @@
 ;;      the statement's result as a constant once its operands are
 ;;      valueized (SSA names replaced by VALUEIZE), or #f
 ;;   (fold-const-binop st code type a b) / (fold-const-unop st code type a)
+;;   fold-const-aggregate-ref: re-exported from ../gimple-fold.rkt
 ;;
 ;; Not ported: match.pd identities (x + 0, x * 1, x & -1, ...),
 ;; floating point, vectors, overflow flags, saturating/rounding
@@ -24,7 +25,8 @@
          "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
          "../tree.rkt"
-         "../gimple.rkt")
+         "../gimple.rkt"
+         (only-in "../gimple-fold.rkt" fold-const-aggregate-ref))
 
 (provide fold-const-aggregate-ref gimple-simplify-const fold-const-binop fold-const-unop fold-const-compare
          type-precision* type-unsigned?*)
@@ -109,25 +111,3 @@
        [else #f])]
     [else #f]))
 
-;; fold_const_aggregate_ref_1 for the loads the fixtures fold: a MEM_REF
-;; of the address of a STRING_CST at a constant offset read with a
-;; one-byte integral type (fold_ctor_reference / fold_string_cst)
-(define (fold-const-aggregate-ref st t valueize)
-  (cond
-    [(not (eq? (tree-code t) 'mem_ref)) #f]
-    [else
-     (define base (valueize (tree-operand t 0)))
-     (define off (tree-operand t 1))
-     (cond
-       [(and base (Tree? base) (eq? (tree-code base) 'addr_expr)
-             (eq? (tree-code (tree-operand base 0)) 'string_cst)
-             (icst? off))
-        (define bytes (string-cst-bytes (tree-operand base 0)))
-        (define i (integer-cst-value off))
-        (define ty (tree-type t))
-        (cond
-          [(and (eq? (type-code st ty) 'integer_type) (eqv? (type-precision* st ty) 8) (>= i 0) (< i (bytes-length bytes)))
-           (define b (bytes-ref bytes i))
-           (build-int-cst st ty (if (and (not (type-unsigned?* st ty)) (>= b 128)) (- b 256) b))]
-          [else #f])]
-       [else #f])]))

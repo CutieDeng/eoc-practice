@@ -30,7 +30,8 @@
          "../../kernel/ir/gimple/types.rkt"
          "state.rkt"
          "tree.rkt"
-         "gimple.rkt")
+         "gimple.rkt"
+         "gimple-fold.rkt")
 
 (provide gimplify-function
          (struct-out gctx)
@@ -99,7 +100,6 @@
 ;; Predicates (gcc/gimple-expr.cc, gimple-expr.h, tree.cc)
 ;; ------------------------------------------------------------
 
-(define (is-gimple-reg-type st type) (not (aggregate-type-p st type)))
 
 (define (is-gimple-variable t)
   (and t (memq (tree-code t) '(var_decl parm_decl result_decl ssa_name)) #t))
@@ -135,45 +135,6 @@
     [(needs-to-live-in-memory st t) #f]
     [else (not (decl-flag st t 'not-gimple-reg))]))
 
-(define (is-gimple-constant t)
-  (and t (memq (tree-code t) '(integer_cst poly_int_cst real_cst fixed_cst complex_cst vector_cst string_cst)) #t))
-
-(define (decl-function-context-is-current? st d)
-  (define c (decl-flag st d 'context #f))
-  (and c (eq? (car c) 'function_decl) (eqv? (cdr c) (decl-uid (GS-fndecl st)))))
-
-;; decl_address_invariant_p (tree.cc)
-(define (decl-address-invariant-p st op)
-  (case (tree-code op)
-    [(parm_decl result_decl label_decl function_decl) #t]
-    [(var_decl const_decl) (or (tree-static op) (decl-external op) (decl-function-context-is-current? st op))]
-    [else #f]))
-
-(define (strip-invariant-refs op)
-  (let loop ([op op])
-    (cond
-      [(not (handled-component-p op)) op]
-      [else
-       (case (tree-code op)
-         [(array_ref array_range_ref)
-          (if (or (not (is-gimple-constant (tree-operand op 1))) (tree-operand op 2) (tree-operand op 3))
-              #f
-              (loop (tree-operand op 0)))]
-         [(component_ref) (if (tree-operand op 2) #f (loop (tree-operand op 0)))]
-         [else (loop (tree-operand op 0))])])))
-
-(define (is-gimple-invariant-address st t)
-  (and (eq? (tree-code t) 'addr_expr)
-       (let ([op (strip-invariant-refs (tree-operand t 0))])
-         (and op
-              (if (eq? (tree-code op) 'mem_ref)
-                  (let ([op0 (tree-operand op 0)])
-                    (and (eq? (tree-code op0) 'addr_expr)
-                         (or (constant-class-p st (tree-operand op0 0)) (decl-address-invariant-p st (tree-operand op0 0)))))
-                  (or (constant-class-p st op) (decl-address-invariant-p st op)))))))
-
-(define (is-gimple-min-invariant st t)
-  (if (eq? (tree-code t) 'addr_expr) (is-gimple-invariant-address st t) (is-gimple-constant t)))
 
 (define (is-gimple-val st t)
   (cond
@@ -1205,14 +1166,6 @@
              (values object GS-OK pre post st)
              (values #f GS-ALL-DONE pre post st))))]))
 
-;; get_symbol_constant_value (gimple-fold.cc), via maybe_fold_stmt on a fresh assignment
-(define (get-symbol-constant-value st sym)
-  (and (var-p sym) (decl-flag st sym 'readonly) (not (tree-this-volatile sym))
-       (or (tree-static sym) (decl-external sym))
-       (let ([val (let ([v (decl-initial st sym)]) (and v (strip-useless-type-conversion st v)))])   ; canonicalize_constructor_val
-         (and val (is-gimple-min-invariant st val)
-              (useless-type-conversion-p st (tree-type sym) (tree-type val))
-              val))))
 
 ;; tree_swap_operands_p (fold-const.cc): should ARG0 and ARG1 be swapped?
 (define (tree-swap-operands-p st arg0 arg1)
@@ -1252,8 +1205,12 @@
       [(gassign? g)
        (define code (gassign-code g))
        (cond
-         [(and (eq? (gimple-rhs-class st code) 'single) (get-symbol-constant-value st (gassign-rhs1 g)))
-          => (lambda (v)
+         ;; fold_gimple_assign's single-operand case, converted to the
+         ;; left-hand side's type
+         [(and (eq? (gimple-rhs-class st code) 'single) (fold-gimple-assign-single st (gassign-rhs1 g)))
+          => (lambda (v0)
+               (define ltype (tree-type (gassign-lhs g)))
+               (define v (if (useless-type-conversion-p st ltype (tree-type v0)) v0 (fold-convert st ltype v0)))
                (define-values (c a b d) (extract-ops-from-tree st v))
                (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) c a b d))]
          [(and (eq? (gimple-rhs-class st code) 'binary) (commutative-tree-code code)

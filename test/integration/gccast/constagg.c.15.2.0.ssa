@@ -1,0 +1,386 @@
+
+;; Function a1 (a1, funcdef_no=0, decl_uid=4477, cgraph_uid=11, symbol_order=10)
+
+int a1 (int f, int i)
+{
+  int c;
+  int D.4529;
+  int _1;
+  int _2;
+  int _9;
+
+  <bb 2> :
+  c_4 = 2;
+  if (f_5(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_6 = 2;
+
+  <bb 4> :
+  # c_3 = PHI <c_4(2), c_6(3)>
+  _1 = tab[c_3];
+  _2 = tab[i_8(D)];
+  _9 = _1 + _2;
+
+  <bb 5> :
+<L2>:
+  return _9;
+
+}
+
+
+
+;; Function a2 (a2, funcdef_no=1, decl_uid=4481, cgraph_uid=12, symbol_order=11)
+
+int a2 (int f)
+{
+  int c;
+  int D.4533;
+  int _6;
+
+  <bb 2> :
+  c_2 = 3;
+  if (f_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_4 = 3;
+
+  <bb 4> :
+  # c_1 = PHI <c_2(2), c_4(3)>
+  _6 = tz[c_1];
+
+  <bb 5> :
+<L2>:
+  return _6;
+
+}
+
+
+
+;; Function a3 (a3, funcdef_no=2, decl_uid=4485, cgraph_uid=13, symbol_order=12)
+
+int a3 (int f)
+{
+  int c;
+  int D.4537;
+  short int _1;
+  int _2;
+  char _3;
+  int _4;
+  int _10;
+
+  <bb 2> :
+  c_6 = 1;
+  if (f_7(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_8 = 1;
+
+  <bb 4> :
+  # c_5 = PHI <c_6(2), c_8(3)>
+  _1 = ss[c_5].b;
+  _2 = (int) _1;
+  _3 = ss[c_5].c;
+  _4 = (int) _3;
+  _10 = _2 + _4;
+
+  <bb 5> :
+<L2>:
+  return _10;
+
+}
+
+
+
+;; Function a4 (a4, funcdef_no=3, decl_uid=4489, cgraph_uid=14, symbol_order=13)
+
+int a4 (int f)
+{
+  int c;
+  int D.4541;
+  char _1;
+  int _7;
+
+  <bb 2> :
+  c_3 = 4;
+  if (f_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_5 = 4;
+
+  <bb 4> :
+  # c_2 = PHI <c_3(2), c_5(3)>
+  _1 = str[c_2];
+  _7 = (int) _1;
+
+  <bb 5> :
+<L2>:
+  return _7;
+
+}
+
+
+
+;; Function a5 (a5, funcdef_no=4, decl_uid=4493, cgraph_uid=15, symbol_order=14)
+
+int a5 (int f)
+{
+  int c;
+  int D.4545;
+  int _6;
+
+  <bb 2> :
+  c_2 = 1;
+  if (f_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_4 = 1;
+
+  <bb 4> :
+  # c_1 = PHI <c_2(2), c_4(3)>
+  _6 = gtab[c_1];
+
+  <bb 5> :
+<L2>:
+  return _6;
+
+}
+
+
+
+;; Function a6 (a6, funcdef_no=5, decl_uid=4497, cgraph_uid=16, symbol_order=15)
+
+int a6 (int f)
+{
+  int c;
+  int D.4549;
+  int _7;
+
+  <bb 2> :
+  c_2 = 1;
+  if (f_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_4 = 1;
+
+  <bb 4> :
+  # c_1 = PHI <c_2(2), c_4(3)>
+  mtab[0] = f_3(D);
+  _7 = mtab[c_1];
+
+  <bb 5> :
+<L2>:
+  return _7;
+
+}
+
+
+
+;; Function a7 (a7, funcdef_no=6, decl_uid=4501, cgraph_uid=17, symbol_order=16)
+
+int a7 (int f)
+{
+  int c;
+  int D.4553;
+  int _6;
+
+  <bb 2> :
+  c_2 = 5;
+  if (f_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_4 = 5;
+
+  <bb 4> :
+  # c_1 = PHI <c_2(2), c_4(3)>
+  _6 = tab[c_1];
+
+  <bb 5> :
+<L2>:
+  return _6;
+
+}
+
+
+
+;; Function a8 (a8, funcdef_no=7, decl_uid=4505, cgraph_uid=18, symbol_order=17)
+
+int a8 (int f)
+{
+  const int * p;
+  int c;
+  int D.4557;
+  long unsigned int _1;
+  long unsigned int _2;
+  const int * _3;
+  int _10;
+
+  <bb 2> :
+  c_5 = 1;
+  if (f_6(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_7 = 1;
+
+  <bb 4> :
+  # c_4 = PHI <c_5(2), c_7(3)>
+  p_8 = &tab;
+  _1 = (long unsigned int) c_4;
+  _2 = _1 * 4;
+  _3 = p_8 + _2;
+  _10 = *_3;
+
+  <bb 5> :
+<L2>:
+  return _10;
+
+}
+
+
+
+;; Function a9 (a9, funcdef_no=8, decl_uid=4510, cgraph_uid=19, symbol_order=18)
+
+int a9 (int f)
+{
+  int c;
+  int D.4561;
+  int _6;
+
+  <bb 2> :
+  c_2 = 1;
+  if (f_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_4 = 1;
+
+  <bb 4> :
+  # c_1 = PHI <c_2(2), c_4(3)>
+  _6 = m2[c_1][1];
+
+  <bb 5> :
+<L2>:
+  return _6;
+
+}
+
+
+
+;; Function b1 (b1, funcdef_no=9, decl_uid=4514, cgraph_uid=20, symbol_order=19)
+
+int b1 ()
+{
+  int D.4563;
+  int _1;
+  char _2;
+  int _3;
+  int _4;
+
+  <bb 2> :
+  _1 = 7;
+  _2 = 6;
+  _3 = (int) _2;
+  _4 = _1 + _3;
+
+  <bb 3> :
+<L0>:
+  return _4;
+
+}
+
+
+
+;; Function b2 (b2, funcdef_no=10, decl_uid=4517, cgraph_uid=21, symbol_order=20)
+
+int b2 ()
+{
+  int D.4565;
+  int sz.0_1;
+  int pz.1_2;
+  int _3;
+
+  <bb 2> :
+  sz.0_1 = 0;
+  pz.1_2 = 0;
+  _3 = sz.0_1 + pz.1_2;
+
+  <bb 3> :
+<L0>:
+  return _3;
+
+}
+
+
+
+;; Function b3 (b3, funcdef_no=11, decl_uid=4520, cgraph_uid=22, symbol_order=21)
+
+int b3 (int f)
+{
+  int c;
+  int D.4569;
+  int _4;
+
+  <bb 2> :
+  c_1 = 1;
+  if (f_2(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  c_3 = 1;
+
+  <bb 4> :
+  _4 = 0;
+
+  <bb 5> :
+<L2>:
+  return _4;
+
+}
+
+
+
+;; Function b4 (b4, funcdef_no=12, decl_uid=4524, cgraph_uid=23, symbol_order=22)
+
+int b4 ()
+{
+  int D.4571;
+  int _1;
+
+  <bb 2> :
+  _1 = 0;
+
+  <bb 3> :
+<L0>:
+  return _1;
+
+}
+
+

@@ -39,7 +39,8 @@
          "ssa-ops.rkt"
          "fold.rkt"
          "mfn.rkt"
-         "simplify.rkt")
+         "simplify.rkt"
+         (only-in "../gimple-fold.rkt" get-ref-base-and-extent type-size-bits))
 
 (provide (struct-out ao-ref) make-ao-ref ao-ref-of-decl get-ref-base-and-extent
          ranges-maybe-overlap? ranges-known-overlap? known-subrange?
@@ -50,8 +51,6 @@
 (define (icst? t) (and t (eq? (tree-code t) 'integer_cst)))
 (define (cst-value t) (and (icst? t) (integer-cst-value t)))
 
-;; TYPE_SIZE in bits or #f
-(define (type-size-bits st ty) (and ty (cst-value (type-attr st ty 'size #f))))
 
 ;; ------------------------------------------------------------
 ;; ranges (bits); size -1 = unknown
@@ -72,94 +71,12 @@
 (define (known-subrange? pos1 size1 pos2 size2)
   (and (>= size1 0) (>= size2 0) (>= pos1 pos2) (<= (+ pos1 size1) (+ pos2 size2))))
 
+
 ;; ------------------------------------------------------------
-;; get_ref_base_and_extent
+;; ao_ref (get_ref_base_and_extent: gimple-fold.rkt)
 ;; ------------------------------------------------------------
 
 (struct ao-ref (ref base offset size max-size volatile?) #:transparent)
-
-;; -> (values base offset size max-size), bits
-(define (get-ref-base-and-extent st exp0)
-  (define (sz-of t) (type-size-bits st (tree-type t)))
-  (define bitsize
-    (cond
-      [(eq? (tree-code exp0) 'component_ref) (cst-value (tree-attr (tree-operand exp0 1) 'size #f))]
-      [(eq? (tree-code exp0) 'bit_field_ref) (cst-value (tree-operand exp0 1))]
-      [(void-type-p st (tree-type exp0)) #f]
-      [else (sz-of exp0)]))
-  (let loop ([exp exp0] [bit-offset 0] [maxsize bitsize] [seen-var-array #f])
-    (define (finish exp bit-offset maxsize)
-      (define maxsize1
-        (cond
-          [(and (not maxsize) (decl-p st exp))
-           (define ds (cst-value (tree-attr exp 'size #f)))
-           (and ds (- ds bit-offset))]
-          [(and (not maxsize) (constant-class-p st exp))
-           (define ts (sz-of exp))
-           (and ts (- ts bit-offset))]
-          [else maxsize]))
-      (values exp bit-offset (or bitsize -1) (if (and maxsize1 (>= maxsize1 0)) maxsize1 -1)))
-    (case (tree-code exp)
-      [(bit_field_ref)
-       (define o (cst-value (tree-operand exp 2)))
-       (if o (loop (tree-operand exp 0) (+ bit-offset o) maxsize seen-var-array) (finish exp 0 #f))]
-      [(component_ref)
-       (define field (tree-operand exp 1))
-       (define foff (cst-value (tree-attr field 'offset #f)))
-       (define boff (cst-value (tree-attr field 'bit-offset #f)))
-       (cond
-         [(and foff boff)
-          (define woff (+ (* foff 8) boff))
-          ;; a variable array ref below this field: the last field of a
-          ;; struct (or a union member) adds the padding after it to
-          ;; maxsize; a field with a next field bounds the array
-          (define stype (tree-type (tree-operand exp 0)))
-          (define has-next?
-            (and (eq? (type-code st stype) 'record_type)
-                 (let ([fs (for/list ([f (in-pvector (type-attr st stype 'fields (pvector-empty)))]
-                                      #:when (eq? (tree-code f) 'field_decl))
-                             f)])
-                   (let ([tail (memf (lambda (f) (equal? (tree-attr f 'uid #f) (tree-attr field 'uid #f))) fs)])
-                     (and tail (pair? (cdr tail)))))))
-          (define-values (maxsize1 seen1)
-            (cond
-              [(not seen-var-array) (values maxsize #f)]
-              [has-next? (values maxsize #f)]
-              [else
-               (define fsize (cst-value (tree-attr field 'size #f)))
-               (define ssize (type-size-bits st stype))
-               (values (and fsize ssize maxsize (+ maxsize (- ssize fsize woff))) #t)]))
-          (loop (tree-operand exp 0) (+ bit-offset woff) maxsize1 seen1)]
-         [else
-          (define csize (sz-of (tree-operand exp 0)))
-          (loop (tree-operand exp 0) bit-offset (and maxsize csize (- csize bit-offset)) seen-var-array)])]
-      [(array_ref array_range_ref)
-       (define index (tree-operand exp 1))
-       (define arr-ty (tree-type (tree-operand exp 0)))
-       (define domain (type-attr st arr-ty 'domain #f))
-       (define low (if domain (type-attr st domain 'min #f) #f))
-       (define low-v (if low (cst-value low) 0))
-       (define unit (cst-value (type-attr st (tree-type exp) 'size-unit #f)))
-       (cond
-         [(and (icst? index) low-v unit)
-          (loop (tree-operand exp 0) (+ bit-offset (* (- (integer-cst-value index) low-v) unit 8)) maxsize #f)]
-         [else
-          (define asize (type-size-bits st arr-ty))
-          (loop (tree-operand exp 0) bit-offset (and maxsize asize (- asize bit-offset)) #t)])]
-      [(realpart_expr view_convert_expr) (loop (tree-operand exp 0) bit-offset maxsize seen-var-array)]
-      [(imagpart_expr) (loop (tree-operand exp 0) (+ bit-offset (or bitsize 0)) maxsize seen-var-array)]
-      [(mem_ref)
-       (define maxsize1
-         (if (and seen-var-array maxsize
-                  (let ([ts (sz-of exp)]) (or (not ts) (= (+ bit-offset maxsize) ts))))
-             #f maxsize))
-       (define base (tree-operand exp 0))
-       (cond
-         [(eq? (tree-code base) 'addr_expr)
-          (define off (mem-ref-offset exp))
-          (finish (tree-operand base 0) (+ bit-offset (* off 8)) maxsize1)]
-         [else (finish exp bit-offset maxsize1)])]
-      [else (finish exp bit-offset maxsize)])))
 
 (define (make-ao-ref st t)
   (define-values (base off size max-size) (get-ref-base-and-extent st t))
