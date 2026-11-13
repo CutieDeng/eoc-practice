@@ -256,6 +256,8 @@
        [(and (memq code '(minus_expr bit_xor_expr)) integral? (same-operand? a b)) (val (build-int-cst st type 0))]
        ;; x & x, x | x
        [(and (memq code '(bit_and_expr bit_ior_expr)) (same-operand? a b)) (val a)]
+       ;; X op Z cmp Y op Z, Z - X cmp Z - Y (and their minus forms)
+       [(and (or (comparison-code? st code) (eq? code 'minus_expr)) (common-operand-rules st type code a b defr valueize))]
        ;; comparisons with a constant or a defined operand
        [(and (comparison-code? st code) (comparison-rules st m valueize type code a b defr))]
        ;; x == x, x != x
@@ -455,6 +457,65 @@
                    (ne? c2 (if plus? smax smin)))
                (single-use? m a)
                (result #t c2 one c0))))))
+
+;; match.pd 12.5:1999-2066 / 15.2:2725-2800, in file order: both
+;; operands defined by the same operation with an operand in common
+;;   X + Z cmp Y + Z -> X cmp Y (plus:c both sides; lt / le / ge / gt for
+;;     undefined overflow, eq / ne / minus also for wrapping overflow);
+;;   (GCC 15) A p+ B eq / ne A p+ C -> B eq / ne C;
+;;   X - Z cmp Y - Z -> X cmp Y, Z - X cmp Z - Y -> Y cmp X (the same
+;;     overflow conditions);
+;;   pointer_diff: (X - Z) cmp (Y - Z) -> X cmp Y and (Z - X) cmp (Z - Y)
+;;     -> Y cmp X for any comparison; their difference -> pointer_diff
+;;     X Y (resp. Y X) for undefined overflow of the difference type.
+;; Not ported: GCC 15's X + C < Y + C with an unsigned sign-bit C (a
+;; signed comparison) and pointer_diff (A p+ B, A p+ C); the following
+;; X + Y < Y and X - Y < X rules.  -> #f or (list code a b c)
+(define (common-operand-rules st type code a b defr valueize)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define-values (ac a1 a2) (defr a))
+  (define-values (bc b1 b2) (defr b))
+  (define ordered? (and (memq code '(lt_expr le_expr ge_expr gt_expr)) #t))
+  (define cmp? (comparison-code? st code))
+  ;; ANY_INTEGRAL_TYPE_P, and TYPE_OVERFLOW_UNDEFINED (ordered) or
+  ;; TYPE_OVERFLOW_UNDEFINED || TYPE_OVERFLOW_WRAPS (eq / ne / minus)
+  (define (int-ok? x)
+    (define t (tree-type x))
+    (and (integral-type-p st t) (or (not ordered?) (not (type-unsigned?* st t)))))
+  (define (same? x y) (operand-equal? st x y))
+  (define (res x y) (list code x y #f))
+  (define simple? (and (memq code '(lt_expr le_expr gt_expr ge_expr eq_expr ne_expr)) #t))
+  (or
+   ;; (op (plus:c @0 @2) (plus:c @1 @2)): genmatch's variants, the left
+   ;; operand's order outermost, the original order first
+   (and (or ordered? (memq code '(eq_expr ne_expr minus_expr))) (eq? ac 'plus_expr) (eq? bc 'plus_expr)
+        (let ([A1 (v a1)] [A2 (v a2)] [B1 (v b1)] [B2 (v b2)])
+          (for*/or ([pa (list (cons A1 A2) (cons A2 A1))] [pb (list (cons B1 B2) (cons B2 B1))])
+            (and (same? (cdr pa) (cdr pb)) (int-ok? (car pa)) (res (car pa) (car pb))))))
+   ;; (GCC 15) (eq/ne (pointer_plus @0 @1) (pointer_plus @0 @2))
+   (and (>= (gcc-major-version st) 15) (memq code '(eq_expr ne_expr))
+        (eq? ac 'pointer_plus_expr) (eq? bc 'pointer_plus_expr) (same? (v a1) (v b1))
+        (res (v a2) (v b2)))
+   ;; (op (minus @0 @2) (minus @1 @2))
+   (and (or ordered? (memq code '(eq_expr ne_expr minus_expr))) (eq? ac 'minus_expr) (eq? bc 'minus_expr)
+        (same? (v a2) (v b2)) (int-ok? (v a1))
+        (res (v a1) (v b1)))
+   ;; pointer_diff with a common subtrahend
+   (and (or simple? (eq? code 'minus_expr)) (eq? ac 'pointer_diff_expr) (eq? bc 'pointer_diff_expr) (same? (v a2) (v b2))
+        (cond
+          [cmp? (res (v a1) (v b1))]
+          [(not (type-unsigned?* st (tree-type a))) (list 'pointer_diff_expr (v a1) (v b1) #f)]
+          [else #f]))
+   ;; (op (minus @2 @0) (minus @2 @1)) -> (op @1 @0)
+   (and (or ordered? (memq code '(eq_expr ne_expr minus_expr))) (eq? ac 'minus_expr) (eq? bc 'minus_expr)
+        (same? (v a1) (v b1)) (int-ok? (v a2))
+        (res (v b2) (v a2)))
+   ;; pointer_diff with a common minuend
+   (and (or simple? (eq? code 'minus_expr)) (eq? ac 'pointer_diff_expr) (eq? bc 'pointer_diff_expr) (same? (v a1) (v b1))
+        (cond
+          [cmp? (res (v b2) (v a2))]
+          [(not (type-unsigned?* st (tree-type a))) (list 'pointer_diff_expr (v b2) (v a2) #f)]
+          [else #f]))))
 
 ;; match.pd's comparison simplifications, in file order (12.5 and 15.2
 ;; alike unless noted):

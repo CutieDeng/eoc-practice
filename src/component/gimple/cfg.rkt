@@ -47,7 +47,8 @@
          redirect-edge-succ find-edge edge-flag? single-succ-p single-pred-p single-succ last-basic-block block-set-preds
          split-edge/st split-edges-for-insertion
          cfg-dom (struct-out Loop) find-loops loop-inside? loop-of replace-uses-by bb-set-last-stmt delete-basic-block replace-uses-folder
-         cleanup-dead-labels redirect-edge-and-branch bb-remove-last-stmt loop-protected-forwarder? label-nonlocal?)
+         cleanup-dead-labels redirect-edge-and-branch bb-remove-last-stmt loop-protected-forwarder? label-nonlocal?
+         domtrack-sons domtrack-fresh domtrack-split-edge)
 
 ;; ------------------------------------------------------------
 ;; Edge flags (subset of EDGE_*; values are our own)
@@ -1355,6 +1356,18 @@
   (define old (hash-ref (domtrack-idom t) b #f))
   (define sons (if old (hash-set (domtrack-sons t) old (remv b (hash-ref (domtrack-sons t) old '()))) (domtrack-sons t)))
   (domtrack (hash-set (domtrack-idom t) b p) (hash-set sons p (cons b (hash-ref sons p '())))))
+(define (domtrack-dominated? t x d)
+  (let loop ([x x]) (cond [(not x) #f] [(eqv? x d) #t] [else (loop (hash-ref (domtrack-idom t) x #f))])))
+;; split_edge (cfghooks.cc) with dominators available: the new block NB
+;; becomes the newest son of SRC; DEST's immediate dominator becomes NB
+;; when it was SRC and DEST dominates every other predecessor of DEST.
+;; C is the CFG after the split.
+(define (domtrack-split-edge t c src dest nb)
+  (define t1 (domtrack-set-idom t nb src))
+  (if (and (eqv? (hash-ref (domtrack-idom t1) dest #f) src)
+           (for/and ([p (in-pvector (cfg-preds c dest))] #:unless (eqv? p nb)) (domtrack-dominated? t1 p dest)))
+      (domtrack-set-idom t1 dest nb)
+      t1))
 (define (domtrack-delete t b)
   (define old (hash-ref (domtrack-idom t) b #f))
   (define sons (if old (hash-set (domtrack-sons t) old (remv b (hash-ref (domtrack-sons t) old '()))) (domtrack-sons t)))

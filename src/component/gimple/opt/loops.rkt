@@ -15,6 +15,10 @@
 ;;     force_single_succ_latches, both through split-edge; a loop with
 ;;     several latch edges or several entry edges is left alone
 ;;     (make_forwarder_block is not ported)
+;;   (normalize-loops/dom st cfg) -> (values cfg dom-sons)
+;;     the same, with the dominator sons (bb -> sons, newest first) as
+;;     split_edge leaves them when CDI_DOMINATORS is available on entry,
+;;     taken as computed afresh on CFG (calculate_dominance_info order)
 ;;   (dfs-back-edges cfg) -> hash (src . dest) -> #t   (mark_dfs_back_edges)
 ;;   (loop-exits cfg loop) -> list of GEdge-like (cons src dest)
 ;;   (loop-of loops bb) -> the innermost Loop containing BB or #f
@@ -28,7 +32,7 @@
 
 ;; Loop, find-loops, loop-inside?, loop-of live in cfg.rkt (CFG cleanup
 ;; protects loop headers, latches and preheaders)
-(provide (struct-out Loop) find-loops normalize-loops dfs-back-edges loop-exits loop-of loop-latch-edge
+(provide (struct-out Loop) find-loops normalize-loops normalize-loops/dom dfs-back-edges loop-exits loop-of loop-latch-edge
          loop-preheader-edge loop-inside? loops-innermost-first loops-preorder)
 
 ;; loops_list walks (cfgloop.cc walk_loop_tree).  flow_loops_find adds
@@ -79,17 +83,20 @@
 ;; ------------------------------------------------------------
 
 (define (normalize-loops st cfg0)
+  (define-values (cfg _sons) (normalize-loops/dom st cfg0))
+  cfg)
+(define (normalize-loops/dom st cfg0)
   (define (dom-of cfg)
     (compute-dom (pvector-cons-left (pvector-cons-left (cfg-bbs cfg) EXIT) ENTRY) ENTRY
                  (lambda (i) (for/pvector ([e (in-pvector (cfg-succs cfg i))]) (GEdge-dest e)))))
   (define-values (loops _back) (find-loops cfg0 (dom-of cfg0)))
   ;; create_preheaders (CP_SIMPLE_PREHEADERS), loops_list (cfun, 0)
-  (define cfg1
-    (for/fold ([cfg cfg0]) ([l (in-list (loops-preorder loops))])
+  (define-values (cfg1 dt1)
+    (for/fold ([cfg cfg0] [dt (domtrack-fresh cfg0)]) ([l (in-list (loops-preorder loops))])
       (define h (Loop-header l))
       (define entries (for/list ([p (in-pvector (cfg-preds cfg h))] #:unless (memv p (Loop-latches l))) p))
       (cond
-        [(not (= 1 (length entries))) cfg]           ; make_forwarder_block not ported
+        [(not (= 1 (length entries))) (values cfg dt)]           ; make_forwarder_block not ported
         [else
          (define src (car entries))
          (define need?
@@ -98,15 +105,18 @@
                (let ([last (bb-last-stmt cfg src)]) (and last (stmt-ends-bb? last)))))
          ;; create_preheader: "Created preheader block for loop N" whenever dump_file
          (if need?
-             (let-values ([(_nb c) (split-edge cfg src h)]) (cfg-add-message c (format "Created preheader block for loop ~a" (Loop-num l))))
-             cfg)])))
+             (let-values ([(nb c) (split-edge cfg src h)])
+               (values (cfg-add-message c (format "Created preheader block for loop ~a" (Loop-num l)))
+                       (domtrack-split-edge dt c src h nb)))
+             (values cfg dt))])))
   ;; force_single_succ_latches, loops_list (cfun, 0)
   (define-values (loops1 _b1) (find-loops cfg1 (dom-of cfg1)))
-  (for/fold ([cfg cfg1]) ([l (in-list (loops-preorder loops1))])
+  (for/fold ([cfg cfg1] [dt dt1] #:result (values cfg (domtrack-sons dt))) ([l (in-list (loops-preorder loops1))])
     (cond
-      [(not (= 1 (length (Loop-latches l)))) cfg]
+      [(not (= 1 (length (Loop-latches l)))) (values cfg dt)]
       [else
        (define latch (car (Loop-latches l)))
        (if (and (not (= latch (Loop-header l))) (= 1 (pvector-length (cfg-succs cfg latch))))
-           cfg
-           (let-values ([(_nb c) (split-edge cfg latch (Loop-header l))]) c))])))
+           (values cfg dt)
+           (let-values ([(nb c) (split-edge cfg latch (Loop-header l))])
+             (values c (domtrack-split-edge dt c latch (Loop-header l) nb))))])))

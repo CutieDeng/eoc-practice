@@ -8,7 +8,10 @@
 ;;   ((lim-pass in-loop-pipeline?) st fndecl cfg) -> (values cfg st)
 ;;
 ;; Outside the loop pipeline (lim2) loop_optimizer_init (LOOPS_NORMAL)
-;; first (loops.rkt normalize-loops: "Created preheader block ...").  A
+;; first (loops.rkt normalize-loops/dom: "Created preheader block ...");
+;; CDI_DOMINATORS is available on entry (taken as computed afresh), and
+;; its split_edge calls update the dominator sons in place, which the
+;; walk of fill_always_executed_in_1 follows (first_dom_son order).  A
 ;; function without loops is left alone.  loop_invariant_motion_in_fun:
 ;;   - mark_ssa_maybe_undefs: undefined default definitions, propagated
 ;;     to PHI results unless a non-PHI use dominates the incoming block;
@@ -62,7 +65,7 @@
          "ssa-ops.rkt"
          "mfn.rkt"
          (only-in "fold.rkt" type-precision* type-unsigned?*)
-         (only-in "loops.rkt" normalize-loops loop-preheader-edge loop-exits)
+         (only-in "loops.rkt" normalize-loops/dom loop-preheader-edge loop-exits)
          (only-in "loop-bounds.rkt" loop-bound lbnd-upper)
          (only-in "niter-bounds.rkt" estimate-one-loop)
          (only-in "range-info.rkt" reset-range-info))
@@ -73,13 +76,16 @@
 
 (define ((lim-pass in-loop-pipeline?) st fndecl cfg0)
   (define st0 (gs-set-fndecl st fndecl))
-  (define cfg1 (if in-loop-pipeline? cfg0 (normalize-loops st0 (cfg-clear-messages cfg0))))
+  ;; lim2: the dominator sons as loop_optimizer_init's split_edge calls
+  ;; leave them (CDI_DOMINATORS is available on entry)
+  (define-values (cfg1 split-sons)
+    (if in-loop-pipeline? (values cfg0 #f) (normalize-loops/dom st0 (cfg-clear-messages cfg0))))
   (define cfg (if in-loop-pipeline? (cfg-clear-messages cfg1) cfg1))
   (define-values (loops _b) (find-loops cfg (cfg-dom cfg)))
   (cond
     [(null? loops) (values cfg st)]
     [else
-     (define-values (cfg2 st2 cleanup?) (loop-invariant-motion st0 fndecl cfg loops))
+     (define-values (cfg2 st2 cleanup?) (loop-invariant-motion st0 fndecl cfg loops split-sons))
      (if cleanup? (cleanup-tree-cfg st2 cfg2 print-cond-rhs) (values cfg2 st2))]))
 
 ;; ------------------------------------------------------------
@@ -88,7 +94,7 @@
 
 (struct ld ([max-loop #:mutable] [tgt-loop #:mutable] [always #:mutable] [cost #:mutable] [depends #:mutable]))
 
-(define (loop-invariant-motion st0 fndecl cfg loops)
+(define (loop-invariant-motion st0 fndecl cfg loops split-sons)
   (define st st0)
   (define major (gcc-major-version st0))
   (define dom (cfg-dom cfg))
@@ -115,7 +121,10 @@
   ;; ---- dominators ---------------------------------------------------------
   (define (dominated-by? a b) (dom-dominates? dom (dom-index dom b) (dom-index dom a)))
   (define (idom bb) (dom-node dom (dom-idom dom (dom-index dom bb))))
-  (define (dom-sons bb) (for/list ([k (in-pvector (dom-children dom (dom-index dom bb)))]) (dom-node dom k)))
+  (define (dom-sons bb)
+    (if split-sons
+        (hash-ref split-sons bb '())
+        (for/list ([k (in-pvector (dom-children dom (dom-index dom bb)))]) (dom-node dom k))))
   (define rpo (for/list ([b (in-pvector (dom-rpo dom))] #:unless (or (= b ENTRY) (= b EXIT))) b))
 
   ;; ---- statements -----------------------------------------------------------
