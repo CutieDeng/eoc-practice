@@ -25,6 +25,10 @@
 ;; effects and relop_early_resolve's relation cases never apply.
 ;; lshift: operator_lshift::fold_range (wi_fold's in-bounds cross
 ;; product, a constant count as a wrapping multiplication).
+;; trunc_mod: operator_trunc_mod (wi_fold: the constant case, then
+;; |A % B| < |B| with the sign of A; op1_range / op2_range from a
+;; positive or negative result; 12.5 to 15.2 the same, GCC 15 also
+;; returning false for an undefined LHS).
 ;; Not ported: division, right shifts, abs, the widening operators,
 ;; operator_mult::op1_range's division path.
 ;; ============================================================
@@ -42,7 +46,7 @@
 (define supported
   '(plus_expr minus_expr mult_expr lshift_expr negate_expr bit_not_expr nop_expr convert_expr
     lt_expr le_expr gt_expr ge_expr eq_expr ne_expr bit_and_expr bit_ior_expr bit_xor_expr
-    min_expr max_expr ssa_name integer_cst pointer_plus_expr))
+    min_expr max_expr ssa_name integer_cst pointer_plus_expr trunc_mod_expr))
 (define (ro-supported? code) (and (memq code supported) #t))
 
 (define (bool-ti st) (tinfo st (boolean-type st)))
@@ -111,7 +115,30 @@
     [(bit_and_expr) (and-fold t a b c d)]
     [(bit_ior_expr) (ior-fold t a b c d)]
     [(bit_xor_expr) (xor-fold t a b c d)]
+    [(trunc_mod_expr) (trunc-mod-fold t a b c d)]
     [else (ir-varying t)]))
+
+;; operator_trunc_mod::wi_fold; wide_int arithmetic wraps in the
+;; precision of T
+(define (trunc-mod-fold t a b c d)
+  (define signed? (not (ti-uns t)))
+  (cond
+    ;; mod 0 is undefined
+    [(= c d 0) (ir-undefined t)]
+    ;; constants: wi::mod_trunc (no overflow unless MIN % -1)
+    [(and (= a b) (= c d) (not (and signed? (= a (ti-min t)) (= c -1))))
+     (define r (remainder a c))
+     (ir-set t r r)]
+    [else
+     ;; ABS (A % B) < ABS (B) and either 0 <= A % B <= A or A <= A % B <= 0
+     (define ub0 (wrap (- d 1) t))
+     (define ub1 (if signed? (max ub0 (wrap (- -1 c) t)) ub0))
+     (define lb
+       (if signed?
+           (max (wrap (- ub1) t) (if (> a 0) 0 a))
+           0))
+     (define ub (min ub1 (if (and signed? (< b 0)) 0 b)))
+     (value-range-with-overflow t lb ub)]))
 
 ;; operator_mult::wi_op_overflows -> (values res overflowed?)
 (define (mult-op t w0 w1)
@@ -330,10 +357,14 @@
        (u r (wi-fold code t b b c d)))]
     [else (wi-fold code t a b c d)]))
 
-;; update_known_bitmask
+;; update_known_bitmask (GCC >= 13: range_operator::fold_range calls it;
+;; GCC 12's range-op computes no known bits).  The GCC major version of
+;; the ro-fold / ro-op1 / ro-op2 call in progress:
+(define current-ro-major (make-parameter 15))
 (define unary-codes '(nop_expr convert_expr negate_expr bit_not_expr abs_expr absu_expr))
 (define (update-known-bitmask r code lh rh)
   (cond
+    [(< (current-ro-major) 13) r]
     [(or (ir-undefined? r) (ir-undefined? lh) (ir-undefined? rh) (ir-singleton r)) r]
     [else
      (define t (irange-ti r))
@@ -347,7 +378,8 @@
            ;; widest_int::from (bits, TYPE_SIGN (result type))
            (bv-binop code uns prec
                      (ext (cdr lb) (ti-prec lt) uns) (ext (car lb) (ti-prec lt) uns) (ti-uns lt) (ti-prec lt)
-                     (ext (cdr rb) (ti-prec rt) uns) (ext (car rb) (ti-prec rt) uns) (ti-uns rt) (ti-prec rt))))
+                     (ext (cdr rb) (ti-prec rt) uns) (ext (car rb) (ti-prec rt) uns) (ti-uns rt) (ti-prec rt)
+                     #:major (current-ro-major))))
      (define mask (to-pattern m prec))
      (define value (bitwise-and (to-pattern v prec) (to-pattern (bitwise-not mask) prec)))
      (ir-update-bitmask r (cons mask value))]))
@@ -595,6 +627,13 @@
 ;; ------------------------------------------------------------
 
 (define (ro-fold st code type lh rh)
+  (parameterize ([current-ro-major (gcc-major-version st)]) (ro-fold* st code type lh rh)))
+(define (ro-op1 st code type lhs op2)
+  (parameterize ([current-ro-major (gcc-major-version st)]) (ro-op1* st code type lhs op2)))
+(define (ro-op2 st code type lhs op1)
+  (parameterize ([current-ro-major (gcc-major-version st)]) (ro-op2* st code type lhs op1)))
+
+(define (ro-fold* st code type lh rh)
   (define t (tinfo st type))
   (case code
     [(ssa_name integer_cst) (if (ir-undefined? lh) lh (ir-cast-type lh t))]
@@ -619,7 +658,7 @@
        [else (ir-varying t)])]
     [else (base-fold code t lh rh)]))
 
-(define (ro-op1 st code type lhs op2)
+(define (ro-op1* st code type lhs op2)
   (define t (tinfo st type))
   (case code
     [(ssa_name) lhs]
@@ -633,6 +672,15 @@
     [(bit_and_expr) (and-op1 st t lhs op2)]
     [(bit_ior_expr) (ior-op1 st t lhs op2)]
     [(bit_xor_expr) (xor-op1 st t lhs op2)]
+    [(trunc_mod_expr)
+     ;; operator_trunc_mod::op1_range (PR 91029)
+     (cond
+       [(ir-undefined? lhs) #f]
+       ;; (a % b) >= x && x > 0, then a >= x
+       [(> (ir-lower lhs) 0) (ir-set t (ir-lower lhs) (ti-max t))]
+       ;; (a % b) <= x && x < 0, then a <= x
+       [(< (ir-upper lhs) 0) (ir-set t (ti-min t) (ir-upper lhs))]
+       [else #f])]
     [(mult_expr)
      (cond
        [(or (ir-undefined? lhs) (ti-wraps t)) #f]
@@ -641,7 +689,7 @@
        [else #f])]
     [else #f]))
 
-(define (ro-op2 st code type lhs op1)
+(define (ro-op2* st code type lhs op1)
   (define t (tinfo st type))
   (case code
     [(plus_expr) (ro-op1 st 'plus_expr type lhs op1)]
@@ -651,4 +699,19 @@
     [(bit_ior_expr) (ior-op1 st t lhs op1)]
     [(bit_xor_expr) (xor-op1 st t lhs op1)]
     [(mult_expr) (ro-op1 st 'mult_expr type lhs op1)]
+    [(trunc_mod_expr)
+     ;; operator_trunc_mod::op2_range (PR 91029)
+     (define lo (and (not (ir-undefined? lhs)) (ir-lower lhs)))
+     (define hi (and lo (ir-upper lhs)))
+     (cond
+       [(not lo) #f]
+       ;; (a % b) >= x && x > 0: b in ~[-x, x] (signed), b > x (unsigned)
+       [(> lo 0)
+        (cond
+          [(not (ti-uns t)) (ir-set-anti t (- lo) lo)]
+          [(< lo (ti-max t)) (ir-set t (add1 lo) (ti-max t))]
+          [else #f])]
+       ;; (a % b) <= x && x < 0: b in ~[x, -x]
+       [(< hi 0) (if (> hi (ti-min t)) (ir-set-anti t hi (- hi)) #f)]
+       [else #f])]
     [else #f]))

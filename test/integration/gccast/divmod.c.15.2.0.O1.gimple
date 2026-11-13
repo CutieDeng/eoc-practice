@@ -1,0 +1,85 @@
+int dm1 (int n, int m, int a, int b, int * q)
+{
+  int D.4494;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4477>;
+    <D.4476>:
+    {
+      int j;
+
+      j = 0;
+      <D.4475>:
+      _1 = (long unsigned int) j;
+      _2 = _1 * 4;
+      _3 = q + _2;
+      _4 = *_3;
+      _5 = s + _4;
+      _6 = a / b;
+      s = _5 + _6;
+      j = j + 1;
+      if (j < m) goto <D.4475>; else goto <D.4473>;
+      <D.4473>:
+      _7 = a % b;
+      s = s + _7;
+    }
+    i = i + 1;
+    <D.4477>:
+    if (i < n) goto <D.4476>; else goto <D.4471>;
+    <D.4471>:
+  }
+  D.4494 = s;
+  return D.4494;
+}
+
+
+int dm2 (int x)
+{
+  int D.4496;
+  int y;
+
+  y = x << 3;
+  D.4496 = y % 8;
+  return D.4496;
+}
+
+
+int dm3 (unsigned int u)
+{
+  int D.4498;
+  int y;
+
+  _1 = u >> 1;
+  _2 = (int) _1;
+  y = _2 & -8;
+  _3 = y / 4;
+  D.4498 = _3 & 1;
+  return D.4498;
+}
+
+
+long int dm4 (int * a, int * b)
+{
+  long int D.4500;
+  int * p;
+  int * q;
+  long int d;
+
+  a.0_1 = (long unsigned int) a;
+  _2 = a.0_1 & 18446744073709551600;
+  p = (int *) _2;
+  b.1_3 = (long unsigned int) b;
+  _4 = b.1_3 & 18446744073709551600;
+  q = (int *) _4;
+  _5 = q - p;
+  d = _5 /[ex] 4;
+  D.4500 = d & 3;
+  return D.4500;
+}
+
+

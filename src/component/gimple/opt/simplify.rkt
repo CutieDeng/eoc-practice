@@ -33,6 +33,8 @@
 ;;   A * C +- A -> A * (C +- 1), (>= 15) (A * B) + (-C) -> (B - C/A) * A,
 ;;   -(A * B) -> A * -B, the BIT_FIELD_REF canonicalizations
 ;;   (simplify-bit-field-ref),
+;;   (bitop (convert @0) (convert? @1)) -> (convert (bitop @0 (convert @1)))
+;;   (bitop-hoist-convert),
 ;;   comparisons (comparison-rules): the constant's magnitude reduced,
 ;;   X - Y ==/!= 0, X * C cmp 0, -A cmp -B / -A cmp CST, (X ^ Y) ==/!= 0,
 ;;   X +- C1 cmp C2.
@@ -256,6 +258,8 @@
        [(and (memq code '(minus_expr bit_xor_expr)) integral? (same-operand? a b)) (val (build-int-cst st type 0))]
        ;; x & x, x | x
        [(and (memq code '(bit_and_expr bit_ior_expr)) (same-operand? a b)) (val a)]
+       ;; (bitop (convert @0) (convert? @1)) -> (convert (bitop @0 (convert @1)))
+       [(and (memq code '(bit_and_expr bit_ior_expr bit_xor_expr)) (bitop-hoist-convert st m valueize type code a b defr))]
        ;; X op Z cmp Y op Z, Z - X cmp Z - Y (and their minus forms)
        [(and (or (comparison-code? st code) (eq? code 'minus_expr)) (common-operand-rules st type code a b defr valueize))]
        ;; comparisons with a constant or a defined operand
@@ -457,6 +461,45 @@
                    (ne? c2 (if plus? smax smin)))
                (single-use? m a)
                (result #t c2 one c0))))))
+
+;; match.pd 12.5:1666-1708 / 15.2:2179-2224 "(type) X op CST -> (type) (X op
+;; ((type-x) CST)) when profitable": (bitop (convert@2 @0) (convert?@3 @1))
+;; for bit_and / bit_ior / bit_xor -> (convert (bitop @0 (convert @1))) when
+;; @1 is an INTEGER_CST and @0 integral with @1 fitting @0's type or the
+;; conversion @0 -> TYPE a nop, or @0 and @1 of one type (types_match);
+;; GCC 15 also excludes a pointer, vector or OFFSET_TYPE @0; profitable
+;; when @0 is not wider than TYPE, TYPE's precision is not its mode's
+;; (a bit-precision type such as _Bool), or, for a non-constant @1, TYPE
+;; -> @0 is a nop conversion with @2 and @3 single-use.  The optional
+;; conversion: the variant with it first (genmatch's lower_opt).
+(define (bitop-hoist-convert st m valueize type code a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define (conv? c) (memq c '(nop_expr convert_expr)))
+  (define (mode-prec? t) (and (memv (type-precision* st t) '(8 16 32 64 128)) #t))
+  (define (types-match? x y) (and x y (eqv? (type-main-variant st x) (type-main-variant st y))))
+  ;; int_fits_type_p
+  (define (fits? n t)
+    (define p (type-precision* st t))
+    (if (type-unsigned?* st t)
+        (<= 0 n (sub1 (arithmetic-shift 1 p)))
+        (<= (- (arithmetic-shift 1 (sub1 p))) n (sub1 (arithmetic-shift 1 (sub1 p))))))
+  (define-values (ac a0 _a) (defr a))
+  (define-values (bc b0 _b) (defr b))
+  (and (conv? ac)
+       (let* ([x0 (v a0)] [t0 (tree-type x0)])
+         (for/or ([x1 (append (if (conv? bc) (list (v b0)) '()) (list b))])
+           (define cst? (icst? x1))
+           (and (or (and cst? (integral-type-p st t0)
+                         (or (fits? (integer-cst-value x1) t0) (nop-conversion-types? st t0 type)))
+                    (types-match? t0 (tree-type x1)))
+                (or (< (gcc-major-version st) 15)
+                    (not (or (pointer-type-p st t0) (vector-type-p st t0) (eq? (type-code st t0) 'offset_type))))
+                (or (<= (type-precision* st t0) (type-precision* st type))
+                    (not (mode-prec? type))
+                    (and (not cst?) (nop-conversion-types? st type t0) (single-use? m a) (single-use? m b)))
+                (let* ([y1 (if cst? (fold-const-unop st 'nop_expr t0 x1) x1)]
+                       [in (and y1 (build-operand st m valueize #t t0 code x0 y1))])
+                  (and in (list 'nop_expr in #f #f))))))))
 
 ;; match.pd 12.5:1999-2066 / 15.2:2725-2800, in file order: both
 ;; operands defined by the same operation with an operand in common

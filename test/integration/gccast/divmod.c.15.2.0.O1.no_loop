@@ -1,0 +1,33 @@
+
+;; Function dm2 (dm2, funcdef_no=1, decl_uid=4479, cgraph_uid=2, symbol_order=1)
+
+int dm2 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  return 0;
+
+}
+
+
+
+;; Function dm3 (dm3, funcdef_no=2, decl_uid=4483, cgraph_uid=3, symbol_order=2)
+
+int dm3 (unsigned int u)
+{
+  <bb 2> [local count: 1073741824]:
+  return 0;
+
+}
+
+
+
+;; Function dm4 (dm4, funcdef_no=3, decl_uid=4488, cgraph_uid=4, symbol_order=3)
+
+long int dm4 (int * a, int * b)
+{
+  <bb 2> [local count: 1073741824]:
+  return 0;
+
+}
+
+

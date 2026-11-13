@@ -231,9 +231,11 @@
 ;; Expressions (operands)
 ;; ------------------------------------------------------------
 
+;; op_symbol_code (tree-pretty-print.cc, 12.5 and 15.2)
 (define binary-op
-  (hash 'plus_expr "+" 'pointer_plus_expr "+" 'minus_expr "-" 'mult_expr "*" 'trunc_div_expr "/" 'trunc_mod_expr "%"
-        'rdiv_expr "/" 'exact_div_expr "/" 'floor_div_expr "/" 'ceil_div_expr "/" 'round_div_expr "/"
+  (hash 'plus_expr "+" 'pointer_plus_expr "+" 'minus_expr "-" 'pointer_diff_expr "-" 'mult_expr "*" 'trunc_div_expr "/" 'trunc_mod_expr "%"
+        'rdiv_expr "/" 'exact_div_expr "/[ex]" 'floor_div_expr "/[fl]" 'ceil_div_expr "/[cl]" 'round_div_expr "/[rd]"
+        'floor_mod_expr "%[fl]" 'ceil_mod_expr "%[cl]" 'round_mod_expr "%[rd]"
         'lt_expr "<" 'le_expr "<=" 'gt_expr ">" 'ge_expr ">=" 'eq_expr "==" 'ne_expr "!="
         'bit_and_expr "&" 'bit_ior_expr "|" 'bit_xor_expr "^" 'lshift_expr "<<" 'rshift_expr ">>"
         'truth_and_expr "&&" 'truth_or_expr "||" 'truth_xor_expr "^" 'truth_andif_expr "&&" 'truth_orif_expr "||"

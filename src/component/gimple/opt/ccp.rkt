@@ -399,7 +399,8 @@
      (define-values (value0 mask0)
        (bv-binop code (type-uns? c type) prec
                  (value-to-wide-int r1) (lv-mask r1) (type-uns? c t1) (type-prec c t1)
-                 (value-to-wide-int r2) (lv-mask r2) (type-uns? c t2) (type-prec c t2)))
+                 (value-to-wide-int r2) (lv-mask r2) (type-uns? c t2) (type-prec c t2)
+                 #:major (gcc-major-version (C-st c))))
      ;; x * x is never 2 mod 4
      (define-values (value mask)
        (if (and (eq? code 'mult_expr) (equal? rhs1 rhs2) (> prec 1))

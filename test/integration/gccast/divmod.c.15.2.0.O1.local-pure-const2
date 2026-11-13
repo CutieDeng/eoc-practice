@@ -1,0 +1,167 @@
+
+;; Function dm1 (dm1, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of dm1/1
+   scanning: if (n_12(D) > 0)
+  scanning: _6 = a_15(D) / b_16(D);
+  scanning: _7 = a_15(D) % b_16(D);
+  scanning: _4 = MEM[(int *)q_14(D) + ivtmp.9_22 * 4];
+    Indirect ref read is not const
+  scanning: _5 = _4 + s_8;
+  scanning: s_17 = _5 + _6;
+  scanning: ivtmp.9_23 = ivtmp.9_22 + 1;
+  scanning: j_27 = (int) ivtmp.9_23;
+  scanning: if (m_19(D) > j_27)
+  scanning: s_20 = _7 + s_17;
+  scanning: i_21 = i_26 + 1;
+  scanning: if (n_12(D) != i_21)
+  scanning: return s_24;
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 8 3 4 5 9 6 10 11 7
+;;
+;; Loop 1
+;;  header 4, latch 10
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:12992276 (estimated locally, freq 0.8900)
+;;  nodes: 4 10 6 5 9
+;;
+;; Loop 2
+;;  header 5, latch 9
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:118111600 (estimated locally, freq 8.0909)
+;;  nodes: 5 9
+;; 2 succs { 3 8 }
+;; 8 succs { 7 }
+;; 3 succs { 4 }
+;; 4 succs { 5 }
+;; 5 succs { 9 6 }
+;; 9 succs { 5 }
+;; 6 succs { 10 11 }
+;; 10 succs { 4 }
+;; 11 succs { 7 }
+;; 7 succs { 1 }
+Assume loop 1 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+Assume loop 2 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+Function is locally pure.
+int dm1 (int n, int m, int a, int b, int * q)
+{
+  unsigned long ivtmp.9;
+  int j;
+  int i;
+  int s;
+  int _4;
+  int _5;
+  int _6;
+  int _7;
+
+  <bb 2> [local count: 14598063]:
+  if (n_12(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 1605787]:
+  goto <bb 7>; [100.00%]
+
+  <bb 3> [local count: 12992276]:
+  _6 = a_15(D) / b_16(D);
+  _7 = a_15(D) % b_16(D);
+
+  <bb 4> [local count: 118111600]:
+  # s_25 = PHI <s_20(10), 0(3)>
+  # i_26 = PHI <i_21(10), 0(3)>
+
+  <bb 5> [local count: 1073741824]:
+  # s_8 = PHI <s_25(4), s_17(9)>
+  # ivtmp.9_22 = PHI <0(4), ivtmp.9_23(9)>
+  _4 = MEM[(int *)q_14(D) + ivtmp.9_22 * 4];
+  _5 = _4 + s_8;
+  s_17 = _5 + _6;
+  ivtmp.9_23 = ivtmp.9_22 + 1;
+  j_27 = (int) ivtmp.9_23;
+  if (m_19(D) > j_27)
+    goto <bb 9>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 9> [local count: 955630224]:
+  goto <bb 5>; [100.00%]
+
+  <bb 6> [local count: 118111600]:
+  s_20 = _7 + s_17;
+  i_21 = i_26 + 1;
+  if (n_12(D) != i_21)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 10> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 11> [local count: 12992276]:
+
+  <bb 7> [local count: 14598063]:
+  # s_24 = PHI <s_20(11), 0(8)>
+  return s_24;
+
+}
+
+
+
+;; Function dm2 (dm2, funcdef_no=1, decl_uid=4479, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of dm2/2
+   scanning: return 0;
+Function is locally const.
+int dm2 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  return 0;
+
+}
+
+
+
+;; Function dm3 (dm3, funcdef_no=2, decl_uid=4483, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of dm3/3
+   scanning: return 0;
+Function is locally const.
+int dm3 (unsigned int u)
+{
+  <bb 2> [local count: 1073741824]:
+  return 0;
+
+}
+
+
+
+;; Function dm4 (dm4, funcdef_no=3, decl_uid=4488, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of dm4/4
+   scanning: return 0;
+Function is locally const.
+long int dm4 (int * a, int * b)
+{
+  <bb 2> [local count: 1073741824]:
+  return 0;
+
+}
+
+

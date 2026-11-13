@@ -7,8 +7,14 @@
 ;; ============================================================
 ;;
 ;;   (bv-unop code uns prec rval rmask runs rprec) -> (values val mask)
-;;   (bv-binop code uns width r1val r1mask r1uns r1prec r2val r2mask r2uns r2prec)
-;;     -> (values val mask)
+;;   (bv-binop code uns width r1val r1mask r1uns r1prec r2val r2mask r2uns r2prec
+;;             [#:major 15]) -> (values val mask)
+;;     MAJOR, the GCC major version, selects the division cases:
+;;     TRUNC_MOD_EXPR by a power of 2 as BIT_AND_EXPR, EXACT_DIV_EXPR and
+;;     TRUNC_DIV_EXPR by a power of 2 as RSHIFT_EXPR for an unsigned or
+;;     EXACT_DIV_EXPR operation >= 15; TRUNC_DIV_EXPR by a power of 2 of a
+;;     nonnegative dividend >= 13; the zero-extended dividend maximum in
+;;     the quotient bound >= 14
 ;;   values and masks are exact integers (a -1 mask is "all bits unknown")
 ;; ============================================================
 
@@ -120,7 +126,7 @@
     0 1 0 2 0 1 0 3 0 1 0 2 0 1 0 4 0 1 0 2 0 1 0 3 0 1 0 2 0 1 0))
 
 ;; bit_value_binop (the widest_int level) -> (values val mask)
-(define (bv-binop code0 uns width r1val r1mask r1uns r1prec r2val r2mask r2uns r2prec)
+(define (bv-binop code0 uns width r1val r1mask r1uns r1prec r2val r2mask r2uns r2prec #:major [major 15])
   (define swap? (memq code0 '(ge_expr gt_expr)))
   (define code (case code0 [(ge_expr) 'le_expr] [(gt_expr) 'lt_expr] [else code0]))
   (define (rshift x n) (arithmetic-shift x (- n)))
@@ -251,10 +257,10 @@
     [(trunc_mod_expr)
      (define r1max (bitwise-ior r1val r1mask))
      (define r2max (bitwise-ior r2val r2mask))
-     (define shift (if (zero? r2mask) (exact-log2 r2val) -1))
+     (define shift (if (and (>= major 15) (zero? r2mask)) (exact-log2 r2val) -1))
      (define-values (tv tm)
        (if (not (= shift -1))
-           (bv-binop 'bit_and_expr uns width r1val r1mask r1uns r1prec (sub1 r2val) r2mask r2uns r2prec)
+           (bv-binop 'bit_and_expr uns width r1val r1mask r1uns r1prec (sub1 r2val) r2mask r2uns r2prec #:major major)
            (values #f #f)))
      (cond
        [(and tv (or uns (not (< r1max 0)) (and (zero? tm) (zero? tv)))) (values tv tm)]
@@ -272,17 +278,24 @@
      (define r1max (bitwise-ior r1val r1mask))
      (define r2max (bitwise-ior r2val r2mask))
      (define shift
-       (if (and (zero? r2mask) (or (eq? code 'exact_div_expr) uns (not (< r1max 0)))) (exact-log2 r2val) -1))
+       (if (and (zero? r2mask)
+                (cond
+                  [(>= major 15) (or (eq? code 'exact_div_expr) uns (not (< r1max 0)))]
+                  [(>= major 13) (not (< r1max 0))]
+                  [else #f]))
+           (exact-log2 r2val)
+           -1))
      (cond
+       [(and (eq? code 'exact_div_expr) (< major 15)) (values 0 -1)]
        [(not (= shift -1))
-        (bv-binop 'rshift_expr uns width r1val r1mask r1uns r1prec shift r2mask r2uns r2prec)]
+        (bv-binop 'rshift_expr uns width r1val r1mask r1uns r1prec shift r2mask r2uns r2prec #:major major)]
        [(or uns (and (not (< r1max 0)) (not (< r2max 0))))
         (define r2min (bit-and-not r2val r2mask))
         (cond
           [(zero? r2min) (values 0 -1)]
           [(ltu? r1max r2min) (values 0 0)]
           [else
-           (define upper (udiv-trunc (zext r1max width) r2min))
+           (define upper (udiv-trunc (if (>= major 14) (zext r1max width) r1max) r2min))
            (values 0 (mask-low (integer-length upper)))])]
        [else (values 0 -1)])]
     [else (values 0 -1)]))

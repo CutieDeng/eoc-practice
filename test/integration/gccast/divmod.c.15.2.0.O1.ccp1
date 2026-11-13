@@ -1,0 +1,96 @@
+
+;; Function dm1 (dm1, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+Removing basic block 3
+int dm1 (int n, int m, int a, int b, int * q)
+{
+  int j;
+  int i;
+  int s;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+  int _5;
+  int _6;
+  int _7;
+
+  <bb 2> :
+  goto <bb 5>; [INV]
+
+  <bb 3> :
+  # s_8 = PHI <s_9(5), s_21(3)>
+  # j_11 = PHI <0(5), j_22(3)>
+  _1 = (long unsigned int) j_11;
+  _2 = _1 * 4;
+  _3 = q_18(D) + _2;
+  _4 = *_3;
+  _5 = s_8 + _4;
+  _6 = a_19(D) / b_20(D);
+  s_21 = _5 + _6;
+  j_22 = j_11 + 1;
+  if (j_22 < m_23(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+  _7 = a_19(D) % b_20(D);
+  s_24 = s_21 + _7;
+  i_25 = i_10 + 1;
+
+  <bb 5> :
+  # s_9 = PHI <0(2), s_24(4)>
+  # i_10 = PHI <0(2), i_25(4)>
+  if (i_10 < n_14(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  return s_9;
+
+}
+
+
+
+;; Function dm2 (dm2, funcdef_no=1, decl_uid=4479, cgraph_uid=2, symbol_order=1)
+
+int dm2 (int x)
+{
+  int y;
+
+  <bb 2> :
+  return 0;
+
+}
+
+
+
+;; Function dm3 (dm3, funcdef_no=2, decl_uid=4483, cgraph_uid=3, symbol_order=2)
+
+int dm3 (unsigned int u)
+{
+  int y;
+
+  <bb 2> :
+  return 0;
+
+}
+
+
+
+;; Function dm4 (dm4, funcdef_no=3, decl_uid=4488, cgraph_uid=4, symbol_order=3)
+
+long int dm4 (int * a, int * b)
+{
+  long int d;
+  int * q;
+  int * p;
+
+  <bb 2> :
+  return 0;
+
+}
+
+

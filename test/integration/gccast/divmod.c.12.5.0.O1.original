@@ -1,0 +1,73 @@
+
+;; Function dm1 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3620>;
+    <D.3619>:;
+    {
+      int j = 0;
+
+            int j = 0;
+      <D.3618>:;
+      s = (*(q + (sizetype) ((long unsigned int) j * 4)) + s) + a / b;
+      if ( ++j < m) goto <D.3618>; else goto <D.3616>;
+      <D.3616>:;
+      s = a % b + s;
+    }
+     ++i;
+    <D.3620>:;
+    if (i < n) goto <D.3619>; else goto <D.3614>;
+    <D.3614>:;
+  }
+  return s;
+}
+
+
+;; Function dm2 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = x << 3;
+
+    int y = x << 3;
+  return y % 8;
+}
+
+
+;; Function dm3 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = (int) (u >> 1) & -8;
+
+    int y = (int) (u >> 1) & -8;
+  return y / 4 & 1;
+}
+
+
+;; Function dm4 (null)
+;; enabled by -tree-original
+
+
+{
+  int * p = (int *) ((long unsigned int) a & 18446744073709551600);
+  int * q = (int *) ((long unsigned int) b & 18446744073709551600);
+  long int d = (q - p) /[ex] 4;
+
+    int * p = (int *) ((long unsigned int) a & 18446744073709551600);
+    int * q = (int *) ((long unsigned int) b & 18446744073709551600);
+    long int d = (q - p) /[ex] 4;
+  return d & 3;
+}
+
