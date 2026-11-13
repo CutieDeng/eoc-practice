@@ -1119,6 +1119,12 @@
   (cond
     [(hash-ref nc (Loop-num l) #f)]
     [else
+     ;; in progress: scev-probably-wraps? (standing in for
+     ;; loop_exits_before_overflow, whose estimate_numbers_of_iterations
+     ;; returns at once for a loop already being estimated) can ask for
+     ;; this loop's count again while its exit IVs are analyzed; the
+     ;; nested request sees chrec_dont_know
+     (hash-set! nc (Loop-num l) 'dont-know)
      (define exit (single-exit l))
      (define d (and exit (number-of-iterations-exit l exit)))
      (define res0 (if d (niter-desc-niter d) 'dont-know))

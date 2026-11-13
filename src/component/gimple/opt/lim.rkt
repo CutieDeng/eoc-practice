@@ -17,10 +17,10 @@
 ;;     to PHI results unless a non-PHI use dominates the incoming block;
 ;;   - fill_always_executed_in: per loop the blocks whose execution
 ;;     follows from the header's (stopping at a nonpure call, an exit,
-;;     leaving a possibly infinite inner loop); GCC 15 walks the inner
-;;     loops first and takes a block of an inner loop only when that
-;;     loop is always executed in this one, before 15 the outer loop
-;;     first and a header already set is skipped;
+;;     leaving a possibly infinite inner loop), the outer loop first and
+;;     a loop whose header is already set skipped (12.5 to 15.2; the
+;;     inner-first walk of PR tree-optimization/123061, in 14.4 / 15.3 /
+;;     16.1, is not modelled);
 ;;   - the coldest outermost loop and the nearest hotter loop of each
 ;;     loop from the preheader counts (get_coldest_out_loop);
 ;;   - compute_invariantness over the blocks in reverse post order:
@@ -240,19 +240,11 @@
     (define last (walk))
     (let up ([b last])
       (when b
-        (when (or (< major 15)
-                  (eq? (loop-father b) l)
-                  (let ([a (hash-ref always b #f)]) (and a (eq? (outer a) l))))
-          (hash-set! always b l))
+        (hash-set! always b l)
         (unless (= b (Loop-header l)) (up (idom b))))))
   (define (fill-always! l)
-    (cond
-      [(>= major 15)
-       (for ([s (in-list (sons l))]) (fill-always! s))
-       (fill-1! l)]
-      [else
-       (unless (hash-ref always (Loop-header l) #f) (fill-1! l))
-       (for ([s (in-list (sons l))]) (fill-always! s))]))
+    (unless (hash-ref always (Loop-header l) #f) (fill-1! l))
+    (for ([s (in-list (sons l))]) (fill-always! s)))
   (for ([l (in-list (sons 'root))]) (fill-always! l))
   (define (always-in bb) (hash-ref always bb #f))
 

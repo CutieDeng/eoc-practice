@@ -11,7 +11,8 @@
 ;;                  parent depth) with body an intbits of block indices
 ;;     back-edges : hash (src . dest) -> #t  (dest dominates src)
 ;;   (normalize-loops st cfg) -> cfg
-;;     create_preheaders (CP_SIMPLE_PREHEADERS) then
+;;     create_preheaders (CP_SIMPLE_PREHEADERS; a preheader moves after
+;;     the entry source when the latch edge is a fallthru edge) then
 ;;     force_single_succ_latches, both through split-edge; a loop with
 ;;     several latch edges or several entry edges is left alone
 ;;     (make_forwarder_block is not ported)
@@ -106,8 +107,14 @@
          ;; create_preheader: "Created preheader block for loop N" whenever dump_file
          (if need?
              (let-values ([(nb c) (split-edge cfg src h)])
-               (values (cfg-add-message c (format "Created preheader block for loop ~a" (Loop-num l)))
-                       (domtrack-split-edge dt c src h nb)))
+               ;; a fallthru latch edge: move_block_after (preheader, the
+               ;; entry source) keeps the latch's fallthru order
+               (define latch-ft?
+                 (and (= 1 (length (Loop-latches l)))
+                      (let ([e (find-edge cfg (car (Loop-latches l)) h)]) (and e (edge-flag? e EDGE-FALLTHRU)))))
+               (define c1 (if (and latch-ft? (not (eqv? (bb-prev c nb) src))) (link-block (unlink-block c nb) nb src) c))
+               (values (cfg-add-message c1 (format "Created preheader block for loop ~a" (Loop-num l)))
+                       (domtrack-split-edge dt c1 src h nb)))
              (values cfg dt))])))
   ;; force_single_succ_latches, loops_list (cfun, 0)
   (define-values (loops1 _b1) (find-loops cfg1 (dom-of cfg1)))

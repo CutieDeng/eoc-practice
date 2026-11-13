@@ -1,0 +1,80 @@
+
+;; Function ae1 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4478>;
+    <D.4477>:;
+    {
+      int j = 0;
+      int c = 0;
+
+            int j = 0;
+            int c = 0;
+      <D.4476>:;
+      if (*(q + (sizetype) ((long unsigned int) j * 4)) > 0)
+        {
+          j = j + 1;
+        }
+      else
+        {
+          {
+            int t = a / d;
+
+                        int t = a / d;
+            if (*(q + (sizetype) ((long unsigned int) j * 4)) < t)
+              {
+                goto <D.4474>;
+              }
+            j = j + 2;
+          }
+        }
+      c = c + j;
+      goto <D.4476>;
+      <D.4474>:;
+      s = s + c;
+    }
+     ++i;
+    <D.4478>:;
+    if (i < n) goto <D.4477>; else goto <D.4472>;
+    <D.4472>:;
+  }
+  return s;
+}
+
+
+;; Function ae2 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4494>;
+    <D.4493>:;
+    {
+      int j = 0;
+
+            int j = 0;
+      <D.4492>:;
+      *(q + (sizetype) ((long unsigned int) j * 4)) = *a * *(p + (sizetype) ((long unsigned int) i * 4));
+      if ( ++j < m) goto <D.4492>; else goto <D.4490>;
+      <D.4490>:;
+    }
+     ++i;
+    <D.4494>:;
+    if (i < n) goto <D.4493>; else goto <D.4488>;
+    <D.4488>:;
+  }
+}
+
