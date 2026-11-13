@@ -29,7 +29,12 @@
 ;; |A % B| < |B| with the sign of A; op1_range / op2_range from a
 ;; positive or negative result; 12.5 to 15.2 the same, GCC 15 also
 ;; returning false for an undefined LHS).
-;; Not ported: division, right shifts, abs, the widening operators,
+;; Division: operator_div (trunc / exact / floor / ceil / round; 12.5 and
+;; 15.2 alike) -- wi_cross_product over the divisor's negative and
+;; positive parts, a zero divisor undefined, -INF / -1 = +INF when
+;; overflow is undefined; operator_exact_divide::op1_range multiplies
+;; by a nonzero singleton divisor.
+;; Not ported: right shifts, abs, the widening operators,
 ;; operator_mult::op1_range's division path.
 ;; ============================================================
 
@@ -46,7 +51,8 @@
 (define supported
   '(plus_expr minus_expr mult_expr lshift_expr negate_expr bit_not_expr nop_expr convert_expr
     lt_expr le_expr gt_expr ge_expr eq_expr ne_expr bit_and_expr bit_ior_expr bit_xor_expr
-    min_expr max_expr ssa_name integer_cst pointer_plus_expr trunc_mod_expr))
+    min_expr max_expr ssa_name integer_cst pointer_plus_expr trunc_mod_expr
+    trunc_div_expr exact_div_expr floor_div_expr ceil_div_expr round_div_expr))
 (define (ro-supported? code) (and (memq code supported) #t))
 
 (define (bool-ti st) (tinfo st (boolean-type st)))
@@ -116,7 +122,56 @@
     [(bit_ior_expr) (ior-fold t a b c d)]
     [(bit_xor_expr) (xor-fold t a b c d)]
     [(trunc_mod_expr) (trunc-mod-fold t a b c d)]
+    [(trunc_div_expr exact_div_expr floor_div_expr ceil_div_expr round_div_expr) (div-fold code t a b c d)]
     [else (ir-varying t)]))
+
+;; cross_product_operator::wi_cross_product with OP: (x y) -> (values
+;; res overflowed?); an overflow gives VARYING
+(define (cross-product t op a b c d)
+  (let/ec return
+    (define (o x y) (let-values ([(r ov) (op x y)]) (when ov (return (ir-varying t))) r))
+    (define cp1 (o a c))
+    (define cp3 (if (= a b) cp1 (o b c)))
+    (define cp2 (if (= c d) cp1 (o a d)))
+    (define cp4 (if (= a b) cp2 (o b d)))
+    (define-values (x1 x2) (if (> cp1 cp2) (values cp2 cp1) (values cp1 cp2)))
+    (define-values (x3 x4) (if (> cp3 cp4) (values cp4 cp3) (values cp3 cp4)))
+    (value-range-with-overflow t (min x1 x3) (max x2 x4))))
+
+;; operator_div::wi_op_overflows: division by zero overflows; -INF / -1
+;; is +INF when overflow is undefined, else an overflow
+(define (div-op code t w0 w1)
+  (cond
+    [(zero? w1) (values 0 #t)]
+    [else
+     (define q
+       (case code
+         [(trunc_div_expr exact_div_expr) (quotient w0 w1)]
+         [(floor_div_expr) (floor (/ w0 w1))]
+         [(ceil_div_expr) (ceiling (/ w0 w1))]
+         ;; wi::div_round: to nearest, halfway cases away from zero
+         [(round_div_expr)
+          (define tq (quotient w0 w1)) (define r (remainder w0 w1))
+          (if (>= (* 2 (abs r)) (abs w1)) (+ tq (if (eq? (< w0 0) (< w1 0)) 1 -1)) tq)]))
+     (cond
+       [(eq? (ovf-kind q t) 'none) (values q #f)]
+       [(not (ti-wraps t)) (values (ti-max t) #f)]
+       [else (values (wrap q t) #t)])]))
+
+;; operator_div::wi_fold
+(define (div-fold code t a b c d)
+  (define (op x y) (div-op code t x y))
+  (cond
+    ;; the divisor excludes zero: just divide
+    [(not (and (<= c 0) (>= d 0))) (cross-product t op a b c d)]
+    ;; definitely dividing by zero
+    [(= c d 0) (ir-undefined t)]
+    [else
+     ;; [LB, -1] and [1, UB]
+     (define r1 (if (< c 0) (cross-product t op a b c -1) (ir-undefined t)))
+     (if (> d 0)
+         (let-values ([(r _c) (ir-union r1 (cross-product t op a b 1 d))]) r)
+         r1)]))
 
 ;; operator_trunc_mod::wi_fold; wide_int arithmetic wraps in the
 ;; precision of T
@@ -151,17 +206,7 @@
 
 (define (mult-fold t a b c d)
   (cond
-    [(not (ti-wraps t))
-     ;; cross_product_operator::wi_cross_product
-     (let/ec return
-       (define (op x y) (let-values ([(r ov) (mult-op t x y)]) (when ov (return (ir-varying t))) r))
-       (define cp1 (op a c))
-       (define cp3 (if (= a b) cp1 (op b c)))
-       (define cp2 (if (= c d) cp1 (op a d)))
-       (define cp4 (if (= a b) cp2 (op b d)))
-       (define-values (x1 x2) (if (> cp1 cp2) (values cp2 cp1) (values cp1 cp2)))
-       (define-values (x3 x4) (if (> cp3 cp4) (values cp4 cp3) (values cp3 cp4)))
-       (value-range-with-overflow t (min x1 x3) (max x2 x4)))]
+    [(not (ti-wraps t)) (cross-product t (lambda (x y) (mult-op t x y)) a b c d)]
     [else
      ;; the widest2_int algorithm for wrapping types
      (define prec (ti-prec t))
@@ -672,6 +717,11 @@
     [(bit_and_expr) (and-op1 st t lhs op2)]
     [(bit_ior_expr) (ior-op1 st t lhs op2)]
     [(bit_xor_expr) (xor-op1 st t lhs op2)]
+    [(exact_div_expr)
+     ;; operator_exact_divide::op1_range: LHS * a nonzero singleton OP2
+     (if (and (not (ir-undefined? lhs)) (ir-singleton op2) (not (zero? (ir-lower op2))))
+         (ro-fold* st 'mult_expr type lhs op2)
+         #f)]
     [(trunc_mod_expr)
      ;; operator_trunc_mod::op1_range (PR 91029)
      (cond

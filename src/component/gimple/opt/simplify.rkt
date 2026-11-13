@@ -35,6 +35,7 @@
 ;;   (simplify-bit-field-ref),
 ;;   (bitop (convert @0) (convert? @1)) -> (convert (bitop @0 (convert @1)))
 ;;   (bitop-hoist-convert),
+;;   X / C1 cmp C2 as a range test (div-compare-rule),
 ;;   comparisons (comparison-rules): the constant's magnitude reduced,
 ;;   X - Y ==/!= 0, X * C cmp 0, -A cmp -B / -A cmp CST, (X ^ Y) ==/!= 0,
 ;;   X +- C1 cmp C2.
@@ -260,6 +261,8 @@
        [(and (memq code '(bit_and_expr bit_ior_expr)) (same-operand? a b)) (val a)]
        ;; (bitop (convert @0) (convert? @1)) -> (convert (bitop @0 (convert @1)))
        [(and (memq code '(bit_and_expr bit_ior_expr bit_xor_expr)) (bitop-hoist-convert st m valueize type code a b defr))]
+       ;; X / C1 cmp C2 as a range test
+       [(and (comparison-code? st code) (div-compare-rule st m valueize type code a b defr))]
        ;; X op Z cmp Y op Z, Z - X cmp Z - Y (and their minus forms)
        [(and (or (comparison-code? st code) (eq? code 'minus_expr)) (common-operand-rules st type code a b defr valueize))]
        ;; comparisons with a constant or a defined operand
@@ -500,6 +503,87 @@
                 (let* ([y1 (if cst? (fold-const-unop st 'nop_expr t0 x1) x1)]
                        [in (and y1 (build-operand st m valueize #t t0 code x0 y1))])
                   (and in (list 'nop_expr in #f #f))))))))
+
+;; match.pd 12.5:1947-1990 / 15.2:2673-2716 "X / C1 op C2 into a simple
+;; range test" (12.5 and 15.2 alike): (cmp (trunc_div:s @0 INTEGER_CST@1)
+;; INTEGER_CST@2) for an integral @0 and a nonzero @1, with fold-const.cc's
+;; fold_div_compare (LO = C1 * C2 and HI = LO + (C1 - 1), shifted for a
+;; negative C2, the comparison swapped for a negative C1; TREE_OVERFLOW
+;; as the overflow flags of force_fit_type / int_const_binop):
+;;   lt / ge -> @0 cmp LO, le / gt -> @0 cmp HI, the constant when that
+;;   bound overflowed;  eq / ne: a bound that overflowed or is the type's
+;;   extreme dropped, then the constant, a one-sided test, or
+;;   ((etype) @0 - LO) le / gt (HI - LO) in range_check_type's unsigned
+;;   type (several new statements: the division must be single-use).
+(define (div-compare-rule st m valueize type code a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define-values (ac a1 a2) (defr a))
+  (and (memq code '(lt_expr le_expr eq_expr ne_expr ge_expr gt_expr)) (icst? b) (eq? ac 'trunc_div_expr)
+       (let* ([x0 (v a1)] [c1 (v a2)] [t0 (and x0 (tree-type x0))])
+         (and (icst? c1) t0 (integral-type-p st t0) (not (zero? (integer-cst-value c1)))
+              (let ()
+                (define ct (tree-type c1))
+                (define uns (type-unsigned?* st ct))
+                (define prec (type-precision* st ct))
+                (define tmin (if uns 0 (- (arithmetic-shift 1 (sub1 prec)))))
+                (define tmax (if uns (sub1 (arithmetic-shift 1 prec)) (sub1 (arithmetic-shift 1 (sub1 prec)))))
+                (define (wrap x) (let ([p (bitwise-and x (sub1 (arithmetic-shift 1 prec)))])
+                                   (if (and (not uns) (bitwise-bit-set? p (sub1 prec))) (- p (arithmetic-shift 1 prec)) p)))
+                ;; a constant: (cons value overflow?)
+                (define (fit x ovf) (cons (wrap x) (or ovf (< x tmin) (> x tmax))))
+                ;; int_const_binop: signed overflow, inherited flags
+                (define (cplus x y) (let ([s (+ (car x) (car y))]) (cons (wrap s) (or (cdr x) (cdr y) (and (not uns) (or (< s tmin) (> s tmax)))))))
+                (define (cminus x y) (cplus x (cons (- (car y)) (cdr y))))
+                (define C1 (integer-cst-value c1)) (define C2 (integer-cst-value b))
+                (define prod (fit (* C1 C2) #f))
+                (define (sgn x) (cond [(zero? x) 0] [uns 1] [(< x 0) -1] [else 1]))
+                (define-values (code* lo hi neg-ovf)
+                  (cond
+                    [uns
+                     (define tmp (- C1 1))
+                     (values code prod (fit (+ (car prod) tmp) (cdr prod)) #f)]
+                    [(> C1 0)
+                     (define tmp (cons (- C1 1) #f))
+                     (case (sgn C2)
+                       [(-1) (values code (cminus prod tmp) prod #t)]
+                       [(0) (values code (cons (- (car tmp)) #f) tmp #f)]
+                       [else (values code prod (cplus prod tmp) #f)])]
+                    [else
+                     (define tmp (cons (+ C1 1) #f))
+                     (define sc (swap-tree-comparison code))
+                     (case (sgn C2)
+                       [(-1) (values sc prod (cminus prod tmp) #f)]
+                       [(0) (values sc tmp (cons (- (car tmp)) #f) #f)]
+                       [else (values sc (cplus prod tmp) prod #t)])]))
+                (define (cst x) (build-int-cst st ct (car x)))
+                (define (bool-cst t?) (let ([k (build-int-cst st type (if t? 1 0))]) (list (tree-code k) k #f #f)))
+                (define (bin c x y) (list c x y #f))
+                (case code*
+                  [(lt_expr ge_expr)
+                   (if (cdr lo) (bool-cst (not (eq? (eq? code* 'lt_expr) neg-ovf))) (bin code* x0 (cst lo)))]
+                  [(le_expr gt_expr)
+                   (if (cdr hi) (bool-cst (not (eq? (eq? code* 'le_expr) neg-ovf))) (bin code* x0 (cst hi)))]
+                  [else
+                   (define lo* (and (not (cdr lo)) (not (= (car lo) tmin)) lo))
+                   (define hi* (and (not (cdr hi)) (not (= (car hi) tmax)) hi))
+                   (cond
+                     [(and (not lo*) (not hi*)) (bool-cst (eq? code* 'ne_expr))]
+                     [(and (eq? code* 'eq_expr) (not hi*)) (bin 'ge_expr x0 (cst lo*))]
+                     [(and (eq? code* 'eq_expr) (not lo*)) (bin 'le_expr x0 (cst hi*))]
+                     [(and (eq? code* 'ne_expr) (not hi*)) (bin 'lt_expr x0 (cst lo*))]
+                     [(and (eq? code* 'ne_expr) (not lo*)) (bin 'gt_expr x0 (cst hi*))]
+                     [else
+                      ;; range_check_type: the unsigned type for a signed INTEGER_TYPE
+                      (define-values (et st1) (if (type-unsigned?* st t0) (values t0 st) (unsigned-type-for st t0)))
+                      (and (eq? st1 st)
+                           (let* ([eprec (type-precision* st et)]
+                                  [emask (sub1 (arithmetic-shift 1 eprec))]
+                                  [elo (bitwise-and (car lo*) emask)]
+                                  [ehi (bitwise-and (- (car hi*) (car lo*)) emask)]
+                                  [build? (single-use? m a)]
+                                  [cx (if (eq? et t0) x0 (build-operand st m valueize build? et 'nop_expr x0 #f))]
+                                  [mn (and cx (build-operand st m valueize build? et 'minus_expr cx (build-int-cst st et elo)))])
+                             (and mn (bin (if (eq? code* 'eq_expr) 'le_expr 'gt_expr) mn (build-int-cst st et ehi)))))])]))))))
 
 ;; match.pd 12.5:1999-2066 / 15.2:2725-2800, in file order: both
 ;; operands defined by the same operation with an operand in common

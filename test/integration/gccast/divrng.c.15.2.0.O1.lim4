@@ -1,0 +1,52 @@
+
+;; Function r3 (r3, funcdef_no=2, decl_uid=4475, cgraph_uid=3, symbol_order=2)
+
+int r3 (int n, int a, int * q)
+{
+  unsigned long ivtmp.15;
+  int d;
+  int i;
+  void * _18;
+  unsigned long _19;
+  unsigned long _20;
+  unsigned long _21;
+  unsigned long _22;
+
+  <bb 2> [local count: 118111600]:
+  if (n_7(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+  d_9 = a_8(D) / 8;
+  ivtmp.15_13 = (unsigned long) q_10(D);
+  _19 = (unsigned long) n_7(D);
+  _20 = _19 * 4;
+  _21 = (unsigned long) q_10(D);
+  _22 = _20 + _21;
+
+  <bb 3> [local count: 955630224]:
+  # ivtmp.15_4 = PHI <ivtmp.15_14(6), ivtmp.15_13(5)>
+  _18 = (void *) ivtmp.15_4;
+  MEM[(int *)_18] = d_9;
+  ivtmp.15_14 = ivtmp.15_4 + 4;
+  if (ivtmp.15_14 != _22)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510900]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  return 0;
+
+}
+
+

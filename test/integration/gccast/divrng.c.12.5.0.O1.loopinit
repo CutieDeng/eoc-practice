@@ -1,0 +1,64 @@
+
+;; Function r3 (r3, funcdef_no=2, decl_uid=3618, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 5 3 8 6 7 4
+;;
+;; Loop 1
+;;  header 3, latch 6
+;;  depth 1, outer 0
+;;  nodes: 3 6
+;; 2 succs { 5 7 }
+;; 5 succs { 3 }
+;; 3 succs { 6 8 }
+;; 8 succs { 4 }
+;; 6 succs { 3 }
+;; 7 succs { 4 }
+;; 4 succs { 1 }
+int r3 (int n, int a, int * q)
+{
+  int d;
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+
+  <bb 2> [local count: 118111600]:
+  if (n_7(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+  d_9 = a_8(D) / 8;
+
+  <bb 3> [local count: 955630225]:
+  # i_15 = PHI <i_12(6), 0(5)>
+  _1 = (long unsigned int) i_15;
+  _2 = _1 * 4;
+  _3 = q_10(D) + _2;
+  *_3 = d_9;
+  i_12 = i_15 + 1;
+  if (n_7(D) > i_12)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  return 0;
+
+}
+
+

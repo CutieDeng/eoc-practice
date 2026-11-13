@@ -1,0 +1,47 @@
+
+;; Function r3 (r3, funcdef_no=2, decl_uid=3618, cgraph_uid=3, symbol_order=2)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+int r3 (int n, int a, int * q)
+{
+  unsigned long ivtmp.15;
+  int d;
+  int i;
+  void * _13;
+  unsigned long _18;
+  unsigned long _19;
+  unsigned long _20;
+  unsigned long _21;
+
+  <bb 2> [local count: 118111600]:
+  if (n_7(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  d_9 = a_8(D) / 8;
+  ivtmp.15_14 = (unsigned long) q_10(D);
+  _18 = (unsigned long) n_7(D);
+  _19 = _18 * 4;
+  _20 = (unsigned long) q_10(D);
+  _21 = _19 + _20;
+
+  <bb 4> [local count: 955630225]:
+  # ivtmp.15_5 = PHI <ivtmp.15_4(4), ivtmp.15_14(3)>
+  _13 = (void *) ivtmp.15_5;
+  MEM[(int *)_13] = d_9;
+  ivtmp.15_4 = ivtmp.15_5 + 4;
+  if (ivtmp.15_4 != _21)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return 0;
+
+}
+
+

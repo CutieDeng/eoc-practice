@@ -471,20 +471,32 @@
                  #t]
                 [else #f]))
             (define g4 (mfn-stmt m id))
-            (define changed2
+            ;; the combiners' result replaces fold_stmt's for comparisons,
+            ;; VEC_PERM / vector CONSTRUCTOR / ARRAY_REF assignments,
+            ;; switches, conditions and built-in calls (the do / while
+            ;; (changed) loop); a rotate only sets it
+            (define changed*
               (cond
                 [(gassign? g4)
                  (define code (gassign-code g4))
                  (cond
-                   [(and (comparison-code? st0 code) (ssa-name? (gassign-lhs g4))) (forward-propagate-into-comparison! f id)]
-                   [else #f])]
-                [(gswitch? g4) (simplify-gimple-switch! f id)]
+                   [(and (comparison-code? st0 code) (ssa-name? (gassign-lhs g4)))
+                    (and (forward-propagate-into-comparison! f id) #t)]
+                   ;; simplify_permutation / simplify_vector_constructor /
+                   ;; simplify_count_trailing_zeroes: not ported
+                   [(eq? code 'vec_perm_expr) #f]
+                   [(and (eq? code 'constructor) (vector-type-p st0 (tree-type (gassign-rhs1 g4)))) #f]
+                   [(eq? code 'array_ref) #f]
+                   [else changed])]
+                [(gswitch? g4) (and (simplify-gimple-switch! f id) #t)]
                 [(gcond? g4)
                  (define r (forward-propagate-into-gimple-cond! f id))
                  (when (= r 2) (set-F-cfg-changed! f #t))
                  (not (zero? r))]
-                [else #f]))
-            (when (or changed changed2) (fold-loop)))
+                ;; simplify_builtin_call: not ported
+                [(and (gcall? g4) (call-fndecl-builtin? (call-fndecl g4))) #f]
+                [else changed]))
+            (when changed* (fold-loop)))
           ;; fill the lattice
           (define g5 (mfn-stmt m id))
           (when (and (gassign? g5) (gassign-single-p st0 g5) (ssa-name? (gassign-lhs g5)))

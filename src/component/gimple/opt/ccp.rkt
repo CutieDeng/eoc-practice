@@ -333,9 +333,13 @@
   (define (valueize t) (valueize-op c t))
   ;; valueize_op_1: a definition is looked through only when its statement
   ;; will not be simulated again
+  ;; GCC 12's ccp_fold folds a GIMPLE_COND with fold_binary_loc on the
+  ;; valueized operands (GENERIC: no SSA definition is looked through);
+  ;; GCC >= 13 through gimple_fold_stmt_to_constant_1
+  (define generic-cond? (and (gcond? g) (< (gcc-major-version st) 13)))
   (define (def-of t)
-    (and (not (sim-again-def? c t)) (not (get-constant-value c t)) (eng-def-stmt (C-eng c) t)))
-  (or (let ([r (parameterize ([follow-ssa-edges? #t]) (gimple-fold-stmt-to-constant st def-of g valueize))])
+    (and (not generic-cond?) (not (sim-again-def? c t)) (not (get-constant-value c t)) (eng-def-stmt (C-eng c) t)))
+  (or (let ([r (parameterize ([follow-ssa-edges? (not generic-cond?)]) (gimple-fold-stmt-to-constant st def-of g valueize))])
         (and r (or (ssa-name? r) (is-gimple-min-invariant st r)) r))
       (gimple-simplify-const st g valueize)
       (cond

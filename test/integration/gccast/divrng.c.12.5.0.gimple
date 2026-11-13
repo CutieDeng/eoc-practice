@@ -1,0 +1,134 @@
+int r1 (int a)
+{
+  int D.3654;
+  int t;
+
+  t = a / 16;
+  g (t);
+  if (t > 200000000) goto <D.3652>; else goto <D.3653>;
+  <D.3652>:
+  D.3654 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3654;
+  <D.3653>:
+  D.3654 = 0;
+  return D.3654;
+}
+
+
+unsigned int r2 (unsigned int u, unsigned int * p)
+{
+  unsigned int D.3658;
+  unsigned int t;
+
+  t = u / 3;
+  *p = t;
+  if (t > 1500000000) goto <D.3656>; else goto <D.3657>;
+  <D.3656>:
+  D.3658 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3658;
+  <D.3657>:
+  D.3658 = 0;
+  return D.3658;
+}
+
+
+int r3 (int n, int a, int * q)
+{
+  int D.3660;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3626>;
+    <D.3625>:
+    {
+      int d;
+
+      d = a / 8;
+      _1 = (long unsigned int) i;
+      _2 = _1 * 4;
+      _3 = q + _2;
+      *_3 = d;
+      _4 = d > 300000000;
+      _5 = (int) _4;
+      s = s + _5;
+    }
+    i = i + 1;
+    <D.3626>:
+    if (i < n) goto <D.3625>; else goto <D.3623>;
+    <D.3623>:
+  }
+  D.3660 = s;
+  return D.3660;
+}
+
+
+int r4 (unsigned char c, int * p)
+{
+  int D.3662;
+  int t;
+
+  _1 = c / 5;
+  t = (int) _1;
+  *p = t;
+  _2 = t <= 59;
+  D.3662 = (int) _2;
+  return D.3662;
+}
+
+
+int r5 (int a)
+{
+  int D.3664;
+  int t;
+
+  t = a / 10;
+  _1 = t == 3;
+  D.3664 = (int) _1;
+  return D.3664;
+}
+
+
+int r6 (int a)
+{
+  int D.3666;
+  int t;
+
+  t = a / -4;
+  _1 = t > 5;
+  D.3666 = (int) _1;
+  return D.3666;
+}
+
+
+int r7 (int a)
+{
+  int D.3668;
+  int t;
+
+  t = a / 4;
+  _1 = t != 0;
+  D.3668 = (int) _1;
+  return D.3668;
+}
+
+
+int r8 (int a, int b, int * p)
+{
+  int D.3670;
+  int t;
+  int u;
+
+  t = a / 8;
+  u = t + b;
+  *p = u;
+  D.3670 = t + 1;
+  return D.3670;
+}
+
+
