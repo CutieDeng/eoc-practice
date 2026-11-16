@@ -31,6 +31,7 @@
          "release-ssa.rkt"
          "addresses-taken.rkt"
          "sccopy.rkt"
+         "uncprop.rkt"
          "fixup-cfg.rkt"
          "loops.rkt"
          "ch.rkt"
@@ -218,7 +219,7 @@
        (list (p 'cddce3 (todo-address-taken dce)) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 identity-pass)
              (p 'fab1 identity-pass) (p 'dce7 dce)))
    (list (p 'crited1 crited)
-         (p 'local-pure-const2 (lambda (st fndecl cfg) (local-pure-const st fndecl cfg #:after-inlining? #t))) (p 'modref2 (lambda (st fndecl cfg) (modref st fndecl cfg #:after-inlining? #t))) (p 'uncprop1 identity-pass)
+         (p 'local-pure-const2 (lambda (st fndecl cfg) (local-pure-const st fndecl cfg #:after-inlining? #t))) (p 'modref2 (lambda (st fndecl cfg) (modref st fndecl cfg #:after-inlining? #t))) (p 'uncprop1 uncprop)
          (p 'nrv identity-pass) (p 'isel identity-pass) (p 'waccess3 waccess-late)
          ;; pass_cleanup_cfg_post_optimizing: TODO_remove_unused_locals
          (p 'optimized cleanup-post-optimizing #t))))

@@ -44,7 +44,7 @@
          "ssa-ops.rkt"
          (only-in "forwprop.rkt" simple-dce!))
 
-(provide sccopy)
+(provide sccopy same-tree?)
 
 (define (icst? t) (and t (Tree? t) (eq? (tree-code t) 'integer_cst)))
 

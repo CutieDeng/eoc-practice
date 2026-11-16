@@ -1,0 +1,79 @@
+
+;; Function u10 (u10, funcdef_no=9, decl_uid=4508, cgraph_uid=10, symbol_order=9)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 6 3 9 4 10 7 8 5
+;;
+;; Loop 1
+;;  header 3, latch 7
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483647
+;;  iterations by profile: 8.347979 (unreliable, maybe flat) entry count:108546036 (estimated locally, freq 0.9450)
+;;  nodes: 3 7 4
+;; 2 succs { 6 8 }
+;; 6 succs { 3 }
+;; 3 succs { 9 4 }
+;; 9 succs { 5 }
+;; 4 succs { 7 10 }
+;; 10 succs { 5 }
+;; 7 succs { 3 }
+;; 8 succs { 5 }
+;; 5 succs { 1 }
+int u10 (int * a, int n)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+  int _6;
+
+  <bb 2> [local count: 114863530]:
+  if (n_7(D) > 0)
+    goto <bb 6>; [94.50%]
+  else
+    goto <bb 8>; [5.50%]
+
+  <bb 6> [local count: 108546036]:
+
+  <bb 3> [local count: 1014686025]:
+  # i_12 = PHI <i_10(7), 0(6)>
+  _1 = (long unsigned int) i_12;
+  _2 = _1 * 4;
+  _3 = a_8(D) + _2;
+  _4 = *_3;
+  if (_4 == 0)
+    goto <bb 9>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 9> [local count: 55807731]:
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 958878295]:
+  i_10 = i_12 + 1;
+  if (n_7(D) > i_10)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 10>; [5.50%]
+
+  <bb 10> [local count: 52738306]:
+  goto <bb 5>; [100.00%]
+
+  <bb 7> [local count: 906139989]:
+  goto <bb 3>; [100.00%]
+
+  <bb 8> [local count: 6317494]:
+
+  <bb 5> [local count: 114863531]:
+  # _6 = PHI <0(9), n_7(D)(10), n_7(D)(8)>
+  return _6;
+
+}
+
+

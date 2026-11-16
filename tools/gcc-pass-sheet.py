@@ -26,7 +26,7 @@ for i,a in enumerate(args):
 S=tempfile.mkdtemp(prefix='gcc-pass-sheet-')+'/'
 FIX=os.path.join(REPO,'gccast-plugin','tests','struct.c')
 # the o1-test.rkt fixtures (gccast-plugin/tests/<name>.c)
-FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc','subtract','vnconv','rpar','rauid','prange','mneg','vnshl','xplusx','mulrule','cpsu','ccpsu','ccpcond','ccpfga','constagg','ehlower','noret','addrtk','sccopy','domord','domord2','aexec','divmod','divrng']
+FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc','subtract','vnconv','rpar','rauid','prange','mneg','vnshl','xplusx','mulrule','cpsu','ccpsu','ccpcond','ccpfga','constagg','ehlower','noret','addrtk','sccopy','domord','domord2','aexec','divmod','divrng','nullret']
 # fixtures compared only up to a pass that reaches an unported case
 FIXTURE_STOP={}
 def run(cmd, out):
@@ -59,7 +59,7 @@ status={
  '*rebuild_cgraph_edges':'范围外（cgraph）','ipa-opt_local_passes':'（分组）','tree-fixup_cfg2':'完成','tree-local-fnsummary1':'范围外（IPA 摘要）','tree-einline':'恒等（dump 对齐，不内联）',
  'tree-early_optimizations':'（分组）','*remove_cgraph_callee_edges':'范围外（cgraph）','tree-early_objsz':'不比较（夹具无 object_size）',
  'tree-ccp1':'完成','tree-forwprop1':'完成','tree-ethread':'完成（`opt/threadbackward.rkt`：back_threader BT_NONE，12 / 13 / 14 / 15 的搜索与收益判定，back_jt_path_registry 的 duplicate_thread_path）','tree-esra':'恒等','tree-ealias':'恒等（PTA 未移植）','tree-phiprop1':'恒等','tree-fre1':'完成',
- 'tree-mergephi1':'完成（`opt/mergephi.rkt`：pass_merge_phi）','tree-dse1':'完成','tree-cddce1':'完成','tree-phiopt1':'恒等','tree-iftoswitch':'恒等','tree-sccopy1':'恒等',
+ 'tree-mergephi1':'完成（`opt/mergephi.rkt`：pass_merge_phi）','tree-dse1':'完成','tree-cddce1':'完成','tree-phiopt1':'恒等','tree-iftoswitch':'恒等','tree-sccopy1':'完成（`opt/sccopy.rkt`，gcc ≥ 14）',
  'tree-profile_estimate':'完成（含 estimate_numbers_of_iterations：循环迭代上界）','tree-local-pure-const1':'完成','tree-modref1':'完成','*strip_predict_hints':'完成（early 实例）','tree-release_ssa':'完成','tree-local-fnsummary2':'范围外（IPA 摘要）',
  '*warn_unused_result':'不比较（诊断）','*warn_function_return':'不比较（诊断）',
  'ipa-remove_symbols':'完成（子集：被完全内联的 static 函数移出单元）','ipa-inline':'完成（子集：inline into all callers；小函数路径 -O1 下对非 inline 声明关闭）',
@@ -94,7 +94,7 @@ status={
  'tree-no_loop':'恒等（gate：函数从未进入循环流水线）',
  'tree-veclower21':'完成（无向量运算；TODO_cleanup_cfg 删除 sink1 拆出的 forwarder）',
  'tree-switchlower1':'完成（`opt/switchlower.rkt`：simple cluster、balance_case_nodes（≤2 节点）、emit_case_nodes 的 do_jump_if_equal（GCC ≥13 缩放 false 块计数）、函数中途 dump、PHI 参数修补、.MEM 符号重命名的 update_ssa 消息；bit-test / jump-table 未移植）',
- 'tree-sincos':'恒等','tree-slsr':'完成（`opt/slsr.rkt`：支配树顺序的候选发现（phi / ref / mul / add / neg / cast / copy）与选基；REF 链、已知步长、SSA 名步长三类替换（增量统计、代价分析、初始化语句插入）；PHI 隐藏基址的边上插入与 gsi_commit_edge_inserts；GCC 15 的 simple_dce；夹具 slsr.c 与 audit.c；未移植（报错）：需要拆边的插入、build_aligned_type、指针对齐信息）','tree-wrestrict':'恒等','tree-fab1':'恒等','tree-sccopy2':'恒等','tree-phiopt4':'恒等',
+ 'tree-sincos':'恒等','tree-slsr':'完成（`opt/slsr.rkt`：支配树顺序的候选发现（phi / ref / mul / add / neg / cast / copy）与选基；REF 链、已知步长、SSA 名步长三类替换（增量统计、代价分析、初始化语句插入）；PHI 隐藏基址的边上插入与 gsi_commit_edge_inserts；GCC 15 的 simple_dce；夹具 slsr.c 与 audit.c；未移植（报错）：需要拆边的插入、build_aligned_type、指针对齐信息）','tree-wrestrict':'恒等','tree-fab1':'恒等','tree-sccopy2':'完成（复用 sccopy）','tree-phiopt4':'恒等',
  'tree-reassoc2':'完成（复用 reassoc，early_p = false；四个及以上操作数按宽度 2 走 rewrite_expr_tree_parallel，12 与 13+ 两套算法）',
  'tree-dom3':'完成（复用 dom，may_peel_loop_headers = false；PROP_loop_opts_done 下 cancel_invalid_paths 只做出口检查；thread.c 的 thr_loop：latch → 循环头的线程被 thread_through_loop_header 的失败分支取消；gcc 15 struct.c 的线程 (4,5)(5,6)(6,9)：path ranger 判定条件、`opt/threadupdate.rkt` 复制块 / 重定向边 / update_profile、cleanup 中的 update_ssa 替换表）',
  'tree-strlen1':'完成（只有 loop_optimizer_init (LOOPS_NORMAL)；无字符串函数）',
@@ -105,7 +105,7 @@ status={
  'tree-crited1':'完成（split_critical_edges）',
  'tree-local-pure-const2':'完成（复用 pure-const；finite_p 按循环号保存）',
  'tree-modref2':'完成（复用 modref；Past summary（IPA 传播对不可用被调函数的 collapse；早期摘要无用时按 IPA 分析（跳过调用）判断 IPA 摘要是否存在）与参数标志比较）',
- 'tree-uncprop1':'恒等','tree-nrv':'恒等','tree-isel':'恒等',
+ 'tree-uncprop1':'完成（`opt/uncprop.rkt`：条件 / switch 出边的等价、支配树遍历替换 PHI 常量参数，gimple_can_coalesce_p 的 -O1 形式；switch 分支在 -O1 下不可达：switchlower1 先把 switch 降成条件）','tree-nrv':'恒等','tree-isel':'恒等',
  'tree-waccess3':'完成（警告未移植；后期实例在夹具上不做 pointer query，计数为 0）',
  'tree-optimized':'完成（execute_fixup_cfg + cleanup_tree_cfg，TODO_remove_unused_locals）',
  'tree-dom2':'完成（`opt/dom.rkt`：边等价 / 条件等价、常量与拷贝表、可用表达式表、cprop（含 ranger 单值）、PHI 等价、前向线程化的语句计数与 cancel_invalid_paths；`opt/ranger.rkt` + `irange.rkt` + `range-op.rkt`：≥15 的 Global Exported；thread.c 的 3 条线程经过同一块：`opt/threadupdate.rkt` 的模板块复制、GCC hash_table 槽序、update_ssa 的替换集合（x_20 -> { x_3 x_17 }）与待释放名；未做关系 oracle；path ranger 见 dom3）',

@@ -1,0 +1,62 @@
+
+;; Function u10 (u10, funcdef_no=9, decl_uid=4508, cgraph_uid=10, symbol_order=9)
+
+int u10 (int * a, int n)
+{
+  unsigned long ivtmp.26;
+  int i;
+  int _4;
+  int _6;
+  void * _14;
+  unsigned long _15;
+  unsigned long _16;
+  unsigned long _17;
+  unsigned long _18;
+
+  <bb 2> [local count: 114863530]:
+  if (n_7(D) > 0)
+    goto <bb 6>; [94.50%]
+  else
+    goto <bb 8>; [5.50%]
+
+  <bb 6> [local count: 108546036]:
+  ivtmp.26_13 = (unsigned long) a_8(D);
+  _15 = (unsigned long) n_7(D);
+  _16 = _15 * 4;
+  _17 = (unsigned long) a_8(D);
+  _18 = _16 + _17;
+
+  <bb 3> [local count: 1014686025]:
+  # ivtmp.26_5 = PHI <ivtmp.26_11(7), ivtmp.26_13(6)>
+  _14 = (void *) ivtmp.26_5;
+  _4 = MEM[(int *)_14];
+  if (_4 == 0)
+    goto <bb 9>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 9> [local count: 55807731]:
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 958878295]:
+  ivtmp.26_11 = ivtmp.26_5 + 4;
+  if (ivtmp.26_11 != _18)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 10>; [5.50%]
+
+  <bb 10> [local count: 52738306]:
+  goto <bb 5>; [100.00%]
+
+  <bb 7> [local count: 906139989]:
+  goto <bb 3>; [100.00%]
+
+  <bb 8> [local count: 6317494]:
+
+  <bb 5> [local count: 114863531]:
+  # _6 = PHI <0(9), n_7(D)(10), n_7(D)(8)>
+  return _6;
+
+}
+
+

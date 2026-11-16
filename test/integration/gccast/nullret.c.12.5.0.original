@@ -1,0 +1,182 @@
+
+;; Function u1 (null)
+;; enabled by -tree-original
+
+
+{
+  if (p == 0B)
+    {
+      return 0B;
+    }
+  return g (p);
+}
+
+
+;; Function u2 (null)
+;; enabled by -tree-original
+
+
+{
+  if (p != 0B)
+    {
+      return g (p);
+    }
+  return 0B;
+}
+
+
+;; Function u3 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == 5)
+    {
+      return 5;
+    }
+  return h (x);
+}
+
+
+;; Function u4 (null)
+;; enabled by -tree-original
+
+
+{
+  if (b != 0)
+    {
+      return 1;
+    }
+  return h (2);
+}
+
+
+;; Function u5 (null)
+;; enabled by -tree-original
+
+
+{
+  if (b != 0)
+    {
+      return 1;
+    }
+  return hb (c);
+}
+
+
+;; Function u6 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  switch (x)
+    {
+      case 1:;
+      r = 1;
+      goto <D.3639>;
+      case 700:;
+      r = 700;
+      goto <D.3639>;
+      default:;
+      r = k ();
+      goto <D.3639>;
+      <D.3639>:;
+    }
+  return r;
+}
+
+
+;; Function u7 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == 3)
+    {
+      return 3;
+    }
+  return hs (x);
+}
+
+
+;; Function u8 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == 0.0)
+    {
+      return 0.0;
+    }
+  return hd (x);
+}
+
+
+;; Function u9 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == 2.0e+0)
+    {
+      return 2.0e+0;
+    }
+  return hd (x);
+}
+
+
+;; Function u10 (null)
+;; enabled by -tree-original
+
+
+{
+  int i;
+
+    int i;
+  i = 0;
+  goto <D.3657>;
+  <D.3656>:;
+  if (*(a + (sizetype) ((long unsigned int) i * 4)) == 0)
+    {
+      return 0;
+    }
+   ++i;
+  <D.3657>:;
+  if (i < n) goto <D.3656>; else goto <D.3654>;
+  <D.3654>:;
+  return n;
+}
+
+
+;; Function u11 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == 4)
+    {
+      if (y > 0)
+        {
+          return 4;
+        }
+      return h (y);
+    }
+  return h (x);
+}
+
+
+;; Function u13 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a == b)
+    {
+      return b;
+    }
+  return h (a);
+}
+
