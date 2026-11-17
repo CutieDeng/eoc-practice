@@ -260,6 +260,7 @@
   (define (msg! fmt . args) (set-box! msgs-box (cons (apply format fmt args) (unbox msgs-box))))
   (define state 'const)
   (define looping #f)
+  (define can-free #f)
   (define (set-state! s) (set! state (state-max state s)))
   (define first-scan #t)
 
@@ -305,6 +306,16 @@
   (define (check-call! g)
     (define flags (call-ecf st0 g))
     (define callee (call-fndecl g))
+    ;; a BUILT_IN_NORMAL callee that is not nonfreeing_call_p (gimple.cc):
+    ;; nonfreeing means ECF_LEAF (the 'leaf' attribute) and not one of the
+    ;; freeing codes (GOMP_FREE / GOMP_REALLOC are 15.2 only).  Not
+    ;; modelled: internal calls (none in the port) and asm statements
+    (let ([b (and callee (tree-attr callee 'built-in #f))])
+      (when (and (string? b) (regexp-match? #rx"^BUILT_IN_" b)
+                 (not (and (let ([a (tree-attr callee 'attributes #f)]) (and (list? a) (member "leaf" a)))
+                           (not (member b '("BUILT_IN_FREE" "BUILT_IN_TM_FREE" "BUILT_IN_REALLOC" "BUILT_IN_STACK_RESTORE"
+                                            "BUILT_IN_GOMP_FREE" "BUILT_IN_GOMP_REALLOC"))))))
+        (set! can-free #t)))
     (cond
       [(and (not ipa?) callee (decl-eq? callee fndecl))
        (msg! "    Recursive call can loop.")
@@ -345,9 +356,9 @@
        st1]
       [else st0]))
 
-  (if ipa? st-f (local-finish st-f state looping cfg fndecl msg! msgs-box)))
+  (if ipa? st-f (local-finish st-f state looping cfg fndecl msg! msgs-box can-free)))
 
-(define (local-finish st-f state0 looping0 cfg fndecl msg! msgs-box)
+(define (local-finish st-f state0 looping0 cfg fndecl msg! msgs-box [can-free #f])
   (define state state0) (define looping looping0)
   ;; better_state with the previously known state: a plain function adds
   ;; nothing; cgraph_node::cannot_return_p is the declaration's ECF_NORETURN
@@ -364,6 +375,7 @@
   (when looping (msg! "Function is locally looping."))
   (when (eq? state 'const) (msg! "Function is locally const."))
   (when (eq? state 'pure) (msg! "Function is locally pure."))
+  (when can-free (msg! "Function can locally free."))
 
   ;; pass_local_pure_const::execute
   (define changed #f)

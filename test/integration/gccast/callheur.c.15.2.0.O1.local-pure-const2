@@ -1,0 +1,101 @@
+
+;; Function g1 (g1, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of g1/1
+   scanning: if (x_2(D) != 0)
+  scanning: putchar (x_2(D));
+  scanning: return x_2(D);
+Function is locally looping.
+Function can locally free.
+int g1 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  putchar (x_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  return x_2(D);
+
+}
+
+
+
+;; Function g2 (g2, funcdef_no=1, decl_uid=4469, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of g2/2
+   scanning: if (x_3(D) > 3)
+  scanning: r_6 = ext (x_3(D));
+  scanning: return r_1;
+Function is locally looping.
+int g2 (int x)
+{
+  int r;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_3(D) > 3)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  r_6 = ext (x_3(D));
+
+  <bb 4> [local count: 1073741824]:
+  # r_1 = PHI <0(5), r_6(3)>
+  return r_1;
+
+}
+
+
+
+;; Function g3 (g3, funcdef_no=2, decl_uid=4474, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of g3/3
+   scanning: if (x_2(D) < y_3(D))
+  scanning: putchar (y_3(D));
+  scanning: putchar (x_2(D));
+  scanning: _7 = x_2(D) + y_3(D);
+  scanning: return _7;
+Function is locally looping.
+Function can locally free.
+int g3 (int x, int y)
+{
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) < y_3(D))
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  putchar (y_3(D));
+  putchar (x_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  _7 = x_2(D) + y_3(D);
+  return _7;
+
+}
+
+

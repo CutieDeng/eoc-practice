@@ -1,0 +1,42 @@
+int g1 (int x)
+{
+  int D.4479;
+
+  if (x != 0) goto <D.4477>; else goto <D.4478>;
+  <D.4477>:
+  putchar (x);
+  <D.4478>:
+  D.4479 = x;
+  return D.4479;
+}
+
+
+int g2 (int x)
+{
+  int D.4483;
+  int r;
+
+  r = 0;
+  if (x > 3) goto <D.4481>; else goto <D.4482>;
+  <D.4481>:
+  r = ext (x);
+  <D.4482>:
+  D.4483 = r;
+  return D.4483;
+}
+
+
+int g3 (int x, int y)
+{
+  int D.4487;
+
+  if (x < y) goto <D.4485>; else goto <D.4486>;
+  <D.4485>:
+  putchar (y);
+  putchar (x);
+  <D.4486>:
+  D.4487 = x + y;
+  return D.4487;
+}
+
+

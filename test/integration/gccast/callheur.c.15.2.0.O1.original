@@ -1,0 +1,43 @@
+
+;; Function g1 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x != 0)
+    {
+      putchar (x);
+    }
+  return x;
+}
+
+
+;; Function g2 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 0;
+
+    int r = 0;
+  if (x > 3)
+    {
+      r = ext (x);
+    }
+  return r;
+}
+
+
+;; Function g3 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x < y)
+    {
+      putchar (y);
+      putchar (x);
+    }
+  return x + y;
+}
+

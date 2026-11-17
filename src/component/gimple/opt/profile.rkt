@@ -732,6 +732,38 @@
          [(ge_expr gt_expr) (when (small-cst? op1) (predict-edge-def! p bb then 'tree-opcode-positive #t))]
          [else (void)])])))
 
+;; gimple_inexpensive_call_p: an internal call (none in the port) or a
+;; callee for which is_inexpensive_builtin holds (builtins.cc, 12.5 and
+;; 15.2; ISEQSIG and UNREACHABLE_TRAP exist from GCC 13 / 14 only): every
+;; BUILT_IN_MD, the listed BUILT_IN_NORMAL codes, then is_simple_builtin.
+;; The import gives a builtin's code name or its class ("md").
+(define inexpensive-builtins
+  '("BUILT_IN_ABS" "BUILT_IN_ALLOCA" "BUILT_IN_ALLOCA_WITH_ALIGN" "BUILT_IN_ALLOCA_WITH_ALIGN_AND_MAX"
+    "BUILT_IN_BSWAP16" "BUILT_IN_BSWAP32" "BUILT_IN_BSWAP64" "BUILT_IN_BSWAP128"
+    "BUILT_IN_CLZ" "BUILT_IN_CLZIMAX" "BUILT_IN_CLZL" "BUILT_IN_CLZLL"
+    "BUILT_IN_CTZ" "BUILT_IN_CTZIMAX" "BUILT_IN_CTZL" "BUILT_IN_CTZLL"
+    "BUILT_IN_FFS" "BUILT_IN_FFSIMAX" "BUILT_IN_FFSL" "BUILT_IN_FFSLL" "BUILT_IN_IMAXABS"
+    "BUILT_IN_FINITE" "BUILT_IN_FINITEF" "BUILT_IN_FINITEL" "BUILT_IN_FINITED32" "BUILT_IN_FINITED64" "BUILT_IN_FINITED128"
+    "BUILT_IN_FPCLASSIFY" "BUILT_IN_ISFINITE" "BUILT_IN_ISINF_SIGN"
+    "BUILT_IN_ISINF" "BUILT_IN_ISINFF" "BUILT_IN_ISINFL" "BUILT_IN_ISINFD32" "BUILT_IN_ISINFD64" "BUILT_IN_ISINFD128"
+    "BUILT_IN_ISNAN" "BUILT_IN_ISNANF" "BUILT_IN_ISNANL" "BUILT_IN_ISNAND32" "BUILT_IN_ISNAND64" "BUILT_IN_ISNAND128"
+    "BUILT_IN_ISNORMAL" "BUILT_IN_ISGREATER" "BUILT_IN_ISGREATEREQUAL" "BUILT_IN_ISLESS" "BUILT_IN_ISLESSEQUAL"
+    "BUILT_IN_ISLESSGREATER" "BUILT_IN_ISUNORDERED" "BUILT_IN_ISEQSIG"
+    "BUILT_IN_VA_ARG_PACK" "BUILT_IN_VA_ARG_PACK_LEN" "BUILT_IN_VA_COPY" "BUILT_IN_TRAP" "BUILT_IN_UNREACHABLE_TRAP"
+    "BUILT_IN_SAVEREGS" "BUILT_IN_POPCOUNTL" "BUILT_IN_POPCOUNTLL" "BUILT_IN_POPCOUNTIMAX" "BUILT_IN_POPCOUNT"
+    "BUILT_IN_PARITYL" "BUILT_IN_PARITYLL" "BUILT_IN_PARITYIMAX" "BUILT_IN_PARITY"
+    "BUILT_IN_LABS" "BUILT_IN_LLABS" "BUILT_IN_PREFETCH" "BUILT_IN_ACC_ON_DEVICE"
+    ;; is_simple_builtin
+    "BUILT_IN_CONSTANT_P" "BUILT_IN_EXPECT" "BUILT_IN_OBJECT_SIZE" "BUILT_IN_UNREACHABLE"
+    "BUILT_IN_ASSUME_ALIGNED" "BUILT_IN_RETURN_ADDRESS" "BUILT_IN_EXTRACT_RETURN_ADDR" "BUILT_IN_FROB_RETURN_ADDR"
+    "BUILT_IN_RETURN" "BUILT_IN_AGGREGATE_INCOMING_ADDRESS" "BUILT_IN_FRAME_ADDRESS" "BUILT_IN_VA_END"
+    "BUILT_IN_STACK_SAVE" "BUILT_IN_STACK_RESTORE" "BUILT_IN_DWARF_CFA"
+    "BUILT_IN_EH_FILTER" "BUILT_IN_EH_POINTER" "BUILT_IN_EH_COPY_VALUES"))
+(define (inexpensive-call? g)
+  (define d (call-fndecl g))
+  (define b (and d (tree-attr d 'built-in #f)))
+  (and (string? b) (or (equal? b "md") (member b inexpensive-builtins)) #t))
+
 (define (tree-estimate-probability-bb! p bb)
   (define cfg (P-cfg p)) (define m (P-m p))
   (for ([e (in-pvector (cfg-succs cfg bb))])
@@ -740,8 +772,8 @@
                (dominates? (P-dom p) bb d) (not (pdominates? p d bb)))
       (for/first ([id (in-list (mfn-stmts m d))]
                   #:when (let ([g (mfn-stmt m id)])
-                           (and (gcall? g) (stmt-has-side-effects? (P-st p) g)
-                                (not (call-fndecl-builtin? (call-fndecl g))))))
+                           (and (gcall? g) (not (inexpensive-call? g))
+                                (stmt-has-side-effects? (P-st p) g))))
         (define g (mfn-stmt m id))
         (cond
           [(call-fndecl g) (predict-edge-def! p bb d 'call #f)]

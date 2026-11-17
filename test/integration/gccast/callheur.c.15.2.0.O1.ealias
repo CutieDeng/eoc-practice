@@ -1,0 +1,91 @@
+
+;; Function g1 (g1, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int g1 (int x)
+{
+  <bb 2> :
+  if (x_2(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  putchar (x_2(D));
+
+  <bb 4> :
+  return x_2(D);
+
+}
+
+
+
+;; Function g2 (g2, funcdef_no=1, decl_uid=4469, cgraph_uid=2, symbol_order=1)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int g2 (int x)
+{
+  int r;
+
+  <bb 2> :
+  if (x_4(D) > 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  r_7 = ext (x_4(D));
+
+  <bb 4> :
+  # r_1 = PHI <0(2), r_7(3)>
+  return r_1;
+
+}
+
+
+
+;; Function g3 (g3, funcdef_no=2, decl_uid=4474, cgraph_uid=3, symbol_order=2)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int g3 (int x, int y)
+{
+  int _7;
+
+  <bb 2> :
+  if (x_2(D) < y_3(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  putchar (y_3(D));
+  putchar (x_2(D));
+
+  <bb 4> :
+  _7 = x_2(D) + y_3(D);
+  return _7;
+
+}
+
+
