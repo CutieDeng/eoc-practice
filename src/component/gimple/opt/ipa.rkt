@@ -239,6 +239,15 @@
     (cond
       [(null? cs) #f]
       [(for/or ([c (in-list cs)]) (= (vector-ref c 0) uid)) #f]          ; recursive
+      ;; check_callers -> can_inline_edge_p: the callee's summary is not
+      ;; inlinable (tree_inlinable_function_p) when DECL_UNINLINABLE is set;
+      ;; in C that comes from __attribute__((noinline)) and target_clones
+      ;; (c-attribs.cc), visible here as attribute names.  Not modelled:
+      ;; DECL_UNINLINABLE from a variably sized parameter type (c-decl.cc)
+      ;; and inline_forbidden_p (alloca, setjmp, va_start, ...).
+      [(let ([a (tree-attr d 'attributes #f)])
+         (and (list? a) (or (member "noinline" a) (member "target_clones" a))))
+       #f]
       [else
        ;; growth_positive_p (node, NULL, INT_MIN)
        (define offline (if (removable? d) (fsum-self-size s) 0))

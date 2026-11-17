@@ -106,8 +106,8 @@
     (define-values (locals-ssa st6) (remove-unused-locals/release st6a decl cfg* locals))
     (print-ssa-function st6 decl locals-ssa cfg* (out 'ssa))
     (values st6 cfg (vector decl cfg* locals-ssa (GS-ssa-version st6))))
-  ;; cgraphunit.cc analyze_functions: only the needed symbols (a public
-  ;; definition that is not DECL_EXTERNAL) and the functions reachable
+  ;; cgraphunit.cc analyze_functions: only the needed symbols (needed?
+  ;; below) and the functions reachable
   ;; from analyzed ones are gimplified, in the order of its LIFO queue:
   ;; the needed ones pushed newest symbol first (so the oldest is analyzed
   ;; first), then after each analysis (gimplification, lowering,
@@ -117,9 +117,17 @@
   ;; source order of the analyzed functions; an unreachable function (an
   ;; unused static inline from a header) is never compiled.
   (define by-uid (for/hash ([g (in-list gens)]) (values (decl-uid (car g)) g)))
+  ;; symtab_node::needed_p (12.5 and 15.2) for a defined function that
+  ;; is not DECL_EXTERNAL: force_output (DECL_PRESERVE_P, set by
+  ;; __attribute__((used)); -fkeep-* flags are off), a static
+  ;; constructor or destructor, or TREE_PUBLIC (C has no COMDAT)
+  (define (needed? d)
+    (define attrs (let ([a (tree-attr d 'attributes #f)]) (if (list? a) a '())))
+    (and (not (tree-attr d 'external #f))
+         (or (tree-attr d 'public #f)
+             (ormap (lambda (a) (member a '("used" "constructor" "destructor"))) attrs))))
   (define needed
-    (for/list ([g (in-list gens)]
-               #:when (and (tree-attr (car g) 'public #f) (not (tree-attr (car g) 'external #f))))
+    (for/list ([g (in-list gens)] #:when (needed? (car g)))
       (decl-uid (car g))))
   (define-values (st-ssa entries)
     (let loop ([st st-tu] [stack needed] [seen (for/hasheqv ([u (in-list needed)]) (values u #t))] [acc (hasheqv)])
@@ -236,7 +244,7 @@
 ;; bbbs" differently and local-pure-const2 needs the IPA pure-const
 ;; propagation (not ported)
 (define fixture-stop '(("noret.c" . modref1)))
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c"))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))

@@ -1,0 +1,72 @@
+int helper (char * q)
+{
+  int D.3622;
+
+  q.0_1 = q;
+  q = q.0_1 + 1;
+  _2 = *q.0_1;
+  _3 = (int) _2;
+  D.3622 = _3 + 3;
+  return D.3622;
+}
+
+
+__attribute__((used))
+int kept (char * q)
+{
+  int D.3624;
+  int r;
+
+  r = helper (q);
+  q.1_1 = q;
+  q = q.1_1 + 1;
+  _2 = *q.1_1;
+  _3 = (int) _2;
+  D.3624 = r + _3;
+  return D.3624;
+}
+
+
+int dropped (char * q)
+{
+  int D.3626;
+
+  q.2_1 = q;
+  q = q.2_1 + 1;
+  _2 = *q.2_1;
+  _3 = (int) _2;
+  D.3626 = _3 + -1;
+  return D.3626;
+}
+
+
+__attribute__((noinline))
+int pub (char * q)
+{
+  int D.3628;
+
+  q.3_1 = q;
+  q = q.3_1 + 1;
+  _2 = *q.3_1;
+  _3 = (int) _2;
+  D.3628 = _3 + 2;
+  return D.3628;
+}
+
+
+__attribute__((noinline, used))
+int both (char * q)
+{
+  int D.3630;
+  int t;
+
+  t = pub (q);
+  q.4_1 = q;
+  q = q.4_1 + 1;
+  _2 = *q.4_1;
+  _3 = (int) _2;
+  D.3630 = t * _3;
+  return D.3630;
+}
+
+

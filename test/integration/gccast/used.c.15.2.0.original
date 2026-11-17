@@ -1,0 +1,51 @@
+
+;; Function helper (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) *q++  + 3;
+}
+
+
+;; Function kept (null)
+;; enabled by -tree-original
+
+
+{
+  int r = helper (q);
+
+    int r = helper (q);
+  return (int) *q++  + r;
+}
+
+
+;; Function dropped (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) *q++  + -1;
+}
+
+
+;; Function pub (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) *q++  + 2;
+}
+
+
+;; Function both (null)
+;; enabled by -tree-original
+
+
+{
+  int t = pub (q);
+
+    int t = pub (q);
+  return (int) *q++  * t;
+}
+
