@@ -12,9 +12,14 @@
 ;; Every Node of a function's table becomes one value: type nodes go
 ;; into the state's type table and are referenced by uid; declarations
 ;; and expressions become Tree values (a declaration referenced from
-;; several places is the same value each time).  Expression-class
-;; nodes and STATEMENT_LISTs must be referenced exactly once (no
-;; sharing); the import checks this and fails otherwise.
+;; several places is the same value each time).  A shared expression
+;; node (the C front end shares the lvalue of `x[i] op= y`) becomes the
+;; same value at every reference, which is what gimplify_function's
+;; unshare_body (copy_if_shared) leaves: an unshared copy per reference.
+;; SAVE_EXPRs are not copied by GCC and must be evaluated once: each gets
+;; its node index as 'save-id, the key of gimplify_save_expr's
+;; resolution (gimplify.rkt).  STATEMENT_LIST, BIND_EXPR and TARGET_EXPR
+;; nodes must be referenced exactly once; the import fails otherwise.
 ;; ============================================================
 
 (require racket/list
@@ -79,10 +84,13 @@
         (define-values (_ st1) (add-type (cv-st c1) t))
         (values uid (cv-set-st c1 st1))]
        [else
-        (define-values (t c1) (build-tree c nodes nd))
+        (define-values (t0 c1) (build-tree c nodes nd))
+        (define t (if (eq? (Node-code nd) 'save_expr) (tree-set-attr t0 'save-id i) t0))
         (values t (cv-remember c1 i t))])]))
 
-;; expression-class nodes and statement lists may be referenced only once
+;; statement lists, BIND_EXPRs and TARGET_EXPRs may be referenced only
+;; once (copy_if_shared_r does not copy a TARGET_EXPR; statement lists and
+;; binds are never shared by the C front end)
 (define (check-no-sharing st fn)
   (define nodes (Fn-nodes fn))
   (define counts (make-vector (vector-length nodes) 0))
@@ -97,9 +105,8 @@
   (for ([nd (in-vector nodes)] [i (in-naturals)])
     (define cls (tree-code-class st (Node-code nd)))
     (when (and (> (vector-ref counts i) 1)
-               (or (eq? (Node-code nd) 'statement_list)
-                   (memq cls '(tcc_expression tcc_unary tcc_binary tcc_comparison tcc_reference tcc_statement tcc_vl_exp))))
-      (error 'import-fn "~a: node ~a (~a) is referenced ~a times; shared expressions are not supported"
+               (memq (Node-code nd) '(statement_list bind_expr target_expr)))
+      (error 'import-fn "~a: node ~a (~a) is referenced ~a times; sharing is not supported for this code"
              (Fn-name fn) i (Node-code nd) (vector-ref counts i)))))
 
 (define (convert-fn st fn)

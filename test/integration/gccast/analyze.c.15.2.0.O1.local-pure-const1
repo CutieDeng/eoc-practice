@@ -1,0 +1,205 @@
+
+;; Function callee (callee, funcdef_no=1, decl_uid=4472, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of callee/2
+   scanning: c_8 = *q_5(D);
+    Indirect ref read is not const
+  scanning: _2 = (int) c_8;
+  scanning: _3 = MEM[(char *)q_5(D) + 1B];
+    Indirect ref read is not const
+  scanning: _4 = (int) _3;
+  scanning: _9 = _2 + _4;
+  scanning: return _9;
+Function is locally pure.
+Function found to be pure: callee/2
+Declaration updated to be pure: callee/2
+int callee (char * q)
+{
+  char c;
+  int _2;
+  char _3;
+  int _4;
+  int _9;
+
+  <bb 2> [local count: 1073741824]:
+  c_8 = *q_5(D);
+  _2 = (int) c_8;
+  _3 = MEM[(char *)q_5(D) + 1B];
+  _4 = (int) _3;
+  _9 = _2 + _4;
+  return _9;
+
+}
+
+
+
+;; Function cb (cb, funcdef_no=2, decl_uid=4476, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of cb/3
+   scanning: _2 = *q_3(D);
+    Indirect ref read is not const
+  scanning: _6 = (int) _2;
+  scanning: return _6;
+Function is locally pure.
+Function found to be pure: cb/3
+Declaration updated to be pure: cb/3
+int cb (char * q)
+{
+  char _2;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = *q_3(D);
+  _6 = (int) _2;
+  return _6;
+
+}
+
+
+
+;; Function caller (caller, funcdef_no=3, decl_uid=4479, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of caller/4
+   scanning: r_7 = callee (s_5(D));
+  scanning: _2 = *s_5(D);
+    Indirect ref read is not const
+  scanning: _3 = (int) _2;
+  scanning: _9 = _3 + r_7;
+  scanning: return _9;
+Function is locally pure.
+Function found to be pure: caller/4
+Declaration updated to be pure: caller/4
+int caller (char * s)
+{
+  int r;
+  char _2;
+  int _3;
+  int _9;
+
+  <bb 2> [local count: 1073741824]:
+  r_7 = callee (s_5(D));
+  _2 = *s_5(D);
+  _3 = (int) _2;
+  _9 = _3 + r_7;
+  return _9;
+
+}
+
+
+
+;; Function getcb (getcb, funcdef_no=4, decl_uid=4484, cgraph_uid=5, symbol_order=4)
+
+
+
+ local analysis of getcb/5
+   scanning: return cb;
+Function is locally const.
+Function found to be const: getcb/5
+Declaration updated to be const: getcb/5
+int (*<T67a>) (char *) getcb ()
+{
+  <bb 2> [local count: 1073741824]:
+  return cb;
+
+}
+
+
+
+;; Function counter (counter, funcdef_no=5, decl_uid=4487, cgraph_uid=6, symbol_order=5)
+
+
+
+ local analysis of counter/6
+   scanning: n.3_1 = n;
+    static memory read is not const
+  scanning: _3 = n.3_1 + 1;
+  scanning: n = _3;
+    static/global memory write is not const/pure
+  scanning: return n.3_1;
+int counter ()
+{
+  static int n = 3;
+  int n.3_1;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  n.3_1 = n;
+  _3 = n.3_1 + 1;
+  n = _3;
+  return n.3_1;
+
+}
+
+
+
+;; Function name (name, funcdef_no=6, decl_uid=4491, cgraph_uid=7, symbol_order=6)
+
+
+
+ local analysis of name/7
+   scanning: return &__func__;
+Function is locally const.
+Function found to be const: name/7
+Declaration updated to be const: name/7
+const char * name ()
+{
+  static const char __func__[5] = "name";
+
+  <bb 2> [local count: 1073741824]:
+  return &__func__;
+
+}
+
+
+
+;; Function apply (apply, funcdef_no=7, decl_uid=4497, cgraph_uid=8, symbol_order=7)
+
+
+
+ local analysis of apply/8
+   scanning: _5 = fp_2(D) (x_3(D));
+  scanning: return _5;
+Function is locally looping.
+int apply (int (*<T680>) (int) fp, int x)
+{
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _5 = fp_2(D) (x_3(D));
+  return _5;
+
+}
+
+
+
+;; Function args (args, funcdef_no=8, decl_uid=4501, cgraph_uid=9, symbol_order=8)
+
+
+
+ local analysis of args/9
+   scanning: _1 = g (a_4(D));
+  scanning: _2 = h (b_6(D));
+  scanning: _9 = k (_1, _2);
+  scanning: return _9;
+Function is locally looping.
+int args (int a, int b)
+{
+  int _1;
+  int _2;
+  int _9;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = g (a_4(D));
+  _2 = h (b_6(D));
+  _9 = k (_1, _2);
+  return _9;
+
+}
+
+

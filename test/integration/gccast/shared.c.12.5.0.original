@@ -1,0 +1,56 @@
+
+;; Function s1 (null)
+;; enabled by -tree-original
+
+
+{
+  *(a + (sizetype) ((long unsigned int) (SAVE_EXPR <n / 32>) * 4)) = *(a + (sizetype) ((long unsigned int) (SAVE_EXPR <n / 32>) * 4)) | 1 << (n & 31);
+}
+
+
+;; Function s2 (null)
+;; enabled by -tree-original
+
+
+{
+  p->x = p->x * 3;
+}
+
+
+;; Function s3 (null)
+;; enabled by -tree-original
+
+
+{
+  p->bits[n & 3] = p->bits[n & 3] ^ 5;
+}
+
+
+;; Function s4 (null)
+;; enabled by -tree-original
+
+
+{
+  *(a + (sizetype) ((long unsigned int) SAVE_EXPR <i++ > * 4)) = *(a + (sizetype) ((long unsigned int) SAVE_EXPR <i++ > * 4)) + 3;
+  return i;
+}
+
+
+;; Function s5 (null)
+;; enabled by -tree-original
+
+
+{
+  *SAVE_EXPR <*pp++ > = *SAVE_EXPR <*pp++ > + 1;
+}
+
+
+;; Function s6 (null)
+;; enabled by -tree-original
+
+
+{
+  (p + (sizetype) ((long unsigned int) SAVE_EXPR <i++ > * 20))->x = (p + (sizetype) ((long unsigned int) SAVE_EXPR <i++ > * 20))->x + -2;
+  return i;
+}
+

@@ -13,7 +13,7 @@
          "../../kernel/ir/gccast/types.rkt"
          "../../frontend/gccast/reader.rkt"
          (only-in "gimplify-test.rkt" normalize-gimple-text first-diff)
-         "state.rkt" "import.rkt" "genericize.rkt" "gimplify.rkt" "lower.rkt" "lower-eh.rkt" "cfg.rkt" "ssa.rkt" "print.rkt"
+         "state.rkt" "gimple.rkt" "import.rkt" "genericize.rkt" "gimplify.rkt" "lower.rkt" "lower-eh.rkt" "cfg.rkt" "ssa.rkt" "print.rkt"
          "opt/passes.rkt"
          "opt/ipa.rkt"
          "opt/inline.rkt"
@@ -42,10 +42,29 @@
         [(null? ls) #f]
         [(string=? (car ls) "{") prev]
         [else (loop (cdr ls) (car ls))])))
-  (for/hash ([c (in-list chunks)]
-             #:when (let ([sig (signature c)]) (and sig (regexp-match? #px"([A-Za-z_][A-Za-z0-9_]*) \\(" sig))))
-    (define m (regexp-match #px"([A-Za-z_][A-Za-z0-9_]*) \\(" (signature c)))
-    (values (cadr m) (normalize-gimple-text (string-join c "\n") #:rename-ssa? #f))))
+  (for/hash ([c (in-list chunks)] #:when (let ([sig (signature c)]) (and sig (function-name-of sig))))
+    (values (function-name-of (signature c)) (normalize-gimple-text (string-join c "\n") #:rename-ssa? #f))))
+
+;; the function name in a dump signature: the last identifier followed by
+;; " (" outside any parentheses ("int (*<T67a>) (char *) getcb ()" is getcb,
+;; "int apply (int (*<T680>) (int) fp, int x)" is apply)
+(define (function-name-of sig)
+  (define n (string-length sig))
+  (let loop ([i 0] [depth 0] [last #f])
+    (cond
+      [(>= i n) last]
+      [else
+       (define ch (string-ref sig i))
+       (cond
+         [(char=? ch #\() (loop (add1 i) (add1 depth) last)]
+         [(char=? ch #\)) (loop (add1 i) (sub1 depth) last)]
+         [(and (= depth 0) (or (char-alphabetic? ch) (char=? ch #\_))
+               (or (= i 0) (not (let ([p (string-ref sig (sub1 i))]) (or (char-alphabetic? p) (char-numeric? p) (char=? p #\_))))))
+          (define m (regexp-match #px"^([A-Za-z_][A-Za-z0-9_]*) \\(" sig i))
+          (if m
+              (loop (+ i (string-length (cadr m))) depth (cadr m))
+              (loop (add1 i) depth last))]
+         [else (loop (add1 i) depth last)])])))
 
 ;; per-stage dump texts of a TU: hash stage -> text.  The lowering
 ;; stages print their own dump format; every optimizer pass prints the
@@ -73,22 +92,52 @@
       (define-values (body* st2) (c-genericize st1 decl body))
       (values st2 (cons (cons decl body*) acc))))
   (define st-tu (let-values ([(_uid st) (fresh-uid st-gen)]) st))
-  (define-values (st-ssa fns)
-    (for/fold ([st st-tu] [acc '()] #:result (values st (reverse acc))) ([g (in-list gens)])
-      (define decl (car g)) (define body* (cdr g))
-      (define st2 st)
-      (define-values (bind st3) (gimplify-function st2 decl body*))
-      (print-function st3 decl bind (out 'gimple))
-      (define-values (lowered locals st4a) (lower-function st3 decl bind))
-      (print-lowered-function st4a decl locals lowered (out 'lower))
-      (define-values (eh st4) (lower-eh st4a decl lowered))
-      (print-lowered-function st4 decl locals eh (out 'eh))
-      (define-values (cfg st5) (build-cfg st4 decl eh #:cond->string print-cond-rhs))
-      (print-cfg-function st5 decl locals cfg (out 'cfg))
-      (define-values (cfg* st6a) (build-ssa st5 decl cfg))
-      (define-values (locals-ssa st6) (remove-unused-locals/release st6a decl cfg* locals))
-      (print-ssa-function st6 decl locals-ssa cfg* (out 'ssa))
-      (values st6 (cons (vector decl cfg* locals-ssa (GS-ssa-version st6)) acc))))
+  ;; one function through gimplification .. into-SSA: (values st cfg entry)
+  (define (analyze-one st decl body*)
+    (define-values (bind st3) (gimplify-function st decl body*))
+    (print-function st3 decl bind (out 'gimple))
+    (define-values (lowered locals st4a) (lower-function st3 decl bind))
+    (print-lowered-function st4a decl locals lowered (out 'lower))
+    (define-values (eh st4) (lower-eh st4a decl lowered))
+    (print-lowered-function st4 decl locals eh (out 'eh))
+    (define-values (cfg st5) (build-cfg st4 decl eh #:cond->string print-cond-rhs))
+    (print-cfg-function st5 decl locals cfg (out 'cfg))
+    (define-values (cfg* st6a) (build-ssa st5 decl cfg))
+    (define-values (locals-ssa st6) (remove-unused-locals/release st6a decl cfg* locals))
+    (print-ssa-function st6 decl locals-ssa cfg* (out 'ssa))
+    (values st6 cfg (vector decl cfg* locals-ssa (GS-ssa-version st6))))
+  ;; cgraphunit.cc analyze_functions: only the needed symbols (a public
+  ;; definition that is not DECL_EXTERNAL) and the functions reachable
+  ;; from analyzed ones are gimplified, in the order of its LIFO queue:
+  ;; the needed ones pushed newest symbol first (so the oldest is analyzed
+  ;; first), then after each analysis (gimplification, lowering,
+  ;; pass_build_cgraph_edges) its defined callees in the order of the
+  ;; callees list (newest edge first) and its references in creation
+  ;; order, each symbol enqueued once.  The rest of the pipeline keeps the
+  ;; source order of the analyzed functions; an unreachable function (an
+  ;; unused static inline from a header) is never compiled.
+  (define by-uid (for/hash ([g (in-list gens)]) (values (decl-uid (car g)) g)))
+  (define needed
+    (for/list ([g (in-list gens)]
+               #:when (and (tree-attr (car g) 'public #f) (not (tree-attr (car g) 'external #f))))
+      (decl-uid (car g))))
+  (define-values (st-ssa entries)
+    (let loop ([st st-tu] [stack needed] [seen (for/hasheqv ([u (in-list needed)]) (values u #t))] [acc (hasheqv)])
+      (cond
+        [(null? stack) (values st acc)]
+        [else
+         (define g (hash-ref by-uid (car stack)))
+         (define-values (st* cfg entry) (analyze-one st (car g) (cdr g)))
+         (define-values (callees refs) (cgraph-edges cfg))
+         (define-values (stack* seen*)
+           (for/fold ([stk (cdr stack)] [seen seen]) ([u (in-sequences (in-list (reverse callees)) (in-list refs))])
+             (if (or (hash-ref seen u #f) (not (hash-has-key? by-uid u)))
+                 (values stk seen)
+                 (values (cons u stk) (hash-set seen u #t)))))
+         (loop st* stack* seen* (hash-set acc (car stack) entry))])))
+  (define fns
+    (for/list ([g (in-list gens)] #:when (hash-ref entries (decl-uid (car g)) #f))
+      (hash-ref entries (decl-uid (car g)))))
   (define-values (st-early fns-early)
     (for/fold ([st st-ssa] [acc '()] #:result (values st (reverse acc))) ([f (in-list fns)])
       (define decl (vector-ref f 0))
@@ -136,6 +185,29 @@
       (values cfg1 st1b locals1)))
   (hash-set (for/hash ([(k o) (in-hash outs)]) (values k (get-output-string o))) 'loop-bounds bounds-log))
 
+;; pass_build_cgraph_edges over a lowered CFG, blocks and statements in
+;; order: (values callees refs), the FUNCTION_DECL uids of direct calls
+;; (one edge per call) and of the function addresses taken anywhere else
+;; in a statement (walk_stmt_load_store_addr_ops: not the call's own
+;; callee), both in creation order
+(define (cgraph-edges cfg)
+  (define callees '()) (define refs '())
+  (define (walk! x)
+    (cond
+      [(Tree? x)
+       (when (and (eq? (tree-code x) 'addr_expr) (Tree? (tree-operand x 0))
+                  (eq? (tree-code (tree-operand x 0)) 'function_decl))
+         (set! refs (cons (decl-uid (tree-operand x 0)) refs)))
+       (for ([o (in-pvector (tree-ops x))]) (walk! o))]
+      [(pvector? x) (for ([o (in-pvector x)]) (walk! o))]
+      [else (void)]))
+  (for* ([bb (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg bb)))])
+    (define d (and (gcall? g) (gcall-fndecl g)))
+    (when d (set! callees (cons (decl-uid d) callees)))
+    (for ([x (in-vector (struct->vector g))] #:unless (and (gcall? g) (eq? x (gcall-fn g))))
+      (walk! x)))
+  (values (reverse callees) (reverse refs)))
+
 ;; the ";; Loop N" header bounds of a GCC dump: function -> loop -> (list upper likely estimate)
 (define (dump-loop-bounds text)
   (for/fold ([acc (hash)] [fn #f] [loop #f] #:result acc) ([l (in-list (string-split text "\n"))])
@@ -164,7 +236,7 @@
 ;; bbbs" differently and local-pure-const2 needs the IPA pure-const
 ;; propagation (not ported)
 (define fixture-stop '(("noret.c" . modref1)))
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c"))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))

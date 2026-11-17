@@ -1,0 +1,96 @@
+void s1 (unsigned int * a, int n)
+{
+  int D.3630;
+
+  D.3630 = n / 32;
+  _1 = (long unsigned int) D.3630;
+  _2 = _1 * 4;
+  _3 = a + _2;
+  _4 = *_3;
+  _5 = n & 31;
+  _6 = 1 << _5;
+  _7 = (long unsigned int) D.3630;
+  _8 = _7 * 4;
+  _9 = a + _8;
+  _10 = _4 | _6;
+  *_9 = _10;
+}
+
+
+void s2 (struct S * p)
+{
+  _1 = p->x;
+  _2 = _1 * 3;
+  p->x = _2;
+}
+
+
+void s3 (struct S * p, int n)
+{
+  _1 = n & 3;
+  _2 = p->bits[_1];
+  _3 = n & 3;
+  _4 = _2 ^ 5;
+  p->bits[_3] = _4;
+}
+
+
+int s4 (int * a, int i)
+{
+  int i.1;
+  int D.3632;
+
+  i.0_1 = i;
+  i = i.0_1 + 1;
+  i.1 = i.0_1;
+  _2 = (long unsigned int) i.1;
+  _3 = _2 * 4;
+  _4 = a + _3;
+  _5 = *_4;
+  _6 = (long unsigned int) i.1;
+  _7 = _6 * 4;
+  _8 = a + _7;
+  _9 = _5 + 3;
+  *_8 = _9;
+  D.3632 = i;
+  return D.3632;
+}
+
+
+void s5 (int * * pp)
+{
+  int * D.3634;
+
+  _1 = *pp;
+  _2 = _1;
+  _3 = _2 + 4;
+  *pp = _3;
+  D.3634 = _2;
+  _4 = *D.3634;
+  _5 = _4 + 1;
+  *D.3634 = _5;
+}
+
+
+int s6 (struct S * p, int i)
+{
+  int i.3;
+  int D.3636;
+
+  i.2_1 = i;
+  i = i.2_1 + 1;
+  i.3 = i.2_1;
+  _2 = (long unsigned int) i.3;
+  _3 = _2 * 20;
+  _4 = p + _3;
+  _5 = _4->x;
+  _6 = (long unsigned int) i.3;
+  _7 = _6 * 20;
+  _8 = p + _7;
+  _9 = _5 + -2;
+  _8->x = _9;
+  D.3636 = i;
+  return D.3636;
+}
+
+

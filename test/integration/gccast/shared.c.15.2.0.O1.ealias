@@ -1,0 +1,203 @@
+
+;; Function s1 (s1, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void s1 (unsigned int * a, int n)
+{
+  long unsigned int _1;
+  long unsigned int _2;
+  unsigned int * _3;
+  unsigned int _4;
+  int _5;
+  unsigned int _6;
+  long unsigned int _7;
+  long unsigned int _8;
+  unsigned int * _9;
+  unsigned int _10;
+  int _12;
+
+  <bb 2> :
+  _12 = n_11(D) / 32;
+  _1 = (long unsigned int) _12;
+  _2 = _1 * 4;
+  _3 = a_13(D) + _2;
+  _4 = *_3;
+  _5 = n_11(D) & 31;
+  _6 = 1 << _5;
+  _7 = (long unsigned int) _12;
+  _8 = _7 * 4;
+  _9 = a_13(D) + _8;
+  _10 = _4 | _6;
+  *_9 = _10;
+  return;
+
+}
+
+
+
+;; Function s2 (s2, funcdef_no=1, decl_uid=4469, cgraph_uid=2, symbol_order=1)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void s2 (struct S * p)
+{
+  int _1;
+  int _2;
+
+  <bb 2> :
+  _1 = p_4(D)->x;
+  _2 = _1 * 3;
+  p_4(D)->x = _2;
+  return;
+
+}
+
+
+
+;; Function s3 (s3, funcdef_no=2, decl_uid=4473, cgraph_uid=3, symbol_order=2)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void s3 (struct S * p, int n)
+{
+  int _1;
+  unsigned int _2;
+  int _3;
+  unsigned int _4;
+
+  <bb 2> :
+  _1 = n_5(D) & 3;
+  _2 = p_7(D)->bits[_1];
+  _3 = n_5(D) & 3;
+  _4 = _2 ^ 5;
+  p_7(D)->bits[_3] = _4;
+  return;
+
+}
+
+
+
+;; Function s4 (s4, funcdef_no=3, decl_uid=4477, cgraph_uid=4, symbol_order=3)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int s4 (int * a, int i)
+{
+  long unsigned int _2;
+  long unsigned int _3;
+  int * _4;
+  int _5;
+  long unsigned int _6;
+  long unsigned int _7;
+  int * _8;
+  int _9;
+
+  <bb 2> :
+  i_11 = i_10(D) + 1;
+  _2 = (long unsigned int) i_10(D);
+  _3 = _2 * 4;
+  _4 = a_13(D) + _3;
+  _5 = *_4;
+  _6 = (long unsigned int) i_10(D);
+  _7 = _6 * 4;
+  _8 = a_13(D) + _7;
+  _9 = _5 + 3;
+  *_8 = _9;
+  return i_11;
+
+}
+
+
+
+;; Function s5 (s5, funcdef_no=4, decl_uid=4480, cgraph_uid=5, symbol_order=4)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void s5 (int * * pp)
+{
+  int * _1;
+  int * _3;
+  int _4;
+  int _5;
+
+  <bb 2> :
+  _1 = *pp_7(D);
+  _3 = _1 + 4;
+  *pp_7(D) = _3;
+  _4 = *_1;
+  _5 = _4 + 1;
+  *_1 = _5;
+  return;
+
+}
+
+
+
+;; Function s6 (s6, funcdef_no=5, decl_uid=4484, cgraph_uid=6, symbol_order=5)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int s6 (struct S * p, int i)
+{
+  long unsigned int _2;
+  long unsigned int _3;
+  struct S * _4;
+  int _5;
+  long unsigned int _6;
+  long unsigned int _7;
+  struct S * _8;
+  int _9;
+
+  <bb 2> :
+  i_11 = i_10(D) + 1;
+  _2 = (long unsigned int) i_10(D);
+  _3 = _2 * 20;
+  _4 = p_13(D) + _3;
+  _5 = _4->x;
+  _6 = (long unsigned int) i_10(D);
+  _7 = _6 * 20;
+  _8 = p_13(D) + _7;
+  _9 = _5 + -2;
+  _8->x = _9;
+  return i_11;
+
+}
+
+

@@ -711,10 +711,14 @@
   (define d (and st fn (eq? (tree-code fn) 'addr_expr) (eq? (tree-code (tree-operand fn 0)) 'function_decl) (tree-operand fn 0)))
   (bitwise-ior (tree-attr c 'flags 0) (if d (decl-ecf-flags st d) 0)))
 
-;; gimplify the arguments, last first (PUSH_ARGS_REVERSED): (values e* ret pre st)
+;; gimplify the arguments, first to last: PUSH_ARGS_REVERSED is
+;; targetm.calls.push_argument (0), and aarch64 has no PUSH_ROUNDING, so
+;; default_push_argument is false (gcc-12 / gcc-15 on aarch64-apple-darwin
+;; gimplify k (g (a), h (b)) as g, then h, at -O0 and -O1):
+;; (values e* ret pre st)
 (define (gimplify-call-args st e pre)
   (for/fold ([e e] [ret GS-ALL-DONE] [pre pre] [st st] #:result (values e ret pre st))
-            ([i (in-range (sub1 (call-expr-nargs e)) -1 -1)])
+            ([i (in-range 0 (call-expr-nargs e))])
     (define-values (a r pre1 st1) (gimplify-arg st (call-expr-arg e i) pre))
     (values (tree-set-operand e (+ 3 i) a) (if (= r GS-ERROR) GS-ERROR ret) pre1 st1)))
 
@@ -1362,18 +1366,27 @@
        (let/st st ([pre (gimplify-and-add st next pre)])
          (values #f GS-ALL-DONE pre st))])))
 
-;; gimplify_save_expr: (values e* ret pre post st).  Values have no
-;; sharing, so a SAVE_EXPR is evaluated where it stands.
+;; gimplify_save_expr: (values e* ret pre post st).  The first SAVE_EXPR
+;; of a 'save-id (import.rkt: one per GENERIC node) is evaluated where it
+;; stands, into a temporary that is not an SSA name (allow_ssa is
+;; gimple_in_ssa_p, false while gimplifying); SAVE_EXPR_RESOLVED_P is the
+;; current function's 'save-exprs table save-id -> temporary (#f for a
+;; void operand), so every later reference is that temporary.
 (define (gimplify-save-expr st e pre post)
   (define val (tree-operand e 0))
+  (define id (tree-attr e 'save-id #f))
+  (define fn (GS-fndecl st))
+  (define table (if fn (decl-flag st fn 'save-exprs (hash)) (hash)))
+  (define (resolve st v) (if (and id fn) (set-decl-flag st fn 'save-exprs (hash-set table id v)) st))
   (cond
     [(tree-attr e 'resolved #f) (values val GS-ALL-DONE pre post st)]
+    [(and id (hash-has-key? table id)) (values (hash-ref table id) GS-ALL-DONE pre post st)]
     [(void-type-p st (tree-type val))
      (let/st st ([(_v _r pre post) (gimplify-expr st val pre post is-gimple-stmt fb-none)])
-       (values #f GS-ALL-DONE pre post st))]
+       (values #f GS-ALL-DONE pre post (resolve st #f)))]
     [else
      (let/st st ([(v pre post) (get-initialized-tmp-var st val pre post #f)])
-       (values v GS-ALL-DONE pre post st))]))
+       (values v GS-ALL-DONE pre post (resolve st v)))]))
 
 ;; gimplify_addr_expr: (values e* ret pre post st)
 (define (gimplify-addr-expr st expr pre post)

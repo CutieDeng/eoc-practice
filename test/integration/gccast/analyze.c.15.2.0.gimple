@@ -1,0 +1,96 @@
+int callee (char * q)
+{
+  int D.4504;
+  char c;
+
+  q.0_1 = q;
+  q = q.0_1 + 1;
+  c = *q.0_1;
+  _2 = (int) c;
+  _3 = *q;
+  _4 = (int) _3;
+  D.4504 = _2 + _4;
+  return D.4504;
+}
+
+
+int cb (char * q)
+{
+  int D.4506;
+
+  q.1_1 = q;
+  q = q.1_1 + 1;
+  _2 = *q.1_1;
+  D.4506 = (int) _2;
+  return D.4506;
+}
+
+
+int caller (char * s)
+{
+  int D.4508;
+  int r;
+
+  r = callee (s);
+  s.2_1 = s;
+  s = s.2_1 + 1;
+  _2 = *s.2_1;
+  _3 = (int) _2;
+  D.4508 = r + _3;
+  return D.4508;
+}
+
+
+int (*<T67a>) (char *) getcb ()
+{
+  int (*<T67a>) (char *) D.4510;
+
+  D.4510 = cb;
+  return D.4510;
+}
+
+
+int counter ()
+{
+  int D.4512;
+  static int n = 3;
+
+  n.3_1 = n;
+  n.4_2 = n.3_1;
+  _3 = n.4_2 + 1;
+  n = _3;
+  D.4512 = n.4_2;
+  return D.4512;
+}
+
+
+const char * name ()
+{
+  const char * D.4514;
+  static const char __func__[5] = "name";
+
+  D.4514 = &__func__;
+  return D.4514;
+}
+
+
+int apply (int (*<T680>) (int) fp, int x)
+{
+  int D.4516;
+
+  D.4516 = fp (x);
+  return D.4516;
+}
+
+
+int args (int a, int b)
+{
+  int D.4518;
+
+  _1 = g (a);
+  _2 = h (b);
+  D.4518 = k (_1, _2);
+  return D.4518;
+}
+
+

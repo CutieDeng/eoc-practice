@@ -1,0 +1,93 @@
+
+;; Function unused (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) *q++ ;
+}
+
+
+;; Function callee (null)
+;; enabled by -tree-original
+
+
+{
+  char c = *q++ ;
+
+    char c = *q++ ;
+  return (int) c + (int) *q;
+}
+
+
+;; Function cb (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) *q++ ;
+}
+
+
+;; Function caller (null)
+;; enabled by -tree-original
+
+
+{
+  int r = callee (s);
+
+    int r = callee (s);
+  return (int) *s++  + r;
+}
+
+
+;; Function getcb (null)
+;; enabled by -tree-original
+
+
+{
+  return cb;
+}
+
+
+;; Function counter (null)
+;; enabled by -tree-original
+
+
+{
+  static int n = 3;
+
+    static int n = 3;
+  return n++ ;
+}
+
+
+;; Function name (null)
+;; enabled by -tree-original
+
+
+{
+  static const char __func__[5] = "name";
+
+    static const char __func__[5] = "name";
+  return (const char *) &__func__;
+}
+
+
+;; Function apply (null)
+;; enabled by -tree-original
+
+
+{
+  return fp (x);
+}
+
+
+;; Function args (null)
+;; enabled by -tree-original
+
+
+{
+  return k (g (a), h (b));
+}
+

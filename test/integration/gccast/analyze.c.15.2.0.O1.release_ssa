@@ -1,0 +1,140 @@
+
+;; Function callee (callee, funcdef_no=1, decl_uid=4472, cgraph_uid=2, symbol_order=1)
+
+Released 2 names, 25.00%, removed 2 holes
+int callee (char * q)
+{
+  char c;
+  int _1;
+  char _2;
+  int _3;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  c_6 = *q_4(D);
+  _1 = (int) c_6;
+  _2 = MEM[(char *)q_4(D) + 1B];
+  _3 = (int) _2;
+  _7 = _1 + _3;
+  return _7;
+
+}
+
+
+
+;; Function cb (cb, funcdef_no=2, decl_uid=4476, cgraph_uid=3, symbol_order=2)
+
+Released 2 names, 40.00%, removed 2 holes
+int cb (char * q)
+{
+  char _1;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = *q_2(D);
+  _4 = (int) _1;
+  return _4;
+
+}
+
+
+
+;; Function caller (caller, funcdef_no=3, decl_uid=4479, cgraph_uid=4, symbol_order=3)
+
+Released 3 names, 42.86%, removed 3 holes
+int caller (char * s)
+{
+  int r;
+  char _1;
+  int _2;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  r_5 = callee (s_4(D));
+  _1 = *s_4(D);
+  _2 = (int) _1;
+  _6 = _2 + r_5;
+  return _6;
+
+}
+
+
+
+;; Function getcb (getcb, funcdef_no=4, decl_uid=4484, cgraph_uid=5, symbol_order=4)
+
+Released 1 names, 50.00%, removed 1 holes
+int (*<T67a>) (char *) getcb ()
+{
+  <bb 2> [local count: 1073741824]:
+  return cb;
+
+}
+
+
+
+;; Function counter (counter, funcdef_no=5, decl_uid=4487, cgraph_uid=6, symbol_order=5)
+
+Released 2 names, 40.00%, removed 2 holes
+int counter ()
+{
+  static int n = 3;
+  int n.3_1;
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  n.3_1 = n;
+  _2 = n.3_1 + 1;
+  n = _2;
+  return n.3_1;
+
+}
+
+
+
+;; Function name (name, funcdef_no=6, decl_uid=4491, cgraph_uid=7, symbol_order=6)
+
+Released 1 names, 50.00%, removed 1 holes
+const char * name ()
+{
+  static const char __func__[5] = "name";
+
+  <bb 2> [local count: 1073741824]:
+  return &__func__;
+
+}
+
+
+
+;; Function apply (apply, funcdef_no=7, decl_uid=4497, cgraph_uid=8, symbol_order=7)
+
+Released 0 names, 0.00%, removed 0 holes
+int apply (int (*<T680>) (int) fp, int x)
+{
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _5 = fp_2(D) (x_3(D));
+  return _5;
+
+}
+
+
+
+;; Function args (args, funcdef_no=8, decl_uid=4501, cgraph_uid=9, symbol_order=8)
+
+Released 0 names, 0.00%, removed 0 holes
+int args (int a, int b)
+{
+  int _1;
+  int _2;
+  int _9;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = g (a_4(D));
+  _2 = h (b_6(D));
+  _9 = k (_1, _2);
+  return _9;
+
+}
+
+

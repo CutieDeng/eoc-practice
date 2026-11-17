@@ -68,8 +68,12 @@
     [(pointer_type reference_type)
      (define pointee (type-type st ty))
      (cond
+       ;; dump_generic_node: "(*" then TYPE_NAME when the pointer type has
+       ;; an identifier, else <T%x> with its TYPE_UID (the imported uid)
        [(func-or-method-type-p st pointee)
-        (string-append (print-type st (type-type st pointee)) " (*) (" (print-arg-types st pointee) ")")]
+        (string-append (print-type st (type-type st pointee)) " (*"
+                       (or (type-name-string st ty) (format "<T~x>" ty))
+                       ") (" (print-arg-types st pointee) ")")]
        [else (string-append (print-type st pointee) " *"
                             (let ([q (quals-prefix st ty)]) (if (string=? q "") "" (string-append " " (string-trim q)))))])]
     [(array_type)
@@ -268,6 +272,23 @@
        [(save_expr) (op-prio (tree-operand t 0))]
        [else 9999])]))
 
+;; print_declaration (tree-pretty-print.cc) of a local VAR_DECL: "register ",
+;; "extern " for a public external decl else "static " for TREE_STATIC, the
+;; declarator, then " = " and DECL_INITIAL.  gimplify_decl_expr clears
+;; DECL_INITIAL of an automatic variable (its initialization becomes an
+;; assignment), so only a static's initializer is printed; the imported
+;; decls still carry the front end's 'initial.
+(define (print-declaration st v)
+  (define static? (and (tree-attr v 'static #f) #t))
+  (define init (and static? (tree-attr v 'initial #f)))
+  (string-append
+   (if (tree-attr v 'register #f) "register " "")
+   (cond [(and (tree-attr v 'public #f) (tree-attr v 'external #f)) "extern "]
+         [static? "static "]
+         [else ""])
+   (print-declarator st (tree-type v) (decl-print-name st v))
+   (if (and init (Tree? init)) (string-append " = " (print-expr st init)) "")))
+
 (define (print-expr st e)
   (define (pe x) (print-expr st x))
   ;; an operand in parentheses when its priority is CMP the node's
@@ -293,7 +314,8 @@
        [(string_cst) (print-string-cst (string-cst-bytes e))]
        [(addr_expr)
         (define op (tree-operand e 0))
-        (if (eq? (tree-code op) 'string_cst) (pe op) (string-append "&" (pe op)))]
+;; dump_generic_node prints no '&' before a STRING_CST or FUNCTION_DECL
+        (if (memq (tree-code op) '(string_cst function_decl)) (pe op) (string-append "&" (pe op)))]
        ;; dump_mem_ref (the non-TDF_GIMPLE form, the same in 12.5 and 15.2)
        [(mem_ref target_mem_ref)
         (define op0 (tree-operand e 0)) (define op1 (tree-operand e 1))
@@ -440,7 +462,7 @@
        [(truth_not_expr) (string-append "!" (pe a))]
        [(abs_expr absu_expr) (format "~a <~a>" up (pe a))]
        [(view_convert_expr) (format "VIEW_CONVERT_EXPR<~a>(~a)" (print-type st (tree-type (gassign-lhs g))) (pe a))]
-       [(addr_expr) (string-append "&" (pe a))]
+       [(addr_expr) (if (memq (tree-code a) '(string_cst function_decl)) (pe a) (string-append "&" (pe a)))]
        [else (format "~a <~a>" up (pe a))])]
     [(binary)
      (cond
@@ -495,7 +517,7 @@
   (match g
     [(gbind _ _ vars body _)
      (fprintf out "~a{\n" pad)
-     (for ([v (in-pvector vars)]) (fprintf out "~a  ~a;\n" pad (print-declarator st (tree-type v) (decl-print-name st v))))
+     (for ([v (in-pvector vars)]) (fprintf out "~a  ~a;\n" pad (print-declaration st v)))
      (unless (pvector-empty? vars) (fprintf out "\n"))
      (for ([s (in-pvector body)]) (print-stmt st s (+ indent 2) out))
      (fprintf out "~a}\n" pad)]
@@ -542,7 +564,7 @@
   (print-header st fndecl out)
   (fprintf out "{\n")
   (for ([v (in-pvector (pvector-reverse local-decls))])
-    (fprintf out "  ~a;\n" (print-declarator st (tree-type v) (decl-print-name st v))))
+    (fprintf out "  ~a;\n" (print-declaration st v)))
   (unless (pvector-empty? local-decls) (fprintf out "\n"))
   (for ([g (in-pvector body)]) (print-stmt st g 2 out))
   (fprintf out "}\n\n\n"))
@@ -562,7 +584,7 @@
   (print-header st fndecl out)
   (fprintf out "{\n")
   (for ([v (in-pvector (pvector-reverse local-decls))])
-    (fprintf out "  ~a;\n" (print-declarator st (tree-type v) (decl-print-name st v))))
+    (fprintf out "  ~a;\n" (print-declaration st v)))
   (unless (pvector-empty? local-decls) (fprintf out "\n"))
   (print-blocks st cfg out)
   (fprintf out "}\n\n\n"))
@@ -613,7 +635,7 @@
   (print-header st fndecl out)
   (fprintf out "{\n")
   (for ([v (in-pvector (pvector-reverse local-decls))])
-    (fprintf out "  ~a;\n" (print-declarator st (tree-type v) (decl-print-name st v))))
+    (fprintf out "  ~a;\n" (print-declaration st v)))
   (define anon
     (for/list ([n (in-pvector (ssa-names-in-version-order cfg))]
                #:when (let ([v (ssa-name-var n)]) (or (not v) (not (decl-name v)))))
