@@ -1,0 +1,141 @@
+int b1 (_Bool b)
+{
+  int D.3643;
+
+  _1 = ~b;
+  if (_1 != 0) goto <D.3641>; else goto <D.3642>;
+  <D.3641>:
+  D.3643 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3643;
+  <D.3642>:
+  D.3643 = h (3);
+  return D.3643;
+}
+
+
+int b2 (_Bool b)
+{
+  int D.3645;
+
+  _1 = ~b;
+  D.3645 = (int) _1;
+  return D.3645;
+}
+
+
+_Bool b3 (_Bool b)
+{
+  _Bool D.3647;
+
+  _1 = (int) b;
+  _2 = _1 != 0;
+  _3 = ~_2;
+  _4 = (int) _3;
+  D.3647 = (_Bool) _4;
+  return D.3647;
+}
+
+
+int b4 (_Bool b, _Bool c)
+{
+  int D.3651;
+
+  _1 = ~b;
+  _2 = c;
+  _3 = _1 & _2;
+  if (_3 != 0) goto <D.3649>; else goto <D.3650>;
+  <D.3649>:
+  D.3651 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3651;
+  <D.3650>:
+  D.3651 = h (4);
+  return D.3651;
+}
+
+
+int b5 (_Bool * p)
+{
+  int D.3653;
+  int n;
+
+  n = 0;
+  goto <D.3624>;
+  <D.3625>:
+  n = h (n);
+  <D.3624>:
+  _1 = *p;
+  _2 = ~_1;
+  if (_2 != 0) goto <D.3625>; else goto <D.3623>;
+  <D.3623>:
+  D.3653 = n;
+  return D.3653;
+}
+
+
+int b6 (int x)
+{
+  int D.3657;
+
+  if (x == 0) goto <D.3655>; else goto <D.3656>;
+  <D.3655>:
+  D.3657 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3657;
+  <D.3656>:
+  D.3657 = h (5);
+  return D.3657;
+}
+
+
+int b7 (unsigned char c)
+{
+  int D.3661;
+
+  if (c == 0) goto <D.3659>; else goto <D.3660>;
+  <D.3659>:
+  D.3661 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3661;
+  <D.3660>:
+  _1 = (int) c;
+  D.3661 = h (_1);
+  return D.3661;
+}
+
+
+int b8 (unsigned int x)
+{
+  int D.3665;
+  unsigned int y;
+
+  y = ~x;
+  if (y <= 4) goto <D.3663>; else goto <D.3664>;
+  <D.3663>:
+  D.3665 = h (1);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3665;
+  <D.3664>:
+  D.3665 = 0;
+  return D.3665;
+}
+
+
+int b9 (unsigned int u)
+{
+  int D.3669;
+  int s;
+
+  s = (int) u;
+  if (s == 7) goto <D.3667>; else goto <D.3668>;
+  <D.3667>:
+  D.3669 = h (2);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3669;
+  <D.3668>:
+  D.3669 = 0;
+  return D.3669;
+}
+
+

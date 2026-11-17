@@ -418,7 +418,8 @@
 ;; A small fold (the subset gimplification relies on at -O0)
 ;; ------------------------------------------------------------
 
-;; fold_convert: no-op if useless; constant-fold INTEGER_CST; else NOP_EXPR
+;; fold_convert: no-op if useless; constant-fold INTEGER_CST; a conversion
+;; of a conversion through generic_simplify; else NOP_EXPR
 (define (fold-convert st type e)
   (cond
     [(or (eqv? type (tree-type e)) (useless-type-conversion-p st type (tree-type e))) e]
@@ -429,7 +430,61 @@
     [(and (eq? (tree-code e) 'real_cst) (real-cst-value e) (integral-type-p st type))
      (build-int-cst st type (inexact->exact (truncate (real-cst-value e))))]
     [(aggregate-type-p st type) (build1 st 'view_convert_expr type e)]
+    [(and (memq (tree-code e) '(nop_expr convert_expr)) (convert-of-convert st type e)) => values]
     [else (recalculate-side-effects st (build1 st 'nop_expr type e))]))
+
+;; match.pd "Handle cases of two conversions in a row", the GENERIC
+;; branches with ocvt = icvt = convert (12.5:3720-3800, 15.2:5422-5515):
+;; (TYPE) (INTER) X folded to (TYPE) X, or #f.  GCC >= 14 adds the
+;; truncation of a sign-extension and `(outer:M)(inter:N) a:O` with
+;; M <= O <= N.  The GIMPLE-only branches (zero-extension as a mask,
+;; int -> float -> int) do not apply here.
+(define (convert-of-convert st type e)
+  (define x (tree-operand e 0))
+  (define inside (tree-type x)) (define inter (tree-type e))
+  (define major (gcc-major-version st))
+  (define (elt t) (if (or (vector-type-p st t) (complex-type-p st t)) (type-type st t) t))
+  (define (prec t) (or (type-attr st (elt t) 'precision #f) 0))   ; element_precision
+  (define (uns? t) (and (type-attr st (elt t) 'unsigned #f) #t))
+  (define (flt? t) (scalar-float-type-p st (elt t)))               ; FLOAT_TYPE_P
+  (define inside-int (integral-type-p st inside)) (define inside-ptr (pointer-type-p st inside))
+  (define inside-float (flt? inside)) (define inside-vec (vector-type-p st inside))
+  (define inside-prec (prec inside)) (define inside-uns (uns? inside))
+  (define inter-int (integral-type-p st inter)) (define inter-ptr (pointer-type-p st inter))
+  (define inter-float (flt? inter)) (define inter-vec (vector-type-p st inter))
+  (define inter-prec (prec inter)) (define inter-uns (uns? inter))
+  (define final-int (integral-type-p st type)) (define final-ptr (pointer-type-p st type))
+  (define final-float (flt? type)) (define final-vec (vector-type-p st type))
+  (define final-prec (prec type)) (define final-uns (uns? type))
+  (define (ocvt) (fold-convert st type x))
+  (cond
+    [(and inside (eqv? (type-main-variant st type) (type-main-variant st inside))
+          (or (and (or inter-int inter-ptr) final-int) (and inter-float final-float))
+          (>= inter-prec final-prec))
+     (ocvt)]
+    [(and (or (and inter-int inside-int) (and inter-float inside-float))
+          (or final-int final-float)
+          (>= inter-prec inside-prec)
+          (or inter-float (eq? inter-uns inside-uns)))
+     (ocvt)]
+    [(and inside-int inter-int final-int
+          (or (and (< inside-prec inter-prec) (< inter-prec final-prec) inside-uns (not inter-uns))
+              (= final-prec inter-prec)
+              (and (>= major 14) (< inside-prec inter-prec) (> inter-prec final-prec)
+                   (not inside-uns) inter-uns)))
+     (ocvt)]
+    [(and (not inside-float) (not inter-float) (not final-float)
+          (not inside-vec) (not inter-vec) (not final-vec)
+          (or (>= inter-prec inside-prec) (>= inter-prec final-prec))
+          (not (and inside-int inter-int (not (eq? inter-uns inside-uns)) (< inter-prec final-prec)))
+          (eq? (and inter-uns (> inter-prec inside-prec)) (and final-uns (> final-prec inter-prec)))
+          (not (and inside-ptr (not (= inter-prec final-prec))))
+          (not (and final-ptr (not (= inside-prec inter-prec)))))
+     (ocvt)]
+    [(and (>= major 14) inside-int inter-int final-int
+          (<= final-prec inside-prec) (>= inter-prec inside-prec))
+     (ocvt)]
+    [else #f]))
 
 (define (fold-build1 st code type a)
   (cond

@@ -1,0 +1,120 @@
+
+;; Function b1 (null)
+;; enabled by -tree-original
+
+
+{
+  if ((int) !b)
+    {
+      return 0;
+    }
+  return h (3);
+}
+
+
+;; Function b2 (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) !b;
+}
+
+
+;; Function b3 (null)
+;; enabled by -tree-original
+
+
+{
+  return (_Bool) !((int) b != 0);
+}
+
+
+;; Function b4 (null)
+;; enabled by -tree-original
+
+
+{
+  if ((int) !b && c != 0)
+    {
+      return 1;
+    }
+  return h (4);
+}
+
+
+;; Function b5 (null)
+;; enabled by -tree-original
+
+
+{
+  int n = 0;
+
+    int n = 0;
+  goto <D.3624>;
+  <D.3625>:;
+  n = h (n);
+  <D.3624>:;
+  if ((int) !*p) goto <D.3625>; else goto <D.3623>;
+  <D.3623>:;
+  return n;
+}
+
+
+;; Function b6 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == 0)
+    {
+      return 0;
+    }
+  return h (5);
+}
+
+
+;; Function b7 (null)
+;; enabled by -tree-original
+
+
+{
+  if (c == 0)
+    {
+      return 1;
+    }
+  return h ((int) c);
+}
+
+
+;; Function b8 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int y = ~x;
+
+    unsigned int y = ~x;
+  if (y <= 4)
+    {
+      return h (1);
+    }
+  return 0;
+}
+
+
+;; Function b9 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = (int) u;
+
+    int s = (int) u;
+  if (s == 7)
+    {
+      return h (2);
+    }
+  return 0;
+}
+

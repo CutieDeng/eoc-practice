@@ -41,7 +41,7 @@
          get-ref-base-and-extent type-size-bits get-addr-base-and-unit-offset
          ctor-for-folding get-symbol-constant-value fold-ctor-reference
          fold-const-aggregate-ref fold-const-aggregate-ref/valueized fold-build-mem-ref
-         maybe-fold-reference fold-gimple-assign-single)
+         maybe-fold-reference fold-gimple-assign-single bool-compare-identity)
 
 (define (icst? t) (and t (Tree? t) (eq? (tree-code t) 'integer_cst)))
 (define (ssa? t) (and t (Tree? t) (eq? (tree-code t) 'ssa_name)))
@@ -623,3 +623,17 @@
             (if (useless-type-conversion-p st (tree-type rhs) (tree-type p)) p (build1 st 'nop_expr (tree-type rhs) p))))]
     [(and (decl-p st rhs) (is-gimple-reg-type st (tree-type rhs))) (get-symbol-constant-value st rhs)]
     [else #f]))
+
+;; match.pd "bool_var != 0 becomes bool_var" / "bool_var == 1 becomes
+;; bool_var" (12.5:5788-5799, 15.2:8154-8165, the same): (ne @0
+;; integer_zerop) / (eq @0 integer_onep) with @0 of a BOOLEAN_TYPE and
+;; types_match (TYPE, TREE_TYPE (@0)) -> @0 (non_lvalue is a no-op on
+;; GIMPLE).  A lone rule so that the gimplifier's fold_stmt (no SSA edges
+;; followed) and gimple_simplify share it.  -> @0 or #f
+(define (bool-compare-identity st type code a b)
+  (and a b (Tree? b) (eq? (tree-code b) 'integer_cst)
+       (or (and (eq? code 'ne_expr) (integer-zerop b))
+           (and (eq? code 'eq_expr) (integer-onep b)))
+       (boolean-type-p st (tree-type a))
+       (types-compatible-p st type (tree-type a))
+       a))

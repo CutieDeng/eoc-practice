@@ -60,9 +60,9 @@
          "range-info.rkt"
          "mfn.rkt"
          (only-in "../gimple-fold.rkt" get-addr-base-and-unit-offset maybe-fold-reference fold-gimple-assign-single
-                  fold-const-aggregate-ref/valueized fold-build-mem-ref))
+                  fold-const-aggregate-ref/valueized fold-build-mem-ref bool-compare-identity))
 
-(provide follow-ssa-edges? simplify-state-box lookup-hook fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide follow-ssa-edges? simplify-state-box lookup-hook use-count-oracle fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -288,6 +288,9 @@
           [keep? (bin ac a1 a2)]
           [(invert-tree-comparison ac) => (lambda (ic) (bin ic a1 a2))]
           [else #f])]
+       ;; bool_var != 0 / bool_var == 1 -> bool_var (match.pd file order:
+       ;; after the comparison rules above)
+       [(bool-compare-identity st type code a b) => val]
        ;; ~A + 1 -> -A ; -A - 1 -> ~A
        [(and (eq? code 'plus_expr) (integer-onep b) (eq? ac 'bit_not_expr) (useless-type-conversion-p st type (tree-type a1)))
         (un 'negate_expr a1)]
@@ -347,10 +350,16 @@
 ;; ------------------------------------------------------------
 
 ;; single_use: not an SSA name, or zero or one use.  M a procedure (no
-;; use lists): the caller builds no statements and keeps only value
-;; results, which do not depend on the use count
+;; use lists): the caller builds no statements; the use count comes from
+;; use-count-oracle (name -> count) when the caller provides one (CCP's
+;; propagation: the IL is unchanged, so the static counts are GCC's
+;; has_single_use), else the name counts as single-use
+(define use-count-oracle (make-parameter #f))
 (define (single-use? m t)
-  (or (not (ssa-name? t)) (not m) (procedure? m) (<= (mfn-num-uses m t) 1)))
+  (or (not (ssa-name? t)) (not m)
+      (if (procedure? m)
+          (let ([o (use-count-oracle)]) (or (not o) (<= (o t) 1)))
+          (<= (mfn-num-uses m t) 1))))
 
 ;; operand_equal_p (A, B, 0) on GIMPLE operands
 (define (operand-equal? st a b)
@@ -690,6 +699,8 @@
             [(and (undef? (tree-type x0)) (single-use? m a))
              (bin (if (< (sgn c) 0) (swap-tree-comparison code) code) x0 b)]
             [else #f])))
+   ;; ~X cmp C -> X scmp ~C
+   (bit-not-compare-constant st m valueize code a b defr)
    ;; -A cmp -B, -A cmp CST
    (and (eq? ac 'negate_expr)
         (let* ([x0 (v a1)] [t0 (tree-type x0)])
@@ -709,6 +720,8 @@
                    [(and (Tree? b) (eq? (tree-code b) 'real_cst))
                     (bin (swap-tree-comparison code) x0 (build-real-cst t0 (- (tree-attr b 'real))))]
                    [else #f])))))
+   ;; (cmp (convert X) (convert? Y)): sign-changed / widened comparison
+   (widened-comparison st m valueize type code a b defr)
    ;; (X ^ Y) eq/ne 0
    (and (memq code '(eq_expr ne_expr)) (icst? b) (integer-zerop b) (eq? ac 'bit_xor_expr)
         (bin code (v a1) (v a2)))
@@ -734,6 +747,112 @@
                [(single-use? m a) (bin code x0 res)]
                [else #f])]
             [else #f])))))
+
+;; match.pd "Fold ~X op C as X op' ~C, where op' is the swapped comparison"
+;; (12.5:4821-4828 (cmp (bit_not@2 @0) CONSTANT_CLASS_P@1) -> (scmp @0
+;; (bit_not @1)); 15.2:7109-7117 (cmp (nop_convert? (bit_not@2 @0))
+;; CONSTANT_CLASS_P@1) -> (scmp (convert:otype @0) (bit_not @1)), otype the
+;; constant's type, the variant with the conversion first): @2 single-use,
+;; @1 an INTEGER_CST.  -> #f or (list code op1 op2 op3)
+(define (bit-not-compare-constant st m valueize code a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define (conv? c) (memq c '(nop_expr convert_expr)))
+  (define-values (ac a1 _a2) (defr a))
+  (and (memq code '(lt_expr le_expr eq_expr ne_expr ge_expr gt_expr)) (icst? b)
+       (let ([otype (tree-type b)])
+         (define (try at x2)                ; x2: the bit_not result @2
+           (define-values (nc n1 _n2) (defr x2))
+           (and (eq? nc 'bit_not_expr) (single-use? m x2)
+                (let* ([x0 (v n1)]
+                       [x0* (if (types-compatible-p st otype (tree-type x0)) x0
+                                (build-operand st m valueize #t otype 'nop_expr x0 #f))]
+                       [nb (fold-const-unop st 'bit_not_expr otype b)])
+                  (and x0* nb (list (swap-tree-comparison code) x0* nb #f)))))
+         (or (and (>= (gcc-major-version st) 15) (conv? ac) (ssa-name? (v a1))
+                  (nop-conversion-types? st (tree-type a) (tree-type (v a1)))
+                  (try a (v a1)))
+             (try a a)))))
+
+;; match.pd "From fold_sign_changed_comparison and fold_widened_comparison"
+;; (12.5:5346-5407, 15.2:7596-7694), the integral branches:
+;; (cmp (convert@0 @00) (convert?@1 @10)) for an integral @0 converted
+;; single-use (aarch64 has no function-pointer canonicalization), the
+;; variant with @1's conversion first:
+;;  - same precision (a sign change), @10 a constant or @1 a conversion,
+;;    the signedness equal or cmp eq / ne, @00 not a pointer (GCC 15: and
+;;    @00 not a BOOLEAN_TYPE unless @10 is one): (cmp @00 @1') with @1' the
+;;    constant fitted to @00's type (force_fit_type) or (convert @1);
+;;  - @0 wider than @00: in @00's type when cmp is eq / ne or the
+;;    signedness allows it, and @10 is of @00's type, no wider and of
+;;    @00's signedness, or a constant fitting @00's type: (cmp @00 (convert
+;;    @10)); a constant outside @00's range against lower_bound_in_type /
+;;    upper_bound_in_type: the constant result.
+;; Not ported: GCC 15's (double) float1 cmp (double) float2 branch.
+(define (widened-comparison st m valueize type code a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define (conv? c) (memq c '(nop_expr convert_expr)))
+  (define (prec t) (type-precision* st t))
+  (define (uns? t) (and (type-unsigned?* st t) #t))
+  (define (fits? n t)
+    (define p (prec t))
+    (if (uns? t) (<= 0 n (sub1 (arithmetic-shift 1 p))) (<= (- (arithmetic-shift 1 (sub1 p))) n (sub1 (arithmetic-shift 1 (sub1 p))))))
+  (define (bool-cst t?) (let ([k (build-int-cst st type (if t? 1 0))]) (list (tree-code k) k #f #f)))
+  (define (convert-to t x)
+    (cond
+      [(icst? x) (fold-const-unop st 'nop_expr t x)]
+      [(types-compatible-p st t (tree-type x)) x]
+      [else (build-operand st m valueize #t t 'nop_expr x #f)]))
+  (define (as-value t n)                        ; an integer read in type T
+    (define p (prec t)) (define w (bitwise-and n (sub1 (arithmetic-shift 1 p))))
+    (if (and (not (uns? t)) (bitwise-bit-set? w (sub1 p))) (- w (arithmetic-shift 1 p)) w))
+  ;; upper_bound_in_type / lower_bound_in_type (tree.cc, 12.5 and 15.2 alike)
+  (define (upper-bound outer inner)
+    (define op (prec outer)) (define ip (prec inner))
+    (define p (case (+ (if (> op ip) 4 0) (if (uns? outer) 2 0) (if (uns? inner) 1 0))
+                [(0 1) (sub1 op)] [(2 3) op] [(4) (sub1 ip)] [(5) ip] [(6) op] [(7) ip]))
+    (as-value outer (sub1 (arithmetic-shift 1 p))))
+  (define (lower-bound outer inner)
+    (define op (prec outer)) (define ip (prec inner))
+    (if (or (uns? outer) (and (> op ip) (uns? inner)))
+        0
+        (- (arithmetic-shift 1 (sub1 (min op ip))))))
+  (define-values (ac a0 _a) (defr a))
+  (define-values (bc b0 _b) (defr b))
+  (and (memq code '(lt_expr le_expr eq_expr ne_expr ge_expr gt_expr))
+       (conv? ac) (integral-type-p st (tree-type a)) (single-use? m a)
+       (let* ([x00 (v a0)] [t00 (tree-type x00)] [t0 (tree-type a)] [b-cst? (icst? b)]
+              [eqne? (memq code '(eq_expr ne_expr))])
+         (for/or ([x10 (append (if (conv? bc) (list (v b0)) '()) (list b))])
+           (define t10 (tree-type x10))
+           (define b-converted? (not (eq? x10 b)))
+           (cond
+             [(and (= (prec t00) (prec t0))
+                   (or (icst? x10) b-converted?)
+                   (or (eq? (uns? t00) (uns? t0)) eqne?)
+                   (not (pointer-type-p st t00))
+                   (or (< (gcc-major-version st) 15)
+                       (not (boolean-type-p st t00)) (boolean-type-p st t10)))
+              (define y (if b-cst? (build-int-cst st t00 (integer-cst-value b)) (convert-to t00 b)))
+              (and y (list code x00 y #f))]
+             [(> (prec t0) (prec t00))
+              (cond
+                [(and (or eqne? (eq? (uns? t0) (uns? t00)) (and (not (uns? t0)) (uns? t00)))
+                      (or (types-compatible-p st t10 t00)
+                          (and (>= (prec t00) (prec t10)) (eq? (uns? t00) (uns? t10)))
+                          (and b-cst? (integral-type-p st t00) (fits? (integer-cst-value b) t00))))
+                 (define y (convert-to t00 x10))
+                 (and y (list code x00 y #f))]
+                [(and b-cst? (integral-type-p st t00) (not (fits? (integer-cst-value b) t00)))
+                 (define c (integer-cst-value b))
+                 (define above (< (upper-bound t10 t00) c))
+                 (define below (< c (lower-bound t10 t00)))
+                 (and (or above below)
+                      (case code
+                        [(eq_expr ne_expr) (bool-cst (eq? code 'ne_expr))]
+                        [(lt_expr le_expr) (bool-cst above)]
+                        [else (bool-cst (not above))]))]
+                [else #f])]
+             [else #f])))))
 
 ;; integer_minus_onep
 (define (integer-minus-onep* st t)

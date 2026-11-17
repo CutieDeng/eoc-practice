@@ -59,7 +59,7 @@
          "range-info.rkt"
          "mfn.rkt"
          (only-in "../gimple-fold.rkt" fold-const-aggregate-ref/valueized)
-         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-state-box))
+         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? use-count-oracle simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-state-box))
 
 (provide ccp dce-from-worklist)
 
@@ -326,6 +326,22 @@
 ;; ccp_fold
 ;; ------------------------------------------------------------
 
+;; has_single_use during propagation: the uses of each SSA name in the
+;; unchanged IL (statements and PHI arguments, each operand once), per CFG
+(define use-count-cache (make-weak-hasheq))
+(define (use-counts-of cfg)
+  (define h
+    (hash-ref! use-count-cache cfg
+               (lambda ()
+                 (define h (make-hasheqv))
+                 (for ([bb (in-pvector (cfg-bbs cfg))])
+                   (define blk (cfg-block cfg bb))
+                   (for ([g (in-sequences (in-pvector (GBlock-phis blk)) (in-pvector (GBlock-stmts blk)))])
+                     (for ([u (in-list (stmt-use-names g))])
+                       (hash-update! h (ssa-name-version u) add1 0))))
+                 h)))
+  (lambda (t) (hash-ref h (ssa-name-version t) 0)))
+
 (define (valueize-op c t) (or (and (ssa-name? t) (get-constant-value c t)) t))
 
 (define (fold-stmt-to-constant-1 c g)
@@ -339,7 +355,8 @@
   (define generic-cond? (and (gcond? g) (< (gcc-major-version st) 13)))
   (define (def-of t)
     (and (not generic-cond?) (not (sim-again-def? c t)) (not (get-constant-value c t)) (eng-def-stmt (C-eng c) t)))
-  (or (let ([r (parameterize ([follow-ssa-edges? (not generic-cond?)]) (gimple-fold-stmt-to-constant st def-of g valueize))])
+  (or (let ([r (parameterize ([follow-ssa-edges? (not generic-cond?)] [use-count-oracle (use-counts-of (C-cfg c))])
+                 (gimple-fold-stmt-to-constant st def-of g valueize))])
         (and r (or (ssa-name? r) (is-gimple-min-invariant st r)) r))
       (gimple-simplify-const st g valueize)
       (cond

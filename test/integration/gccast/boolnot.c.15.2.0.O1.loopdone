@@ -1,0 +1,36 @@
+
+;; Function b5 (b5, funcdef_no=4, decl_uid=4477, cgraph_uid=5, symbol_order=4)
+
+Removing basic block 5
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+int b5 (_Bool * p)
+{
+  int n;
+  _Bool _1;
+  _Bool _10;
+
+  <bb 2> [local count: 118111600]:
+  _10 = *p_5(D);
+  if (_10 != 0)
+    goto <bb 4>; [11.00%]
+  else
+    goto <bb 3>; [89.00%]
+
+  <bb 3> [local count: 955630224]:
+  # n_11 = PHI <n_7(3), 0(2)>
+  n_7 = h (n_11);
+  _1 = *p_5(D);
+  if (_1 != 0)
+    goto <bb 4>; [11.00%]
+  else
+    goto <bb 3>; [89.00%]
+
+  <bb 4> [local count: 118111600]:
+  # n_12 = PHI <n_7(3), 0(2)>
+  return n_12;
+
+}
+
+

@@ -1263,6 +1263,13 @@
          [(and (eq? (gimple-rhs-class st code) 'binary) (commutative-tree-code code)
                (tree-swap-operands-p st (gassign-rhs1 g) (gassign-rhs2 g)))
           (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) code (gassign-rhs2 g) (gassign-rhs1 g) #f)]
+         ;; gimple_simplify without following SSA edges: only the
+         ;; bool_var != 0 / bool_var == 1 rule is ported here
+         [(and (memq code '(ne_expr eq_expr))
+               (bool-compare-identity st (tree-type (gassign-lhs g)) code (gassign-rhs1 g) (gassign-rhs2 g)))
+          => (lambda (x)
+               (define-values (c a b d) (extract-ops-from-tree st x))
+               (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) c a b d))]
          [else g])]
       [(gcond? g)
        (if (tree-swap-operands-p st (gcond-lhs g) (gcond-rhs g))
