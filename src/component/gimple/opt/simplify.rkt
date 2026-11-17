@@ -280,13 +280,26 @@
        [(and (eq? code 'minus_expr) (icst? b) (negate-expr-p st b) integral?)
         (define nb (fold-const-unop st 'negate_expr type b))
         (and nb (bin 'plus_expr a nb))]
-       ;; (cmp a b) != 0 / == 0 / == 1 / != 1 with a boolean comparison result
-       [(and (memq code '(eq_expr ne_expr)) (icst? b) (or (integer-zerop b) (integer-onep b))
-             ac (comparison-code? st ac) (boolean-type-p st (tree-type a)) (integral-type-p st (tree-type a1)))
+       ;; (ne (cmp@2 @0 @1) integer_zerop) -> (cmp @0 @1), (eq .. integer_truep)
+       ;; likewise; (ne .. integer_truep) / (eq .. integer_zerop) -> the
+       ;; inverted comparison (invert_tree_comparison (cmp, HONOR_NANS (@0)):
+       ;; without NaNs for integral and pointer operands; with NaNs and
+       ;; trapping math only == / != invert).  All four need
+       ;; types_match (type, TREE_TYPE (@2)).  GCC >= 13 (commit 7f04b0d786e,
+       ;; "Implement some of fold_binary_op_with_conditional_arg in
+       ;; match.pd"; 12.5 has none of them: there the GENERIC fold_binary
+       ;; of combine_cond_expr_cond does it, see forwprop.rkt)
+       [(and (>= (gcc-major-version st) 13)
+             (memq code '(eq_expr ne_expr)) (icst? b) (or (integer-zerop b) (integer-onep b))
+             ac (comparison-code? st ac) (boolean-type-p st (tree-type a))
+             (types-compatible-p st type (tree-type a)))
         (define keep? (eq? (eq? code 'ne_expr) (integer-zerop b)))
+        (define opty (tree-type a1))
         (cond
           [keep? (bin ac a1 a2)]
-          [(invert-tree-comparison ac) => (lambda (ic) (bin ic a1 a2))]
+          [(or (integral-type-p st opty) (pointer-type-p st opty))
+           (let ([ic (invert-tree-comparison ac)]) (and ic (bin ic a1 a2)))]
+          [(memq ac '(eq_expr ne_expr)) (bin (if (eq? ac 'eq_expr) 'ne_expr 'eq_expr) a1 a2)]
           [else #f])]
        ;; bool_var != 0 / bool_var == 1 -> bool_var (match.pd file order:
        ;; after the comparison rules above)

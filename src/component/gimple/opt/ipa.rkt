@@ -194,7 +194,17 @@
 
 ;; fns: list of (vector decl cfg locals ssa-version); returns
 ;; (values st remaining-fns plan) with plan : hash caller-uid -> hash callee-uid -> fn record
-(define (ipa-stage st-in fns)
+(define (ipa-stage st-in fns0)
+  ;; ipa_fn_summary_generate -> inline_analyze_function ->
+  ;; compute_fn_summary (node, false) for every defined function:
+  ;; analyze_function_body runs loop_optimizer_init (LOOPS_NORMAL |
+  ;; LOOPS_HAVE_RECORDED_EXITS), creating preheaders and simple latches;
+  ;; loop_optimizer_finalize keeps the blocks (PROP_loops).  IPA passes
+  ;; have no dump file under -fdump-tree-all: the messages are dropped
+  (define fns
+    (for/list ([f (in-list fns0)])
+      (define c (normalize-loops (gs-set-fndecl st-in (vector-ref f 0)) (vector-ref f 1)))
+      (vector (vector-ref f 0) (cfg-clear-messages c) (vector-ref f 2) (vector-ref f 3))))
   ;; pure_const_generate_summary (its loop bounds and finite_p)
   (define st (for/fold ([st st-in]) ([f (in-list fns)])
                (ipa-pure-const-summary (gs-set-ssa-version st (vector-ref f 3)) (vector-ref f 0) (vector-ref f 1))))

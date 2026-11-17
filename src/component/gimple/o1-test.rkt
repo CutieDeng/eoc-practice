@@ -178,7 +178,15 @@
          (define-values (c2 s2) (fixup-cfg-pass s decl c))
          (define-values (l2 s3) (remove-unused-locals/release s2 decl c2 l))
          (values c2 l2 s3)]
-        [else (values (vector-ref f 1) (vector-ref f 2) st0)]))
+        ;; inline_transform is queued for every function with a body: with
+        ;; nothing inlined, optimize_inline_calls returns 0 and the transform
+        ;; is execute_fixup_cfg (its CFG cleanup included).  The IPA inline
+        ;; pass has no dump file under -fdump-tree-all, so its "Removing
+        ;; basic block" lines are not printed; fixup_cfg3 then finds
+        ;; nothing left to change
+        [else
+         (define-values (c2 s2) (fixup-cfg-pass st0 decl (vector-ref f 1)))
+         (values (cfg-clear-messages c2) (vector-ref f 2) s2)]))
     (for/fold ([cfg cfg-i] [st st-i] [locals locals-i] #:result st)
               ([p (in-list (late-passes st-i))] #:when (pass-enabled? p st decl cfg))
       ;; the local decls, for passes that dump the function (dump_function_to_file)
@@ -244,7 +252,7 @@
 ;; bbbs" differently and local-pure-const2 needs the IPA pure-const
 ;; propagation (not ported)
 (define fixture-stop '(("noret.c" . modref1)))
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c"))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))

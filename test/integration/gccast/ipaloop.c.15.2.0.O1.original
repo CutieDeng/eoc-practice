@@ -1,0 +1,114 @@
+
+;; Function find (null)
+;; enabled by -tree-original
+
+
+{
+  void * r = 0B;
+  static const char __func__[5] = "find";
+
+    static const char __func__[5] = "find";
+    void * r = 0B;
+  if (__builtin_expect (f == 0B, 0) != 0)
+    {
+      fail ((const char *) &__func__, (const char *) "ipaloop.c", 17, (const char *) "f");
+    }
+  else
+    {
+      (void) 0;
+    }
+  goto <D.4482>;
+  <D.4481>:;
+  r = f (l, d);
+  if (r != 0B)
+    {
+      goto <D.4479>;
+    }
+  l = l->next;
+  <D.4482>:;
+  if (l != 0B) goto <D.4481>; else goto <D.4479>;
+  <D.4479>:;
+  return r;
+}
+
+
+;; Function concat (null)
+;; enabled by -tree-original
+
+
+{
+  struct L * last;
+
+    struct L * last;
+  if (head == 0B)
+    {
+      return tail;
+    }
+  last = head;
+  goto <D.4489>;
+  <D.4490>:;
+  last = last->next;
+  <D.4489>:;
+  if (last->next != 0B) goto <D.4490>; else goto <D.4488>;
+  <D.4488>:;
+  last->next = tail;
+  return head;
+}
+
+
+;; Function each (null)
+;; enabled by -tree-original
+
+
+{
+  void * r = 0B;
+  static const char __func__[5] = "each";
+
+    static const char __func__[5] = "each";
+    void * r = 0B;
+  if (__builtin_expect (f == 0B, 0) != 0)
+    {
+      fail ((const char *) &__func__, (const char *) "ipaloop.c", 44, (const char *) "f");
+    }
+  else
+    {
+      (void) 0;
+    }
+  goto <D.4500>;
+  <D.4501>:;
+  {
+    struct L * next = l->next;
+
+        struct L * next = l->next;
+    r = f (l, d);
+    if (r != 0B)
+      {
+        goto <D.4499>;
+      }
+    l = next;
+  }
+  <D.4500>:;
+  if (l != 0B) goto <D.4501>; else goto <D.4499>;
+  <D.4499>:;
+  return r;
+}
+
+
+;; Function count (null)
+;; enabled by -tree-original
+
+
+{
+  int n = 0;
+
+    int n = 0;
+  goto <D.4509>;
+  <D.4508>:;
+  n++ ;
+  l = l->next;
+  <D.4509>:;
+  if (l != 0B) goto <D.4508>; else goto <D.4506>;
+  <D.4506>:;
+  return n;
+}
+

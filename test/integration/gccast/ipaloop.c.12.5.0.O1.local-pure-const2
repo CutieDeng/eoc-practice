@@ -1,0 +1,252 @@
+
+;; Function find (find, funcdef_no=0, decl_uid=3618, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of find/0
+   scanning: if (f_9(D) == 0B)
+  scanning: if (l_10(D) != 0B)
+  scanning: fail (&__func__, "ipaloop.c", 17, "f");
+  scanning: r_14 = f_9(D) (l_17, d_12(D));
+  scanning: if (r_14 != 0B)
+  scanning: l_15 = l_17->next;
+    Indirect ref read is not const
+  scanning: if (l_15 != 0B)
+  scanning: return r_6;
+Function is locally looping.
+void * find (struct L * l, void * (*<T5b7>) (struct L *, void *) f, void * d)
+{
+  static const char __func__[5] = "find";
+  void * r;
+
+  <bb 2> [local count: 114863530]:
+  if (f_9(D) == 0B)
+    goto <bb 4>; [0.00%]
+  else
+    goto <bb 3>; [100.00%]
+
+  <bb 3> [local count: 114863530]:
+  if (l_10(D) != 0B)
+    goto <bb 8>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 9> [local count: 6317494]:
+  goto <bb 7>; [100.00%]
+
+  <bb 4> [count: 0]:
+  fail (&__func__, "ipaloop.c", 17, "f");
+
+  <bb 8> [local count: 108546036]:
+
+  <bb 5> [local count: 1014686026]:
+  # l_17 = PHI <l_15(11), l_10(D)(8)>
+  r_14 = f_9(D) (l_17, d_12(D));
+  if (r_14 != 0B)
+    goto <bb 10>; [5.50%]
+  else
+    goto <bb 6>; [94.50%]
+
+  <bb 10> [local count: 55807731]:
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 958878296]:
+  l_15 = l_17->next;
+  if (l_15 != 0B)
+    goto <bb 11>; [94.50%]
+  else
+    goto <bb 12>; [5.50%]
+
+  <bb 11> [local count: 906139990]:
+  goto <bb 5>; [100.00%]
+
+  <bb 12> [local count: 52738306]:
+
+  <bb 7> [local count: 114863531]:
+  # r_6 = PHI <r_14(10), 0B(12), 0B(9)>
+  return r_6;
+
+}
+
+
+
+;; Function concat (concat, funcdef_no=1, decl_uid=3628, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of concat/1
+   scanning: if (head_5(D) == 0B)
+  scanning: _1 = last_2->next;
+    Indirect ref read is not const
+  scanning: if (_1 != 0B)
+  scanning: last_2->next = tail_7(D);
+    Indirect ref write is not const/pure
+  scanning: return _3;
+struct L * concat (struct L * head, struct L * tail)
+{
+  struct L * last;
+  struct L * _1;
+  struct L * _3;
+
+  <bb 2> [local count: 144196801]:
+  if (head_5(D) == 0B)
+    goto <bb 6>; [18.09%]
+  else
+    goto <bb 7>; [81.91%]
+
+  <bb 6> [local count: 26085201]:
+  goto <bb 5>; [100.00%]
+
+  <bb 7> [local count: 118111600]:
+
+  <bb 3> [local count: 1073741824]:
+  # last_2 = PHI <head_5(D)(7), _1(8)>
+  _1 = last_2->next;
+  if (_1 != 0B)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 8> [local count: 955630224]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 118111600]:
+  last_2->next = tail_7(D);
+
+  <bb 5> [local count: 144196801]:
+  # _3 = PHI <tail_7(D)(6), head_5(D)(4)>
+  return _3;
+
+}
+
+
+
+;; Function each (each, funcdef_no=2, decl_uid=3637, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of each/2
+   scanning: if (f_9(D) == 0B)
+  scanning: fail (&__func__, "ipaloop.c", 44, "f");
+  scanning: next_12 = l_4->next;
+    Indirect ref read is not const
+  scanning: r_15 = f_9(D) (l_4, d_13(D));
+  scanning: if (r_15 != 0B)
+  scanning: if (l_4 != 0B)
+  scanning: return r_6;
+Function is locally looping.
+void * each (struct L * l, void * (*<T5b7>) (struct L *, void *) f, void * d)
+{
+  struct L * next;
+  static const char __func__[5] = "each";
+  void * r;
+
+  <bb 2> [local count: 114863530]:
+  if (f_9(D) == 0B)
+    goto <bb 3>; [0.00%]
+  else
+    goto <bb 7>; [100.00%]
+
+  <bb 7> [local count: 114863530]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [count: 0]:
+  fail (&__func__, "ipaloop.c", 44, "f");
+
+  <bb 4> [local count: 1014686026]:
+  next_12 = l_4->next;
+  r_15 = f_9(D) (l_4, d_13(D));
+  if (r_15 != 0B)
+    goto <bb 8>; [5.50%]
+  else
+    goto <bb 9>; [94.50%]
+
+  <bb 8> [local count: 55807731]:
+  goto <bb 6>; [100.00%]
+
+  <bb 9> [local count: 958878295]:
+
+  <bb 5> [local count: 1073741824]:
+  # l_4 = PHI <l_10(D)(7), next_12(9)>
+  if (l_4 != 0B)
+    goto <bb 4>; [94.50%]
+  else
+    goto <bb 10>; [5.50%]
+
+  <bb 10> [local count: 59055800]:
+
+  <bb 6> [local count: 114863531]:
+  # r_6 = PHI <r_15(8), 0B(10)>
+  return r_6;
+
+}
+
+
+
+;; Function count (count, funcdef_no=3, decl_uid=3646, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of count/3
+   scanning: if (l_3(D) != 0B)
+  scanning: n_5 = n_10 + 1;
+  scanning: l_6 = l_9->next;
+    Indirect ref read is not const
+  scanning: if (l_6 != 0B)
+  scanning: return n_11;
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 6 5 3 7 8 4
+;;
+;; Loop 1
+;;  header 3, latch 7
+;;  depth 1, outer 0
+;;  nodes: 3 7
+;; 2 succs { 5 6 }
+;; 6 succs { 4 }
+;; 5 succs { 3 }
+;; 3 succs { 7 8 }
+;; 7 succs { 3 }
+;; 8 succs { 4 }
+;; 4 succs { 1 }
+Function is locally pure.
+int count (struct L * l)
+{
+  int n;
+
+  <bb 2> [local count: 118111600]:
+  if (l_3(D) != 0B)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # l_9 = PHI <l_6(7), l_3(D)(5)>
+  # n_10 = PHI <n_5(7), 0(5)>
+  n_5 = n_10 + 1;
+  l_6 = l_9->next;
+  if (l_6 != 0B)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 4> [local count: 118111600]:
+  # n_11 = PHI <n_5(8), 0(6)>
+  return n_11;
+
+}
+
+
