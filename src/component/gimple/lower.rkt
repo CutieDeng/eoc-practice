@@ -28,7 +28,8 @@
          "../../kernel/ir/gimple/types.rkt"
          "state.rkt"
          "tree.rkt"
-         "gimple.rkt")
+         "gimple.rkt"
+         "builtin-fold.rkt")
 
 (provide lower-function)
 
@@ -110,7 +111,14 @@
        (values (pvector-cons-right out (gtry (gtry-loc g) (gtry-flags g) ev cl (gtry-kind g)))
                (ld-set-cannot d2 (or (ld-cannot-fallthru d2) c1))
                st2)]
-      [(gcall? g) (values (pvector-cons-right out g) (ld-set-cannot d (gimple-call-noreturn-p g)) st)]
+      [(gcall? g)
+       (cond
+         [(gimple-call-noreturn-p g) (values (pvector-cons-right out g) (ld-set-cannot d #t) st)]
+         [else
+          ;; "We delay folding of built calls from gimplification to here"
+          (define-values (r st1) (if (gcall-fndecl g) (fold-builtin-call st fndecl g) (values #f st)))
+          (values (if r (for/fold ([o out]) ([x (in-list r)]) (pvector-cons-right o x)) (pvector-cons-right out g))
+                  (ld-set-cannot d #f) st1)])]
       [else (values (pvector-cons-right out g) (ld-set-cannot d #f) st)]))   ; nop/assign/predict/label
 
   ;; lower_function_body

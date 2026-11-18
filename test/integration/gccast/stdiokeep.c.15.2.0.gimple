@@ -1,0 +1,55 @@
+int f_used (struct FILE * f)
+{
+  int D.4936;
+
+  D.4936 = fprintf (f, "abc");
+  return D.4936;
+}
+
+
+void f_args (struct FILE * f, int x)
+{
+  fprintf (f, "%d\n", x);
+}
+
+
+void f_pct (struct FILE * f)
+{
+  fprintf (f, "100%%\n");
+}
+
+
+void f_err ()
+{
+  __stderrp.0_1 = __stderrp;
+  fprintf (__stderrp.0_1, "err: %s\n", "x");
+}
+
+
+void f_s_two (struct FILE * f, const char * s)
+{
+  fprintf (f, "%s", s, 1);
+}
+
+
+void p_s ()
+{
+  printf ("%s", "abc");
+}
+
+
+void p_nonl ()
+{
+  printf ("hello");
+}
+
+
+int p_used ()
+{
+  int D.4938;
+
+  D.4938 = printf ("hello\n");
+  return D.4938;
+}
+
+

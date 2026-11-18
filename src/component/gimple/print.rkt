@@ -556,7 +556,7 @@
      (fprintf out "~a  }\n~a~a\n~a  {\n" pad pad (if (eq? kind 'finally) "finally" "catch") pad)
      (for ([s (in-pvector cl)]) (print-stmt st s (+ indent 4) out))
      (fprintf out "~a  }\n" pad)]
-    [(gnop _ _) (void)]
+    [(gnop _ _) (fprintf out "~aGIMPLE_NOP\n" pad)]
     [_ (fprintf out "~a<~a>\n" pad g)]))
 
 ;; dump_function_to_file (tree-cfg.cc, 12.5 and 15.2): one line

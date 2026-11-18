@@ -1,0 +1,88 @@
+
+;; Function __sputc (null)
+;; enabled by -tree-original
+
+
+{
+  if ( --_p->_w >= 0 || _p->_w >= _p->_lbfsize && (signed char) _c != 10)
+    {
+      return (int) (*_p->_p++  = (unsigned char) _c);
+    }
+  else
+    {
+      return __swbuf (_c, _p);
+    }
+}
+
+
+;; Function f_used (null)
+;; enabled by -tree-original
+
+
+{
+  return fprintf (f, (const char * restrict) "abc");
+}
+
+
+;; Function f_args (null)
+;; enabled by -tree-original
+
+
+{
+  fprintf (f, (const char * restrict) "%d\n", x);
+}
+
+
+;; Function f_pct (null)
+;; enabled by -tree-original
+
+
+{
+  fprintf (f, (const char * restrict) "100%%\n");
+}
+
+
+;; Function f_err (null)
+;; enabled by -tree-original
+
+
+{
+  fprintf (__stderrp, (const char * restrict) "err: %s\n", (char *) "x");
+}
+
+
+;; Function f_s_two (null)
+;; enabled by -tree-original
+
+
+{
+  fprintf (f, (const char * restrict) "%s", s, 1);
+}
+
+
+;; Function p_s (null)
+;; enabled by -tree-original
+
+
+{
+  printf ((const char * restrict) "%s", (char *) "abc");
+}
+
+
+;; Function p_nonl (null)
+;; enabled by -tree-original
+
+
+{
+  printf ((const char * restrict) "hello");
+}
+
+
+;; Function p_used (null)
+;; enabled by -tree-original
+
+
+{
+  return printf ((const char * restrict) "hello\n");
+}
+

@@ -434,6 +434,7 @@
   (define f (F st0 m (make-hasheqv) (box intbits-empty) '() #f '() (make-hasheqv)))
   (define to-remove-defs '())           ; versions, in queue order
   (define (queue-def! name) (set! to-remove-defs (cons (ssa-name-version name) to-remove-defs)))
+  (define to-remove '())                ; GIMPLE_NOPs (to_remove)
   (define exec-walk? (>= major 13))
   (define dce-walk? (>= major 14))
 
@@ -559,6 +560,7 @@
             (define val (cond [(ssa-name? rhs) (fwprop-ssa-val f rhs)] [(is-gimple-min-invariant st0 rhs) rhs] [else lhs]))
             (when (and (not (equal? val lhs)) (may-propagate-copy st0 lhs val)) (queue-def! lhs))
             (fwprop-set-lattice-val! f lhs val))
+          (when (gnop? g5) (set! to-remove (cons id to-remove)))
           (loop (mfn-next m id))))
       ;; successor PHI arguments
       (for* ([e (in-pvector (cfg-succs cfg bb))] [pid (in-list (mfn-phis m (GEdge-dest e)))])
@@ -599,6 +601,8 @@
             (mfn-remove! m id)
             (append (reverse (map ssa-name-version defs)) acc)]
         [else acc])))
+  ;; "Wipe other queued stmts that do not have SSA defs"
+  (for ([id (in-list to-remove)]) (mfn-remove! m id))
   (set-box! (simplify-state-box)
             (for/fold ([st (unbox (simplify-state-box))]) ([v (in-list (append dce-released removed-released))])
               (ssa-queue-release st v)))

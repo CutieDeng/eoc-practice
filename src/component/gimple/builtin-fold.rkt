@@ -1,0 +1,232 @@
+#lang racket/base
+
+;; ============================================================
+;; Builtin folding at lowering (gcc/gimple-low.cc lower_stmt: "We delay
+;; folding of built calls from gimplification to here"): fold_stmt on a
+;; builtin call reaches gimple_fold_builtin (gimple-fold.cc).  Ported,
+;; same in 12.5 and 15.2:
+;;
+;; - gimple_fold_builtin_fprintf (BUILT_IN_FPRINTF, 2 or 3 arguments):
+;;   a constant format without `%' and no further argument becomes
+;;   fputs (fmt, fp), "" a GIMPLE_NOP; "%s" with a pointer argument
+;;   fputs (arg, fp); "%c" with an int argument fputc (arg, fp).
+;; - gimple_fold_builtin_printf (BUILT_IN_PRINTF, 1 or 2 arguments):
+;;   the string (the format without `%', or the constant argument of
+;;   "%s") "" becomes a GIMPLE_NOP, one character putchar (c), "...\n"
+;;   puts (&"..."[0]) with a new string literal (build_string_literal);
+;;   "%s\n" puts (arg); "%c" putchar (arg).
+;; - gimple_fold_builtin_fputs (BUILT_IN_FPUTS): with a constant string
+;;   of length 0 the call becomes a GIMPLE_NOP, 1 fputc (c, fp), longer
+;;   fwrite (s, 1, len, fp) unless the function is optimized for size
+;;   (here: a cold function).
+;;
+;; A call whose value is used is never folded.  The replacement keeps the
+;; location (and BLOCK) of the call and is folded again
+;; (replace_call_with_call_and_fold).  The replacement functions are the
+;; implicit builtin declarations `__builtin_fputs' etc., one per code and
+;; state (cached in the state globals).
+;;
+;; Not ported: the other builtins (memcpy, strcpy, ...), the _unlocked
+;; and _chk variants, vfprintf / vprintf, and folding the same calls in
+;; later fold_stmt calls (a format that becomes constant only after
+;; propagation).
+;;
+;; (fold-builtin-call st fndecl g) -> (values (or #f (listof gimple)) st)
+;; ============================================================
+
+(require racket/list
+         "../../kernel/data/data.rkt"
+         "../../kernel/ir/gimple/types.rkt"
+         "state.rkt"
+         "tree.rkt"
+         "gimple.rkt")
+
+(provide fold-builtin-call)
+
+(define (builtin-code d)
+  (define b (and d (tree-attr d 'built-in #f)))
+  (and (string? b) (regexp-match? #rx"^BUILT_IN_" b) b))
+
+;; c_getstr: the bytes of a constant string argument up to its NUL, or #f
+;; (`"abc"' is ADDR_EXPR <STRING_CST>, `&"abc"[i]' ADDR_EXPR <ARRAY_REF>)
+(define (string-arg t)
+  (and t (eq? (tree-code t) 'addr_expr)
+       (let ([op (tree-operand t 0)])
+         (case (tree-code op)
+           [(string_cst) (cons op 0)]
+           [(array_ref)
+            (define s (tree-operand op 0))
+            (define i (tree-operand op 1))
+            (and (eq? (tree-code s) 'string_cst) (eq? (tree-code i) 'integer_cst)
+                 (cons s (tree-attr i 'value)))]
+           [else #f]))))
+(define (c-getstr t)
+  (define p (string-arg t))
+  (and p
+       (let* ([b (string-cst-bytes (car p))] [off (cdr p)])
+         (and (<= 0 off (bytes-length b))
+              (let ([nul (for/first ([i (in-range off (bytes-length b))] #:when (zero? (bytes-ref b i))) i)])
+                (and nul (subbytes b off nul)))))))
+
+;; ssizetype: the unit's, else a new signed 64-bit type
+(define (ssizetype st)
+  (define found
+    (for/first ([p (in-list (intmap->literal-datum (GS-types st)))]
+                #:when (and (eq? (tree-code (cdr p)) 'integer_type) (equal? (type-name-string st (car p)) "ssizetype")))
+      (car p)))
+  (cond
+    [found (values found st)]
+    [else
+     (let*-values ([(uid st) (fresh-type-uid st)])
+       (add-type st (make-tree 'integer_type
+                               #:attrs (list (cons 'uid uid) (cons 'quals 0) (cons 'mode "DI") (cons 'precision 64) (cons 'unsigned #f)
+                                             (cons 'align 64)
+                                             (cons 'name (make-tree 'identifier_node #:attrs (list (cons 'id "ssizetype"))))))))]))
+
+;; a host `char' value (signed on aarch64-apple-darwin)
+(define (char-value b) (if (> b 127) (- b 256) b))
+
+;; builtin_decl_implicit: the `__builtin_NAME' FUNCTION_DECL
+(define builtin-protos
+  ;; code -> (name ret args attributes); types as keys
+  (hash "BUILT_IN_FPUTC"   '("fputc" int (int ptr) ("nonnull"))
+        "BUILT_IN_FPUTS"   '("fputs" int (ptr ptr) ("nonnull"))
+        "BUILT_IN_FWRITE"  '("fwrite" size (ptr size size ptr) ("nonnull"))
+        "BUILT_IN_PUTCHAR" '("putchar" int (int) ())
+        "BUILT_IN_PUTS"    '("puts" int (ptr) ("nonnull"))))
+(define (builtin-decl st code)
+  (define key (string->symbol code))
+  (cond
+    [(hash-ref (GS-globals st) key #f) => (lambda (d) (values d st))]
+    [else
+     (define proto (hash-ref builtin-protos code))
+     (define (ty k) (case k [(int) (integer-type st)] [(size) (size-type st)] [(ptr) (ptr-type st)]))
+     (let*-values ([(fnty st) (function-type st (ty (second proto)) (map ty (third proto)))]
+                   [(uid st) (fresh-uid st)])
+       (define d (make-tree 'function_decl #:type fnty
+                            #:attrs (list (cons 'uid uid) (cons 'name (string-append "__builtin_" (first proto)))
+                                          (cons 'built-in code) (cons 'public #t) (cons 'external #t)
+                                          (cons 'artificial #t) (cons 'ignored #f) (cons 'static #f) (cons 'used #t)
+                                          (cons 'addressable #f) (cons 'readonly #f) (cons 'register #f) (cons 'volatile #f)
+                                          (cons 'result #f) (cons 'arguments (pvector-empty)) (cons 'size #f) (cons 'size-unit #f)
+                                          (cons 'attributes (fourth proto)))))
+       (values d (gs-set-globals st (hash-set (GS-globals st) key d))))]))
+
+;; gimple_build_call (fn, args) taking G's location (replace_call_with_call_and_fold)
+(define (build-builtin-call st g code args)
+  (let*-values ([(d st) (builtin-decl st code)]
+                [(fnptr st) (pointer-to st (tree-type d))])
+    (values (gcall (gcall-loc g) (gcall-flags g) #f
+                   (make-tree 'addr_expr #:type fnptr #:ops (list d) #:attrs (list (cons 'constant #t)))
+                   (list->pvector args) (tree-type d) #f 0)
+            st)))
+
+;; build_string_literal (LEN, STR): &"STR"[0], the array of const char
+;; [0, LEN - 1] (STR plus its NUL); TEMPLATE a string literal of the
+;; unit, giving the char type
+(define (build-string-literal st str template)
+  (define arr (type-ref st (tree-type template)))
+  (define char-t (tree-type arr))
+  (define len (add1 (bytes-length str)))
+  (let*-values ([(cchar st) (const-variant st char-t)]
+                [(dom-uid st) (fresh-type-uid st)]
+                [(dom st) (add-type st (make-tree 'integer_type #:type (sizetype st)
+                                                  #:attrs (list (cons 'uid dom-uid) (cons 'name #f) (cons 'quals 0)
+                                                                (cons 'mode "DI") (cons 'precision 64) (cons 'unsigned #f) (cons 'align 64)
+                                                                (cons 'min (build-int-cst st (sizetype st) 0))
+                                                                (cons 'max (build-int-cst st (sizetype st) (sub1 len))))))]
+                [(at-uid st) (fresh-type-uid st)]
+                [(at st) (add-type st (make-tree 'array_type #:type cchar
+                                                 #:attrs (list (cons 'uid at-uid) (cons 'name #f) (cons 'quals 0) (cons 'mode "BLK")
+                                                               (cons 'align 8) (cons 'domain dom) (cons 'string-flag #f)
+                                                               (cons 'size (build-int-cst st (sizetype st) (* 8 len)))
+                                                               (cons 'size-unit (build-int-cst st (sizetype st) len)))))]
+                [(pt st) (pointer-to st cchar)])
+    (define s (make-tree 'string_cst #:type at
+                         #:attrs (list (cons 'bytes (bytes-append str #"\0")) (cons 'constant #t))))
+    (values (make-tree 'addr_expr #:type pt
+                       #:ops (list (make-tree 'array_ref #:type cchar #:ops (list s (build-int-cst st (integer-type st) 0) #f #f)))
+                       #:attrs (list (cons 'constant #t)))
+            st)))
+
+;; build_type_variant (T, const): an existing const variant of T, else a new one
+(define (const-variant st t)
+  (define found
+    (for/first ([p (in-list (intmap->literal-datum (GS-types st)))]
+                #:when (let ([x (cdr p)])
+                         (and (eqv? (tree-attr x 'main-variant #f) t) (= (type-quals x) 1))))
+      (car p)))
+  (cond
+    [found (values found st)]
+    [else
+     (let*-values ([(uid st) (fresh-type-uid st)])
+       (define base (type-ref st t))
+       (add-type st (make-tree (tree-code base) #:type (tree-type base)
+                               #:attrs (hash-set* (Tree-attrs base) 'uid uid 'quals 1 'main-variant t))))]))
+
+(define (has-percent? s) (and (memv (char->integer #\%) (bytes->list s)) #t))
+
+;; optimize_function_for_size_p: a cold function (NODE_FREQUENCY_UNLIKELY_EXECUTED)
+(define (optimize-for-size? fndecl)
+  (define a (tree-attr fndecl 'attributes #f))
+  (and (list? a) (member "cold" a) #t))
+
+;; -> (values (or #f (listof gimple)) st)
+(define (fold-builtin-call st fndecl g)
+  (define code (builtin-code (gcall-fndecl g)))
+  (define args (pvector->list (gcall-args g)))
+  (define n (length args))
+  ;; replace_call_with_call_and_fold
+  (define (repl st code args)
+    (let*-values ([(c st) (build-builtin-call st g code args)]
+                  [(r st) (fold-builtin-call st fndecl c)])
+      (values (or r (list c)) st)))
+  (define (nop) (values (list (gimple-build-nop)) st))
+  (define (no) (values #f st))
+  (define (int-arg? a) (and a (useless-type-conversion-p st (integer-type st) (tree-type a))))
+  (define (ptr-arg? a) (and a (pointer-type-p st (tree-type a))))
+  (cond
+    [(gcall-lhs g) (no)]
+    [(and (equal? code "BUILT_IN_FPRINTF") (memv n '(2 3)))
+     (define fp (first args)) (define fmt (second args)) (define arg (and (= n 3) (third args)))
+     (define s (c-getstr fmt))
+     (cond
+       [(not s) (no)]
+       [(not (has-percent? s))
+        (cond [arg (no)] [(zero? (bytes-length s)) (nop)] [else (repl st "BUILT_IN_FPUTS" (list fmt fp))])]
+       [(equal? s #"%s") (if (ptr-arg? arg) (repl st "BUILT_IN_FPUTS" (list arg fp)) (no))]
+       [(equal? s #"%c") (if (int-arg? arg) (repl st "BUILT_IN_FPUTC" (list arg fp)) (no))]
+       [else (no)])]
+    [(and (equal? code "BUILT_IN_PRINTF") (memv n '(1 2)))
+     (define fmt (first args)) (define arg (and (= n 2) (second args)))
+     (define s (c-getstr fmt))
+     (cond
+       [(not s) (no)]
+       [(or (equal? s #"%s") (not (has-percent? s)))
+        (define str (if (equal? s #"%s") (and (ptr-arg? arg) (c-getstr arg)) (and (not arg) s)))
+        (define len (and str (bytes-length str)))
+        (cond
+          [(not str) (no)]
+          [(zero? len) (nop)]
+          [(= len 1) (repl st "BUILT_IN_PUTCHAR" (list (build-int-cst st (integer-type st) (char-value (bytes-ref str 0)))))]
+          [(= (bytes-ref str (sub1 len)) 10)
+           (define-values (lit st1) (build-string-literal st (subbytes str 0 (sub1 len)) (car (string-arg fmt))))
+           (repl st1 "BUILT_IN_PUTS" (list lit))]
+          [else (no)])]
+       [(equal? s #"%s\n") (if (ptr-arg? arg) (repl st "BUILT_IN_PUTS" (list arg)) (no))]
+       [(equal? s #"%c") (if (int-arg? arg) (repl st "BUILT_IN_PUTCHAR" (list arg)) (no))]
+       [else (no)])]
+    [(and (equal? code "BUILT_IN_FPUTS") (= n 2))
+     (define s (c-getstr (first args)))
+     (cond
+       [(not s) (no)]
+       [(zero? (bytes-length s)) (nop)]
+       [(= (bytes-length s) 1)
+        (repl st "BUILT_IN_FPUTC" (list (build-int-cst st (integer-type st) (char-value (bytes-ref s 0))) (second args)))]
+       [(optimize-for-size? fndecl) (no)]
+       [else
+        ;; the length: c_strlen's ssizetype, converted to size_t from GCC 13 on
+        (define-values (len-t st1) (if (>= (gcc-major-version st) 15) (values (size-type st) st) (ssizetype st)))
+        (repl st1 "BUILT_IN_FWRITE" (list (first args) (build-int-cst st1 (sizetype st1) 1)
+                                          (build-int-cst st1 len-t (bytes-length s)) (second args)))])]
+    [else (no)]))

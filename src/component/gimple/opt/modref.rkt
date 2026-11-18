@@ -1231,7 +1231,7 @@
                  (tree-insert! t 0 0 acc1 #f))]))))
       (cond
         [(not (fnspec-known? spec))
-         (when (builtin-code (call-fndecl g))
+         (when (call-builtin-code st0 g)
            (msg! "      Builtin with no fnspec: ~a" (decl-print-name st0 (call-fndecl g))))
          (cond
            [(not (ignore-stores? flags))

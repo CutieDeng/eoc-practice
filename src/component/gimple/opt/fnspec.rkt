@@ -23,12 +23,13 @@
 ;; EAF bits are those of tree-core.h (GCC 12 and later).
 ;; ============================================================
 
-(require "../../../kernel/ir/gimple/types.rkt"
+(require "../../../kernel/data/data.rkt"
+         "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
          "../tree.rkt"
          "ssa-ops.rkt")
 
-(provide builtin-code builtin-fnspec call-fnspec
+(provide builtin-code call-builtin-code builtin-fnspec call-fnspec
          fnspec-known? fnspec-arg-specified? fnspec-arg-used? fnspec-arg-direct?
          fnspec-arg-readonly? fnspec-arg-maybe-read? fnspec-arg-maybe-written?
          fnspec-arg-max-size-arg fnspec-arg-size-by-type? fnspec-arg-copied-to
@@ -94,9 +95,30 @@
     [(and (>= major 15) (in? "BUILT_IN_OMP_GET_MAPPED_PTR")) ". R "]
     [else ""]))
 
+;; gimple_call_builtin_p (STMT, BUILT_IN_NORMAL): the callee's code when
+;; the call passes gimple_builtin_call_types_compatible_p.  The explicit
+;; builtin's type is not in the dump; the declaration's type stands for it.
+;; GCC 12's fputs -> fwrite fold passes the length as ssizetype, so that
+;; call is not a builtin call (15.2 converts it to size_t)
+(define (call-builtin-code st g)
+  (define d (call-fndecl g))
+  (define code (builtin-code d))
+  (and code (call-types-compatible? st g d) code))
+(define (call-types-compatible? st g d)
+  (define fty (tree-type d))
+  (define lhs (gcall-lhs g))
+  (and (or (not lhs) (useless-type-conversion-p st (tree-type lhs) (type-type st fty)))
+       (let loop ([targs (type-attr st fty 'arg-types #f)] [args (pvector->list (gcall-args g))])
+         (cond
+           [(null? args) (or (not targs) (void-type-p st (tree-attr targs 'value)))]
+           [(not targs) #t]                                  ; variadic arguments follow
+           [(useless-type-conversion-p st (tree-attr targs 'value) (tree-type (car args)))
+            (loop (tree-attr targs 'chain #f) (cdr args))]
+           [else #f]))))
+
 ;; gimple_call_fnspec
 (define (call-fnspec st g)
-  (define code (builtin-code (call-fndecl g)))
+  (define code (call-builtin-code st g))
   (if code (builtin-fnspec st code) ""))
 
 ;; ---- attr_fnspec

@@ -1,0 +1,307 @@
+
+;; Function f_plain (f_plain, funcdef_no=1, decl_uid=4910, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_plain (struct FILE * f)
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_fwrite ("hello\n", 1, 6, f_2(D));
+  return;
+
+}
+
+
+
+;; Function f_one (f_one, funcdef_no=2, decl_uid=4913, cgraph_uid=3, symbol_order=2)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_one (struct FILE * f)
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_fputc (120, f_2(D));
+  return;
+
+}
+
+
+
+;; Function f_empty (f_empty, funcdef_no=3, decl_uid=4917, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+void f_empty (struct FILE * f, int n)
+{
+  <bb 2> [local count: 1073741824]:
+  if (n_2(D) != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  __builtin_fputc (110, f_4(D));
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function f_s (f_s, funcdef_no=4, decl_uid=4921, cgraph_uid=5, symbol_order=4)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_s (struct FILE * f, const char * s)
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_fputs (s_2(D), f_3(D));
+  return;
+
+}
+
+
+
+;; Function f_s_cst (f_s_cst, funcdef_no=5, decl_uid=4924, cgraph_uid=6, symbol_order=5)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_s_cst (struct FILE * f)
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_fwrite ("abc", 1, 3, f_2(D));
+  return;
+
+}
+
+
+
+;; Function f_c (f_c, funcdef_no=6, decl_uid=4928, cgraph_uid=7, symbol_order=6)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_c (struct FILE * f, int c)
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_fputc (c_2(D), f_3(D));
+  return;
+
+}
+
+
+
+;; Function f_fputs (f_fputs, funcdef_no=7, decl_uid=4931, cgraph_uid=8, symbol_order=7)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_fputs (struct FILE * f)
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_fwrite ("ab", 1, 2, f_2(D));
+  __builtin_fputc (122, f_2(D));
+  return;
+
+}
+
+
+
+;; Function f_err (f_err, funcdef_no=8, decl_uid=4934, cgraph_uid=9, symbol_order=8)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_err ()
+{
+  struct FILE * __stderrp.0_1;
+
+  <bb 2> [local count: 1073741824]:
+  __stderrp.0_1 = __stderrp;
+  __builtin_fwrite ("err\n", 1, 4, __stderrp.0_1);
+  return;
+
+}
+
+
+
+;; Function p_plain (p_plain, funcdef_no=9, decl_uid=4937, cgraph_uid=10, symbol_order=9)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void p_plain ()
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_puts (&"hello"[0]);
+  return;
+
+}
+
+
+
+;; Function p_one (p_one, funcdef_no=10, decl_uid=4940, cgraph_uid=11, symbol_order=10)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void p_one ()
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_putchar (120);
+  return;
+
+}
+
+
+
+;; Function p_nl (p_nl, funcdef_no=11, decl_uid=4943, cgraph_uid=12, symbol_order=11)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void p_nl ()
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_putchar (10);
+  return;
+
+}
+
+
+
+;; Function p_s_nl (p_s_nl, funcdef_no=12, decl_uid=4946, cgraph_uid=13, symbol_order=12)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void p_s_nl (const char * s)
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_puts (s_2(D));
+  return;
+
+}
+
+
+
+;; Function p_c (p_c, funcdef_no=13, decl_uid=4949, cgraph_uid=14, symbol_order=13)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void p_c (int c)
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_putchar (c_2(D));
+  return;
+
+}
+
+
+
+;; Function p_loop (p_loop, funcdef_no=14, decl_uid=4952, cgraph_uid=15, symbol_order=14)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;;
+;; Loop 1
+;;  header 3, latch 3
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 3
+;; 2 succs { 3 4 }
+;; 3 succs { 3 4 }
+;; 4 succs { 1 }
+int p_loop (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_4(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630224]:
+  # i_9 = PHI <i_6(3), 0(2)>
+  __builtin_puts (&"row"[0]);
+  i_6 = i_9 + 1;
+  if (i_6 != n_4(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  # i_10 = PHI <n_4(D)(3), 0(2)>
+  return i_10;
+
+}
+
+

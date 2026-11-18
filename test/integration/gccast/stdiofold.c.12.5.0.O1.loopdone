@@ -1,0 +1,31 @@
+
+;; Function p_loop (p_loop, funcdef_no=14, decl_uid=4095, cgraph_uid=15, symbol_order=14)
+
+Removing basic block 5
+Removing basic block 6
+int p_loop (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_4(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630225]:
+  # i_9 = PHI <i_6(3), 0(2)>
+  __builtin_puts (&"row"[0]);
+  i_6 = i_9 + 1;
+  if (i_6 != n_4(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  # i_10 = PHI <n_4(D)(3), 0(2)>
+  return i_10;
+
+}
+
+

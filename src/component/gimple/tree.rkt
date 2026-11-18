@@ -24,7 +24,7 @@
          build-int-cst build-zero-cst build-real-cst build-clobber tree-clobber-p
          build-empty-stmt build-label-expr build-goto
          create-artificial-label create-tmp-var-name create-tmp-var-raw make-ssa-name
-         pointer-to type-name-string
+         pointer-to function-type type-name-string
          gimple-rhs-class
          ;; predicates
          type-p decl-p var-p expr-p constant-class-p comparison-class-p convert-expr-p
@@ -143,6 +143,32 @@
     [(eq? (tree-code nm) 'identifier_node) (tree-attr nm 'id)]
     [(eq? (tree-code nm) 'type_decl) (tree-attr nm 'name)]
     [else #f]))
+
+;; a function type: RET (ARGS...), prototyped, the arg-types chain ending
+;; in void
+(define (function-type st ret args)
+  (define void-t (void-type st))
+  (define (chain ts)
+    (make-tree 'tree_list #:attrs (list (cons 'purpose #f) (cons 'value (if (null? ts) void-t (car ts)))
+                                        (cons 'chain (if (null? ts) #f (chain (cdr ts)))))))
+  (define found
+    (for/first ([u (in-range 1 (let-values ([(n _s) (fresh-type-uid st)]) n))]
+                #:when (let ([t (with-handlers ([exn:fail? (lambda (e) #f)]) (type-ref st u))])
+                         (and t (eq? (tree-code t) 'function_type) (eqv? (tree-type t) ret)
+                              (equal? (let loop ([l (tree-attr t 'arg-types #f)])
+                                        (if (and l (tree-attr l 'chain #f)) (cons (tree-attr l 'value) (loop (tree-attr l 'chain))) '()))
+                                      args)
+                              (let ([last (let loop ([l (tree-attr t 'arg-types #f)]) (if (and l (tree-attr l 'chain #f)) (loop (tree-attr l 'chain)) l))])
+                                (and last (eqv? (tree-attr last 'value) void-t))))))
+      u))
+  (cond
+    [found (values found st)]
+    [else
+     (let/st st ([uid (fresh-type-uid st)])
+       (add-type st (make-tree 'function_type #:type ret
+                               #:attrs (list (cons 'uid uid) (cons 'canonical-uid uid) (cons 'name #f) (cons 'quals 0)
+                                             (cons 'align 32) (cons 'mode "SI") (cons 'prototype #t) (cons 'addressable #f)
+                                             (cons 'arg-types (chain args))))))]))
 
 ;; build_pointer_type: an existing unqualified pointer to TYPE, else a new one
 (define (pointer-to st type)

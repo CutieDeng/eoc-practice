@@ -340,8 +340,8 @@
 ;; ending in a noreturn call; modref1 (GCC 15) prints "Always executed
 ;; bbbs" differently and local-pure-const2 needs the IPA pure-const
 ;; propagation (not ported).
-(define fixture-stop '(("noret.c" . modref1)))
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c" "inltopo.c" "uselist.c" "ccpalloc.c" "inlparm.c" "chstatic.c" "inlcnt.c" "strlenrng.c" "initcond.c" "cdtor.c" "cdtor2.c" "cdtor3.c" "cdtor4.c" "cdtor5.c" "deadloop.c" "unrolldia.c" "ivfixed.c" "complit.c"))
+(define fixture-stop '(("noret.c" . modref1) ("stdiokeep.c" . strlen1)))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c" "inltopo.c" "uselist.c" "ccpalloc.c" "inlparm.c" "chstatic.c" "inlcnt.c" "strlenrng.c" "initcond.c" "cdtor.c" "cdtor2.c" "cdtor3.c" "cdtor4.c" "cdtor5.c" "deadloop.c" "unrolldia.c" "ivfixed.c" "complit.c" "stdiofold.c" "stdiokeep.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))

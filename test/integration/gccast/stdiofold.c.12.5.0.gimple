@@ -1,0 +1,103 @@
+void f_plain (struct FILE * f)
+{
+  fprintf (f, "hello\n");
+}
+
+
+void f_one (struct FILE * f)
+{
+  fprintf (f, "x");
+}
+
+
+void f_empty (struct FILE * f, int n)
+{
+  fprintf (f, "");
+  if (n != 0) goto <D.4103>; else goto <D.4104>;
+  <D.4103>:
+  fprintf (f, "n");
+  <D.4104>:
+}
+
+
+void f_s (struct FILE * f, const char * s)
+{
+  fprintf (f, "%s", s);
+}
+
+
+void f_s_cst (struct FILE * f)
+{
+  fprintf (f, "%s", "abc");
+}
+
+
+void f_c (struct FILE * f, int c)
+{
+  fprintf (f, "%c", c);
+}
+
+
+void f_fputs (struct FILE * f)
+{
+  fputs ("ab", f);
+  fputs ("", f);
+  fputs ("z", f);
+}
+
+
+void f_err ()
+{
+  __stderrp.0_1 = __stderrp;
+  fprintf (__stderrp.0_1, "err\n");
+}
+
+
+void p_plain ()
+{
+  printf ("hello\n");
+}
+
+
+void p_one ()
+{
+  printf ("x");
+}
+
+
+void p_nl ()
+{
+  printf ("\n");
+}
+
+
+void p_s_nl (const char * s)
+{
+  printf ("%s\n", s);
+}
+
+
+void p_c (int c)
+{
+  printf ("%c", c);
+}
+
+
+int p_loop (int n)
+{
+  int D.4105;
+  int i;
+
+  i = 0;
+  goto <D.4101>;
+  <D.4100>:
+  printf ("row\n");
+  i = i + 1;
+  <D.4101>:
+  if (i < n) goto <D.4100>; else goto <D.4098>;
+  <D.4098>:
+  D.4105 = i;
+  return D.4105;
+}
+
+

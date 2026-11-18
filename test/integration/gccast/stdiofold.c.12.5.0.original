@@ -1,0 +1,159 @@
+
+;; Function __sputc (null)
+;; enabled by -tree-original
+
+
+{
+  if ( --_p->_w >= 0 || _p->_w >= _p->_lbfsize && (signed char) _c != 10)
+    {
+      return (int) (*_p->_p++  = (unsigned char) _c);
+    }
+  else
+    {
+      return __swbuf (_c, _p);
+    }
+}
+
+
+;; Function f_plain (null)
+;; enabled by -tree-original
+
+
+{
+  fprintf (f, (const char * restrict) "hello\n");
+}
+
+
+;; Function f_one (null)
+;; enabled by -tree-original
+
+
+{
+  fprintf (f, (const char * restrict) "x");
+}
+
+
+;; Function f_empty (null)
+;; enabled by -tree-original
+
+
+{
+  fprintf (f, (const char * restrict) "");
+  if (n != 0)
+    {
+      fprintf (f, (const char * restrict) "n");
+    }
+}
+
+
+;; Function f_s (null)
+;; enabled by -tree-original
+
+
+{
+  fprintf (f, (const char * restrict) "%s", s);
+}
+
+
+;; Function f_s_cst (null)
+;; enabled by -tree-original
+
+
+{
+  fprintf (f, (const char * restrict) "%s", (char *) "abc");
+}
+
+
+;; Function f_c (null)
+;; enabled by -tree-original
+
+
+{
+  fprintf (f, (const char * restrict) "%c", c);
+}
+
+
+;; Function f_fputs (null)
+;; enabled by -tree-original
+
+
+{
+  fputs ((const char * restrict) "ab", f);
+  fputs ((const char * restrict) "", f);
+  fputs ((const char * restrict) "z", f);
+}
+
+
+;; Function f_err (null)
+;; enabled by -tree-original
+
+
+{
+  fprintf (__stderrp, (const char * restrict) "err\n");
+}
+
+
+;; Function p_plain (null)
+;; enabled by -tree-original
+
+
+{
+  printf ((const char * restrict) "hello\n");
+}
+
+
+;; Function p_one (null)
+;; enabled by -tree-original
+
+
+{
+  printf ((const char * restrict) "x");
+}
+
+
+;; Function p_nl (null)
+;; enabled by -tree-original
+
+
+{
+  printf ((const char * restrict) "\n");
+}
+
+
+;; Function p_s_nl (null)
+;; enabled by -tree-original
+
+
+{
+  printf ((const char * restrict) "%s\n", s);
+}
+
+
+;; Function p_c (null)
+;; enabled by -tree-original
+
+
+{
+  printf ((const char * restrict) "%c", c);
+}
+
+
+;; Function p_loop (null)
+;; enabled by -tree-original
+
+
+{
+  int i;
+
+    int i;
+  i = 0;
+  goto <D.4101>;
+  <D.4100>:;
+  printf ((const char * restrict) "row\n");
+  i++ ;
+  <D.4101>:;
+  if (i < n) goto <D.4100>; else goto <D.4098>;
+  <D.4098>:;
+  return i;
+}
+

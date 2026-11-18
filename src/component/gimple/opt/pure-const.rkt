@@ -312,8 +312,8 @@
     ;; nonfreeing means ECF_LEAF (the 'leaf' attribute) and not one of the
     ;; freeing codes (GOMP_FREE / GOMP_REALLOC are 15.2 only).  Not
     ;; modelled: internal calls (none in the port) and asm statements
-    (let ([b (and callee (tree-attr callee 'built-in #f))])
-      (when (and (string? b) (regexp-match? #rx"^BUILT_IN_" b)
+    (let ([b (call-builtin-code st0 g)])
+      (when (and b
                  (not (and (let ([a (tree-attr callee 'attributes #f)]) (and (list? a) (member "leaf" a)))
                            (not (member b '("BUILT_IN_FREE" "BUILT_IN_TM_FREE" "BUILT_IN_REALLOC" "BUILT_IN_STACK_RESTORE"
                                             "BUILT_IN_GOMP_FREE" "BUILT_IN_GOMP_REALLOC"))))))

@@ -1,0 +1,15 @@
+/* printf-family calls that lower_stmt's builtin folding keeps: the value
+   is used, the format has other directives or %%, "%s" with a constant
+   argument but no newline (printf has no stdout to pass to fputs), no
+   newline at the end.  Compared up to strlen1: the printf format checker
+   there (gimple-ssa-sprintf.cc) is not ported.  */
+#include <stdio.h>
+
+int f_used (FILE *f) { return fprintf (f, "abc"); }
+void f_args (FILE *f, int x) { fprintf (f, "%d\n", x); }
+void f_pct (FILE *f) { fprintf (f, "100%%\n"); }
+void f_err (void) { fprintf (stderr, "err: %s\n", "x"); }
+void f_s_two (FILE *f, const char *s) { fprintf (f, "%s", s, 1); }
+void p_s (void) { printf ("%s", "abc"); }
+void p_nonl (void) { printf ("hello"); }
+int p_used (void) { return printf ("hello\n"); }
