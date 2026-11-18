@@ -1,0 +1,111 @@
+const char * err_text (int err)
+{
+  const char * D.4500;
+  char D.4474[64];
+
+  try
+    {
+      D.4474 = {};
+      D.4500 = fmt_err (&D.4474, 64, err);
+      return D.4500;
+    }
+  finally
+    {
+      D.4474 = {CLOBBER(eos)};
+    }
+}
+
+
+int sum_pair (int x)
+{
+  int D.4503;
+  struct pair p;
+  struct pair D.4479 = {.a=x, .b=x + 1};
+
+  try
+    {
+      p.a = x;
+      _1 = x + 1;
+      p.b = _1;
+      D.4503 = use_pp (&p, 0B);
+      return D.4503;
+    }
+  finally
+    {
+      p = {CLOBBER(eos)};
+      D.4479 = {CLOBBER(eos)};
+    }
+}
+
+
+int scalar_lit (int x)
+{
+  int D.4506;
+  int D.4483 = 3;
+
+  D.4506 = x + 3;
+  return D.4506;
+}
+
+
+int pair_call (int x)
+{
+  int D.4508;
+  struct pair D.4487;
+  struct pair D.4488;
+
+  try
+    {
+      D.4487.a = x;
+      D.4487.b = 2;
+      D.4488 = {};
+      D.4508 = use_pp (&D.4487, &D.4488);
+      return D.4508;
+    }
+  finally
+    {
+      D.4487 = {CLOBBER(eos)};
+      D.4488 = {CLOBBER(eos)};
+    }
+}
+
+
+long int loop_lit (int n)
+{
+  char D.4511;
+  long int D.4512;
+  long int t;
+
+  t = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4498>;
+    <D.4497>:
+    {
+      char D.4494[16];
+
+      try
+        {
+          D.4494 = {};
+          _1 = fmt_err (&D.4494, 16, i);
+          D.4511 = *_1;
+          _2 = (long int) D.4511;
+          t = t + _2;
+        }
+      finally
+        {
+          D.4494 = {CLOBBER(eos)};
+        }
+    }
+    i = i + 1;
+    <D.4498>:
+    if (i < n) goto <D.4497>; else goto <D.4495>;
+    <D.4495>:
+  }
+  D.4512 = t;
+  return D.4512;
+}
+
+

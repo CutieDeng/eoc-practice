@@ -105,9 +105,9 @@
     (define st5 (note-loops st5a decl cfg))
     (print-cfg-function st5 decl locals cfg (out 'cfg))
     (define-values (cfg* st6a) (build-ssa st5 decl cfg))
-    (define-values (locals-ssa st6) (remove-unused-locals/release st6a decl cfg* locals))
-    (print-ssa-function st6 decl locals-ssa cfg* (out 'ssa))
-    (values st6 cfg (vector decl cfg* locals-ssa (GS-ssa-version st6))))
+    (define-values (locals-ssa st6 cfg**) (remove-unused-locals/clobbers st6a decl cfg* locals))
+    (print-ssa-function st6 decl locals-ssa cfg** (out 'ssa))
+    (values st6 cfg (vector decl cfg** locals-ssa (GS-ssa-version st6))))
   ;; cgraphunit.cc analyze_functions: only the needed symbols (needed?
   ;; below) and the functions reachable
   ;; from analyzed ones are gimplified, in the order of its LIFO queue:
@@ -160,11 +160,11 @@
         (for/fold ([cfg (vector-ref f 1)] [st st0] [locals (vector-ref f 2)]) ([p (in-list (o1-passes st0))])
           (log-bounds! (pass-name p) st decl)
           ;; TODO_remove_unused_locals in todo_flags_start ('start) or finish (#t)
-          (define-values (locals0 st0b)
-            (if (eq? (pass-prunes-locals? p) 'start) (remove-unused-locals/release st decl cfg locals) (values locals st)))
-          (define-values (cfg1 st1a) (run-pass p (set-decl-flag st0b decl 'local-decls locals0) decl cfg))
-          (define-values (locals1 st1)
-            (if (eq? (pass-prunes-locals? p) #t) (remove-unused-locals/release st1a decl cfg1 locals0) (values locals0 st1a)))
+          (define-values (locals0 st0b cfg0)
+            (if (eq? (pass-prunes-locals? p) 'start) (remove-unused-locals/clobbers st decl cfg locals) (values locals st cfg)))
+          (define-values (cfg1a st1a) (run-pass p (set-decl-flag st0b decl 'local-decls locals0) decl cfg0))
+          (define-values (locals1 st1 cfg1)
+            (if (eq? (pass-prunes-locals? p) #t) (remove-unused-locals/clobbers st1a decl cfg1a locals0) (values locals0 st1a cfg1a)))
           (print-ssa-function st1 decl locals1 cfg1 (out (pass-name p)))
           (values cfg1 st1 locals1)))
       (values st* (cons (vector decl cfg* locals* (GS-ssa-version st*)) acc))))
@@ -197,8 +197,8 @@
          (define-values (c l s) (inline-calls st0 decl (vector-ref f 1) (vector-ref f 2) my-plan))
          (print-ssa-function s decl l c (out 'inline))      ; not a GCC dump: the transform's result for debugging
          (define-values (c2 s2) (fixup-cfg-pass (note-loops s decl c) decl c))
-         (define-values (l2 s3) (remove-unused-locals/release s2 decl c2 l))
-         (values c2 l2 s3)]
+         (define-values (l2 s3 c3) (remove-unused-locals/clobbers s2 decl c2 l))
+         (values c3 l2 s3)]
         ;; inline_transform is queued for every function with a body: with
         ;; nothing inlined, optimize_inline_calls returns 0 and the transform
         ;; is execute_fixup_cfg (its CFG cleanup included).  The IPA inline
@@ -212,12 +212,12 @@
               ([p (in-list (late-passes st-i))] #:when (pass-enabled? p st decl cfg))
       ;; the local decls, for passes that dump the function (dump_function_to_file)
       (log-bounds! (pass-name p) st decl)
-      (define-values (localsS stS)
-        (if (eq? (pass-prunes-locals? p) 'start) (remove-unused-locals/release st decl cfg locals) (values locals st)))
-      (define-values (cfg1 st1a) (run-pass p (set-decl-flag stS decl 'local-decls localsS) decl cfg))
+      (define-values (localsS stS cfgS)
+        (if (eq? (pass-prunes-locals? p) 'start) (remove-unused-locals/clobbers st decl cfg locals) (values locals st cfg)))
+      (define-values (cfg1a st1a) (run-pass p (set-decl-flag stS decl 'local-decls localsS) decl cfgS))
       (define-values (locals0 st1) (take-added-locals st1a decl localsS))
-      (define-values (locals1 st1b)
-        (if (eq? (pass-prunes-locals? p) #t) (remove-unused-locals/release st1 decl cfg1 locals0) (values locals0 st1)))
+      (define-values (locals1 st1b cfg1)
+        (if (eq? (pass-prunes-locals? p) #t) (remove-unused-locals/clobbers st1 decl cfg1a locals0) (values locals0 st1 cfg1a)))
       (print-ssa-function st1b decl locals1 cfg1 (out (pass-name p)))
       (values cfg1 st1b locals1)))
   (hash-set (for/hash ([(k o) (in-hash outs)]) (values k (get-output-string o))) 'loop-bounds bounds-log))
@@ -341,7 +341,7 @@
 ;; bbbs" differently and local-pure-const2 needs the IPA pure-const
 ;; propagation (not ported).
 (define fixture-stop '(("noret.c" . modref1)))
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c" "inltopo.c" "uselist.c" "ccpalloc.c" "inlparm.c" "chstatic.c" "inlcnt.c" "strlenrng.c" "initcond.c" "cdtor.c" "cdtor2.c" "cdtor3.c" "cdtor4.c" "cdtor5.c" "deadloop.c" "unrolldia.c" "ivfixed.c"))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c" "inltopo.c" "uselist.c" "ccpalloc.c" "inlparm.c" "chstatic.c" "inlcnt.c" "strlenrng.c" "initcond.c" "cdtor.c" "cdtor2.c" "cdtor3.c" "cdtor4.c" "cdtor5.c" "deadloop.c" "unrolldia.c" "ivfixed.c" "complit.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))

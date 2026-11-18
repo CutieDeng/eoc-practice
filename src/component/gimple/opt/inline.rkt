@@ -174,7 +174,10 @@
         (define-values (uid st1) (fresh-uid st))
         (set! st st1)
         (define copy (make-tree 'var_decl #:type (tree-type d)
-                                #:attrs (hash-set* (Tree-attrs d) 'uid uid 'context (cons 'function_decl (decl-uid fndecl)))))
+                                ;; copy_decl_no_change copies the current DECL_INITIAL:
+                                ;; gimplify_decl_expr cleared it (a state override)
+                                #:attrs (hash-set* (Tree-attrs d) 'uid uid 'context (cons 'function_decl (decl-uid fndecl))
+                                                   'initial (decl-flag st d 'initial #f))))
         (hash-set! decl-map (decl-uid d) copy)
         (set! locals (pvector-cons-right locals copy))))
     ;; ---- block map

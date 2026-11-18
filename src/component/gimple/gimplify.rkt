@@ -1147,18 +1147,66 @@
            (values e ret pre post st))]
       [else (values e ret pre post st)])))
 
-;; gimplify_init_constructor: only the trivial forms for now
+;; gimplify_init_constructor for records and arrays (12.5 and 15.2 alike):
+;; categorize_ctor_elements counts the scalar elements and the nonzero
+;; ones and whether every field / array element is present
+;; (complete_ctor_at_level_p); an incomplete constructor, or one with more
+;; than CLEAR_RATIO zeros (aarch64: 15 when optimizing for speed) and
+;; fewer than a quarter nonzero, clears the object first (object = {}),
+;; and the element stores (gimplify_init_ctor_eval) then skip the zero
+;; ones.  Not ported: promoting a constant initializer to a static or the
+;; constant pool, volatile targets, unions, RANGE_EXPR indexes.
 (define (gimplify-init-constructor st e pre post want-value)
   (define ctor (tree-operand e 1))
   (define object (tree-operand e 0))
+  (define (zerop v)
+    (cond
+      [(not v) #f]
+      [(eq? (tree-code v) 'integer_cst) (zero? (integer-cst-value v))]
+      [(eq? (tree-code v) 'real_cst) (let ([r (tree-attr v 'real #f)]) (and (real? r) (zero? r) (not (eqv? r -0.0))))]
+      [(eq? (tree-code v) 'constructor) (for/and ([p (in-pvector (constructor-elts v))]) (zerop (cdr p)))]
+      [else #f]))
+  ;; (values scalars nonzero complete?)
+  (define (categorize c)
+    (define ty (tree-type c))
+    (define-values (n nz complete)
+      (for/fold ([n 0] [nz 0] [complete #t]) ([p (in-pvector (constructor-elts c))])
+        (define v (cdr p))
+        (cond
+          [(and v (eq? (tree-code v) 'constructor))
+           (define-values (n1 nz1 c1) (categorize v))
+           (values (+ n n1) (+ nz nz1) (and complete c1))]
+          [else (values (add1 n) (if (zerop v) nz (add1 nz)) complete)])))
+    (define count (pvector-length (constructor-elts c)))
+    (define level-complete
+      (case (type-code st ty)
+        [(record_type)
+         (= count (for/sum ([f (in-pvector (type-attr st ty 'fields (pvector-empty)))]) (if (eq? (tree-code f) 'field_decl) 1 0)))]
+        [(array_type)
+         (define dom (type-attr st ty 'domain #f))
+         (define mx (and dom (type-attr st dom 'max #f))) (define mn (and dom (type-attr st dom 'min #f)))
+         (and mx mn (eq? (tree-code mx) 'integer_cst) (eq? (tree-code mn) 'integer_cst)
+              (= count (add1 (- (integer-cst-value mx) (integer-cst-value mn)))))]
+        [else #f]))
+    (values n nz (and complete level-complete)))
   (cond
     [(pvector-empty? (constructor-elts ctor))
      ;; zero-initialization: object = {}  (kept as a CONSTRUCTOR rhs)
      (values e GS-UNHANDLED pre post st)]
     [else
+     (define-values (n nz complete) (categorize ctor))
+     (define clear-ratio 15)
+     (define cleared (or (not complete) (and (> (- n nz) clear-ratio) (< nz (quotient n 4)))))
+     (define (cleared-elt? v) (and cleared (zerop v)))
      ;; element-wise stores (gimplify_init_ctor_eval)
      (let/st st ([(obj _r pre post) (gimplify-expr st object pre post is-gimple-lvalue fb-lvalue)])
-       (let/st st ([pre (for/fold ([pre pre] [st st] #:result (values pre st)) ([p (in-pvector (constructor-elts ctor))])
+       (let/st st ([pre (if cleared
+                            (gimplify-and-add st (build2 st 'modify_expr (tree-type obj) obj
+                                                         (tree-set-attr (make-tree 'constructor #:type (tree-type ctor)) 'elts (pvector-empty)))
+                                              pre)
+                            (values pre st))])
+       (let/st st ([pre (for/fold ([pre pre] [st st] #:result (values pre st))
+                                  ([p (in-pvector (constructor-elts ctor))] #:unless (cleared-elt? (cdr p)))
                           (define index (car p)) (define val (cdr p))
                           (define lhs
                             (cond
@@ -1168,7 +1216,7 @@
                           (gimplify-and-add st (build2 st 'modify_expr (tree-type lhs) lhs val) pre))])
          (if want-value
              (values object GS-OK pre post st)
-             (values #f GS-ALL-DONE pre post st))))]))
+             (values #f GS-ALL-DONE pre post st)))))]))
 
 
 ;; tree_swap_operands_p (fold-const.cc): should ARG0 and ARG1 be swapped?
@@ -1598,6 +1646,26 @@
          (values e GS-ALL-DONE pre post st)
          (values (decl-initial st e) GS-OK pre post st))]
     [(decl_expr) (with-post (lambda () (gimplify-decl-expr st e pre)))]
+    ;; gimplify_compound_literal_expr (12.5 and 15.2 alike): an rvalue use
+    ;; of a literal whose decl is not addressable takes the initializer
+    ;; when it is already a valid operand; otherwise the decl (read-only
+    ;; for an rvalue use, a temporary when no BIND_EXPR holds it) is
+    ;; initialized by its DECL_EXPR and replaces the expression
+    [(compound_literal_expr)
+     (define decl-s (tree-operand e 0))
+     (define decl (decl-expr-decl decl-s))
+     (define init (decl-initial st decl))
+     (define addressable (or (tree-attr e 'addressable #f) (decl-flag st decl 'addressable)))
+     (define st0 (if (and addressable (not (decl-flag st decl 'addressable))) (set-decl-flag st decl 'addressable #t) st))
+     (cond
+       [(and (not addressable) (not (tree-this-volatile decl)) init
+             (not (fb? fallback fb-lvalue)) (test st init))
+        (values init GS-OK pre post st0)]
+       [else
+        (define st1 (if (and (not addressable) (not (fb? fallback fb-lvalue))) (set-decl-flag st0 decl 'readonly #t) st0))
+        (define st2 (if (and (not (decl-name decl)) (not (decl-flag st1 decl 'seen-in-bind-expr))) (gimple-add-tmp-var st1 decl) st1))
+        (let/st st ([pre (gimplify-and-add st2 decl-s pre)])
+          (values decl GS-OK pre post st))])]
     [(bind_expr) (with-post (lambda () (gimplify-bind-expr st e pre)))]
     [(loop_expr) (with-post (lambda () (gimplify-loop-expr st e pre)))]
     [(switch_expr) (with-post (lambda () (gimplify-switch-expr st e pre)))]

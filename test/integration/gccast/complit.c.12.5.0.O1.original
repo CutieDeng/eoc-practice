@@ -1,0 +1,83 @@
+
+;; Function err_text (null)
+;; enabled by -tree-original
+
+
+{
+  char D.3617[64] = {0};
+
+  return (const char *) fmt_err ((char *) &<<< Unknown tree: compound_literal_expr
+        char D.3617[64] = {0}; >>>, 64, err);
+}
+
+
+;; Function sum_pair (null)
+;; enabled by -tree-original
+
+
+{
+  struct pair p = <<< Unknown tree: compound_literal_expr
+        struct pair D.3622 = {.a=x, .b=x + 1}; >>>;
+  struct pair D.3622 = {.a=x, .b=x + 1};
+
+    struct pair p = <<< Unknown tree: compound_literal_expr
+        struct pair D.3622 = {.a=x, .b=x + 1}; >>>;
+  return use_pp ((const struct pair *) &p, 0B);
+}
+
+
+;; Function scalar_lit (null)
+;; enabled by -tree-original
+
+
+{
+  int D.3626 = 3;
+
+  return <<< Unknown tree: compound_literal_expr
+        int D.3626 = 3; >>> + x;
+}
+
+
+;; Function pair_call (null)
+;; enabled by -tree-original
+
+
+{
+  struct pair D.3630 = {.a=x, .b=2};
+  struct pair D.3631 = {.a=0};
+
+  return use_pp ((const struct pair *) &<<< Unknown tree: compound_literal_expr
+        struct pair D.3630 = {.a=x, .b=2}; >>>, (const struct pair *) &<<< Unknown tree: compound_literal_expr
+        struct pair D.3631 = {.a=0}; >>>);
+}
+
+
+;; Function loop_lit (null)
+;; enabled by -tree-original
+
+
+{
+  long int t = 0;
+
+    long int t = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3641>;
+    <D.3640>:;
+    {
+      char D.3637[16] = {0};
+
+      SAVE_EXPR <*fmt_err ((char *) &<<< Unknown tree: compound_literal_expr
+                char D.3637[16] = {0}; >>>, 16, i)>;, t = (long int) SAVE_EXPR <*fmt_err ((char *) &<<< Unknown tree: compound_literal_expr
+                char D.3637[16] = {0}; >>>, 16, i)> + t;;
+    }
+    i++ ;
+    <D.3641>:;
+    if (i < n) goto <D.3640>; else goto <D.3638>;
+    <D.3638>:;
+  }
+  return t;
+}
+

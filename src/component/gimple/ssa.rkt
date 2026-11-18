@@ -41,7 +41,7 @@
          "cfg.rkt")
 
 (provide build-ssa update-ssa-vars ssa-names-in-version-order virtual-operand? stmt-vuse stmt-vdef stmt-vops remove-unused-locals
-         remove-unused-locals/release map-stmt-trees)
+         remove-unused-locals/release remove-unused-locals/clobbers map-stmt-trees)
 
 ;; adapter value
 (struct ga (st cfg vop stamp [only #:auto #:mutable]) #:auto-value #f)     ; vop: the .MEM declaration; stamp: next use-list stamp; only: uids of the variables to rename (update_ssa) or #f
@@ -484,6 +484,66 @@
       (define e (assv (decl-uid d) dds))
       (if e (values (ssa-queue-release st (ssa-name-version (cdr e))) (remove e dds)) (values st dds))))
   (values kept (if (eq? dds1 dds) st1 (ssa-flush-free (set-decl-flag st1 fndecl 'default-defs dds1)))))
+
+;; remove_unused_locals with its second pass over the clobbers (12.5 and
+;; 15.2 alike): the marking pass skips clobbers; a clobber of a VAR_DECL
+;; nothing else uses is deleted (unlink_stmt_vdef: its VDEF's uses take
+;; its VUSE; release_defs) and the variable leaves the locals.
+;; -> (values kept st cfg)
+(define (remove-unused-locals/clobbers st0 fndecl cfg locals)
+  (define st (gs-set-fndecl st0 fndecl))
+  (define (base-var t)
+    (let loop ([x t])
+      (cond
+        [(not (Tree? x)) #f]
+        [(memq (tree-code x) '(component_ref array_ref array_range_ref bit_field_ref realpart_expr imagpart_expr view_convert_expr))
+         (loop (tree-operand x 0))]
+        [(and (eq? (tree-code x) 'mem_ref) (eq? (tree-code (tree-operand x 0)) 'addr_expr)) (loop (tree-operand (tree-operand x 0) 0))]
+        [(eq? (tree-code x) 'var_decl) x]
+        [else #f])))
+  (define (clobber? g) (and (gassign? g) (gassign-rhs1 g) (tree-clobber-p (gassign-rhs1 g))))
+  (define used (used-decls st cfg #:skip clobber?))
+  (define dead
+    (for*/list ([i (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg i)))]
+                #:when (and (optimize? st) (clobber? g)
+                            (let ([b (base-var (gassign-lhs g))]) (and b (not (intbits-ref used (decl-uid b)))))))
+      (cons i g)))
+  (define-values (cfg1 st1)
+    (for/fold ([c cfg] [st st]) ([d (in-list dead)])
+      (define i (car d)) (define g (cdr d))
+      (define b (cfg-block c i))
+      (define c1 (set-block c (block-set-stmts b (for/pvector ([x (in-pvector (GBlock-stmts b))] #:unless (eq? x g)) x))))
+      (define vdef (stmt-vdef g)) (define vuse (stmt-vuse g))
+      (cond
+        [(and vdef vuse (ssa-name? vdef))
+         (values (replace-uses-by st c1 vdef vuse) (ssa-queue-release st (ssa-name-version vdef)))]
+        [else (values c1 st)])))
+  (define-values (kept st2) (remove-unused-locals/release st1 fndecl cfg1 locals))
+  (values kept st2 cfg1))
+
+;; the declarations a CFG references (SSA names count for their
+;; variable); statements for which SKIP holds are not walked
+(define (used-decls st cfg #:skip [skip (lambda (g) #f)])
+  (define (mark t acc)
+    (cond
+      [(not t) acc]
+      [(eq? (tree-code t) 'ssa_name) (let ([v (ssa-name-var t)]) (if v (intbits-set acc (decl-uid v)) acc))]
+      [(tree-attr t 'uid #f) (intbits-set acc (tree-attr t 'uid))]
+      [else (for/fold ([acc acc]) ([o (in-pvector (tree-ops t))]) (mark o acc))]))
+  (define (mark-stmt g acc0)
+    (define acc (mark (stmt-vdef g) (mark (stmt-vuse g) acc0)))
+    (cond
+      [(gassign? g) (for/fold ([acc acc]) ([t (list (gassign-lhs g) (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g))]) (mark t acc))]
+      [(gcall? g) (for/fold ([acc acc]) ([t (append (list (gcall-lhs g) (gcall-fn g)) (pvector->list (gcall-args g)))]) (mark t acc))]
+      [(gcond? g) (mark (gcond-rhs g) (mark (gcond-lhs g) acc))]
+      [(gswitch? g) (mark (gswitch-index g) acc)]
+      [(greturn? g) (mark (greturn-retval g) acc)]
+      [else acc]))
+  (for*/fold ([acc intbits-empty]) ([i (in-pvector (cfg-bbs cfg))])
+    (define b (cfg-block cfg i))
+    (define acc1 (for/fold ([acc acc]) ([ph (in-pvector (GBlock-phis b))])
+                   (for/fold ([acc (mark (gphi-result ph) acc)]) ([arg (in-pvector (gphi-args ph))]) (mark (cdr arg) acc))))
+    (for/fold ([acc acc1]) ([g (in-pvector (GBlock-stmts b))] #:unless (skip g)) (mark-stmt g acc))))
 
 (define (remove-unused-locals st cfg locals)
   (cond

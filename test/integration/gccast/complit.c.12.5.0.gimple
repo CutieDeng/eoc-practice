@@ -1,0 +1,111 @@
+const char * err_text (int err)
+{
+  const char * D.3643;
+  char D.3617[64];
+
+  try
+    {
+      D.3617 = {};
+      D.3643 = fmt_err (&D.3617, 64, err);
+      return D.3643;
+    }
+  finally
+    {
+      D.3617 = {CLOBBER(eol)};
+    }
+}
+
+
+int sum_pair (int x)
+{
+  int D.3646;
+  struct pair p;
+  struct pair D.3622 = {.a=x, .b=x + 1};
+
+  try
+    {
+      p.a = x;
+      _1 = x + 1;
+      p.b = _1;
+      D.3646 = use_pp (&p, 0B);
+      return D.3646;
+    }
+  finally
+    {
+      p = {CLOBBER(eol)};
+      D.3622 = {CLOBBER(eol)};
+    }
+}
+
+
+int scalar_lit (int x)
+{
+  int D.3649;
+  int D.3626 = 3;
+
+  D.3649 = x + 3;
+  return D.3649;
+}
+
+
+int pair_call (int x)
+{
+  int D.3651;
+  struct pair D.3630;
+  struct pair D.3631;
+
+  try
+    {
+      D.3630.a = x;
+      D.3630.b = 2;
+      D.3631 = {};
+      D.3651 = use_pp (&D.3630, &D.3631);
+      return D.3651;
+    }
+  finally
+    {
+      D.3630 = {CLOBBER(eol)};
+      D.3631 = {CLOBBER(eol)};
+    }
+}
+
+
+long int loop_lit (int n)
+{
+  char D.3654;
+  long int D.3655;
+  long int t;
+
+  t = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3641>;
+    <D.3640>:
+    {
+      char D.3637[16];
+
+      try
+        {
+          D.3637 = {};
+          _1 = fmt_err (&D.3637, 16, i);
+          D.3654 = *_1;
+          _2 = (long int) D.3654;
+          t = t + _2;
+        }
+      finally
+        {
+          D.3637 = {CLOBBER(eol)};
+        }
+    }
+    i = i + 1;
+    <D.3641>:
+    if (i < n) goto <D.3640>; else goto <D.3638>;
+    <D.3638>:
+  }
+  D.3655 = t;
+  return D.3655;
+}
+
+

@@ -58,8 +58,10 @@
      (define nm (type-name-string st ty))
      (string-append (quals-prefix st ty)
                     (cond
-                      [(eq? code 'enumeral_type) (string-append "enum " (or nm "<anon>"))]
+                      ;; dump_generic_node prints an enum's TYPE_NAME without
+                      ;; an "enum " prefix (only records/unions get a keyword)
                       [nm nm]
+                      [(eq? code 'enumeral_type) "<unnamed type>"]
                       [(eq? code 'integer_type) (nameless-integer-type-name (type-attr st ty 'unsigned) (type-attr st ty 'precision))]
                       [else (format "<unnamed-~a:~a>" (if (type-attr st ty 'unsigned) "unsigned" "signed") (type-attr st ty 'precision))]))]
     [(record_type union_type)
@@ -117,7 +119,8 @@
 (define (label-name st l)
   (define nm (decl-name l))
   (cond
-    [(and nm (not (decl-flag st l 'artificial))) (format "<~a>" nm)]
+    ;; dump_generic_node: a named label prints its name
+    [(and nm (not (decl-flag st l 'artificial))) (format "~a" nm)]
     [(decl-flag st l 'label-uid #f) => (lambda (u) (format "<L~a>" u))]
     [else (format "<D.~a>" (decl-uid l))]))
 
@@ -226,9 +229,13 @@
   (string-append "\""
                  (apply string-append
                         (for/list ([c (in-bytes b)])
+                          ;; pretty_print_string (12.5 and 15.2 alike)
                           (case c
-                            [(10) "\\n"] [(9) "\\t"] [(13) "\\r"] [(34) "\\\""] [(92) "\\\\"] [(0) "\\0"]
-                            [else (if (or (< c 32) (> c 126)) (format "\\~a" (number->string c 8)) (string (integer->char c)))])))
+                            [(8) "\\b"] [(12) "\\f"] [(10) "\\n"] [(13) "\\r"] [(9) "\\t"] [(11) "\\v"]
+                            [(92) "\\\\"] [(34) "\\\""] [(39) "\\'"]
+                            [else (if (or (< c 32) (> c 126))
+                                      (string-append "\\x" (if (< c 16) "0" "") (number->string c 16))
+                                      (string (integer->char c)))])))
                  "\""))
 
 ;; ------------------------------------------------------------
@@ -276,18 +283,24 @@
 ;; "extern " for a public external decl else "static " for TREE_STATIC, the
 ;; declarator, then " = " and DECL_INITIAL.  gimplify_decl_expr clears
 ;; DECL_INITIAL of an automatic variable (its initialization becomes an
-;; assignment), so only a static's initializer is printed; the imported
-;; decls still carry the front end's 'initial.
+;; assignment); an automatic whose DECL_EXPR was never gimplified (a
+;; compound literal whose initializer was substituted) keeps it, and it is
+;; printed.  The state's 'initial (cleared by gimplify-decl-expr) is
+;; consulted for automatics, the front end's for statics.
 (define (print-declaration st v)
   (define static? (and (tree-attr v 'static #f) #t))
-  (define init (and static? (tree-attr v 'initial #f)))
+  (define init (if static? (tree-attr v 'initial #f) (decl-flag st v 'initial #f)))
   (string-append
    (if (tree-attr v 'register #f) "register " "")
    (cond [(and (tree-attr v 'public #f) (tree-attr v 'external #f)) "extern "]
          [static? "static "]
          [else ""])
    (print-declarator st (tree-type v) (decl-print-name st v))
-   (if (and init (Tree? init)) (string-append " = " (print-expr st init)) "")))
+   (cond
+     [(and init (Tree? init)) (string-append " = " (print-expr st init))]
+     ;; a defined user label's DECL_INITIAL is error_mark_node
+     [(eq? (tree-code v) 'label_decl) " = <<< error >>>"]
+     [else ""])))
 
 (define (print-expr st e)
   (define (pe x) (print-expr st x))
