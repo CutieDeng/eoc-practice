@@ -1,0 +1,80 @@
+long int sum_g (int n)
+{
+  long int D.3637;
+  long int t;
+
+  t = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3615>;
+    <D.3614>:
+    _1 = g[i];
+    _2 = (long int) _1;
+    t = t + _2;
+    i = i + 1;
+    <D.3615>:
+    if (i < n) goto <D.3614>; else goto <D.3612>;
+    <D.3612>:
+  }
+  D.3637 = t;
+  return D.3637;
+}
+
+
+void fill_s (int n)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.3623>;
+    <D.3622>:
+    _1 = i + 2;
+    s[_1] = i;
+    i = i + 1;
+    <D.3623>:
+    if (i < n) goto <D.3622>; else goto <D.3620>;
+    <D.3620>:
+  }
+}
+
+
+long int pairs_e (int n)
+{
+  long int D.3639;
+  long int t;
+
+  t = 0;
+  {
+    int i;
+
+    i = 1;
+    goto <D.3632>;
+    <D.3631>:
+    _1 = e[i];
+    _2 = i + -1;
+    _3 = e[_2];
+    _4 = _1 + _3;
+    _5 = (long int) _4;
+    t = t + _5;
+    i = i + 1;
+    <D.3632>:
+    if (i < n) goto <D.3631>; else goto <D.3629>;
+    <D.3629>:
+  }
+  D.3639 = t;
+  return D.3639;
+}
+
+
+int get_s (int k)
+{
+  int D.3641;
+
+  D.3641 = s[k];
+  return D.3641;
+}
+
+

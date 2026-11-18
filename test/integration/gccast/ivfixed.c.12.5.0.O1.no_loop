@@ -1,0 +1,14 @@
+
+;; Function get_s (get_s, funcdef_no=3, decl_uid=3634, cgraph_uid=4, symbol_order=5)
+
+int get_s (int k)
+{
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = s[k_2(D)];
+  return _3;
+
+}
+
+

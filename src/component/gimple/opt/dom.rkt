@@ -583,6 +583,14 @@
       (define rhs (gassign-rhs1 g))
       (when (or (ssa-name? rhs) (is-gimple-min-invariant st rhs))
         (set-ssa-value! lhs (dom-valueize rhs))))
+    ;; "Make sure we can propagate &x + CST" (12.5 and 15.2): LHS's value
+    ;; is &MEM[(void *)&x + CST]
+    (when (and (ssa-name? lhs) (eq? (gassign-code g) 'pointer_plus_expr)
+               (eq? (tree-code (gassign-rhs1 g)) 'addr_expr) (icst? (gassign-rhs2 g)))
+      (define op0 (gassign-rhs1 g))
+      (define mem (make-tree 'mem_ref #:type (type-type st (tree-type op0))
+                             #:ops (list op0 (build-int-cst st (ptr-type st) (integer-cst-value (gassign-rhs2 g))))))
+      (set-ssa-value! lhs (make-tree 'addr_expr #:type (tree-type op0) #:ops (list mem) #:attrs (list (cons 'constant #t)))))
     (when (and (not (stmt-has-volatile-ops? g)) (stmt-vdef g) (gassign-single-p st g)
                (let ([rhs (gassign-rhs1 g)]) (or (ssa-name? rhs) (is-gimple-min-invariant st rhs)))
                (not (ssa-name? lhs)))

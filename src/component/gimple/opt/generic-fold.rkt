@@ -768,10 +768,59 @@
        [(and (eq? code 'minus_expr) (negate-expr-p op1) (ty-int? t))
         (gf-build2 'plus_expr t (gf-convert t arg0) (gf-negate op1))]
        [(and (or (eq? (tree-code arg0) 'mult_expr) (eq? (tree-code arg1) 'mult_expr))
-             (eq? (ty-uns? t) (ty-uns? (tree-type arg0))) (eq? (ty-uns? t) (ty-uns? (tree-type arg1))))
-        (plusminus-mult code t arg0 arg1)]
+             (eq? (ty-uns? t) (ty-uns? (tree-type arg0))) (eq? (ty-uns? t) (ty-uns? (tree-type arg1)))
+             (plusminus-mult code t arg0 arg1))]
+       [(and (eq? code 'plus_expr) (associate-plus t arg0 arg1))]
        [else #f])]
     [else #f]))
+
+;; TREE_CONSTANT of a GENERIC operand: constants, addresses of static /
+;; external objects and functions, and conversions / sums of those
+(define (tree-constant? x)
+  (and (Tree? x)
+       (case (tree-code x)
+         [(integer_cst real_cst) #t]
+         [(addr_expr)
+          (or (tree-attr x 'constant #f)
+              (let ([d (tree-operand x 0)])
+                (and (Tree? d) (or (eq? (tree-code d) 'function_decl)
+                                   (and (eq? (tree-code d) 'var_decl) (or (tree-attr d 'static #f) (tree-attr d 'external #f))))
+                     #t)))]
+         [(nop_expr convert_expr) (tree-constant? (tree-operand x 0))]
+         [(plus_expr minus_expr mult_expr pointer_plus_expr) (and (tree-constant? (tree-operand x 0)) (tree-constant? (tree-operand x 1)))]
+         [else #f])))
+
+;; fold_binary_loc's association of PLUS_EXPR (fold-const.cc): split_tree
+;; of both operands into variable, constant (TREE_CONSTANT) and literal
+;; (INTEGER_CST) parts; with more than two parts the result is
+;; var + (con + lit), built by associate_trees.  Ported only for a
+;; wrapping integer type and operands without negated parts (MINUS_EXPR
+;; and NEGATE_EXPR pieces, minus_var / minus_con / minus_lit, are not)
+(define (associate-plus t arg0 arg1)
+  (define (split in)
+    (cond
+      [(icst? in) (values #f #f in #t)]
+      [(eq? (tree-code in) 'plus_expr)
+       (define a (tree-operand in 0)) (define b (tree-operand in 1))
+       (define-values (lit a1 b1) (cond [(icst? a) (values a #f b)] [(icst? b) (values b a #f)] [else (values #f a b)]))
+       (define-values (con a2 b2) (cond [(and a1 (tree-constant? a1)) (values a1 #f b1)]
+                                        [(and b1 (tree-constant? b1)) (values b1 a1 #f)]
+                                        [else (values #f a1 b1)]))
+       (if (and a2 b2) (values in #f #f #t) (values (or a2 b2) con lit #t))]
+      [(tree-constant? in) (values #f in #f #t)]
+      [else (values in #f #f #t)]))
+  (and (ty-int? t) (ty-wraps? t)
+       (let-values ([(var0 con0 lit0 _a) (split arg0)] [(var1 con1 lit1 _b) (split arg1)])
+         (and (> (+ (if var0 1 0) (if var1 1 0) (if con0 1 0) (if con1 1 0) (if lit0 1 0) (if lit1 1 0)) 2)
+              (let* ([assoc (lambda (x y)
+                              (cond
+                                [(not x) y] [(not y) x]
+                                [(or (memq (tree-code x) '(plus_expr minus_expr)) (memq (tree-code y) '(plus_expr minus_expr)))
+                                 (if (integer-zerop y) (gf-convert t x) (mk2 'plus_expr t (gf-convert t x) (gf-convert t y)))]
+                                [else (gf-build2 'plus_expr t (gf-convert t x) (gf-convert t y))]))]
+                     [var (assoc var0 var1)]
+                     [con (assoc (assoc con0 con1) (assoc lit0 lit1))])
+                (gf-convert t (assoc var con)))))))
 
 ;; fold_plusminus_mult_expr: (A * C) +- (B * C) -> (A+-B) * C, (A * C) +- A -> A * (C+-1)
 (define (plusminus-mult code0 t arg0 arg1)

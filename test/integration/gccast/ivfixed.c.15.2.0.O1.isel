@@ -1,0 +1,167 @@
+
+;; Function sum_g (sum_g, funcdef_no=0, decl_uid=4465, cgraph_uid=3, symbol_order=2)
+
+long int sum_g (int n)
+{
+  unsigned long ivtmp.7;
+  long int t;
+  int _1;
+  long int _2;
+  unsigned long _10;
+
+  <bb 2> [local count: 118111600]:
+  if (n_5(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  _10 = (unsigned long) n_5(D);
+
+  <bb 4> [local count: 955630224]:
+  # t_11 = PHI <t_7(7), 0(3)>
+  # ivtmp.7_3 = PHI <ivtmp.7_9(7), 0(3)>
+  _1 = MEM[(int *)&g + ivtmp.7_3 * 4];
+  _2 = (long int) _1;
+  t_7 = _2 + t_11;
+  ivtmp.7_9 = ivtmp.7_3 + 1;
+  if (ivtmp.7_9 != _10)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510900]:
+  goto <bb 4>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 5> [local count: 118111600]:
+  # t_12 = PHI <t_7(8), 0(6)>
+  return t_12;
+
+}
+
+
+
+;; Function fill_s (fill_s, funcdef_no=1, decl_uid=4474, cgraph_uid=4, symbol_order=3)
+
+void fill_s (int n)
+{
+  unsigned long ivtmp.15;
+  int i;
+  unsigned long _14;
+
+  <bb 2> [local count: 118111600]:
+  if (n_5(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  _14 = (unsigned long) n_5(D);
+
+  <bb 4> [local count: 955630224]:
+  # ivtmp.15_2 = PHI <ivtmp.15_9(7), 0(3)>
+  i_10 = (int) ivtmp.15_2;
+  MEM[(int *)&s + 8B + ivtmp.15_2 * 4] = i_10;
+  ivtmp.15_9 = ivtmp.15_2 + 1;
+  if (ivtmp.15_9 != _14)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510900]:
+  goto <bb 4>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function pairs_e (pairs_e, funcdef_no=2, decl_uid=4482, cgraph_uid=5, symbol_order=4)
+
+long int pairs_e (int n)
+{
+  unsigned long ivtmp.26;
+  long int t;
+  int _1;
+  int _3;
+  int _4;
+  long int _5;
+  unsigned int _18;
+  unsigned int _19;
+  unsigned long _20;
+  unsigned long _21;
+  unsigned long _23;
+  unsigned long _24;
+  void * _25;
+
+  <bb 2> [local count: 118111600]:
+  if (n_8(D) > 1)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  ivtmp.26_13 = (unsigned long) &e;
+  _18 = (unsigned int) n_8(D);
+  _19 = _18 + 4294967294;
+  _20 = (unsigned long) _19;
+  _21 = _20 * 4;
+  _23 = ivtmp.26_13 + 4;
+  _24 = _21 + _23;
+
+  <bb 4> [local count: 955630224]:
+  # t_14 = PHI <t_10(7), 0(3)>
+  # ivtmp.26_6 = PHI <ivtmp.26_12(7), ivtmp.26_13(3)>
+  _25 = (void *) ivtmp.26_6;
+  _1 = MEM[(int *)_25 + 4B];
+  _3 = MEM[(int *)_25];
+  _4 = _1 + _3;
+  _5 = (long int) _4;
+  t_10 = _5 + t_14;
+  ivtmp.26_12 = ivtmp.26_6 + 4;
+  if (ivtmp.26_12 != _24)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510900]:
+  goto <bb 4>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 5> [local count: 118111600]:
+  # t_15 = PHI <t_10(8), 0(6)>
+  return t_15;
+
+}
+
+
+
+;; Function get_s (get_s, funcdef_no=3, decl_uid=4491, cgraph_uid=6, symbol_order=5)
+
+int get_s (int k)
+{
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = s[k_2(D)];
+  return _3;
+
+}
+
+

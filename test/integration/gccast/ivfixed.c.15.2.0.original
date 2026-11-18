@@ -1,0 +1,77 @@
+
+;; Function sum_g (null)
+;; enabled by -tree-original
+
+
+{
+  long int t = 0;
+
+    long int t = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4472>;
+    <D.4471>:;
+    t = (long int) g[i] + t;
+    i++ ;
+    <D.4472>:;
+    if (i < n) goto <D.4471>; else goto <D.4469>;
+    <D.4469>:;
+  }
+  return t;
+}
+
+
+;; Function fill_s (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4480>;
+    <D.4479>:;
+    s[i + 2] = i;
+    i++ ;
+    <D.4480>:;
+    if (i < n) goto <D.4479>; else goto <D.4477>;
+    <D.4477>:;
+  }
+}
+
+
+;; Function pairs_e (null)
+;; enabled by -tree-original
+
+
+{
+  long int t = 0;
+
+    long int t = 0;
+  {
+    int i = 1;
+
+        int i = 1;
+    goto <D.4489>;
+    <D.4488>:;
+    t = (long int) (e[i] + e[i + -1]) + t;
+    i++ ;
+    <D.4489>:;
+    if (i < n) goto <D.4488>; else goto <D.4486>;
+    <D.4486>:;
+  }
+  return t;
+}
+
+
+;; Function get_s (null)
+;; enabled by -tree-original
+
+
+{
+  return s[k];
+}
+

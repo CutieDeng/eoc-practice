@@ -41,8 +41,9 @@
 ;; the autoincrement rewriting (IP_BEFORE_USE / IP_AFTER_USE positions:
 ;; aarch64 sets every USE_*_INCREMENT to 0, so no such candidate exists),
 ;; USE_PTR_ADDRESS (internal-function memory
-;; accesses), symbols in addresses (move_fixed_address_to_symbol; an
-;; error), create_mem_ref's add_offset_to_base (an error), the pointer
+;; accesses), a target that accepts a symbolic address (aarch64 refuses
+;; it: the symbol goes to the base in create_mem_ref and back to the
+;; invariant part in get_address_cost), the pointer
 ;; info a rewritten nonlinear use copies (duplicate_ssa_name_ptr_info),
 ;; the debug statement fixups of remove_unused_ivs, range information in
 ;; tree-affine / split_constant_offset.
@@ -1460,8 +1461,23 @@
           (when (memory-address-valid? mem-mode p2)
             (set! parts p2)
             (set! aff-inv (struct-copy aff aff-inv [offset 0]))))
-        ;; move_fixed_address_to_symbol: no fixed-address objects (not ported)
-        (void)]
+        ;; move_fixed_address_to_symbol on the invariant part; a symbol
+        ;; with nothing else left drops the base; aarch64 refuses the
+        ;; symbolic address, so the symbol goes back to the invariant part
+        ;; (computed outside the address: not a simple invariant) and the
+        ;; base stays
+        (define si (index-where (aff-elts aff-inv)
+                                (lambda (p) (and (= 1 (cdr p)) (eq? (tree-code (car p)) 'addr_expr)
+                                                 (fixed-address-object? (tree-operand (car p) 0))))))
+        (when si
+          (define sym (car (list-ref (aff-elts aff-inv) si)))
+          (set! aff-inv (struct-copy aff aff-inv [elts (remove-elt-at (aff-elts aff-inv) si)]))
+          (set! parts (struct-copy mem-parts parts [symbol #t]))
+          (when (aff-zero? aff-inv) (set! parts (struct-copy mem-parts parts [base #f])))
+          (unless (memory-address-valid? mem-mode parts)
+            (set! aff-inv (aff-add-elt aff-inv sym 1))
+            (set! parts (struct-copy mem-parts parts [symbol #f] [base #t]))
+            (set! simple-inv #f)))]
        [else (set! parts (struct-copy mem-parts parts [index #f]))])]
     [else
      ;; get_address_cost_ainc: infinite when the target has no
@@ -2452,20 +2468,23 @@
   (define st (sizetype (gs)))
   (define mode (machine-mode-of type))
   (define elts (aff-elts addr0))
+  ;; aff_combination_remove_elt: the last element moves into the hole
   (define (take-elt! i)
     (define p (list-ref elts i))
-    (set! elts (append (take elts i) (drop elts (add1 i))))
+    (set! elts (remove-elt-at elts i))
     p)
   ;; addr_to_parts
   (define symbol #f) (define base #f) (define index #f) (define step #f)
   (define offset (if (zero? (aff-offset addr0)) #f (icst st (aff-offset addr0))))
-  ;; move_fixed_address_to_symbol
-  (when (for/or ([p (in-list elts)])
-          (and (= 1 (cdr p)) (eq? (tree-code (car p)) 'addr_expr) (fixed-address-object? (tree-operand (car p) 0))))
-    (error 'ivopts "create_mem_ref: a fixed-address symbol is not ported"))
+  ;; move_fixed_address_to_symbol: the first element of coefficient 1
+  ;; that is the address of a static or external variable
+  (let ([i (index-where elts (lambda (p) (and (= 1 (cdr p)) (eq? (tree-code (car p)) 'addr_expr)
+                                              (fixed-address-object? (tree-operand (car p) 0)))))])
+    (when i (set! symbol (car (take-elt! i)))))
+  ;; var_in_base only without a symbol
   (define var-in-base
     (cond
-      [base-hint
+      [(and base-hint (not symbol))
        ;; move_hint_to_base: as a void pointer (the type's alignment is not known)
        (define i (index-where elts (lambda (p) (and (= 1 (cdr p)) (operand-equal? (car p) base-hint)))))
        (and i (let ([p (take-elt! i)])
@@ -2551,11 +2570,24 @@
            (gf-build2 'mem_ref type b off)
            (make-tree 'target_mem_ref #:type type #:ops (list b off index step* index2)))]))
   (or (raw)
-      ;; the expression is too complicated: simplify it
+      ;; the expression is too complicated: simplify it.  Merge the symbol
+      ;; into the other parts (the target refuses a symbolic address)
+      (and symbol
+           (let ([tmp symbol])
+             (set! symbol #f)
+             (cond
+               [(and base index) (set! base (force-addr! (fold-build-pointer-plus tmp base)))]
+               [base (set! index base) (set! base tmp)]
+               [else (set! base tmp)])
+             (raw)))
       (and step (not (= 1 (icst-val step)))
            (cond
-             [(and offset (memory-address-valid? mode (mem-parts (and symbol #t) (and base #t) (and index #t) (int-cst-value step) #f)))
-              (error 'ivopts "create_mem_ref: add_offset_to_base is not ported")]
+             ;; mem_ref_valid_without_offset_p (a missing base is the
+             ;; offset), then add_offset_to_base
+             [(and offset (memory-address-valid? mode (mem-parts (and symbol #t) #t (and index #t) (int-cst-value step) #f)))
+              (set! base (if base (force-addr! (fold-build-pointer-plus base offset)) offset))
+              (set! offset #f)
+              (or (raw) (error 'ivopts "create_mem_ref: add_offset_to_base left an invalid address"))]
              [else
               (set! index (force-val! (gf-build2 'mult_expr st index step)))
               (set! step #f)
@@ -2578,7 +2610,13 @@
              (set! index #f)
              (set! base (if base (force-addr! (fold-build-pointer-plus base tmp)) tmp))
              (raw)))
-      (error 'ivopts "create_mem_ref: the address is still refused (add_offset_to_base is not ported)")))
+      (error 'ivopts "create_mem_ref: the address is still refused")))
+
+;; aff_combination_remove_elt on an element list: the last element takes
+;; the place of element I
+(define (remove-elt-at elts i)
+  (define n1 (sub1 (length elts)))
+  (if (= i n1) (take elts n1) (list-set (take elts n1) i (list-ref elts n1))))
 
 ;; is_gimple_mem_ref_addr
 (define (gimple-mem-ref-addr? t)

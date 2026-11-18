@@ -171,7 +171,10 @@
   (define changed #f)
   (define base1
     (cond
-      [(and (eq? (tree-code base) 'mem_ref)
+      ;; MEM_REF and TARGET_MEM_REF alike (the base and the offset are
+      ;; operands 0 and 1 of both); maybe_fold_tmr's other cases (an
+      ;; INTEGER_CST base or index) are not ported
+      [(and (memq (tree-code base) '(mem_ref target_mem_ref))
             (eq? (tree-code (tree-operand base 0)) 'addr_expr)
             (let ([a (tree-operand (tree-operand base 0) 0)])
               (or (eq? (tree-code a) 'mem_ref) (handled-component-p a))))

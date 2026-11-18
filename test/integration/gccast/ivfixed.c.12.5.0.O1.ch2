@@ -1,0 +1,226 @@
+
+;; Function sum_g (sum_g, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+t_9 -> { t_3 }
+i_10 -> { i_4 }
+t_11 -> { t_3 }
+t_12 -> { t_3 }
+i_13 -> { i_4 }
+Incremental SSA update started at block: 6
+Number of blocks in CFG: 9
+Number of blocks to update: 6 ( 67%)
+
+
+Merging blocks 2 and 6
+Merging blocks 3 and 4
+Removing basic block 7
+Removing basic block 8
+long int sum_g (int n)
+{
+  int i;
+  long int t;
+  int _1;
+  long int _2;
+
+  <bb 2> [local count: 118111600]:
+  if (n_5(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630225]:
+  # t_11 = PHI <t_7(3), 0(2)>
+  # i_13 = PHI <i_8(3), 0(2)>
+  _1 = g[i_13];
+  _2 = (long int) _1;
+  t_7 = _2 + t_11;
+  i_8 = i_13 + 1;
+  if (n_5(D) > i_8)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  # t_12 = PHI <t_7(3), 0(2)>
+  return t_12;
+
+}
+
+
+
+;; Function fill_s (fill_s, funcdef_no=1, decl_uid=3617, cgraph_uid=2, symbol_order=3)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+i_8 -> { i_2 }
+.MEM_9 -> { .MEM_3 }
+i_10 -> { i_2 }
+.MEM_11 -> { .MEM_3 }
+.MEM_12 -> { .MEM_3 }
+Incremental SSA update started at block: 6
+Number of blocks in CFG: 9
+Number of blocks to update: 6 ( 67%)
+
+
+Merging blocks 2 and 6
+Merging blocks 3 and 4
+Removing basic block 7
+Removing basic block 8
+void fill_s (int n)
+{
+  int i;
+  int _1;
+
+  <bb 2> [local count: 118111600]:
+  if (n_5(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630225]:
+  # i_10 = PHI <i_7(3), 0(2)>
+  _1 = i_10 + 2;
+  s[_1] = i_10;
+  i_7 = i_10 + 1;
+  if (n_5(D) > i_7)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function pairs_e (pairs_e, funcdef_no=2, decl_uid=3625, cgraph_uid=3, symbol_order=4)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+t_12 -> { t_6 }
+i_13 -> { i_7 }
+t_14 -> { t_6 }
+t_15 -> { t_6 }
+i_16 -> { i_7 }
+Incremental SSA update started at block: 6
+Number of blocks in CFG: 9
+Number of blocks to update: 6 ( 67%)
+
+
+Merging blocks 2 and 6
+Merging blocks 3 and 4
+Removing basic block 7
+Removing basic block 8
+long int pairs_e (int n)
+{
+  int i;
+  long int t;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  long int _5;
+
+  <bb 2> [local count: 118111600]:
+  if (n_8(D) > 1)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630225]:
+  # t_14 = PHI <t_10(3), 0(2)>
+  # i_16 = PHI <i_11(3), 1(2)>
+  _1 = e[i_16];
+  _2 = i_16 + -1;
+  _3 = e[_2];
+  _4 = _1 + _3;
+  _5 = (long int) _4;
+  t_10 = _5 + t_14;
+  i_11 = i_16 + 1;
+  if (n_8(D) > i_11)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  # t_15 = PHI <t_10(3), 0(2)>
+  return t_15;
+
+}
+
+
+
+;; Function get_s (get_s, funcdef_no=3, decl_uid=3634, cgraph_uid=4, symbol_order=5)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+int get_s (int k)
+{
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = s[k_2(D)];
+  return _3;
+
+}
+
+
