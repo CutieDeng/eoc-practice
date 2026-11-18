@@ -1,0 +1,34 @@
+__attribute__((constructor))
+void second ()
+{
+  a.0_1 = a;
+  _2 = a.0_1 + 2;
+  b = _2;
+}
+
+
+__attribute__((constructor))
+void first ()
+{
+  a = 1;
+}
+
+
+int sum ()
+{
+  int D.4477;
+
+  a.1_1 = a;
+  b.2_2 = b;
+  D.4477 = a.1_1 + b.2_2;
+  return D.4477;
+}
+
+
+void _sub_I_65535_0 ()
+{
+  first ();
+  second ();
+}
+
+

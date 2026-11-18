@@ -1,0 +1,421 @@
+
+;; Function teardown (teardown, funcdef_no=2, decl_uid=3614, cgraph_uid=3, symbol_order=4) (executed once)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+ready = NONLOCAL
+ready = &NULL
+ESCAPED = &NULL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+ready = { NULL ESCAPED NONLOCAL }
+
+
+Alias information for teardown
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+__attribute__((destructor))
+void teardown ()
+{
+  <bb 2> [local count: 1073741824]:
+  ready = 0;
+  return;
+
+}
+
+
+
+;; Function is_ready (is_ready, funcdef_no=3, decl_uid=3632, cgraph_uid=4, symbol_order=5)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+ready = NONLOCAL
+_2 = ready
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as ready
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+_2 = { ESCAPED NONLOCAL } same as ready
+ready = { ESCAPED NONLOCAL }
+is_ready = { }
+
+
+Alias information for is_ready
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+int is_ready ()
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = ready;
+  return _2;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=4, decl_uid=3655, cgraph_uid=7, symbol_order=9)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+callescape(9) = NONLOCAL
+CALLUSED(10) = callescape(9)
+callarg(12) = &teardown
+callarg(12) = callarg(12) + UNKNOWN
+callarg(12) = *callarg(12) + UNKNOWN
+CALLUSED(10) = callarg(12)
+*callarg(12) = callescape(9)
+CALLCLOBBERED(11) = callarg(12)
+callescape(9) = callarg(12)
+ESCAPED = &teardown
+callarg(14) = &NULL
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(10) = callarg(14)
+*callarg(14) = callescape(9)
+CALLCLOBBERED(11) = callarg(14)
+callescape(9) = callarg(14)
+ESCAPED = &NULL
+__dso_handle = NONLOCAL
+callarg(15) = &__dso_handle
+callarg(15) = callarg(15) + UNKNOWN
+callarg(15) = *callarg(15) + UNKNOWN
+CALLUSED(10) = callarg(15)
+*callarg(15) = callescape(9)
+CALLCLOBBERED(11) = callarg(15)
+callescape(9) = callarg(15)
+ESCAPED = &__dso_handle
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL teardown __dso_handle }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+teardown = { ESCAPED NONLOCAL }
+__dso_handle = { NULL ESCAPED NONLOCAL teardown __dso_handle }
+__cxa_atexit = { }
+callescape(9) = { NULL ESCAPED NONLOCAL teardown __dso_handle }
+CALLUSED(10) = { NULL ESCAPED NONLOCAL teardown __dso_handle } same as callescape(9)
+CALLCLOBBERED(11) = { NULL ESCAPED NONLOCAL teardown __dso_handle }
+callarg(12) = { ESCAPED NONLOCAL teardown }
+callarg(14) = { NULL }
+callarg(15) = { NULL ESCAPED NONLOCAL teardown __dso_handle }
+
+
+Alias information for _sub_I_65535_0
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { D.3654 } (nonlocal, escaped, interposable)
+
+Flow-insensitive points-to information
+
+
+void _sub_I_65535_0 ()
+{
+  <bb 2> [local count: 1073741824]:
+  __cxa_atexit (teardown, 0B, &__dso_handle);
+  return;
+
+}
+
+
+
+;; Function _sub_I_65535_1 (_sub_I_65535_1, funcdef_no=5, decl_uid=3657, cgraph_uid=8, symbol_order=10) (executed once)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+ready = NONLOCAL
+ready.0_4 = ready
+count = NONLOCAL
+count.1_5 = count
+callescape(13) = NONLOCAL
+CALLUSED(14) = callescape(13)
+callarg(16) = i_7
+callarg(16) = callarg(16) + UNKNOWN
+callarg(16) = *callarg(16) + UNKNOWN
+CALLUSED(14) = callarg(16)
+*callarg(16) = callescape(13)
+CALLCLOBBERED(15) = callarg(16)
+callescape(13) = callarg(16)
+ESCAPED = i_7
+v_8 = NONLOCAL
+v_8 = callarg(16)
+callescape(20) = NONLOCAL
+CALLUSED(21) = callescape(20)
+callarg(23) = v_8
+callarg(23) = callarg(23) + UNKNOWN
+callarg(23) = *callarg(23) + UNKNOWN
+CALLUSED(21) = callarg(23)
+*callarg(23) = callescape(20)
+CALLCLOBBERED(22) = callarg(23)
+callescape(20) = callarg(23)
+ESCAPED = v_8
+iftmp.2_9 = NONLOCAL
+iftmp.2_9 = callarg(23)
+iftmp.2_14 = &NULL
+iftmp.2_14 = iftmp.2_9
+table = NONLOCAL
+table.3_10 = table
+_11 = i_7
+_12 = _11
+_12 = &NONLOCAL
+_13 = table.3_10
+*_13 = iftmp.2_14
+table.4_15 = table
+_16 = table.4_15
+_17 = *_16
+_19 = _18
+ok_21 = _19
+ok_21 = ok_20
+i_22 = i_7
+i_22 = &NONLOCAL
+ok_20 = &NONLOCAL
+ok_20 = ok_21
+i_7 = &NULL
+i_7 = i_22
+ready = ok_20
+ESCAPED = ok_20
+callescape(40) = NONLOCAL
+CALLUSED(41) = callescape(40)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as ready
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+ready.0_4 = { ESCAPED NONLOCAL } same as ready
+ready = { ESCAPED NONLOCAL }
+count.1_5 = { ESCAPED NONLOCAL } same as ready
+count = { ESCAPED NONLOCAL } same as ready
+lookup = { }
+callescape(13) = { NULL ESCAPED NONLOCAL }
+CALLUSED(14) = { NULL ESCAPED NONLOCAL } same as callescape(13)
+CALLCLOBBERED(15) = { NULL ESCAPED NONLOCAL } same as callarg(16)
+callarg(16) = { NULL ESCAPED NONLOCAL }
+i_7 = { NULL NONLOCAL }
+v_8 = { NULL ESCAPED NONLOCAL } same as callescape(13)
+copy = { }
+callescape(20) = { NULL ESCAPED NONLOCAL }
+CALLUSED(21) = { NULL ESCAPED NONLOCAL } same as callescape(20)
+CALLCLOBBERED(22) = { NULL ESCAPED NONLOCAL } same as callescape(20)
+callarg(23) = { NULL ESCAPED NONLOCAL } same as callescape(20)
+iftmp.2_9 = { NULL ESCAPED NONLOCAL } same as callescape(20)
+iftmp.2_14 = { NULL ESCAPED NONLOCAL } same as callescape(20)
+table.3_10 = { ESCAPED NONLOCAL } same as ready
+table = { ESCAPED NONLOCAL } same as ready
+_11 = { NULL NONLOCAL } same as i_7
+_12 = { NULL NONLOCAL } same as i_7
+_13 = { ESCAPED NONLOCAL } same as ready
+table.4_15 = { ESCAPED NONLOCAL } same as ready
+_16 = { ESCAPED NONLOCAL } same as ready
+_17 = { ESCAPED NONLOCAL }
+_18 = { }
+_19 = { }
+ok_21 = { NONLOCAL }
+ok_20 = { NONLOCAL } same as ok_21
+i_22 = { NULL NONLOCAL } same as i_7
+_sub_I_65535_0 = { }
+callescape(40) = { ESCAPED NONLOCAL } same as ready
+CALLUSED(41) = { ESCAPED NONLOCAL } same as ready
+CALLCLOBBERED(42) = { }
+
+
+Alias information for _sub_I_65535_1
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+v_8, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+iftmp.2_9, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+table.3_10, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_13, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+iftmp.2_14, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+table.4_15, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_16, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_17, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+void _sub_I_65535_1 ()
+{
+  int ok;
+  int i;
+  const char * v;
+  int D.3670;
+  int ready.0_4;
+  int count.1_5;
+  const char * iftmp.2_9;
+  const char * * table.3_10;
+  long unsigned int _11;
+  long unsigned int _12;
+  const char * * _13;
+  const char * iftmp.2_14;
+  const char * * table.4_15;
+  const char * * _16;
+  const char * _17;
+  _Bool _18;
+  int _19;
+
+  <bb 2> [local count: 1073741824]:
+  ready.0_4 = ready;
+  if (ready.0_4 == 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 9>; [67.00%]
+
+  <bb 3> [local count: 354334799]:
+  count.1_5 = count;
+  goto <bb 7>; [100.00%]
+
+  <bb 4> [local count: 2866890670]:
+  v_8 = lookup (i_7);
+  if (v_8 != 0B)
+    goto <bb 5>; [53.47%]
+  else
+    goto <bb 6>; [46.53%]
+
+  <bb 5> [local count: 1532926437]:
+  iftmp.2_9 = copy (v_8);
+
+  <bb 6> [local count: 2866890670]:
+  # iftmp.2_14 = PHI <0B(4), iftmp.2_9(5)>
+  table.3_10 = table;
+  _11 = (long unsigned int) i_7;
+  _12 = _11 * 8;
+  _13 = table.3_10 + _12;
+  *_13 = iftmp.2_14;
+  table.4_15 = table;
+  _16 = table.4_15 + _12;
+  _17 = *_16;
+  _18 = _17 != 0B;
+  _19 = (int) _18;
+  ok_21 = _19 & ok_20;
+  i_22 = i_7 + 1;
+
+  <bb 7> [local count: 3221225466]:
+  # ok_20 = PHI <1(3), ok_21(6)>
+  # i_7 = PHI <0(3), i_22(6)>
+  if (count.1_5 > i_7)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 354334799]:
+  ready = ok_20;
+
+  <bb 9> [local count: 1073741824]:
+  _sub_I_65535_0 ();
+  return;
+
+}
+
+

@@ -1,0 +1,137 @@
+
+;; Function pick (pick, funcdef_no=0, decl_uid=4468, cgraph_uid=3, symbol_order=2)
+
+int pick (int * p)
+{
+  int D.4482;
+  int _1;
+  int _2;
+  int _7;
+  int _8;
+
+  <bb 2> :
+  # VUSE <.MEM_4(D)>
+  _1 = *p_5(D);
+  if (_1 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _8 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  # .MEM_6 = VDEF <.MEM_4(D)>
+  *p_5(D) = 2;
+  _7 = 0;
+
+  <bb 5> :
+  # _2 = PHI <_8(3), _7(4)>
+  # .MEM_3 = PHI <.MEM_4(D)(3), .MEM_6(4)>
+<L2>:
+  # VUSE <.MEM_3>
+  return _2;
+
+}
+
+
+
+;; Function on_load (on_load, funcdef_no=1, decl_uid=4464, cgraph_uid=4, symbol_order=3)
+
+__attribute__((constructor))
+void on_load ()
+{
+  int state.0_1;
+  int _2;
+  int _3;
+
+  <bb 2> :
+  # VUSE <.MEM_5(D)>
+  state.0_1 = state;
+  if (state.0_1 == 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  _2 = pick (&slot);
+  _3 = _2 + 1;
+  # .MEM_7 = VDEF <.MEM_6>
+  state = _3;
+
+  <bb 4> :
+  # .MEM_4 = PHI <.MEM_5(D)(2), .MEM_7(3)>
+  # VUSE <.MEM_4>
+  return;
+
+}
+
+
+
+;; Function on_unload (on_unload, funcdef_no=2, decl_uid=4466, cgraph_uid=5, symbol_order=4)
+
+__attribute__((destructor))
+void on_unload ()
+{
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  state = 0;
+  # VUSE <.MEM_2>
+  return;
+
+}
+
+
+
+;; Function get_state (get_state, funcdef_no=3, decl_uid=4477, cgraph_uid=6, symbol_order=5)
+
+int get_state ()
+{
+  int D.4486;
+  int _2;
+
+  <bb 2> :
+  # VUSE <.MEM_1(D)>
+  _2 = state;
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_1(D)>
+  return _2;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=4, decl_uid=4494, cgraph_uid=7, symbol_order=6)
+
+void _sub_I_65535_0 ()
+{
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  __cxa_atexit (on_unload, 0B, &__dso_handle);
+  # VUSE <.MEM_2>
+  return;
+
+}
+
+
+
+;; Function _sub_I_65535_1 (_sub_I_65535_1, funcdef_no=5, decl_uid=4496, cgraph_uid=8, symbol_order=7)
+
+void _sub_I_65535_1 ()
+{
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  on_load ();
+  # .MEM_3 = VDEF <.MEM_2>
+  _sub_I_65535_0 ();
+  # VUSE <.MEM_3>
+  return;
+
+}
+
+

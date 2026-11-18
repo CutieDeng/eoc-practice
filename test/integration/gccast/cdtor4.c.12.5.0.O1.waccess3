@@ -1,0 +1,88 @@
+
+;; Function on_unload (on_unload, funcdef_no=1, decl_uid=3608, cgraph_uid=2, symbol_order=2) (executed once)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+__attribute__((destructor))
+void on_unload ()
+{
+  <bb 2> [local count: 1073741824]:
+  state = 0;
+  return;
+
+}
+
+
+
+;; Function get_state (get_state, funcdef_no=2, decl_uid=3616, cgraph_uid=3, symbol_order=3)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int get_state ()
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = state;
+  return _2;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=3, decl_uid=3629, cgraph_uid=4, symbol_order=4)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+void _sub_I_65535_0 ()
+{
+  <bb 2> [local count: 1073741824]:
+  __cxa_atexit (on_unload, 0B, &__dso_handle);
+  return;
+
+}
+
+
+
+;; Function _sub_I_65535_1 (_sub_I_65535_1, funcdef_no=4, decl_uid=3631, cgraph_uid=5, symbol_order=5) (executed once)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+void _sub_I_65535_1 ()
+{
+  <bb 2> [local count: 1073741824]:
+  state = 1;
+  _sub_I_65535_0 ();
+  return;
+
+}
+
+

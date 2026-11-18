@@ -1,0 +1,90 @@
+int fill (int n)
+{
+  const char * iftmp.0;
+  int D.3639;
+  int ok;
+
+  ok = 1;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3624>;
+    <D.3623>:
+    {
+      const char * v;
+
+      v = lookup (i);
+      if (v != 0B) goto <D.3636>; else goto <D.3637>;
+      <D.3636>:
+      iftmp.0 = copy (v);
+      goto <D.3638>;
+      <D.3637>:
+      iftmp.0 = 0B;
+      <D.3638>:
+      table.1_1 = table;
+      _2 = (long unsigned int) i;
+      _3 = _2 * 8;
+      _4 = table.1_1 + _3;
+      *_4 = iftmp.0;
+      table.2_5 = table;
+      _6 = (long unsigned int) i;
+      _7 = _6 * 8;
+      _8 = table.2_5 + _7;
+      _9 = *_8;
+      _10 = _9 != 0B;
+      _11 = (int) _10;
+      ok = ok & _11;
+    }
+    i = i + 1;
+    <D.3624>:
+    if (i < n) goto <D.3623>; else goto <D.3621>;
+    <D.3621>:
+  }
+  D.3639 = ok;
+  return D.3639;
+}
+
+
+__attribute__((constructor))
+void setup ()
+{
+  ready.3_1 = ready;
+  if (ready.3_1 == 0) goto <D.3641>; else goto <D.3642>;
+  <D.3641>:
+  count.4_2 = count;
+  _3 = fill (count.4_2);
+  ready = _3;
+  <D.3642>:
+}
+
+
+__attribute__((destructor))
+void teardown ()
+{
+  ready = 0;
+}
+
+
+int is_ready ()
+{
+  int D.3643;
+
+  D.3643 = ready;
+  return D.3643;
+}
+
+
+void _sub_I_65535_0 ()
+{
+  __cxa_atexit (teardown, 0B, &__dso_handle);
+}
+
+
+void _sub_I_65535_1 ()
+{
+  setup ();
+  _sub_I_65535_0 ();
+}
+
+

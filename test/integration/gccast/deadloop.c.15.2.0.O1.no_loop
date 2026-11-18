@@ -1,0 +1,16 @@
+
+;; Function no_loop (no_loop, funcdef_no=1, decl_uid=4474, cgraph_uid=2, symbol_order=1)
+
+int no_loop (int k)
+{
+  int _1;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = g (k_3(D));
+  _5 = _1 + 1;
+  return _5;
+
+}
+
+

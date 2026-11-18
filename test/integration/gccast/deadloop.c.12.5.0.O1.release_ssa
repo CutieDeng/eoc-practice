@@ -1,0 +1,29 @@
+
+;; Function dead_loop (dead_loop, funcdef_no=0, decl_uid=3607, cgraph_uid=1, symbol_order=0)
+
+Released 11 names, 366.67%, removed 11 holes
+int dead_loop (int k)
+{
+  <bb 2> [local count: 1073741824]:
+  return k_2(D);
+
+}
+
+
+
+;; Function no_loop (no_loop, funcdef_no=1, decl_uid=3617, cgraph_uid=2, symbol_order=1)
+
+Released 0 names, 0.00%, removed 0 holes
+int no_loop (int k)
+{
+  int _1;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = g (k_3(D));
+  _5 = _1 + 1;
+  return _5;
+
+}
+
+

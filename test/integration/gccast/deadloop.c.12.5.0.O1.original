@@ -1,0 +1,35 @@
+
+;; Function dead_loop (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+  int n = 0;
+
+    int s = 0;
+    int n = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3615>;
+    <D.3614>:;
+    SAVE_EXPR <g (i)>;, s = SAVE_EXPR <g (i)> + s;;
+    i++ ;
+    <D.3615>:;
+    if (i < n) goto <D.3614>; else goto <D.3612>;
+    <D.3612>:;
+  }
+  return s + k;
+}
+
+
+;; Function no_loop (null)
+;; enabled by -tree-original
+
+
+{
+  return g (k) + 1;
+}
+

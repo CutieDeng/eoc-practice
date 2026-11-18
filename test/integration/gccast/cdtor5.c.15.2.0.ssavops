@@ -1,0 +1,188 @@
+
+;; Function fill (fill, funcdef_no=0, decl_uid=4473, cgraph_uid=3, symbol_order=2)
+
+int fill (int n)
+{
+  const char * v;
+  int i;
+  int ok;
+  int D.4496;
+  const char * iftmp.0;
+  const char * * table.1_1;
+  long unsigned int _2;
+  long unsigned int _3;
+  const char * * _4;
+  const char * * table.2_5;
+  long unsigned int _6;
+  long unsigned int _7;
+  const char * * _8;
+  const char * _9;
+  _Bool _10;
+  int _11;
+  const char * iftmp.0_14;
+  int _21;
+  const char * iftmp.0_24;
+  const char * iftmp.0_26;
+
+  <bb 2> :
+  ok_17 = 1;
+  i_18 = 0;
+  goto <bb 7>; [INV]
+
+  <bb 3> :
+  # .MEM_22 = VDEF <.MEM_16>
+  v_23 = lookup (i_13);
+  if (v_23 != 0B)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  # .MEM_25 = VDEF <.MEM_22>
+  iftmp.0_26 = copy (v_23);
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  iftmp.0_24 = 0B;
+
+  <bb 6> :
+  # iftmp.0_14 = PHI <iftmp.0_26(4), iftmp.0_24(5)>
+  # .MEM_15 = PHI <.MEM_25(4), .MEM_22(5)>
+  # VUSE <.MEM_15>
+  table.1_1 = table;
+  _2 = (long unsigned int) i_13;
+  _3 = _2 * 8;
+  _4 = table.1_1 + _3;
+  # .MEM_27 = VDEF <.MEM_15>
+  *_4 = iftmp.0_14;
+  # VUSE <.MEM_27>
+  table.2_5 = table;
+  _6 = (long unsigned int) i_13;
+  _7 = _6 * 8;
+  _8 = table.2_5 + _7;
+  # VUSE <.MEM_27>
+  _9 = *_8;
+  _10 = _9 != 0B;
+  _11 = (int) _10;
+  ok_28 = ok_12 & _11;
+  i_29 = i_13 + 1;
+
+  <bb 7> :
+  # ok_12 = PHI <ok_17(2), ok_28(6)>
+  # i_13 = PHI <i_18(2), i_29(6)>
+  # .MEM_16 = PHI <.MEM_19(D)(2), .MEM_27(6)>
+  if (i_13 < n_20(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 8> :
+  _21 = ok_12;
+
+  <bb 9> :
+<L6>:
+  # VUSE <.MEM_16>
+  return _21;
+
+}
+
+
+
+;; Function setup (setup, funcdef_no=1, decl_uid=4469, cgraph_uid=4, symbol_order=3)
+
+__attribute__((constructor))
+void setup ()
+{
+  int ready.3_1;
+  int count.4_2;
+  int _3;
+
+  <bb 2> :
+  # VUSE <.MEM_5(D)>
+  ready.3_1 = ready;
+  if (ready.3_1 == 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # VUSE <.MEM_5(D)>
+  count.4_2 = count;
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  _3 = fill (count.4_2);
+  # .MEM_7 = VDEF <.MEM_6>
+  ready = _3;
+
+  <bb 4> :
+  # .MEM_4 = PHI <.MEM_5(D)(2), .MEM_7(3)>
+  # VUSE <.MEM_4>
+  return;
+
+}
+
+
+
+;; Function teardown (teardown, funcdef_no=2, decl_uid=4471, cgraph_uid=5, symbol_order=4)
+
+__attribute__((destructor))
+void teardown ()
+{
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  ready = 0;
+  # VUSE <.MEM_2>
+  return;
+
+}
+
+
+
+;; Function is_ready (is_ready, funcdef_no=3, decl_uid=4489, cgraph_uid=6, symbol_order=5)
+
+int is_ready ()
+{
+  int D.4500;
+  int _2;
+
+  <bb 2> :
+  # VUSE <.MEM_1(D)>
+  _2 = ready;
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_1(D)>
+  return _2;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=4, decl_uid=4508, cgraph_uid=10, symbol_order=9)
+
+void _sub_I_65535_0 ()
+{
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  __cxa_atexit (teardown, 0B, &__dso_handle);
+  # VUSE <.MEM_2>
+  return;
+
+}
+
+
+
+;; Function _sub_I_65535_1 (_sub_I_65535_1, funcdef_no=5, decl_uid=4510, cgraph_uid=11, symbol_order=10)
+
+void _sub_I_65535_1 ()
+{
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  setup ();
+  # .MEM_3 = VDEF <.MEM_2>
+  _sub_I_65535_0 ();
+  # VUSE <.MEM_3>
+  return;
+
+}
+
+

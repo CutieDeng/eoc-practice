@@ -1,0 +1,36 @@
+__attribute__((constructor))
+void on_load ()
+{
+  state = 1;
+}
+
+
+__attribute__((destructor))
+void on_unload ()
+{
+  state = 0;
+}
+
+
+int get_state ()
+{
+  int D.3619;
+
+  D.3619 = state;
+  return D.3619;
+}
+
+
+void _sub_I_65535_0 ()
+{
+  __cxa_atexit (on_unload, 0B, &__dso_handle);
+}
+
+
+void _sub_I_65535_1 ()
+{
+  on_load ();
+  _sub_I_65535_0 ();
+}
+
+

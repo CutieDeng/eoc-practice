@@ -29,8 +29,15 @@
 ;;   function, kept only for what it leaves on the loops
 ;;   (finite_function_p: iteration bounds, GCC >= 15 finite_p).
 ;;
+;; * The plan given to the inline transform is closed over nested
+;;   decisions: a caller also expands the calls its inlined callees had
+;;   planned (the copied call edges are inline edges).
+;; * pass_ipa_cdtor_merge runs before this stage (opt/cdtor.rkt); the
+;;   functions it builds are DECL_UNINLINABLE, and a static constructor
+;;   or destructor is never removed.
+;;
 ;; Not ported: inlining of functions declared inline, IPA propagation
-;; of pure/const / modref, profile propagation, cdtor merging, ICF,
+;; of pure/const / modref, profile propagation, ICF,
 ;; devirtualization, IPA-CP / SRA (-O1 off), symbol visibility changes.
 ;; ============================================================
 
@@ -48,7 +55,8 @@
          "mfn.rkt"
          "loops.rkt"
          "pure-const.rkt"
-         (only-in "modref.rkt" modref-merge-after-inlining))
+         (only-in "modref.rkt" modref-merge-after-inlining)
+         (only-in "cdtor.rkt" static-cdtor-p))
 
 (provide ipa-stage estimate-num-insns)
 
@@ -230,7 +238,9 @@
       (cond
         [(gcall? g) (for ([a (in-pvector (gcall-args g))]) (scan a)) (unless (gcall-fndecl g) (scan (gcall-fn g)))]
         [else (for ([t (in-list (stmt-use-trees* g))]) (scan t)) (let ([l (stmt-get-lhs g)]) (when l (scan l)))])))
-  (define (removable? d) (and (not (tree-attr d 'public #f)) (not (hash-ref address-taken (decl-uid d) #f))))
+  ;; a static constructor / destructor stays (symtab_node::needed_p)
+  (define (removable? d) (and (not (tree-attr d 'public #f)) (not (hash-ref address-taken (decl-uid d) #f))
+                              (not (static-cdtor-p st d))))
   ;; maybe_hot_p: a call block executed at least 1/1000 of the entry
   (define (hot-edge? caller-rec bb)
     (define cfg (vector-ref caller-rec 1))
@@ -260,6 +270,8 @@
       [(let ([a (tree-attr d 'attributes #f)])
          (and (list? a) (or (member "noinline" a) (member "target_clones" a))))
        #f]
+      ;; a function built by the cdtor merge (DECL_UNINLINABLE)
+      [(decl-flag st d 'uninlinable #f) #f]
       [else
        ;; growth_positive_p (node, NULL, INT_MIN)
        (define offline (if (removable? d) (fsum-self-size s) 0))
@@ -320,4 +332,20 @@
       (if (and (not (hash-ref written uid #f)) (not (hash-ref addr uid #f)) (not (decl-flag st d 'readonly #f)))
           (set-decl-flag st d 'readonly #t)
           st)))
-  (values st1 remaining plan))
+  ;; the inline transform expands the copied calls too (the copied blocks
+  ;; follow the call and their edges are the callee's inline edges): a
+  ;; caller's plan includes, transitively, the plans of the functions it
+  ;; inlines
+  (define closed (make-hasheqv))
+  (for ([(caller h) (in-hash plan)])
+    (hash-set! closed caller
+               (let loop ([acc h] [todo (hash-keys h)] [seen (hasheqv caller #t)])
+                 (cond
+                   [(null? todo) acc]
+                   [(hash-ref seen (car todo) #f) (loop acc (cdr todo) seen)]
+                   [else
+                    (define sub (hash-ref plan (car todo) (hasheqv)))
+                    (loop (for/fold ([a acc]) ([(k v) (in-hash sub)]) (hash-set a k v))
+                          (append (cdr todo) (hash-keys sub))
+                          (hash-set seen (car todo) #t))]))))
+  (values st1 remaining closed))

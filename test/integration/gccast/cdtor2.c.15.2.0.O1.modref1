@@ -1,0 +1,109 @@
+
+;; Function second (second, funcdef_no=0, decl_uid=4466, cgraph_uid=3, symbol_order=2) (executed once)
+
+
+
+modref analyzing 'second/3' (ipa=0)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing load: a
+   - Recording base_set=0 ref_set=0 
+ - Analyzing store: b
+   - Recording base_set=0 ref_set=0 
+ - modref done with result: tracked.
+__attribute__((constructor))
+void second ()
+{
+  int a.0_1;
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  a.0_1 = a;
+  _2 = a.0_1 + 2;
+  b = _2;
+  return;
+
+}
+
+
+
+;; Function first (first, funcdef_no=1, decl_uid=4464, cgraph_uid=4, symbol_order=3) (executed once)
+
+
+
+modref analyzing 'first/4' (ipa=0)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing store: a
+   - Recording base_set=0 ref_set=0 
+ - modref done with result: tracked.
+  loads:
+  stores:
+    Every base
+  Global memory written
+__attribute__((constructor))
+void first ()
+{
+  <bb 2> [local count: 1073741824]:
+  a = 1;
+  return;
+
+}
+
+
+
+;; Function sum (sum, funcdef_no=2, decl_uid=4474, cgraph_uid=5, symbol_order=4)
+
+
+
+modref analyzing 'sum/5' (ipa=0) (pure)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing load: a
+   - Recording base_set=0 ref_set=0 
+ - modref done with result: tracked.
+int sum ()
+{
+  int a.1_1;
+  int b.2_2;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  a.1_1 = a;
+  b.2_2 = b;
+  _4 = a.1_1 + b.2_2;
+  return _4;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=3, decl_uid=4485, cgraph_uid=6, symbol_order=5) (executed once)
+
+
+
+modref analyzing '_sub_I_65535_0/6' (ipa=0)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:first ();
+ - Merging side effects of first/4
+   Parm map:
+ - Analyzing call:second ();
+ - No modref summary available for callee.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+void _sub_I_65535_0 ()
+{
+  <bb 2> [local count: 1073741824]:
+  first ();
+  second ();
+  return;
+
+}
+
+

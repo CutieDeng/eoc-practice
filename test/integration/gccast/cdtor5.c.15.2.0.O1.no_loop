@@ -1,0 +1,39 @@
+
+;; Function teardown (teardown, funcdef_no=2, decl_uid=4471, cgraph_uid=5, symbol_order=4) (executed once)
+
+__attribute__((destructor))
+void teardown ()
+{
+  <bb 2> [local count: 1073741824]:
+  ready = 0;
+  return;
+
+}
+
+
+
+;; Function is_ready (is_ready, funcdef_no=3, decl_uid=4489, cgraph_uid=6, symbol_order=5)
+
+int is_ready ()
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = ready;
+  return _2;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=4, decl_uid=4512, cgraph_uid=10, symbol_order=9)
+
+void _sub_I_65535_0 ()
+{
+  <bb 2> [local count: 1073741824]:
+  __cxa_atexit (teardown, 0B, &__dso_handle);
+  return;
+
+}
+
+

@@ -1,0 +1,60 @@
+
+;; Function fill (null)
+;; enabled by -tree-original
+
+
+{
+  int ok = 1;
+
+    int ok = 1;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4481>;
+    <D.4480>:;
+    {
+      const char * v = lookup (i);
+
+            const char * v = lookup (i);
+      *(table + (sizetype) ((long unsigned int) i * 8)) = v != 0B ? (const char *) copy (v) : 0B;
+      ok = *(table + (sizetype) ((long unsigned int) i * 8)) != 0B & ok;
+    }
+    i++ ;
+    <D.4481>:;
+    if (i < n) goto <D.4480>; else goto <D.4478>;
+    <D.4478>:;
+  }
+  return ok;
+}
+
+
+;; Function setup (null)
+;; enabled by -tree-original
+
+
+{
+  if (ready == 0)
+    {
+      ready = fill (count);
+    }
+}
+
+
+;; Function teardown (null)
+;; enabled by -tree-original
+
+
+{
+  ready = 0;
+}
+
+
+;; Function is_ready (null)
+;; enabled by -tree-original
+
+
+{
+  return ready;
+}
+

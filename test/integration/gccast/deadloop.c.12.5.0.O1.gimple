@@ -1,0 +1,37 @@
+int dead_loop (int k)
+{
+  int D.3620;
+  int D.3621;
+  int s;
+  int n;
+
+  s = 0;
+  n = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3615>;
+    <D.3614>:
+    D.3620 = g (i);
+    s = D.3620 + s;
+    i = i + 1;
+    <D.3615>:
+    if (i < n) goto <D.3614>; else goto <D.3612>;
+    <D.3612>:
+  }
+  D.3621 = s + k;
+  return D.3621;
+}
+
+
+int no_loop (int k)
+{
+  int D.3623;
+
+  _1 = g (k);
+  D.3623 = _1 + 1;
+  return D.3623;
+}
+
+

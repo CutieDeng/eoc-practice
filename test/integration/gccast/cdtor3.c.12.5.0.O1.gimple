@@ -1,0 +1,21 @@
+__attribute__((destructor))
+void finish ()
+{
+  open_count = 0;
+}
+
+
+void opened ()
+{
+  open_count.0_1 = open_count;
+  _2 = open_count.0_1 + 1;
+  open_count = _2;
+}
+
+
+void _sub_I_65535_0 ()
+{
+  __cxa_atexit (finish, 0B, &__dso_handle);
+}
+
+

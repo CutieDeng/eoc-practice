@@ -1,0 +1,171 @@
+
+;; Function teardown (teardown, funcdef_no=2, decl_uid=4471, cgraph_uid=5, symbol_order=4) (executed once)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+__attribute__((destructor))
+void teardown ()
+{
+  <bb 2> [local count: 1073741824]:
+  ready = 0;
+  return;
+
+}
+
+
+
+;; Function is_ready (is_ready, funcdef_no=3, decl_uid=4489, cgraph_uid=6, symbol_order=5)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int is_ready ()
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = ready;
+  return _2;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=4, decl_uid=4512, cgraph_uid=10, symbol_order=9)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+void _sub_I_65535_0 ()
+{
+  <bb 2> [local count: 1073741824]:
+  __cxa_atexit (teardown, 0B, &__dso_handle);
+  return;
+
+}
+
+
+
+;; Function _sub_I_65535_1 (_sub_I_65535_1, funcdef_no=5, decl_uid=4514, cgraph_uid=11, symbol_order=10) (executed once)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+void _sub_I_65535_1 ()
+{
+  unsigned long ivtmp.17;
+  int ok;
+  int i;
+  const char * v;
+  int ready.0_4;
+  int count.1_5;
+  long unsigned int _6;
+  const char * iftmp.2_9;
+  const char * * table.3_10;
+  const char * * _13;
+  const char * iftmp.2_14;
+  const char * * table.4_15;
+  const char * * _16;
+  const char * _17;
+  _Bool _18;
+  int _19;
+  unsigned long _36;
+
+  <bb 2> [local count: 1073741824]:
+  ready.0_4 = ready;
+  if (ready.0_4 == 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 10>; [67.00%]
+
+  <bb 10> [local count: 719407024]:
+  goto <bb 9>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  count.1_5 = count;
+  if (count.1_5 > 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 38976828]:
+  goto <bb 8>; [100.00%]
+
+  <bb 4> [local count: 315357972]:
+  _36 = (unsigned long) count.1_5;
+
+  <bb 5> [local count: 2866890672]:
+  # ok_32 = PHI <ok_21(13), 1(4)>
+  # ivtmp.17_20 = PHI <ivtmp.17_2(13), 0(4)>
+  i_31 = (int) ivtmp.17_20;
+  v_8 = lookup (i_31);
+  if (v_8 != 0B)
+    goto <bb 6>; [53.47%]
+  else
+    goto <bb 12>; [46.53%]
+
+  <bb 12> [local count: 1333964233]:
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 1532926440]:
+  iftmp.2_9 = copy (v_8);
+
+  <bb 7> [local count: 2866890672]:
+  # iftmp.2_14 = PHI <v_8(12), iftmp.2_9(6)>
+  table.3_10 = table;
+  _6 = ivtmp.17_20 * 8;
+  _13 = table.3_10 + _6;
+  *_13 = iftmp.2_14;
+  table.4_15 = table;
+  _16 = table.4_15 + _6;
+  _17 = *_16;
+  _18 = _17 != 0B;
+  _19 = (int) _18;
+  ok_21 = _19 & ok_32;
+  ivtmp.17_2 = ivtmp.17_20 + 1;
+  if (ivtmp.17_2 != _36)
+    goto <bb 13>; [89.00%]
+  else
+    goto <bb 14>; [11.00%]
+
+  <bb 13> [local count: 2551532700]:
+  goto <bb 5>; [100.00%]
+
+  <bb 14> [local count: 315357972]:
+
+  <bb 8> [local count: 354334800]:
+  # ok_33 = PHI <ok_21(14), 1(11)>
+  ready = ok_33;
+
+  <bb 9> [local count: 1073741824]:
+  _sub_I_65535_0 ();
+  return;
+
+}
+
+

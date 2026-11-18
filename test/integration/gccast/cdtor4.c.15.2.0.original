@@ -1,0 +1,27 @@
+
+;; Function on_load (null)
+;; enabled by -tree-original
+
+
+{
+  state = 1;
+}
+
+
+;; Function on_unload (null)
+;; enabled by -tree-original
+
+
+{
+  state = 0;
+}
+
+
+;; Function get_state (null)
+;; enabled by -tree-original
+
+
+{
+  return state;
+}
+

@@ -1,0 +1,59 @@
+__attribute__((constructor))
+void on_load ()
+{
+  state.0_1 = state;
+  if (state.0_1 == 0) goto <D.4480>; else goto <D.4481>;
+  <D.4480>:
+  _2 = pick (&slot);
+  _3 = _2 + 1;
+  state = _3;
+  <D.4481>:
+}
+
+
+int pick (int * p)
+{
+  int D.4484;
+
+  _1 = *p;
+  if (_1 != 0) goto <D.4482>; else goto <D.4483>;
+  <D.4482>:
+  D.4484 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4484;
+  <D.4483>:
+  *p = 2;
+  D.4484 = 0;
+  return D.4484;
+}
+
+
+__attribute__((destructor))
+void on_unload ()
+{
+  state = 0;
+}
+
+
+int get_state ()
+{
+  int D.4486;
+
+  D.4486 = state;
+  return D.4486;
+}
+
+
+void _sub_I_65535_0 ()
+{
+  __cxa_atexit (on_unload, 0B, &__dso_handle);
+}
+
+
+void _sub_I_65535_1 ()
+{
+  on_load ();
+  _sub_I_65535_0 ();
+}
+
+

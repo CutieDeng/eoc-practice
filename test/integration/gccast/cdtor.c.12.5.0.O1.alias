@@ -1,0 +1,312 @@
+
+;; Function on_unload (on_unload, funcdef_no=2, decl_uid=3609, cgraph_uid=3, symbol_order=4) (executed once)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+state = NONLOCAL
+state = &NULL
+ESCAPED = &NULL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+state = { NULL ESCAPED NONLOCAL }
+
+
+Alias information for on_unload
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+__attribute__((destructor))
+void on_unload ()
+{
+  <bb 2> [local count: 1073741824]:
+  state = 0;
+  return;
+
+}
+
+
+
+;; Function get_state (get_state, funcdef_no=3, decl_uid=3620, cgraph_uid=4, symbol_order=5)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+state = NONLOCAL
+_2 = state
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as state
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+_2 = { ESCAPED NONLOCAL } same as state
+state = { ESCAPED NONLOCAL }
+get_state = { }
+
+
+Alias information for get_state
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+int get_state ()
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = state;
+  return _2;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=4, decl_uid=3641, cgraph_uid=5, symbol_order=6)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+callescape(9) = NONLOCAL
+CALLUSED(10) = callescape(9)
+callarg(12) = &on_unload
+callarg(12) = callarg(12) + UNKNOWN
+callarg(12) = *callarg(12) + UNKNOWN
+CALLUSED(10) = callarg(12)
+*callarg(12) = callescape(9)
+CALLCLOBBERED(11) = callarg(12)
+callescape(9) = callarg(12)
+ESCAPED = &on_unload
+callarg(14) = &NULL
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(10) = callarg(14)
+*callarg(14) = callescape(9)
+CALLCLOBBERED(11) = callarg(14)
+callescape(9) = callarg(14)
+ESCAPED = &NULL
+__dso_handle = NONLOCAL
+callarg(15) = &__dso_handle
+callarg(15) = callarg(15) + UNKNOWN
+callarg(15) = *callarg(15) + UNKNOWN
+CALLUSED(10) = callarg(15)
+*callarg(15) = callescape(9)
+CALLCLOBBERED(11) = callarg(15)
+callescape(9) = callarg(15)
+ESCAPED = &__dso_handle
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL on_unload __dso_handle }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+on_unload = { ESCAPED NONLOCAL }
+__dso_handle = { NULL ESCAPED NONLOCAL on_unload __dso_handle }
+__cxa_atexit = { }
+callescape(9) = { NULL ESCAPED NONLOCAL on_unload __dso_handle }
+CALLUSED(10) = { NULL ESCAPED NONLOCAL on_unload __dso_handle } same as callescape(9)
+CALLCLOBBERED(11) = { NULL ESCAPED NONLOCAL on_unload __dso_handle }
+callarg(12) = { ESCAPED NONLOCAL on_unload }
+callarg(14) = { NULL }
+callarg(15) = { NULL ESCAPED NONLOCAL on_unload __dso_handle }
+
+
+Alias information for _sub_I_65535_0
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { D.3640 } (nonlocal, escaped, interposable)
+
+Flow-insensitive points-to information
+
+
+void _sub_I_65535_0 ()
+{
+  <bb 2> [local count: 1073741824]:
+  __cxa_atexit (on_unload, 0B, &__dso_handle);
+  return;
+
+}
+
+
+
+;; Function _sub_I_65535_1 (_sub_I_65535_1, funcdef_no=5, decl_uid=3643, cgraph_uid=6, symbol_order=7) (executed once)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+state = NONLOCAL
+state.0_4 = state
+slot = NONLOCAL
+_7 = slot
+slot = &NONLOCAL
+ESCAPED = &NONLOCAL
+_8 = &NONLOCAL
+_8 = &NULL
+_6 = _8
+_6 = &NONLOCAL
+state = _6
+ESCAPED = _6
+callescape(15) = NONLOCAL
+CALLUSED(16) = callescape(15)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as slot
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+state.0_4 = { NULL ESCAPED NONLOCAL } same as state
+state = { NULL ESCAPED NONLOCAL }
+_7 = { ESCAPED NONLOCAL } same as slot
+slot = { ESCAPED NONLOCAL }
+_8 = { NULL NONLOCAL }
+_6 = { NULL NONLOCAL } same as _8
+_sub_I_65535_0 = { }
+callescape(15) = { ESCAPED NONLOCAL } same as slot
+CALLUSED(16) = { ESCAPED NONLOCAL } same as slot
+CALLCLOBBERED(17) = { }
+
+
+Alias information for _sub_I_65535_1
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+void _sub_I_65535_1 ()
+{
+  int D.3653;
+  int state.0_4;
+  int _6;
+  int _7;
+  int _8;
+
+  <bb 2> [local count: 1073741824]:
+  state.0_4 = state;
+  if (state.0_4 == 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  _7 = slot;
+  if (_7 != 0)
+    goto <bb 5>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 4> [local count: 233860967]:
+  slot = 2;
+
+  <bb 5> [local count: 354334800]:
+  # _8 = PHI <1(3), 0(4)>
+  _6 = _8 + 1;
+  state = _6;
+
+  <bb 6> [local count: 1073741824]:
+  _sub_I_65535_0 ();
+  return;
+
+}
+
+

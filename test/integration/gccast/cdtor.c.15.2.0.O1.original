@@ -1,0 +1,44 @@
+
+;; Function pick (null)
+;; enabled by -tree-original
+
+
+{
+  if (*p != 0)
+    {
+      return 1;
+    }
+  *p = 2;
+  return 0;
+}
+
+
+;; Function on_load (null)
+;; enabled by -tree-original
+
+
+{
+  if (state == 0)
+    {
+      state = pick (&slot) + 1;
+    }
+}
+
+
+;; Function on_unload (null)
+;; enabled by -tree-original
+
+
+{
+  state = 0;
+}
+
+
+;; Function get_state (null)
+;; enabled by -tree-original
+
+
+{
+  return state;
+}
+

@@ -1,0 +1,18 @@
+
+;; Function finish (null)
+;; enabled by -tree-original
+
+
+{
+  open_count = 0;
+}
+
+
+;; Function opened (null)
+;; enabled by -tree-original
+
+
+{
+  open_count++ ;
+}
+

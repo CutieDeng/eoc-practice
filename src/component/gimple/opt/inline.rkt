@@ -15,9 +15,14 @@
 ;; copied, `return x` becomes `retvar = x` for an anonymous variable of
 ;; the return type (declare_return_variable) and the call is replaced
 ;; by `lhs = retvar`; return edges fall through to the block after the
-;; call.  After all calls of the function, update_ssa renames the new
-;; variables (one dominator walk: their SSA versions follow the copied
-;; bodies' versions).  Virtual operands: the copies get bare `.MEM`
+;; call; the copied blocks are walked too, so a call the copy brings in
+;; whose callee is in the plan (a nested decision) is expanded in the
+;; same transform.  After all calls of the function, update_ssa renames
+;; the new variables (one dominator walk: their SSA versions follow the
+;; copied bodies' versions); it runs inside the CFG cleanup
+;; (TODO_cleanup_cfg | TODO_update_ssa), after the control-flow pass and
+;; before block merging and compact_blocks, so new PHIs follow the block
+;; indices the inlining made.  Virtual operands: the copies get bare `.MEM`
 ;; operands (remap_gimple_stmt clears them), virtual PHIs are not copied,
 ;; the call's VDEF is released, and the same update_ssa renames the
 ;; virtual operand (rename_vops): existing virtual names and PHIs stay,
@@ -377,8 +382,12 @@
              (set-decl-flag st1 fndecl 'finite-loops (cons (Loop-num l) fl))
              st1)))
      ;; TODO_cleanup_cfg | TODO_update_ssa
-     (define-values (cfg1 st1) (cleanup-tree-cfg stb cfg print-cond-rhs))
-     (define-values (cfg2 st2) (update-ssa-vars st1 fndecl cfg1 new-vars #:vop fn-vop))
+     ;; (cleanup_tree_cfg runs the SSA update between its control-flow
+     ;; pass and the block merging, before compact_blocks: the new PHIs
+     ;; follow the block indices the inlining made)
+     (define-values (cfg2 st2)
+       (cleanup-tree-cfg stb cfg print-cond-rhs
+                         #:after-pre (lambda (st c _pre) (update-ssa-vars st fndecl c new-vars #:vop fn-vop))))
      ;; GCC 12.5: TODO_rebuild_frequencies (a guessed profile is
      ;; re-estimated from the edge probabilities, every count of the
      ;; function recomputed); GCC 15 no longer requests it here

@@ -1,0 +1,96 @@
+
+;; Function second (second, funcdef_no=0, decl_uid=3609, cgraph_uid=1, symbol_order=2) (executed once)
+
+
+
+ local analysis of second/2
+   scanning: a.0_1 = a;
+    static memory read is not const
+  scanning: _2 = a.0_1 + 2;
+  scanning: b = _2;
+    static/global memory write is not const/pure
+  scanning: return;
+__attribute__((constructor))
+void second ()
+{
+  int a.0_1;
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  a.0_1 = a;
+  _2 = a.0_1 + 2;
+  b = _2;
+  return;
+
+}
+
+
+
+;; Function first (first, funcdef_no=1, decl_uid=3607, cgraph_uid=2, symbol_order=3) (executed once)
+
+
+
+ local analysis of first/3
+   scanning: a = 1;
+    static/global memory write is not const/pure
+  scanning: return;
+__attribute__((constructor))
+void first ()
+{
+  <bb 2> [local count: 1073741824]:
+  a = 1;
+  return;
+
+}
+
+
+
+;; Function sum (sum, funcdef_no=2, decl_uid=3617, cgraph_uid=3, symbol_order=4)
+
+
+
+ local analysis of sum/4
+   scanning: a.1_1 = a;
+    static memory read is not const
+  scanning: b.2_2 = b;
+    static memory read is not const
+  scanning: _4 = a.1_1 + b.2_2;
+  scanning: return _4;
+Function is locally pure.
+Function found to be pure: sum/4
+Declaration updated to be pure: sum/4
+int sum ()
+{
+  int a.1_1;
+  int b.2_2;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  a.1_1 = a;
+  b.2_2 = b;
+  _4 = a.1_1 + b.2_2;
+  return _4;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=3, decl_uid=3628, cgraph_uid=4, symbol_order=5) (executed once)
+
+
+
+ local analysis of _sub_I_65535_0/5
+   scanning: first ();
+  scanning: second ();
+  scanning: return;
+Function is locally looping.
+void _sub_I_65535_0 ()
+{
+  <bb 2> [local count: 1073741824]:
+  first ();
+  second ();
+  return;
+
+}
+
+

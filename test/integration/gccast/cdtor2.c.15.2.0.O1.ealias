@@ -1,0 +1,94 @@
+
+;; Function second (second, funcdef_no=0, decl_uid=4466, cgraph_uid=3, symbol_order=2)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+__attribute__((constructor))
+void second ()
+{
+  int a.0_1;
+  int _2;
+
+  <bb 2> :
+  a.0_1 = a;
+  _2 = a.0_1 + 2;
+  b = _2;
+  return;
+
+}
+
+
+
+;; Function first (first, funcdef_no=1, decl_uid=4464, cgraph_uid=4, symbol_order=3)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+__attribute__((constructor))
+void first ()
+{
+  <bb 2> :
+  a = 1;
+  return;
+
+}
+
+
+
+;; Function sum (sum, funcdef_no=2, decl_uid=4474, cgraph_uid=5, symbol_order=4)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int sum ()
+{
+  int a.1_1;
+  int b.2_2;
+  int _4;
+
+  <bb 2> :
+  a.1_1 = a;
+  b.2_2 = b;
+  _4 = a.1_1 + b.2_2;
+  return _4;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=3, decl_uid=4485, cgraph_uid=6, symbol_order=5)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void _sub_I_65535_0 ()
+{
+  <bb 2> :
+  first ();
+  second ();
+  return;
+
+}
+
+

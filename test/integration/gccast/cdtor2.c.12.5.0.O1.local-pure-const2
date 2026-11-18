@@ -1,0 +1,49 @@
+
+;; Function sum (sum, funcdef_no=2, decl_uid=3617, cgraph_uid=3, symbol_order=4)
+
+
+
+ local analysis of sum/4
+   scanning: a.1_1 = a;
+    static memory read is not const
+  scanning: b.2_2 = b;
+    static memory read is not const
+  scanning: _4 = a.1_1 + b.2_2;
+  scanning: return _4;
+Function is locally pure.
+int sum ()
+{
+  int a.1_1;
+  int b.2_2;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  a.1_1 = a;
+  b.2_2 = b;
+  _4 = a.1_1 + b.2_2;
+  return _4;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=3, decl_uid=3628, cgraph_uid=4, symbol_order=5) (executed once)
+
+
+
+ local analysis of _sub_I_65535_0/5
+   scanning: a = 1;
+    static/global memory write is not const/pure
+  scanning: b = 3;
+    static/global memory write is not const/pure
+  scanning: return;
+void _sub_I_65535_0 ()
+{
+  <bb 2> [local count: 1073741824]:
+  a = 1;
+  b = 3;
+  return;
+
+}
+
+

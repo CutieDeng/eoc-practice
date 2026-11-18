@@ -1,0 +1,27 @@
+
+;; Function second (null)
+;; enabled by -tree-original
+
+
+{
+  b = a + 2;
+}
+
+
+;; Function first (null)
+;; enabled by -tree-original
+
+
+{
+  a = 1;
+}
+
+
+;; Function sum (null)
+;; enabled by -tree-original
+
+
+{
+  return a + b;
+}
+

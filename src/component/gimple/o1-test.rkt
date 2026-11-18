@@ -17,7 +17,8 @@
          "opt/passes.rkt"
          "opt/ipa.rkt"
          "opt/inline.rkt"
-         "opt/fixup-cfg.rkt")
+         "opt/fixup-cfg.rkt"
+         "opt/cdtor.rkt")
 
 (provide split-functions o1-stage-texts dump-loop-bounds)
 
@@ -100,7 +101,8 @@
     (print-lowered-function st4a decl locals lowered (out 'lower))
     (define-values (eh st4) (lower-eh st4a decl lowered))
     (print-lowered-function st4 decl locals eh (out 'eh))
-    (define-values (cfg st5) (build-cfg st4 decl eh #:cond->string print-cond-rhs))
+    (define-values (cfg st5a) (build-cfg st4 decl eh #:cond->string print-cond-rhs))
+    (define st5 (note-loops st5a decl cfg))
     (print-cfg-function st5 decl locals cfg (out 'cfg))
     (define-values (cfg* st6a) (build-ssa st5 decl cfg))
     (define-values (locals-ssa st6) (remove-unused-locals/release st6a decl cfg* locals))
@@ -150,8 +152,8 @@
   ;; pass_local_optimization_passes' GIMPLE passes) run per function in
   ;; do_per_function_toporder's order: callees first
   (define fns (toporder st-ssa fns-src))
-  (define-values (st-early fns-early)
-    (for/fold ([st st-ssa] [acc '()] #:result (values st (reverse acc))) ([f (in-list fns)])
+  (define (early-passes st-in fs)
+    (for/fold ([st st-in] [acc '()] #:result (values st (reverse acc))) ([f (in-list fs)])
       (define decl (vector-ref f 0))
       (define st0 (gs-set-ssa-version (gs-set-fndecl st decl) (vector-ref f 3)))
       (define-values (cfg* st* locals*)
@@ -166,6 +168,21 @@
           (print-ssa-function st1 decl locals1 cfg1 (out (pass-name p)))
           (values cfg1 st1 locals1)))
       (values st* (cons (vector decl cfg* locals* (GS-ssa-version st*)) acc))))
+  (define-values (st-early0 fns-early0) (early-passes st-ssa fns))
+  ;; pass_ipa_cdtor_merge (the first regular IPA pass that changes the
+  ;; unit at -O1): the new functions are gimplified, lowered, put into SSA
+  ;; and run through the early passes one after the other, after all
+  ;; the others (process_new_functions)
+  (define-values (st-cd new-fns) (ipa-cdtor-merge st-early0 (map (lambda (f) (vector-ref f 0)) fns-early0) (map (lambda (f) (vector-ref f 1)) fns-early0)))
+  (define-values (st-early fns-early)
+    (for/fold ([st st-cd] [acc fns-early0]) ([nf (in-list new-fns)])
+      (define-values (st1 _cfg entry) (analyze-one st (car nf) (cdr nf)))
+      (define-values (st2 done) (early-passes st1 (list entry)))
+      ;; call_cgraph_insertion_hooks: modref_summaries::insert drops the
+      ;; optimization summary the early modref left on the new node (the
+      ;; IPA summary is analyzed again, as the early pass modelled it)
+      (define st3 (set-decl-flag st2 (car nf) 'modref #f))
+      (values st3 (append acc done))))
   ;; the IPA stage, then all_optimizations per remaining function: the
   ;; inline transform (with its fixup / cleanup / remove_unused_locals
   ;; TODOs) precedes the first late pass
@@ -179,7 +196,7 @@
         [my-plan
          (define-values (c l s) (inline-calls st0 decl (vector-ref f 1) (vector-ref f 2) my-plan))
          (print-ssa-function s decl l c (out 'inline))      ; not a GCC dump: the transform's result for debugging
-         (define-values (c2 s2) (fixup-cfg-pass s decl c))
+         (define-values (c2 s2) (fixup-cfg-pass (note-loops s decl c) decl c))
          (define-values (l2 s3) (remove-unused-locals/release s2 decl c2 l))
          (values c2 l2 s3)]
         ;; inline_transform is queued for every function with a body: with
@@ -324,7 +341,7 @@
 ;; bbbs" differently and local-pure-const2 needs the IPA pure-const
 ;; propagation (not ported).
 (define fixture-stop '(("noret.c" . modref1)))
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c" "inltopo.c" "uselist.c" "ccpalloc.c" "inlparm.c" "chstatic.c" "inlcnt.c" "strlenrng.c" "initcond.c"))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c" "inltopo.c" "uselist.c" "ccpalloc.c" "inlparm.c" "chstatic.c" "inlcnt.c" "strlenrng.c" "initcond.c" "cdtor.c" "cdtor2.c" "cdtor3.c" "cdtor4.c" "cdtor5.c" "deadloop.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))

@@ -1,0 +1,143 @@
+
+;; Function sum (sum, funcdef_no=2, decl_uid=3617, cgraph_uid=3, symbol_order=4)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = NONLOCAL
+a.1_1 = a
+b = NONLOCAL
+b.2_2 = b
+_4 = a.1_1
+_4 = b.2_2
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as a
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a.1_1 = { ESCAPED NONLOCAL } same as a
+a = { ESCAPED NONLOCAL }
+b.2_2 = { ESCAPED NONLOCAL } same as a
+b = { ESCAPED NONLOCAL } same as a
+_4 = { ESCAPED NONLOCAL } same as a
+sum = { }
+
+
+Alias information for sum
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+int sum ()
+{
+  int a.1_1;
+  int b.2_2;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  a.1_1 = a;
+  b.2_2 = b;
+  _4 = a.1_1 + b.2_2;
+  return _4;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=3, decl_uid=3628, cgraph_uid=4, symbol_order=5) (executed once)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = NONLOCAL
+a = &NONLOCAL
+ESCAPED = &NONLOCAL
+a.0_4 = a
+_5 = a.0_4
+_5 = &NONLOCAL
+b = NONLOCAL
+b = _5
+ESCAPED = _5
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as a
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { ESCAPED NONLOCAL }
+a.0_4 = { ESCAPED NONLOCAL } same as a
+_5 = { ESCAPED NONLOCAL } same as a
+b = { ESCAPED NONLOCAL } same as a
+
+
+Alias information for _sub_I_65535_0
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+void _sub_I_65535_0 ()
+{
+  int a.0_4;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  a = 1;
+  a.0_4 = a;
+  _5 = a.0_4 + 2;
+  b = _5;
+  return;
+
+}
+
+

@@ -1,0 +1,77 @@
+
+;; Function second (second, funcdef_no=0, decl_uid=4466, cgraph_uid=3, symbol_order=2)
+
+__attribute__((constructor))
+void second ()
+{
+  int a.0_1;
+  int _2;
+
+  <bb 2> :
+  # VUSE <.MEM_3(D)>
+  a.0_1 = a;
+  _2 = a.0_1 + 2;
+  # .MEM_4 = VDEF <.MEM_3(D)>
+  b = _2;
+  # VUSE <.MEM_4>
+  return;
+
+}
+
+
+
+;; Function first (first, funcdef_no=1, decl_uid=4464, cgraph_uid=4, symbol_order=3)
+
+__attribute__((constructor))
+void first ()
+{
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  a = 1;
+  # VUSE <.MEM_2>
+  return;
+
+}
+
+
+
+;; Function sum (sum, funcdef_no=2, decl_uid=4474, cgraph_uid=5, symbol_order=4)
+
+int sum ()
+{
+  int D.4477;
+  int a.1_1;
+  int b.2_2;
+  int _4;
+
+  <bb 2> :
+  # VUSE <.MEM_3(D)>
+  a.1_1 = a;
+  # VUSE <.MEM_3(D)>
+  b.2_2 = b;
+  _4 = a.1_1 + b.2_2;
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_3(D)>
+  return _4;
+
+}
+
+
+
+;; Function _sub_I_65535_0 (_sub_I_65535_0, funcdef_no=3, decl_uid=4482, cgraph_uid=6, symbol_order=5)
+
+void _sub_I_65535_0 ()
+{
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  first ();
+  # .MEM_3 = VDEF <.MEM_2>
+  second ();
+  # VUSE <.MEM_3>
+  return;
+
+}
+
+

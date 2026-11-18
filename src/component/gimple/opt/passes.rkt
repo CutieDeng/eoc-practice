@@ -56,7 +56,10 @@
          (only-in "ssa-ops.rkt" stmt-real-uses stmt-has-side-effects?)
          "../../../driver/dominance/dom.rkt")
 
-(provide o1-skip-passes late-passes o1-passes identity-pass ealias pass-name pass-fn pass-prunes-locals? pass-enabled? run-pass)
+(provide note-loops o1-skip-passes late-passes o1-passes identity-pass ealias pass-name pass-fn pass-prunes-locals? pass-enabled? run-pass)
+;; record that DECL's loop array has a real loop (see has-loops? below)
+(define (note-loops st decl cfg)
+  (if (function-has-loops? cfg) (set-decl-flag st decl 'had-loops #t) st))
 (define pass-name car)
 (define pass-fn cadr)
 (define pass-prunes-locals? caddr)
@@ -144,9 +147,13 @@
 
 ; pass_early_inline: nothing is inlined by the port (early inlining is not
 ;; ported), which is what the fixtures show; the dump still reports the
-;; iteration count
+;; iteration count.  A function the cdtor merge adds during IPA
+;; (cgraph_node::add_new_function) finds ipa_node_params_sum allocated:
+;; early_inliner returns at once and prints nothing
 (define (einline st fndecl cfg)
-  (values (cfg-add-message (cfg-clear-messages cfg) "Iterations: 0") st))
+  (if (decl-flag st fndecl 'added-during-ipa #f)
+      (values (cfg-clear-messages cfg) st)
+      (values (cfg-add-message (cfg-clear-messages cfg) "Iterations: 0") st)))
 
 (define (o1-passes st)
   (define major (gcc-major-version st))
@@ -176,7 +183,10 @@
   (define (p name fn [locals? #f] #:gate [gate #f]) (list name fn locals? gate))
   ;; the sub-passes of pass_tree_loop
   (define (lp name fn [locals? #f]) (p name fn locals? #:gate in-loop-pipeline?))
-  (define (has-loops? st decl cfg) (function-has-loops? cfg))
+  ;; gate_loop: number_of_loops counts the slots of the loop array, a
+  ;; deleted loop's included ('had-loops: the function had a loop when
+  ;; its CFG was built or after its inline transform)
+  (define (has-loops? st decl cfg) (or (function-has-loops? cfg) (decl-flag st decl 'had-loops #f)))
   (define (ccp2 st fndecl cfg) (ccp st fndecl cfg #:nonzero? #t))
   (append
    (list (p 'fixup_cfg3 fixup-cfg-pass) (p 'adjust_alignment identity-pass)
