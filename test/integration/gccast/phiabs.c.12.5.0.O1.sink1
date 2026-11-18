@@ -45,3 +45,81 @@ int a2 (int a)
 }
 
 
+
+;; Function a5 (a5, funcdef_no=2, decl_uid=3613, cgraph_uid=3, symbol_order=2)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 4 3 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+int a5 (int a)
+{
+  unsigned int a.0_1;
+  unsigned int _2;
+  int _3;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  a.0_1 = (unsigned int) a_5(D);
+  _2 = a.0_1 + 5;
+  if (_2 > 8)
+    goto <bb 5>; [34.00%]
+  else
+    goto <bb 3>; [66.00%]
+
+  <bb 5> [local count: 365072224]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 708669601]:
+  _3 = ABS_EXPR <a_5(D)>;
+
+  <bb 4> [local count: 1073741824]:
+  # _4 = PHI <0(5), _3(3)>
+  return _4;
+
+}
+
+
+
+;; Function a6 (a6, funcdef_no=3, decl_uid=3617, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+int a6 (int a)
+{
+  unsigned int a.1_1;
+  unsigned int _2;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  a.1_1 = (unsigned int) a_4(D);
+  _2 = a.1_1 + 10;
+  if (_2 > 8)
+    goto <bb 3>; [34.00%]
+  else
+    goto <bb 5>; [66.00%]
+
+  <bb 5> [local count: 708669600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 365072224]:
+
+  <bb 4> [local count: 1073741824]:
+  # _3 = PHI <0(3), a_4(D)(5)>
+  return _3;
+
+}
+
+

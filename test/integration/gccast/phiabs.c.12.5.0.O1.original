@@ -30,3 +30,43 @@
   return r;
 }
 
+
+;; Function a5 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = a;
+
+  if ((unsigned int) a + 5 > 8)
+    {
+      return 0;
+    }
+    int r = a;
+  if (a < 0)
+    {
+      r = -a;
+    }
+  return r;
+}
+
+
+;; Function a6 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = a;
+
+  if ((unsigned int) a + 10 > 8)
+    {
+      return 0;
+    }
+    int r = a;
+  if (a > 0)
+    {
+      r = -a;
+    }
+  return r;
+}
+

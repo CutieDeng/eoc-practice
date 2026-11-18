@@ -4,7 +4,7 @@
 int a1 (int a)
 {
   int r;
-  int D.3615;
+  int D.3623;
   int _5;
 
   <bb 2> :
@@ -35,7 +35,7 @@ int a1 (int a)
 int a2 (int a)
 {
   int r;
-  int D.3619;
+  int D.3627;
   int _5;
 
   <bb 2> :
@@ -56,6 +56,108 @@ int a2 (int a)
 <L2>:
   # VUSE <.MEM_6(D)>
   return _5;
+
+}
+
+
+
+;; Function a5 (a5, funcdef_no=2, decl_uid=3613, cgraph_uid=3, symbol_order=2)
+
+int a5 (int a)
+{
+  int r;
+  int D.3632;
+  int _2;
+  int _6;
+  int _7;
+
+  <bb 2> :
+  if (a_3(D) < -5)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  if (a_3(D) > 3)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  _7 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+  r_4 = a_3(D);
+  if (a_3(D) < 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  r_5 = -a_3(D);
+
+  <bb 7> :
+  # r_1 = PHI <r_4(5), r_5(6)>
+  _6 = r_1;
+
+  <bb 8> :
+  # _2 = PHI <_7(4), _6(7)>
+<L5>:
+  # VUSE <.MEM_8(D)>
+  return _2;
+
+}
+
+
+
+;; Function a6 (a6, funcdef_no=3, decl_uid=3617, cgraph_uid=4, symbol_order=3)
+
+int a6 (int a)
+{
+  int r;
+  int D.3639;
+  int _2;
+  int _6;
+  int _7;
+
+  <bb 2> :
+  if (a_3(D) >= -1)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  if (a_3(D) < -10)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  _7 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+  r_4 = a_3(D);
+  if (a_3(D) > 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  r_5 = -a_3(D);
+
+  <bb 7> :
+  # r_1 = PHI <r_4(5), r_5(6)>
+  _6 = r_1;
+
+  <bb 8> :
+  # _2 = PHI <_7(4), _6(7)>
+<L5>:
+  # VUSE <.MEM_8(D)>
+  return _2;
 
 }
 

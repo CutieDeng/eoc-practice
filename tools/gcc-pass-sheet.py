@@ -28,8 +28,8 @@ FIX=os.path.join(REPO,'gccast-plugin','tests','struct.c')
 # the o1-test.rkt fixtures (gccast-plugin/tests/<name>.c)
 FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc','subtract','vnconv','rpar','rauid','prange','mneg','vnshl','xplusx','mulrule','cpsu','ccpsu','ccpcond','ccpfga','constagg','ehlower','noret','addrtk','sccopy','domord','domord2','aexec','divmod','divrng','nullret','boolnot','shared','analyze','used','ipaloop','callheur','fnspec','ptrquery','latches','phiopt','phiminmax','phiabs']
 # fixtures compared only up to a pass that reaches an unported case
-FIXTURE_STOP={'phiabs':'dom2'}
-STOP_WHY={'phiabs':'ABS_EXPR / ABSU_EXPR 的值域运算未移植'}
+FIXTURE_STOP={}
+STOP_WHY={}
 def run(cmd, out):
     with open(out,'w') as f: subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, check=False)
 run([GCC15,'-O1','-fdump-passes','-c','-o','/dev/null',FIX], S+'passes15.txt')

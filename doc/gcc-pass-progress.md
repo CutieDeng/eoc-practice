@@ -8,7 +8,7 @@
 - **passes.def 规模**（`gcc.git` 的 releases/gcc-15 与 releases/gcc-12 分支）：NEXT_PASS / INSERT_PASS 条目 426（gcc-15）、406（gcc-12）；不同 pass 名 294（gcc-15）。-fdump-passes 展开为 388 个实例（gcc-15）、360 个（gcc-12）。
 - **优化开关**：`gcc-15 -O{0,1,2,3} -Q --help=optimizers`：275 个开关；-O0 启用 54，-O1 新增 43（共 96），-O2 再增 46（共 142），-O3 再增 14（共 156），135 个在 -O0 到 -O3 下都不默认启用。另有 316 个 `--param`，不在本表。
 - **对齐判据**：`src/component/gimple/o1-test.rkt`，50 夹具（basic.c、calls.c、struct.c、ccp.c、thread.c、sink.c、audit.c、nonnull.c、slsr.c、factor.c、vnneg.c、ethread.c、lim.c、reassoc.c、subtract.c、vnconv.c、rpar.c、rauid.c、prange.c、mneg.c、vnshl.c、xplusx.c、mulrule.c、cpsu.c、ccpsu.c、ccpcond.c、ccpfga.c、constagg.c、ehlower.c、noret.c、addrtk.c、sccopy.c、domord.c、domord2.c、aexec.c、divmod.c、divrng.c、nullret.c、boolnot.c、shared.c、analyze.c、used.c、ipaloop.c、callheur.c、fnspec.c、ptrquery.c、latches.c、phiopt.c、phiminmax.c、phiabs.c）× 2 版本逐函数比较 dump（去掉 `;;` 行；SSA 版本号与临时量编号按原样比较，只把 D.N 的 uid 重新编号）。状态：**完成** = 已移植且对齐；**恒等** = 未移植算法、夹具上 GCC 不改变函数、dump 对齐（换夹具可能触发差异）；**未移植**；**不比较** = 无函数 dump 或夹具上无效果；**范围外** = IPA 跨函数 / RTL 后端（后端为自有 aarch64）；**gate 关闭** = -O1 下 GCC 不执行。
-；phiabs.c 只比较 dom2 之前的阶段（dom2 以恒等运行：ABS_EXPR / ABSU_EXPR 的值域运算未移植）
+
 - **执行与否**：`-fdump-passes` 在编译任何函数之前对每个 gate 求值一次，所以看函数的 gate（循环 pass、postreload）打印 OFF，而关闭分组里的子 pass 可能打印 ON。GIMPLE pass 改用夹具的 dump 文件判定：4 个夹具中任一个有该 pass 的 dump 文件即为执行；两者不一致时 gcc-15 列写成 `ON（实际未执行）` / `OFF（实际执行）`。IPA、RTL 与无 dump 名的 pass 仍按 `-fdump-passes`。统计表的“执行 / 不执行”按此口径。
 
 ## 1. 统计（gcc-15 pass 树实例，-O1）
@@ -80,7 +80,7 @@
 | latches.c | `109t.ccp2`, `121t.mergephi2`, `129t.cselim`, `130t.copyprop1`, `132t.mergephi3`, `135t.ch2`, `140t.dom2`, `141t.copyprop2`, `143t.reassoc1`, `145t.forwprop3`, `151t.lim2`, `154t.sink1`, `162t.loopinit`, `191t.ivopts`, `193t.loopdone`, `201t.reassoc2`, `208t.strlen1`, `215t.forwprop4`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 | phiopt.c | `109t.ccp2`, `121t.mergephi2`, `129t.cselim`, `130t.copyprop1`, `132t.mergephi3`, `133t.phiopt2`, `135t.ch2`, `151t.lim2`, `154t.sink1`, `161t.loop`, `162t.loopinit`, `191t.ivopts`, `193t.loopdone`, `194t.no_loop`, `197t.veclower21`, `208t.strlen1`, `214t.dce7`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 | phiminmax.c | `125t.dse2`, `126t.dce2`, `133t.phiopt2`, `143t.reassoc1`, `145t.forwprop3`, `201t.reassoc2`, `214t.dce7`, `215t.forwprop4` |
-| phiabs.c | `133t.phiopt2`, `214t.dce7` |
+| phiabs.c | `133t.phiopt2`, `154t.sink1`, `197t.veclower21`, `214t.dce7`, `216t.sink2`, `224t.crited1`, `270t.optimized` |
 
 **gcc-12**
 
@@ -135,11 +135,11 @@
 | latches.c | `102t.ccp2`, `113t.mergephi2`, `120t.cselim`, `121t.copyprop1`, `123t.mergephi3`, `126t.ch2`, `130t.dom2`, `131t.copyprop2`, `133t.reassoc1`, `135t.forwprop3`, `141t.lim2`, `144t.sink1`, `152t.loopinit`, `180t.ivopts`, `182t.loopdone`, `189t.reassoc2`, `196t.strlen1`, `203t.forwprop4`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 | phiopt.c | `102t.ccp2`, `113t.mergephi2`, `120t.cselim`, `121t.copyprop1`, `123t.mergephi3`, `124t.phiopt2`, `126t.ch2`, `134t.dce3`, `141t.lim2`, `144t.sink1`, `151t.loop`, `152t.loopinit`, `180t.ivopts`, `182t.loopdone`, `183t.no_loop`, `186t.veclower21`, `196t.strlen1`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 | phiminmax.c | `109t.forwprop2`, `116t.dse2`, `118t.stdarg`, `124t.phiopt2`, `130t.dom2`, `144t.sink1`, `186t.veclower21`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
-| phiabs.c | `124t.phiopt2`, `252t.optimized` |
+| phiabs.c | `124t.phiopt2`, `144t.sink1`, `186t.veclower21`, `204t.sink2`, `211t.crited1`, `252t.optimized` |
 
-gcc-15 合并去重：已对齐 44 个（`sink1`, `crited1`, `optimized`, `forwprop4`, `lim2`, `ch2`, `loopdone`, `strlen1`, `sink2`, `veclower21`, `ivopts`, `loopinit`, `dce7`, `forwprop3`, `loop`, `no_loop`, `reassoc2`, `dom3`, `reassoc1`, `ccp4`, `dom2`, `copyprop2`, `dse5`, `ccp2`, `dce2`, `slsr`, `dce3`, `fixup_cfg3`, `forwprop2`, `cselim`, `uncprop1`, `mergephi2`, `fre3`, `phiopt2`, `sccp`, `cddce2`, `ivcanon`, `cunroll`, `switchlower1`, `lim4`, `copyprop1`, `mergephi3`, `dse3`, `dse2`）；仍需移植 0 个（按出现次数）：。
+gcc-15 合并去重：已对齐 44 个（`sink1`, `crited1`, `optimized`, `forwprop4`, `lim2`, `sink2`, `ch2`, `veclower21`, `loopdone`, `strlen1`, `ivopts`, `loopinit`, `dce7`, `forwprop3`, `loop`, `no_loop`, `reassoc2`, `dom3`, `reassoc1`, `ccp4`, `dom2`, `copyprop2`, `dse5`, `ccp2`, `dce2`, `slsr`, `dce3`, `fixup_cfg3`, `forwprop2`, `cselim`, `uncprop1`, `mergephi2`, `fre3`, `phiopt2`, `sccp`, `cddce2`, `ivcanon`, `cunroll`, `switchlower1`, `lim4`, `copyprop1`, `mergephi3`, `dse3`, `dse2`）；仍需移植 0 个（按出现次数）：。
 
-gcc-12 合并去重：已对齐 45 个（`optimized`, `sink1`, `crited1`, `sink2`, `lim2`, `ch2`, `veclower21`, `loopdone`, `strlen1`, `forwprop4`, `ivopts`, `loopinit`, `loop`, `no_loop`, `forwprop3`, `reassoc2`, `dom3`, `reassoc1`, `dom2`, `ccp4`, `dse5`, `copyprop2`, `ccp2`, `dce3`, `dse3`, `fixup_cfg3`, `forwprop2`, `stdarg`, `cselim`, `slsr`, `fre3`, `uncprop1`, `mergephi2`, `phiopt2`, `sccp`, `cddce2`, `ivcanon`, `cunroll`, `switchlower1`, `lim4`, `dce7`, `dse2`, `copyprop1`, `mergephi3`, `copyprop3`）；仍需移植 0 个（按出现次数）：。
+gcc-12 合并去重：已对齐 45 个（`optimized`, `sink1`, `crited1`, `sink2`, `lim2`, `veclower21`, `ch2`, `loopdone`, `strlen1`, `forwprop4`, `ivopts`, `loopinit`, `loop`, `no_loop`, `forwprop3`, `reassoc2`, `dom3`, `reassoc1`, `dom2`, `ccp4`, `dse5`, `copyprop2`, `ccp2`, `dce3`, `dse3`, `fixup_cfg3`, `forwprop2`, `stdarg`, `cselim`, `slsr`, `fre3`, `uncprop1`, `mergephi2`, `phiopt2`, `sccp`, `cddce2`, `ivcanon`, `cunroll`, `switchlower1`, `lim4`, `dce7`, `dse2`, `copyprop1`, `mergephi3`, `copyprop3`）；仍需移植 0 个（按出现次数）：。
 
 `optimized` 的变化来自 pass_cleanup_cfg_post_optimizing 与 out-of-SSA 前的整理。
 
@@ -826,5 +826,5 @@ gcc-12 独有的 pass（gcc-15 树中不存在）：`tree-phiprop`, `rtl-tag_col
 
 ## 6. 测试
 
-- 最近一次实测：`o1-test.rkt` 9001 项（50 夹具 × 2 版本 × 阶段）全部通过；全套 `raco test -x -j 4 src test` 9363/9363 通过（失败中有 1 项是 aarch64 scribble 文档模块，缺 scribble collection 无法加载，与本工作无关）。
+- 最近一次实测：`o1-test.rkt` 9081 项（50 夹具 × 2 版本 × 阶段）全部通过；全套 `raco test -x -j 4 src test` 9443/9443 通过（失败中有 1 项是 aarch64 scribble 文档模块，缺 scribble collection 无法加载，与本工作无关）。
 - 测试驱动按 GCC 的阶段顺序：先对全部函数 gimplify 到 SSA（`ipa-build_ssa_passes`），再逐函数跑 `ipa-opt_local_passes`；调用的 ECF 位按被调声明动态查询（`gimple_call_flags` 语义）。

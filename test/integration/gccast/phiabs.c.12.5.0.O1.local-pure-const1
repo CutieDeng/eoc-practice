@@ -53,3 +53,87 @@ int a2 (int a)
 }
 
 
+
+;; Function a5 (a5, funcdef_no=2, decl_uid=3613, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of a5/2
+   scanning: a.0_1 = (unsigned int) a_5(D);
+  scanning: _2 = a.0_1 + 5;
+  scanning: if (_2 > 8)
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: _3 = ABS_EXPR <a_5(D)>;
+  scanning: return _4;
+Function is locally const.
+Function found to be const: a5/2
+Declaration updated to be const: a5/2
+int a5 (int a)
+{
+  int r;
+  unsigned int a.0_1;
+  unsigned int _2;
+  int _3;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  a.0_1 = (unsigned int) a_5(D);
+  _2 = a.0_1 + 5;
+  if (_2 > 8)
+    goto <bb 3>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 3> [local count: 365072224]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 708669601]:
+  _3 = ABS_EXPR <a_5(D)>;
+
+  <bb 5> [local count: 1073741824]:
+  # _4 = PHI <0(3), _3(4)>
+  return _4;
+
+}
+
+
+
+;; Function a6 (a6, funcdef_no=3, decl_uid=3617, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of a6/3
+   scanning: a.1_1 = (unsigned int) a_5(D);
+  scanning: _2 = a.1_1 + 10;
+  scanning: if (_2 > 8)
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: return _4;
+Function is locally const.
+Function found to be const: a6/3
+Declaration updated to be const: a6/3
+int a6 (int a)
+{
+  int r;
+  unsigned int a.1_1;
+  unsigned int _2;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  a.1_1 = (unsigned int) a_5(D);
+  _2 = a.1_1 + 10;
+  if (_2 > 8)
+    goto <bb 3>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 3> [local count: 365072224]:
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _4 = PHI <0(3), a_5(D)(2)>
+  return _4;
+
+}
+
+

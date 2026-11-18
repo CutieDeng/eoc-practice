@@ -51,7 +51,7 @@
 (define supported
   '(plus_expr minus_expr mult_expr lshift_expr negate_expr bit_not_expr nop_expr convert_expr
     lt_expr le_expr gt_expr ge_expr eq_expr ne_expr bit_and_expr bit_ior_expr bit_xor_expr
-    min_expr max_expr ssa_name integer_cst pointer_plus_expr trunc_mod_expr
+    min_expr max_expr ssa_name integer_cst pointer_plus_expr trunc_mod_expr abs_expr absu_expr
     trunc_div_expr exact_div_expr floor_div_expr ceil_div_expr round_div_expr))
 (define (ro-supported? code) (and (memq code supported) #t))
 
@@ -123,7 +123,37 @@
     [(bit_xor_expr) (xor-fold t a b c d)]
     [(trunc_mod_expr) (trunc-mod-fold t a b c d)]
     [(trunc_div_expr exact_div_expr floor_div_expr ceil_div_expr round_div_expr) (div-fold code t a b c d)]
+    [(abs_expr) (abs-fold t a b)]
+    [(absu_expr) (absu-fold t a b)]
     [else (ir-varying t)]))
+
+;; operator_abs::wi_fold (12.5 and 15.2 the same)
+(define (abs-fold t a b)
+  (define minv (ti-min t)) (define maxv (ti-max t))
+  (cond
+    ;; pass through LH for the easy cases
+    [(or (ti-uns t) (>= a 0)) (ir-set t a b)]
+    ;; -TYPE_MIN_VALUE = TYPE_MIN_VALUE with -fwrapv
+    [(and (ti-wraps t) (= a minv)) (ir-varying t)]
+    ;; ABS ([-MIN, -MIN]) stays [-MIN, -MIN] (PR37078)
+    [(and (= a minv) (= b minv)) (ir-set t minv minv)]
+    [else
+     (define mn0 (if (= a minv) maxv (abs a)))
+     (define mx0 (if (= b minv) maxv (abs b)))
+     (define-values (mn mx)
+       (cond
+         ;; the range contains zero: the minimum is zero
+         [(and (<= a 0) (>= b 0)) (values 0 (max mn0 mx0))]
+         [(> mn0 mx0) (values mx0 mn0)]
+         [else (values mn0 mx0)]))
+     (if (> mn mx) (ir-set t 0 maxv) (ir-set t mn mx))]))
+
+;; operator_absu::wi_fold: LH in the signed operand type, T unsigned
+(define (absu-fold t a b)
+  (cond
+    [(>= a 0) (ir-set t a b)]
+    [(>= b 0) (ir-set t 0 (max (abs a) (abs b)))]
+    [else (ir-set t (abs b) (abs a))]))
 
 ;; cross_product_operator::wi_cross_product with OP: (x y) -> (values
 ;; res overflowed?); an overflow gives VARYING

@@ -142,3 +142,187 @@ int a2 (int a)
 }
 
 
+
+;; Function a5 (a5, funcdef_no=2, decl_uid=3613, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+a.0_1 = a
+_2 = a.0_1
+_2 = &NONLOCAL
+r_7 = a
+r_3 = a
+r_3 = r_7
+_4 = &NULL
+_4 = r_3
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+a.0_1 = { NONLOCAL } same as a
+_2 = { NONLOCAL } same as a
+r_7 = { NONLOCAL } same as a
+r_3 = { NONLOCAL } same as a
+_4 = { NULL NONLOCAL }
+a5 = { }
+
+
+Alias information for a5
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+int a5 (int a)
+{
+  int r;
+  unsigned int a.0_1;
+  unsigned int _2;
+  int _4;
+
+  <bb 2> :
+  a.0_1 = (unsigned int) a_5(D);
+  _2 = a.0_1 + 5;
+  if (_2 > 8)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 4> :
+  if (a_5(D) < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  r_7 = -a_5(D);
+
+  <bb 6> :
+  # r_3 = PHI <a_5(D)(4), r_7(5)>
+
+  <bb 7> :
+  # _4 = PHI <0(3), r_3(6)>
+  return _4;
+
+}
+
+
+
+;; Function a6 (a6, funcdef_no=3, decl_uid=3617, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+a.1_1 = a
+_2 = a.1_1
+_2 = &NONLOCAL
+r_3 = a
+_4 = &NULL
+_4 = r_3
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+a.1_1 = { NONLOCAL } same as a
+_2 = { NONLOCAL } same as a
+r_3 = { NONLOCAL } same as a
+_4 = { NULL NONLOCAL }
+a6 = { }
+
+
+Alias information for a6
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+int a6 (int a)
+{
+  int r;
+  unsigned int a.1_1;
+  unsigned int _2;
+  int _4;
+
+  <bb 2> :
+  a.1_1 = (unsigned int) a_5(D);
+  _2 = a.1_1 + 10;
+  if (_2 > 8)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  # r_3 = PHI <a_5(D)(2)>
+
+  <bb 5> :
+  # _4 = PHI <0(3), r_3(4)>
+  return _4;
+
+}
+
+

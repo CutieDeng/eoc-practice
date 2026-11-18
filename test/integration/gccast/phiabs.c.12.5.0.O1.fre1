@@ -44,3 +44,73 @@ int a2 (int a)
 }
 
 
+
+;; Function a5 (a5, funcdef_no=2, decl_uid=3613, cgraph_uid=3, symbol_order=2)
+
+int a5 (int a)
+{
+  int r;
+  unsigned int a.0_1;
+  unsigned int _2;
+  int _4;
+
+  <bb 2> :
+  a.0_1 = (unsigned int) a_5(D);
+  _2 = a.0_1 + 5;
+  if (_2 > 8)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 4> :
+  if (a_5(D) < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  r_7 = -a_5(D);
+
+  <bb 6> :
+  # r_3 = PHI <a_5(D)(4), r_7(5)>
+
+  <bb 7> :
+  # _4 = PHI <0(3), r_3(6)>
+  return _4;
+
+}
+
+
+
+;; Function a6 (a6, funcdef_no=3, decl_uid=3617, cgraph_uid=4, symbol_order=3)
+
+Removing basic block 4
+int a6 (int a)
+{
+  int r;
+  unsigned int a.1_1;
+  unsigned int _2;
+  int _4;
+
+  <bb 2> :
+  a.1_1 = (unsigned int) a_5(D);
+  _2 = a.1_1 + 10;
+  if (_2 > 8)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> :
+  # _4 = PHI <0(3), a_5(D)(2)>
+  return _4;
+
+}
+
+
