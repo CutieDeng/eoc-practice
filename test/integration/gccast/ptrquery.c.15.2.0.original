@@ -1,0 +1,88 @@
+
+;; Function q1 (null)
+;; enabled by -tree-original
+
+
+{
+  strcpy (d, s);
+  strcpy (d, s);
+}
+
+
+;; Function q2 (null)
+;; enabled by -tree-original
+
+
+{
+  char * p = c != 0 ? a : b;
+
+    char * p = c != 0 ? a : b;
+  strcpy (p, s);
+}
+
+
+;; Function q3 (null)
+;; enabled by -tree-original
+
+
+{
+  struct T t;
+
+    struct T t;
+  t.n = 1;
+  strcpy ((char *) &t.name, s);
+  use ((char *) &t.name);
+  return t.n;
+}
+
+
+;; Function q4 (null)
+;; enabled by -tree-original
+
+
+{
+  char * p = (char *) malloc (16);
+
+    char * p = (char *) malloc (16);
+  if (p != 0B)
+    {
+      strcpy (p, s);
+      use (p);
+    }
+}
+
+
+;; Function q5 (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[32];
+
+    char buf[32];
+  strcpy ((char *) &buf, s);
+  use ((char *) &buf);
+}
+
+
+;; Function q6 (null)
+;; enabled by -tree-original
+
+
+{
+  memcpy ((void *) (d + 2), (const void *) s, n);
+  memcpy ((void *) d, (const void *) (s + 1), n);
+}
+
+
+;; Function q7 (null)
+;; enabled by -tree-original
+
+
+{
+  char * p = c != 0 ? *pp : b;
+
+    char * p = c != 0 ? *pp : b;
+  strcpy (p, s);
+}
+

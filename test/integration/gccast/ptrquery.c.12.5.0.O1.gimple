@@ -1,0 +1,99 @@
+void q1 (char * d, const char * s)
+{
+  strcpy (d, s);
+  strcpy (d, s);
+}
+
+
+void q2 (char * a, char * b, int c, const char * s)
+{
+  char * iftmp.0;
+  char * p;
+
+  if (c != 0) goto <D.3656>; else goto <D.3657>;
+  <D.3656>:
+  iftmp.0 = a;
+  goto <D.3658>;
+  <D.3657>:
+  iftmp.0 = b;
+  <D.3658>:
+  p = iftmp.0;
+  strcpy (p, s);
+}
+
+
+int q3 (const char * s)
+{
+  int D.3659;
+  struct T t;
+
+  try
+    {
+      t.n = 1;
+      strcpy (&t.name, s);
+      use (&t.name);
+      D.3659 = t.n;
+      return D.3659;
+    }
+  finally
+    {
+      t = {CLOBBER(eol)};
+    }
+}
+
+
+void q4 (const char * s)
+{
+  char * p;
+
+  p = malloc (16);
+  if (p != 0B) goto <D.3662>; else goto <D.3663>;
+  <D.3662>:
+  strcpy (p, s);
+  use (p);
+  <D.3663>:
+}
+
+
+void q5 (const char * s)
+{
+  char buf[32];
+
+  try
+    {
+      strcpy (&buf, s);
+      use (&buf);
+    }
+  finally
+    {
+      buf = {CLOBBER(eol)};
+    }
+}
+
+
+void q6 (char * d, const char * s, size_t n)
+{
+  _1 = d + 2;
+  memcpy (_1, s, n);
+  _2 = s + 1;
+  memcpy (d, _2, n);
+}
+
+
+void q7 (char * * pp, char * b, int c, const char * s)
+{
+  char * iftmp.1;
+  char * p;
+
+  if (c != 0) goto <D.3665>; else goto <D.3666>;
+  <D.3665>:
+  iftmp.1 = *pp;
+  goto <D.3667>;
+  <D.3666>:
+  iftmp.1 = b;
+  <D.3667>:
+  p = iftmp.1;
+  strcpy (p, s);
+}
+
+

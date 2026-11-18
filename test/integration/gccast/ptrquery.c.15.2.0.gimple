@@ -1,0 +1,95 @@
+void q1 (char * d, const char * s)
+{
+  strcpy (d, s);
+  strcpy (d, s);
+}
+
+
+void q2 (char * a, char * b, int c, const char * s)
+{
+  char * p;
+
+  if (c != 0) goto <D.4512>; else goto <D.4513>;
+  <D.4512>:
+  p = a;
+  goto <D.4514>;
+  <D.4513>:
+  p = b;
+  <D.4514>:
+  strcpy (p, s);
+}
+
+
+int q3 (const char * s)
+{
+  int D.4515;
+  struct T t;
+
+  try
+    {
+      t.n = 1;
+      strcpy (&t.name, s);
+      use (&t.name);
+      D.4515 = t.n;
+      return D.4515;
+    }
+  finally
+    {
+      t = {CLOBBER(eos)};
+    }
+}
+
+
+void q4 (const char * s)
+{
+  char * p;
+
+  p = malloc (16);
+  if (p != 0B) goto <D.4518>; else goto <D.4519>;
+  <D.4518>:
+  strcpy (p, s);
+  use (p);
+  <D.4519>:
+}
+
+
+void q5 (const char * s)
+{
+  char buf[32];
+
+  try
+    {
+      strcpy (&buf, s);
+      use (&buf);
+    }
+  finally
+    {
+      buf = {CLOBBER(eos)};
+    }
+}
+
+
+void q6 (char * d, const char * s, size_t n)
+{
+  _1 = d + 2;
+  memcpy (_1, s, n);
+  _2 = s + 1;
+  memcpy (d, _2, n);
+}
+
+
+void q7 (char * * pp, char * b, int c, const char * s)
+{
+  char * p;
+
+  if (c != 0) goto <D.4520>; else goto <D.4521>;
+  <D.4520>:
+  p = *pp;
+  goto <D.4522>;
+  <D.4521>:
+  p = b;
+  <D.4522>:
+  strcpy (p, s);
+}
+
+

@@ -59,7 +59,8 @@
          (only-in "niter-bounds.rkt" estimate-one-loop)
          (only-in "loop-bounds.rkt" loop-bound lbnd-estimate lbnd-likely)
          "loops.rkt"
-         (rename-in "niter.rkt" [simple-iv simple-iv*]))
+         (rename-in "niter.rkt" [simple-iv simple-iv*])
+         (only-in "fnspec.rkt" builtin-code))
 
 (provide profile-estimate rebuild-frequencies)
 
@@ -83,6 +84,7 @@
           'loop-iterations-max (list "guessed loop iterations" -1 #t)
           'continue (list "continue" (hitrate 67) #f)
           'noreturn (list "noreturn call" PROB-VERY-LIKELY #t)
+          'malloc-nonnull (list "malloc returned non-NULL" PROB-VERY-LIKELY #t)
           'loop-exit (list "loop exit" (hitrate 89) #t)
           'loop-exit-with-recursion (list "loop exit with recursion" (hitrate 78) #t)
           'loop-extra-exit (list "extra loop exit" (hitrate 67) #t)
@@ -102,14 +104,23 @@
           'loop-iv-compare (list "loop iv compare" -1 #t)
           'loop-guard (list "loop guard" (hitrate 73) #f)
           'loop-guard-with-recursion (list "loop guard with recursion" (hitrate 85) #f)))
-;; the enum order decides "best_predictor > predictor" in first match
-(define predictor-order
-  '(combined ds-theory first-match no-prediction unconditional loop-iterations loop-iterations-guessed
+;; the enum order decides "best_predictor > predictor" in first match;
+;; PRED_MALLOC_NONNULL follows PRED_UNCONDITIONAL up to GCC 13 and
+;; PRED_COLD_LABEL (after PRED_LOOP_ITERATIONS) from GCC 14
+(define predictor-order-12
+  '(combined ds-theory first-match no-prediction unconditional malloc-nonnull loop-iterations loop-iterations-guessed
     loop-iterations-max continue noreturn loop-exit loop-exit-with-recursion loop-extra-exit tree-pointer
     tree-opcode-positive tree-opcode-nonequal tree-fpopcode call indir-call recursive-call tree-early-return
     goto const-return negative-return null-return loop-iv-compare-guess loop-iv-compare loop-guard
     loop-guard-with-recursion))
-(define (pred-index p) (index-of predictor-order p))
+(define predictor-order
+  '(combined ds-theory first-match no-prediction unconditional loop-iterations malloc-nonnull loop-iterations-guessed
+    loop-iterations-max continue noreturn loop-exit loop-exit-with-recursion loop-extra-exit tree-pointer
+    tree-opcode-positive tree-opcode-nonequal tree-fpopcode call indir-call recursive-call tree-early-return
+    goto const-return negative-return null-return loop-iv-compare-guess loop-iv-compare loop-guard
+    loop-guard-with-recursion))
+(define current-major (make-parameter 15))
+(define (pred-index p) (index-of (if (< (current-major) 14) predictor-order-12 predictor-order) p))
 (define (pred-name p) (car (hash-ref predictors p)))
 (define (pred-hitrate p) (cadr (hash-ref predictors p)))
 (define (pred-first-match? p) (caddr (hash-ref predictors p)))
@@ -669,7 +680,13 @@
 ;; per-block heuristics
 ;; ------------------------------------------------------------
 
-;; expr_expected_value for the opcode heuristics: a constant or #f
+;; expr_expected_value for the opcode heuristics: a constant or #f; the
+;; predictor of the value goes to EXPECTED-PREDICTOR (a box), combined as
+;; GCC does: the later enum entry (the weaker predictor) wins
+(define expected-predictor (make-parameter (box 'unconditional)))
+(define (note-predictor! pr)
+  (define b (expected-predictor))
+  (when (< (pred-index (unbox b)) (pred-index pr)) (set-box! b pr)))
 (define (expected-value p t depth)
   (define m (P-m p)) (define st (P-st p))
   (cond
@@ -698,6 +715,16 @@
            (define a (expected-value p (gassign-rhs1 dg) (add1 depth)))
            (and a (fold-const-unop st code (tree-type (gassign-lhs dg)) a))]
           [else #f])]
+       ;; a call to a DECL_IS_MALLOC function (ECF_MALLOC) or realloc:
+       ;; PRED_MALLOC_NONNULL with the value true (12.5 returns
+       ;; boolean_true_node, 15.2 true converted to the lhs type; compared
+       ;; with a null pointer both fold to true).  __builtin_expect and the
+       ;; other value predictors are not ported
+       [(and (gcall? dg)
+             (or (not (zero? (bitwise-and (call-ecf st dg) 16)))
+                 (equal? (builtin-code (call-fndecl dg)) "BUILT_IN_REALLOC")))
+        (note-predictor! 'malloc-nonnull)
+        (build-int-cst st (tree-type t) 1)]
        [else #f])]))
 
 (define (tree-predict-by-opcode! p bb)
@@ -707,12 +734,15 @@
     (define then (for/first ([e (in-pvector (cfg-succs cfg bb))] #:when (not (zero? (bitwise-and (GEdge-flags e) EDGE-TRUE-VALUE)))) (GEdge-dest e)))
     (define op0 (gcond-lhs g)) (define op1 (gcond-rhs g)) (define cmp (gcond-code g))
     (define type (tree-type op0))
-    ;; expected value of the whole comparison
-    (define v0 (if (icst? op0) op0 (expected-value p op0 0)))
-    (define v1 (if (icst? op1) op1 (expected-value p op1 0)))
+    ;; expected value of the whole comparison and its predictor
+    (define pr (box 'unconditional))
+    (define-values (v0 v1)
+      (parameterize ([expected-predictor pr])
+        (values (if (icst? op0) op0 (expected-value p op0 0)) (if (icst? op1) op1 (expected-value p op1 0)))))
     (define val (and v0 v1 (not (and (icst? op0) (icst? op1))) (fold-const-compare st cmp (boolean-type st) v0 v1)))
     (when (and val (icst? val))
-      (predict-edge! p bb then 'unconditional (if (integer-zerop val) 0 PROB-ALWAYS)))
+      (define prob (if (eq? (unbox pr) 'unconditional) PROB-ALWAYS (pred-hitrate (unbox pr))))
+      (predict-edge! p bb then (unbox pr) (if (integer-zerop val) (- BASE prob) prob)))
     (cond
       [(pointer-type-p st type)
        (cond [(eq? cmp 'eq_expr) (predict-edge-def! p bb then 'tree-pointer #f)]
@@ -1033,6 +1063,9 @@
 ;; ------------------------------------------------------------
 
 (define (profile-estimate st fndecl cfg0)
+  (parameterize ([current-major (gcc-major-version st)])
+    (profile-estimate* st fndecl cfg0)))
+(define (profile-estimate* st fndecl cfg0)
   (define st0 (gs-set-fndecl st fndecl))
   (define cfg (normalize-loops st0 (cfg-clear-messages cfg0)))
   (define m (gcfg->mfn cfg))

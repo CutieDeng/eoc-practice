@@ -1,0 +1,583 @@
+
+;; Function q1 (q1, funcdef_no=0, decl_uid=3621, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+d = &NONLOCAL
+s = &NONLOCAL
+doubledereftmp(10) = *s
+*d = doubledereftmp(10)
+doubledereftmp(11) = *s
+*d = doubledereftmp(11)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as doubledereftmp(10)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+d = { NONLOCAL }
+s = { NONLOCAL } same as d
+doubledereftmp(10) = { ESCAPED NONLOCAL }
+doubledereftmp(11) = { ESCAPED NONLOCAL } same as doubledereftmp(10)
+
+
+Alias information for q1
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+d_2(D), points-to non-local, points-to NULL, points-to vars: { }
+s_3(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void q1 (char * d, const char * s)
+{
+  <bb 2> :
+  strcpy (d_2(D), s_3(D));
+  strcpy (d_2(D), s_3(D));
+  return;
+
+}
+
+
+
+;; Function q2 (q2, funcdef_no=1, decl_uid=3627, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+b = &NONLOCAL
+c = &NONLOCAL
+s = &NONLOCAL
+iftmp.0_1 = a
+iftmp.0_1 = b
+doubledereftmp(13) = *s
+*iftmp.0_1 = doubledereftmp(13)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as doubledereftmp(13)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+b = { NONLOCAL } same as a
+c = { NONLOCAL } same as a
+s = { NONLOCAL } same as a
+iftmp.0_1 = { NONLOCAL } same as a
+doubledereftmp(13) = { ESCAPED NONLOCAL }
+
+
+Alias information for q2
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+iftmp.0_1, points-to non-local, points-to NULL, points-to vars: { }
+b_3(D), points-to non-local, points-to NULL, points-to vars: { }
+a_5(D), points-to non-local, points-to NULL, points-to vars: { }
+s_9(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void q2 (char * a, char * b, int c, const char * s)
+{
+  char * p;
+  char * iftmp.0_1;
+
+  <bb 2> :
+  if (c_2(D) != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+
+  <bb 4> :
+  # iftmp.0_1 = PHI <a_5(D)(2), b_3(D)(3)>
+  strcpy (iftmp.0_1, s_9(D));
+  return;
+
+}
+
+
+
+;; Function q3 (q3, funcdef_no=2, decl_uid=3631, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+s = &NONLOCAL
+t = &NONLOCAL
+t = *s
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = &t
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+ESCAPED = &t
+_6 = t
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL t }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+t = { ESCAPED NONLOCAL t } same as _6
+s = { NONLOCAL }
+use = { }
+callescape(11) = { ESCAPED NONLOCAL t }
+CALLUSED(12) = { ESCAPED NONLOCAL t } same as callescape(11)
+CALLCLOBBERED(13) = { ESCAPED NONLOCAL t } same as callarg(14)
+callarg(14) = { ESCAPED NONLOCAL t }
+_6 = { ESCAPED NONLOCAL t }
+q3 = { }
+
+
+Alias information for q3
+
+Aliased symbols
+
+t, UID D.3633, struct T, is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.3633 } (escaped)
+
+Flow-insensitive points-to information
+
+s_3(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int q3 (const char * s)
+{
+  struct T t;
+  int _6;
+
+  <bb 2> :
+  t.n = 1;
+  strcpy (&t.name, s_3(D));
+  use (&t.name);
+  _6 = t.n;
+  t ={v} {CLOBBER(eol)};
+  return _6;
+
+}
+
+
+
+;; Function q4 (q4, funcdef_no=3, decl_uid=3635, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+s = &NONLOCAL
+callescape(10) = &NONLOCAL
+CALLUSED(11) = callescape(10)
+callarg(13) = &NONLOCAL
+callarg(13) = callarg(13) + UNKNOWN
+callarg(13) = *callarg(13) + UNKNOWN
+CALLUSED(11) = callarg(13)
+*callarg(13) = callescape(10)
+CALLCLOBBERED(12) = callarg(13)
+callescape(10) = callarg(13)
+p_4 = &HEAP(15)
+doubledereftmp(16) = *s
+*p_4 = doubledereftmp(16)
+callescape(18) = NONLOCAL
+CALLUSED(19) = callescape(18)
+callarg(21) = p_4
+callarg(21) = callarg(21) + UNKNOWN
+callarg(21) = *callarg(21) + UNKNOWN
+CALLUSED(19) = callarg(21)
+*callarg(21) = callescape(18)
+CALLCLOBBERED(20) = callarg(21)
+callescape(18) = callarg(21)
+ESCAPED = p_4
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL HEAP(15) }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+HEAP(15) = { ESCAPED NONLOCAL HEAP(15) }
+s = { NONLOCAL }
+malloc = { }
+callescape(10) = { ESCAPED NONLOCAL }
+CALLUSED(11) = { ESCAPED NONLOCAL } same as callescape(10)
+CALLCLOBBERED(12) = { ESCAPED NONLOCAL } same as callescape(10)
+callarg(13) = { ESCAPED NONLOCAL } same as callescape(10)
+p_4 = { HEAP(15) }
+doubledereftmp(16) = { ESCAPED NONLOCAL }
+use = { }
+callescape(18) = { ESCAPED NONLOCAL HEAP(15) }
+CALLUSED(19) = { ESCAPED NONLOCAL HEAP(15) } same as callescape(18)
+CALLCLOBBERED(20) = { ESCAPED NONLOCAL HEAP(15) } same as callarg(21)
+callarg(21) = { ESCAPED NONLOCAL HEAP(15) }
+
+
+Alias information for q4
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.3678 } (escaped, escaped heap)
+
+Flow-insensitive points-to information
+
+p_4, points-to NULL, points-to vars: { D.3678 } (escaped, escaped heap)
+s_5(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void q4 (const char * s)
+{
+  char * p;
+
+  <bb 2> :
+  p_4 = malloc (16);
+  if (p_4 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  strcpy (p_4, s_5(D));
+  use (p_4);
+
+  <bb 4> :
+  return;
+
+}
+
+
+
+;; Function q5 (q5, funcdef_no=4, decl_uid=3639, cgraph_uid=5, symbol_order=4)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+s = &NONLOCAL
+buf = *s
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = &buf
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+ESCAPED = &buf
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL buf }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+buf = { ESCAPED NONLOCAL buf }
+s = { NONLOCAL }
+use = { }
+callescape(11) = { ESCAPED NONLOCAL buf }
+CALLUSED(12) = { ESCAPED NONLOCAL buf } same as callescape(11)
+CALLCLOBBERED(13) = { ESCAPED NONLOCAL buf } same as callarg(14)
+callarg(14) = { ESCAPED NONLOCAL buf }
+
+
+Alias information for q5
+
+Aliased symbols
+
+buf, UID D.3641, char[32], is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.3641 } (escaped)
+
+Flow-insensitive points-to information
+
+s_2(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void q5 (const char * s)
+{
+  char buf[32];
+
+  <bb 2> :
+  strcpy (&buf, s_2(D));
+  use (&buf);
+  buf ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+
+
+;; Function q6 (q6, funcdef_no=5, decl_uid=3645, cgraph_uid=6, symbol_order=5)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+d = &NONLOCAL
+s = &NONLOCAL
+n = &NONLOCAL
+_1 = d
+doubledereftmp(12) = *s
+*_1 = doubledereftmp(12)
+_2 = s
+doubledereftmp(14) = *_2
+*d = doubledereftmp(14)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as doubledereftmp(12)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+d = { NONLOCAL }
+s = { NONLOCAL } same as d
+n = { NONLOCAL } same as d
+_1 = { NONLOCAL } same as d
+doubledereftmp(12) = { ESCAPED NONLOCAL }
+_2 = { NONLOCAL } same as d
+doubledereftmp(14) = { ESCAPED NONLOCAL } same as doubledereftmp(12)
+
+
+Alias information for q6
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_1, points-to non-local, points-to NULL, points-to vars: { }
+_2, points-to non-local, points-to NULL, points-to vars: { }
+d_3(D), points-to non-local, points-to NULL, points-to vars: { }
+s_5(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void q6 (char * d, const char * s, size_t n)
+{
+  char * _1;
+  const char * _2;
+
+  <bb 2> :
+  _1 = d_3(D) + 2;
+  memcpy (_1, s_5(D), n_6(D));
+  _2 = s_5(D) + 1;
+  memcpy (d_3(D), _2, n_6(D));
+  return;
+
+}
+
+
+
+;; Function q7 (q7, funcdef_no=6, decl_uid=3651, cgraph_uid=7, symbol_order=6)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+pp = &NONLOCAL
+b = &NONLOCAL
+c = &NONLOCAL
+s = &NONLOCAL
+iftmp.1_7 = *pp
+iftmp.1_1 = iftmp.1_7
+iftmp.1_1 = b
+doubledereftmp(14) = *s
+*iftmp.1_1 = doubledereftmp(14)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+pp = { NONLOCAL }
+b = { NONLOCAL } same as pp
+c = { NONLOCAL } same as pp
+s = { NONLOCAL } same as pp
+iftmp.1_7 = { ESCAPED NONLOCAL }
+iftmp.1_1 = { ESCAPED NONLOCAL }
+doubledereftmp(14) = { ESCAPED NONLOCAL }
+
+
+Alias information for q7
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+iftmp.1_1, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+b_3(D), points-to non-local, points-to NULL, points-to vars: { }
+pp_6(D), points-to non-local, points-to NULL, points-to vars: { }
+iftmp.1_7, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+s_9(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void q7 (char * * pp, char * b, int c, const char * s)
+{
+  char * p;
+  char * iftmp.1_1;
+  char * iftmp.1_7;
+
+  <bb 2> :
+  if (c_2(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  iftmp.1_7 = *pp_6(D);
+
+  <bb 4> :
+  # iftmp.1_1 = PHI <iftmp.1_7(3), b_3(D)(2)>
+  strcpy (iftmp.1_1, s_9(D));
+  return;
+
+}
+
+

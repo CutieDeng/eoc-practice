@@ -28,6 +28,7 @@
          "profile.rkt"
          "pure-const.rkt"
          "modref.rkt"
+         "pointer-query.rkt"
          "release-ssa.rkt"
          "addresses-taken.rkt"
          "sccopy.rkt"
@@ -228,13 +229,11 @@
 (define (crited st fndecl cfg)
   (split-edges-for-insertion (gs-set-fndecl st fndecl) (cfg-clear-messages cfg) #:for-insertion? #f))
 
-;; pass_waccess (late): the warnings are not ported; the late instance
-;; makes no pointer queries on the fixtures, so the counters it dumps are 0
+;; pass_waccess (late): the warnings are not ported; the dump is the
+;; pass instance's pointer_query counters (pointer-query.rkt)
 (define (waccess-late st fndecl cfg)
-  (define lines '("pointer_query counters:" "  index cache size:   0" "  index entries:      0" "  access cache size:  0"
-                  "  access entries:     0" "  hits:               0" "  misses:             0" "  failures:           0"
-                  "  max_depth:          0"))
-  (values (for/fold ([c (cfg-clear-messages cfg)]) ([l (in-list lines)]) (cfg-add-message c l)) st))
+  (define-values (lines st1) (waccess-pointer-query (gs-set-fndecl st fndecl) fndecl cfg))
+  (values (for/fold ([c (cfg-clear-messages cfg)]) ([l (in-list lines)]) (cfg-add-message c l)) st1))
 
 ;; execute_cleanup_cfg_post_optimizing: execute_fixup_cfg, cleanup_tree_cfg,
 ;; cleanup_dead_labels (group_case_labels changes nothing on the fixtures)
