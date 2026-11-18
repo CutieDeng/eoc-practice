@@ -619,7 +619,12 @@
                        (define changed #f)
                        (define g1 (map-uses g (lambda (t) (define v (value t)) (unless (eq? v t) (set! changed #t)) v)))
                        (define g2 (if (gcond? g1) (fold-cond g1) g1))
-                       (if (or changed (not (eq? g2 g1))) (stmt-set-flag g2 'stamp (fresh-stamp!)) g)))
+                       ;; propagate_value: SET_USE relinks the replaced uses; a folded
+                       ;; condition is updated as a whole
+                       (cond
+                         [(not (eq? g2 g1)) (stmt-set-flag g2 'stamp (fresh-stamp!))]
+                         [changed (relink-changed-uses g g2 (fresh-stamp!))]
+                         [else g])))
       (for ([e (in-list (pvector->list (cfg-succs cfg bb)))])
         (define d (GEdge-dest e))
         (when (and (cfg-block cfg d) (not (pvector-empty? (block-phis d))))

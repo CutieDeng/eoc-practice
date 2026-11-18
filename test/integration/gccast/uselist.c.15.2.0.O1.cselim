@@ -1,0 +1,56 @@
+
+;; Function del (del, funcdef_no=0, decl_uid=4472, cgraph_uid=1, symbol_order=0)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 7 3 4 5 6
+;;
+;; Loop 1
+;;  header 5, latch 4
+;;  depth 1, outer 0
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:118111600 (estimated locally, freq 1.0000)
+;;  nodes: 5 4
+;; 2 succs { 3 7 }
+;; 7 succs { 5 }
+;; 3 succs { }
+;; 4 succs { 5 }
+;; 5 succs { 4 6 }
+;; 6 succs { 1 }
+struct S * del (struct S * head, void (*<T11b>) (void *) f)
+{
+  struct S * n;
+  static const char __func__[4] = "del";
+
+  <bb 2> [local count: 118111600]:
+  if (f_6(D) == 0B)
+    goto <bb 3>; [0.00%]
+  else
+    goto <bb 7>; [100.00%]
+
+  <bb 7> [local count: 118111600]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [count: 0]:
+  __assert_rtn (&__func__, "uselist.c", 13, "f");
+
+  <bb 4> [local count: 955630224]:
+  n_9 = head_4->next;
+  f_6(D) (head_4);
+
+  <bb 5> [local count: 1073741824]:
+  # head_4 = PHI <head_7(D)(7), n_9(4)>
+  if (head_4 != 0B)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  return 0B;
+
+}
+
+

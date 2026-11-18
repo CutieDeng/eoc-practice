@@ -1,0 +1,50 @@
+
+;; Function del (del, funcdef_no=0, decl_uid=4472, cgraph_uid=1, symbol_order=0)
+
+struct S * del (struct S * head, void (*<T11b>) (void *) f)
+{
+  struct S * n;
+  static const char __func__[4] = "del";
+  struct S * D.4482;
+  _Bool _1;
+  long int _2;
+  long int _3;
+  struct S * _9;
+
+  <bb 2> :
+  _1 = f_6(D) == 0B;
+  _2 = (long int) _1;
+  _3 = __builtin_expect (_2, 0);
+  if (_3 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  __assert_rtn (&__func__, "uselist.c", 13, "f");
+
+  <bb 4> :
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  n_10 = head_4->next;
+  f_6(D) (head_4);
+  head_12 = n_10;
+
+  <bb 6> :
+  # head_4 = PHI <head_7(D)(4), head_12(5)>
+  if (head_4 != 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  _9 = 0B;
+
+  <bb 8> :
+<L5>:
+  return _9;
+
+}
+
+

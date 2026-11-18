@@ -1,0 +1,154 @@
+
+;; Function del (del, funcdef_no=0, decl_uid=3615, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+head = &NONLOCAL
+f = &NONLOCAL
+_2 = _1
+callescape(13) = NONLOCAL
+CALLUSED(14) = callescape(13)
+__func__.0 = NONLOCAL
+callarg(16) = &__func__.0
+callarg(16) = callarg(16) + UNKNOWN
+callarg(16) = *callarg(16) + UNKNOWN
+CALLUSED(14) = callarg(16)
+*callarg(16) = callescape(13)
+CALLCLOBBERED(15) = callarg(16)
+callescape(13) = callarg(16)
+ESCAPED = &__func__.0
+callarg(18) = &STRING
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(14) = callarg(18)
+*callarg(18) = callescape(13)
+CALLCLOBBERED(15) = callarg(18)
+callescape(13) = callarg(18)
+ESCAPED = &STRING
+callarg(19) = &NONLOCAL
+callarg(19) = callarg(19) + UNKNOWN
+callarg(19) = *callarg(19) + UNKNOWN
+CALLUSED(14) = callarg(19)
+*callarg(19) = callescape(13)
+CALLCLOBBERED(15) = callarg(19)
+callescape(13) = callarg(19)
+ESCAPED = &NONLOCAL
+callarg(20) = &STRING
+callarg(20) = callarg(20) + UNKNOWN
+callarg(20) = *callarg(20) + UNKNOWN
+CALLUSED(14) = callarg(20)
+*callarg(20) = callescape(13)
+CALLCLOBBERED(15) = callarg(20)
+callescape(13) = callarg(20)
+ESCAPED = &STRING
+n_9 = *head_4
+callescape(23) = NONLOCAL
+CALLUSED(24) = callescape(23)
+callarg(26) = head_4
+callarg(26) = callarg(26) + UNKNOWN
+callarg(26) = *callarg(26) + UNKNOWN
+CALLUSED(24) = callarg(26)
+*callarg(26) = callescape(23)
+CALLCLOBBERED(25) = callarg(26)
+callescape(23) = callarg(26)
+ESCAPED = head_4
+head_4 = head
+head_4 = n_9
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { STRING ESCAPED NONLOCAL __func__.0 }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+__func__.0 = { STRING ESCAPED NONLOCAL __func__.0 }
+head = { NONLOCAL }
+f = { NONLOCAL } same as head
+_1 = { }
+_2 = { }
+__assert_rtn = { }
+callescape(13) = { STRING ESCAPED NONLOCAL __func__.0 }
+CALLUSED(14) = { STRING ESCAPED NONLOCAL __func__.0 } same as callescape(13)
+CALLCLOBBERED(15) = { STRING ESCAPED NONLOCAL __func__.0 }
+callarg(16) = { STRING ESCAPED NONLOCAL __func__.0 }
+callarg(18) = { STRING }
+callarg(19) = { ESCAPED NONLOCAL }
+callarg(20) = { STRING }
+n_9 = { ESCAPED NONLOCAL }
+head_4 = { ESCAPED NONLOCAL }
+callescape(23) = { ESCAPED NONLOCAL }
+CALLUSED(24) = { ESCAPED NONLOCAL } same as callescape(23)
+CALLCLOBBERED(25) = { ESCAPED NONLOCAL } same as callarg(26)
+callarg(26) = { ESCAPED NONLOCAL }
+del = { }
+
+
+Alias information for del
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.3617 } (nonlocal, escaped)
+
+Flow-insensitive points-to information
+
+head_4, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+f_6(D), points-to non-local, points-to NULL, points-to vars: { }
+head_7(D), points-to non-local, points-to NULL, points-to vars: { }
+n_9, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+struct S * del (struct S * head, void (*<Te0>) (void *) f)
+{
+  struct S * n;
+  static const char __func__[4] = "del";
+  _Bool _1;
+  long int _2;
+
+  <bb 2> [local count: 118111600]:
+  _1 = f_6(D) == 0B;
+  _2 = (long int) _1;
+  if (f_6(D) == 0B)
+    goto <bb 3>; [0.00%]
+  else
+    goto <bb 5>; [100.00%]
+
+  <bb 3> [count: 0]:
+  __assert_rtn (&__func__, "uselist.c", 13, "f");
+
+  <bb 4> [local count: 955630225]:
+  n_9 = head_4->next;
+  f_6(D) (head_4);
+
+  <bb 5> [local count: 1073741824]:
+  # head_4 = PHI <head_7(D)(2), n_9(4)>
+  if (head_4 != 0B)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  return 0B;
+
+}
+
+

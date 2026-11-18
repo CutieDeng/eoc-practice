@@ -246,7 +246,8 @@
     (define g1 (map-ssa-uses st g (lambda (t)
                                     (define rd (and (old? t) (hash-ref cur (ssa-name-version t) #f)))
                                     (cond [(and rd (not (ssa-name=? rd t))) (set! changed #t) rd] [else t]))))
-    (if changed (stmt-set-flag g1 'stamp (fresh-stamp!)) g1))
+    ;; maybe_replace_use: SET_USE relinks the replaced uses only
+    (if changed (relink-changed-uses g g1 (fresh-stamp!)) g1))
   ;; register_new_update_set for a new name, register_new_update_single
   ;; for an old one (a name can be both)
   (define (register cur name)

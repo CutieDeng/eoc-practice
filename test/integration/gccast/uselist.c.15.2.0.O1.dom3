@@ -1,0 +1,63 @@
+
+;; Function del (del, funcdef_no=0, decl_uid=4472, cgraph_uid=1, symbol_order=0)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 7 5 8 6
+;;
+;; Loop 1
+;;  header 5, latch 8
+;;  depth 1, outer 0
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 5 8
+;; 2 succs { 4 3 }
+;; 3 succs { 7 6 }
+;; 4 succs { }
+;; 7 succs { 5 }
+;; 5 succs { 8 6 }
+;; 8 succs { 5 }
+;; 6 succs { 1 }
+Exporting new  global ranges:
+============================
+========= Done =============
+Removing basic block 7
+Removing basic block 8
+struct S * del (struct S * head, void (*<T11b>) (void *) f)
+{
+  struct S * n;
+  static const char __func__[4] = "del";
+
+  <bb 2> [local count: 118111600]:
+  if (f_6(D) == 0B)
+    goto <bb 4>; [0.00%]
+  else
+    goto <bb 3>; [100.00%]
+
+  <bb 3> [local count: 118111600]:
+  if (head_7(D) != 0B)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 4> [count: 0]:
+  __assert_rtn (&__func__, "uselist.c", 13, "f");
+
+  <bb 5> [local count: 955630224]:
+  # head_3 = PHI <n_9(5), head_7(D)(3)>
+  n_9 = head_3->next;
+  f_6(D) (head_3);
+  if (n_9 != 0B)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  return 0B;
+
+}
+
+

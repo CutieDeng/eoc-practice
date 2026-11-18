@@ -19,7 +19,7 @@
          "../gimple.rkt"
          "../ssa.rkt")
 
-(provide ssa-name? ssa-name=? ssa-default-def? ssa-virtual?
+(provide ssa-name? ssa-name=? ssa-default-def? ssa-virtual? relink-changed-uses use-stamp-of
          tree-ssa-uses stmt-use-trees stmt-real-uses stmt-get-lhs stmt-ssa-lhs stmt-all-defs
          stmt-map-uses subst-ssa-uses phi-ssa-args phi-arg-for-pred phi-set-args
          stmt-has-volatile-ops? stmt-has-side-effects? call-fndecl call-fndecl-builtin?
@@ -126,3 +126,28 @@
 (define (call-fndecl-builtin? d)
   (and d (or (tree-attr d 'built-in #f)
              (let ([n (decl-name d)]) (and (string? n) (regexp-match? #rx"^__builtin_" n))))))
+
+;; ------------------------------------------------------------
+;; immediate-use positions of single operands
+;; ------------------------------------------------------------
+;; A statement's 'stamp is the position of its uses in their names'
+;; immediate-use lists (the latest linked first).  SET_USE relinks only
+;; the operand it changes: 'use-stamps = (cons STAMP table) keeps the
+;; earlier positions of the other uses (version -> stamp), valid while
+;; the statement's 'stamp is STAMP (a later full relink drops them).
+(define (use-stamp-of g name)
+  (define us (stmt-flag g 'use-stamps #f))
+  (or (and us (eqv? (car us) (stmt-stamp g)) (hash-ref (cdr us) (ssa-name-version name) #f))
+      (stmt-stamp g)))
+(define (stmt-use-names g)
+  (append (stmt-real-uses g) (let ([v (stmt-vuse g)]) (if (ssa-name? v) (list v) '()))))
+;; NEW (OLD with some uses replaced) relinked at STAMP: the uses OLD
+;; already had keep their positions
+(define (relink-changed-uses old new stamp)
+  (define kept
+    (for/fold ([h (hasheqv)]) ([u (in-list (stmt-use-names old))])
+      (if (for/or ([n (in-list (stmt-use-names new))]) (ssa-name=? n u))
+          (hash-set h (ssa-name-version u) (use-stamp-of old u))
+          h)))
+  (define g (stmt-set-flag new 'stamp stamp))
+  (if (hash-empty? kept) g (stmt-set-flag g 'use-stamps (cons stamp kept))))

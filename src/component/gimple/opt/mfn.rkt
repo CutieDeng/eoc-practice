@@ -131,7 +131,7 @@
      (for/fold ([mx -1]) ([a (in-pvector (gphi-args g))] [i (in-naturals)])
        (define x (and (< i (pvector-length st)) (pvector-ref st i)))
        (if (and x (ssa-name? (cdr a)) (ssa-name=? (cdr a) name) (> x mx)) x mx))]
-    [else (or (stmt-stamp g) -1)]))
+    [else (or (use-stamp-of g name) -1)]))
 (define (mfn-imm-uses m name)
   (sort (mfn-use-ids m name) > #:key (lambda (id) (use-stamp m id name))))
 (define (mfn-num-uses m name) (for/sum ([(id n) (in-hash (hash-ref (mfn-uses m) (ver name) (hasheqv)))]) n))

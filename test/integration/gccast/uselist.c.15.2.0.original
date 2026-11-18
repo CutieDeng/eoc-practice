@@ -1,0 +1,32 @@
+
+;; Function del (null)
+;; enabled by -tree-original
+
+
+{
+  static const char __func__[4] = "del";
+
+    static const char __func__[4] = "del";
+  if (__builtin_expect (f == 0B, 0) != 0)
+    {
+      __assert_rtn ((const char *) &__func__, (const char *) "uselist.c", 13, (const char *) "f");
+    }
+  else
+    {
+      (void) 0;
+    }
+  goto <D.4477>;
+  <D.4478>:;
+  {
+    struct S * n = (struct S *) head->next;
+
+        struct S * n = (struct S *) head->next;
+    f ((void *) head);
+    head = n;
+  }
+  <D.4477>:;
+  if (head != 0B) goto <D.4478>; else goto <D.4476>;
+  <D.4476>:;
+  return 0B;
+}
+

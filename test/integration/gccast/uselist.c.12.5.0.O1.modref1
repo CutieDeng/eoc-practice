@@ -1,0 +1,78 @@
+
+;; Function del (del, funcdef_no=0, decl_uid=3615, cgraph_uid=1, symbol_order=0)
+
+
+
+modref analyzing 'del/0' (ipa=0)
+Analyzing flags of ssa name: head_7(D)
+  Analyzing stmt: head_4 = PHI <head_7(D)(7), n_10(4)>
+    Analyzing flags of ssa name: head_4
+      Analyzing stmt: f_6(D) (head_4);
+      current flags of head_4
+    flags of ssa name head_4
+  current flags of head_7(D)
+flags of ssa name head_7(D)
+Analyzing flags of ssa name: f_6(D)
+  Analyzing stmt: f_6(D) (head_4);
+  current flags of f_6(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: _1 = f_6(D) == 0B;
+  current flags of f_6(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name f_6(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - Analyzing call:_3 = __builtin_expect (_2, 0);
+ - ECF_CONST, ignoring all stores and all loads except for args.
+ - Analyzing call:__assert_rtn (&__func__, "uselist.c", 13, "f");
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: head_4->next
+   - Recording base_set=0 ref_set=0 
+ - Analyzing call:f_6(D) (head_4);
+ - Indirect call.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 1 flags: no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+struct S * del (struct S * head, void (*<Te0>) (void *) f)
+{
+  struct S * n;
+  static const char __func__[4] = "del";
+  _Bool _1;
+  long int _2;
+  long int _3;
+
+  <bb 2> [local count: 118111600]:
+  _1 = f_6(D) == 0B;
+  _2 = (long int) _1;
+  _3 = __builtin_expect (_2, 0);
+  if (_3 != 0)
+    goto <bb 3>; [0.00%]
+  else
+    goto <bb 7>; [100.00%]
+
+  <bb 7> [local count: 118111600]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [count: 0]:
+  __assert_rtn (&__func__, "uselist.c", 13, "f");
+
+  <bb 4> [local count: 955630225]:
+  n_10 = head_4->next;
+  f_6(D) (head_4);
+
+  <bb 5> [local count: 1073741824]:
+  # head_4 = PHI <head_7(D)(7), n_10(4)>
+  if (head_4 != 0B)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  return 0B;
+
+}
+
+

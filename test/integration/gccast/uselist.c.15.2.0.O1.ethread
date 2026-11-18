@@ -1,0 +1,56 @@
+
+;; Function del (del, funcdef_no=0, decl_uid=4472, cgraph_uid=1, symbol_order=0)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;;
+;; Loop 1
+;;  header 5, latch 4
+;;  depth 1, outer 0
+;;  nodes: 5 4
+;; 2 succs { 3 5 }
+;; 3 succs { }
+;; 4 succs { 5 }
+;; 5 succs { 4 6 }
+;; 6 succs { 1 }
+struct S * del (struct S * head, void (*<T11b>) (void *) f)
+{
+  struct S * n;
+  static const char __func__[4] = "del";
+  _Bool _1;
+  long int _2;
+  long int _3;
+
+  <bb 2> :
+  _1 = f_6(D) == 0B;
+  _2 = (long int) _1;
+  _3 = __builtin_expect (_2, 0);
+  if (_3 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 3> :
+  __assert_rtn (&__func__, "uselist.c", 13, "f");
+
+  <bb 4> :
+  n_10 = head_4->next;
+  f_6(D) (head_4);
+
+  <bb 5> :
+  # head_4 = PHI <head_7(D)(2), n_10(4)>
+  if (head_4 != 0B)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  return 0B;
+
+}
+
+
