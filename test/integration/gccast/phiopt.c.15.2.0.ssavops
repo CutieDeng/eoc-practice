@@ -1,0 +1,181 @@
+
+;; Function e0 (e0, funcdef_no=0, decl_uid=4464, cgraph_uid=1, symbol_order=0)
+
+int e0 (int * p, int n, int c)
+{
+  int s;
+  int i;
+  int D.4491;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+  int _13;
+
+  <bb 2> :
+  i_8 = 0;
+  s_9 = 0;
+  if (c_10(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  i_11 = 1;
+
+  <bb 4> :
+  # i_5 = PHI <i_8(2), i_11(3)>
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  _1 = (long unsigned int) i_6;
+  _2 = _1 * 4;
+  _3 = p_15(D) + _2;
+  # VUSE <.MEM_14(D)>
+  _4 = *_3;
+  s_16 = s_7 + _4;
+  i_17 = i_6 + 1;
+
+  <bb 6> :
+  # i_6 = PHI <i_5(4), i_17(5)>
+  # s_7 = PHI <s_9(4), s_16(5)>
+  if (i_6 < n_12(D))
+    goto <bb 5>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  _13 = s_7;
+
+  <bb 8> :
+<L5>:
+  # VUSE <.MEM_14(D)>
+  return _13;
+
+}
+
+
+
+;; Function p9 (p9, funcdef_no=1, decl_uid=4472, cgraph_uid=2, symbol_order=1)
+
+int p9 (int c)
+{
+  int i;
+  int D.4495;
+  int _5;
+
+  <bb 2> :
+  i_2 = 0;
+  if (c_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  i_4 = 1;
+
+  <bb 4> :
+  # i_1 = PHI <i_2(2), i_4(3)>
+  _5 = i_1;
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_6(D)>
+  return _5;
+
+}
+
+
+
+;; Function q9 (q9, funcdef_no=2, decl_uid=4476, cgraph_uid=3, symbol_order=2)
+
+int q9 (int c)
+{
+  int i;
+  int D.4499;
+  int _5;
+
+  <bb 2> :
+  i_2 = 1;
+  if (c_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  i_4 = 0;
+
+  <bb 4> :
+  # i_1 = PHI <i_2(2), i_4(3)>
+  _5 = i_1;
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_6(D)>
+  return _5;
+
+}
+
+
+
+;; Function b9 (b9, funcdef_no=3, decl_uid=4480, cgraph_uid=4, symbol_order=3)
+
+_Bool b9 (int c)
+{
+  _Bool r;
+  _Bool D.4503;
+  _Bool _5;
+
+  <bb 2> :
+  r_2 = 0;
+  if (c_3(D) > 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  r_4 = 1;
+
+  <bb 4> :
+  # r_1 = PHI <r_2(2), r_4(3)>
+  _5 = r_1;
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_6(D)>
+  return _5;
+
+}
+
+
+
+;; Function n9 (n9, funcdef_no=4, decl_uid=4485, cgraph_uid=5, symbol_order=4)
+
+int n9 (int c, int x)
+{
+  int r;
+  int D.4507;
+  int _6;
+
+  <bb 2> :
+  r_3 = x_2(D);
+  if (c_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  r_5 = x_2(D) + 1;
+
+  <bb 4> :
+  # r_1 = PHI <r_3(2), r_5(3)>
+  _6 = r_1;
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_7(D)>
+  return _6;
+
+}
+
+

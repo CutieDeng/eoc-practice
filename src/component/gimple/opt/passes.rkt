@@ -29,6 +29,7 @@
          "pure-const.rkt"
          "modref.rkt"
          "pointer-query.rkt"
+         "phiopt.rkt"
          "release-ssa.rkt"
          "addresses-taken.rkt"
          "sccopy.rkt"
@@ -162,7 +163,7 @@
          (p 'dse1 dse)
          ;; pass_cd_dce, remove_unused_locals since GCC 15
          (p 'cddce1 dce (>= major 15))
-         (p 'phiopt1 identity-pass)
+         (p 'phiopt1 (phiopt #t))
          (p 'iftoswitch identity-pass))
    (if (>= major 14) (list (p 'sccopy1 sccopy)) '())
    (list (p 'profile_estimate profile-estimate) (p 'local-pure-const1 local-pure-const) (p 'modref1 modref) (p 'release_ssa release-ssa 'start))))
@@ -191,12 +192,12 @@
          (p 'stdarg identity-pass 'start) (p 'cdce identity-pass)   ; stdarg: TODO_remove_unused_locals at start
          ;; pass_cselim: loop_optimizer_init (LOOPS_NORMAL) re-creates the simple latches
          (p 'cselim loops-normal-pass) (p 'copyprop1 copyprop) (p 'ifcombine identity-pass) (p 'mergephi3 mergephi)
-         (p 'phiopt2 identity-pass)
+         (p 'phiopt2 (phiopt #f))
          (p 'ch2 ch-pass) (p 'cplxlower1 identity-pass))
    (if (>= major 14) (list (p 'bitintlower1 identity-pass)) '())
    (list (p 'sra (todo-address-taken-start identity-pass)) (p 'dom2 (dom-pass* #t))
          (p 'copyprop2 copyprop) (p 'reassoc1 (reassoc-pass #t)) (p 'dce3 dce) (p 'forwprop3 forwprop)
-         (p 'phiopt3 identity-pass) (p 'ccp3 (todo-address-taken ccp2))
+         (p 'phiopt3 (phiopt #f)) (p 'ccp3 (todo-address-taken ccp2))
          ;; pass_cse_pow (GCC 15) / pass_cse_sincos (before): no pow / sincos calls on the fixtures
          (p (if (>= major 15) 'pow 'sincos) identity-pass) (p 'laddress identity-pass)
          ;; pass_lim: loop_optimizer_init (LOOPS_NORMAL), invariant motion
@@ -215,9 +216,9 @@
    (list (p 'reassoc2 (reassoc-pass #f)) (p 'slsr slsr-pass) (p 'dom3 (dom-pass* #f)) (p 'strlen1 loops-normal-pass)
          (p 'ccp4 (todo-address-taken ccp2)) (p 'wrestrict identity-pass) (p 'dse5 dse))
    (if (>= major 15)
-       (list (p 'dce7 (todo-address-taken dce) #t) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 identity-pass)
+       (list (p 'dce7 (todo-address-taken dce) #t) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 (phiopt #f))
              (p 'fab1 identity-pass) (p 'cddce3 dce) (p 'sccopy2 sccopy))
-       (list (p 'cddce3 (todo-address-taken dce)) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 identity-pass)
+       (list (p 'cddce3 (todo-address-taken dce)) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 (phiopt #f))
              (p 'fab1 identity-pass) (p 'dce7 dce)))
    (list (p 'crited1 crited)
          (p 'local-pure-const2 (lambda (st fndecl cfg) (local-pure-const st fndecl cfg #:after-inlining? #t))) (p 'modref2 (lambda (st fndecl cfg) (modref st fndecl cfg #:after-inlining? #t))) (p 'uncprop1 uncprop)

@@ -1,0 +1,75 @@
+
+;; Function p9 (p9, funcdef_no=1, decl_uid=3615, cgraph_uid=2, symbol_order=1)
+
+int p9 (int c)
+{
+  int i;
+  _Bool _4;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _4 = c_2(D) != 0;
+  _5 = (int) _4;
+  return _5;
+
+}
+
+
+
+;; Function q9 (q9, funcdef_no=2, decl_uid=3619, cgraph_uid=3, symbol_order=2)
+
+int q9 (int c)
+{
+  int i;
+  _Bool _5;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  _5 = c_2(D) == 0;
+  _6 = (int) _5;
+  return _6;
+
+}
+
+
+
+;; Function b9 (b9, funcdef_no=3, decl_uid=3623, cgraph_uid=4, symbol_order=3)
+
+_Bool b9 (int c)
+{
+  _Bool r;
+  _Bool _4;
+
+  <bb 2> [local count: 1073741824]:
+  _4 = c_2(D) > 3;
+  return _4;
+
+}
+
+
+
+;; Function n9 (n9, funcdef_no=4, decl_uid=3628, cgraph_uid=5, symbol_order=4)
+
+int n9 (int c, int x)
+{
+  int r;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_3(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536870913]:
+  r_4 = x_2(D) + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # r_1 = PHI <x_2(D)(5), r_4(3)>
+  return r_1;
+
+}
+
+

@@ -1,0 +1,88 @@
+int e0 (int * p, int n, int c)
+{
+  int D.3634;
+  int i;
+  int s;
+
+  i = 0;
+  s = 0;
+  if (c != 0) goto <D.3632>; else goto <D.3633>;
+  <D.3632>:
+  i = 1;
+  <D.3633>:
+  goto <D.3612>;
+  <D.3613>:
+  _1 = (long unsigned int) i;
+  _2 = _1 * 4;
+  _3 = p + _2;
+  _4 = *_3;
+  s = s + _4;
+  i = i + 1;
+  <D.3612>:
+  if (i < n) goto <D.3613>; else goto <D.3611>;
+  <D.3611>:
+  D.3634 = s;
+  return D.3634;
+}
+
+
+int p9 (int c)
+{
+  int D.3638;
+  int i;
+
+  i = 0;
+  if (c != 0) goto <D.3636>; else goto <D.3637>;
+  <D.3636>:
+  i = 1;
+  <D.3637>:
+  D.3638 = i;
+  return D.3638;
+}
+
+
+int q9 (int c)
+{
+  int D.3642;
+  int i;
+
+  i = 1;
+  if (c != 0) goto <D.3640>; else goto <D.3641>;
+  <D.3640>:
+  i = 0;
+  <D.3641>:
+  D.3642 = i;
+  return D.3642;
+}
+
+
+_Bool b9 (int c)
+{
+  _Bool D.3646;
+  _Bool r;
+
+  r = 0;
+  if (c > 3) goto <D.3644>; else goto <D.3645>;
+  <D.3644>:
+  r = 1;
+  <D.3645>:
+  D.3646 = r;
+  return D.3646;
+}
+
+
+int n9 (int c, int x)
+{
+  int D.3650;
+  int r;
+
+  r = x;
+  if (c != 0) goto <D.3648>; else goto <D.3649>;
+  <D.3648>:
+  r = x + 1;
+  <D.3649>:
+  D.3650 = r;
+  return D.3650;
+}
+
+
