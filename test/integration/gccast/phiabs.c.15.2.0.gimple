@@ -1,0 +1,30 @@
+int a1 (int a)
+{
+  int D.4472;
+  int r;
+
+  r = a;
+  if (a < 0) goto <D.4470>; else goto <D.4471>;
+  <D.4470>:
+  r = -a;
+  <D.4471>:
+  D.4472 = r;
+  return D.4472;
+}
+
+
+int a2 (int a)
+{
+  int D.4476;
+  int r;
+
+  r = a;
+  if (a > 0) goto <D.4474>; else goto <D.4475>;
+  <D.4474>:
+  r = -a;
+  <D.4475>:
+  D.4476 = r;
+  return D.4476;
+}
+
+

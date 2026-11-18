@@ -1,0 +1,364 @@
+int v1 (int a, int b)
+{
+  int D.4574;
+  int r;
+
+  r = b;
+  if (a != b) goto <D.4572>; else goto <D.4573>;
+  <D.4572>:
+  r = a;
+  <D.4573>:
+  D.4574 = r;
+  return D.4574;
+}
+
+
+int v2 (int a)
+{
+  int D.4578;
+  int r;
+
+  r = 0;
+  if (a != 0) goto <D.4576>; else goto <D.4577>;
+  <D.4576>:
+  r = a;
+  <D.4577>:
+  D.4578 = r;
+  return D.4578;
+}
+
+
+int v3 (int x, int y)
+{
+  int D.4582;
+  int r;
+
+  r = y;
+  if (x != 0) goto <D.4580>; else goto <D.4581>;
+  <D.4580>:
+  r = x + y;
+  <D.4581>:
+  D.4582 = r;
+  return D.4582;
+}
+
+
+int v4 (int x, int y)
+{
+  int D.4586;
+  int r;
+
+  r = 0;
+  if (x != 0) goto <D.4584>; else goto <D.4585>;
+  <D.4584>:
+  r = x * y;
+  <D.4585>:
+  D.4586 = r;
+  return D.4586;
+}
+
+
+unsigned int v5 (unsigned int x, int y)
+{
+  unsigned int D.4590;
+  unsigned int r;
+
+  r = x;
+  if (y != 0) goto <D.4588>; else goto <D.4589>;
+  <D.4588>:
+  r = x << y;
+  <D.4589>:
+  D.4590 = r;
+  return D.4590;
+}
+
+
+int v6 (int a)
+{
+  int D.4594;
+  int i;
+
+  i = 6;
+  if (a != 4) goto <D.4592>; else goto <D.4593>;
+  <D.4592>:
+  i = a;
+  <D.4593>:
+  _1 = i != 0;
+  D.4594 = (int) _1;
+  return D.4594;
+}
+
+
+int v8 (unsigned int n)
+{
+  int D.4598;
+  unsigned int u;
+
+  u = 4294967295;
+  if (n != 0) goto <D.4596>; else goto <D.4597>;
+  <D.4596>:
+  u = n + 4294967295;
+  <D.4597>:
+  D.4598 = (int) u;
+  return D.4598;
+}
+
+
+int m1 (int a, int b)
+{
+  int D.4602;
+  int r;
+
+  r = b;
+  if (a < b) goto <D.4600>; else goto <D.4601>;
+  <D.4600>:
+  r = a;
+  <D.4601>:
+  D.4602 = r;
+  return D.4602;
+}
+
+
+int m2 (int a, int b)
+{
+  int D.4606;
+  int r;
+
+  r = b;
+  if (a > b) goto <D.4604>; else goto <D.4605>;
+  <D.4604>:
+  r = a;
+  <D.4605>:
+  D.4606 = r;
+  return D.4606;
+}
+
+
+int m3 (int a)
+{
+  int D.4610;
+  int r;
+
+  r = 10;
+  if (a <= 9) goto <D.4608>; else goto <D.4609>;
+  <D.4608>:
+  r = a;
+  <D.4609>:
+  D.4610 = r;
+  return D.4610;
+}
+
+
+int m4 (int a)
+{
+  int D.4614;
+  int r;
+
+  r = 9;
+  if (a <= 9) goto <D.4612>; else goto <D.4613>;
+  <D.4612>:
+  r = a;
+  <D.4613>:
+  D.4614 = r;
+  return D.4614;
+}
+
+
+unsigned int m5 (unsigned int a)
+{
+  unsigned int D.4618;
+  unsigned int r;
+
+  r = 1;
+  if (a != 0) goto <D.4616>; else goto <D.4617>;
+  <D.4616>:
+  r = a;
+  <D.4617>:
+  D.4618 = r;
+  return D.4618;
+}
+
+
+int m6 (int a)
+{
+  int D.4622;
+  int x;
+
+  x = 100;
+  if (a <= 100) goto <D.4620>; else goto <D.4621>;
+  <D.4620>:
+  x = MAX_EXPR <a, 5>;
+  <D.4621>:
+  D.4622 = x;
+  return D.4622;
+}
+
+
+int m7 (int a, int b)
+{
+  int D.4626;
+  int r;
+
+  r = a;
+  if (a <= b) goto <D.4624>; else goto <D.4625>;
+  <D.4624>:
+  r = b;
+  <D.4625>:
+  D.4626 = r;
+  return D.4626;
+}
+
+
+unsigned int m8 (unsigned int a)
+{
+  unsigned int D.4630;
+  unsigned int r;
+
+  r = a;
+  if (a == 0) goto <D.4628>; else goto <D.4629>;
+  <D.4628>:
+  r = 1;
+  <D.4629>:
+  D.4630 = r;
+  return D.4630;
+}
+
+
+int a3 (int a)
+{
+  int D.4634;
+  int r;
+
+  r = -a;
+  if (a != 0) goto <D.4632>; else goto <D.4633>;
+  <D.4632>:
+  r = a;
+  <D.4633>:
+  D.4634 = r;
+  return D.4634;
+}
+
+
+int a4 (int x)
+{
+  int D.4638;
+  int r;
+
+  r = 0;
+  if (x <= 0) goto <D.4636>; else goto <D.4637>;
+  <D.4636>:
+  r = -x;
+  <D.4637>:
+  D.4638 = r;
+  return D.4638;
+}
+
+
+int n1 (int a, int b)
+{
+  int D.4642;
+  int r;
+
+  r = 0;
+  if (a != b) goto <D.4640>; else goto <D.4641>;
+  <D.4640>:
+  r = a - b;
+  <D.4641>:
+  D.4642 = r;
+  return D.4642;
+}
+
+
+int n2 (int a, int b)
+{
+  int D.4646;
+  int r;
+
+  r = a;
+  if (a != b) goto <D.4644>; else goto <D.4645>;
+  <D.4644>:
+  r = a & b;
+  <D.4645>:
+  D.4646 = r;
+  return D.4646;
+}
+
+
+int x1 (int a, int b, int c)
+{
+  int D.4651;
+  int r;
+
+  if (a < b) goto <D.4648>; else goto <D.4649>;
+  <D.4648>:
+  r = MIN_EXPR <c, a>;
+  goto <D.4650>;
+  <D.4649>:
+  r = MIN_EXPR <c, b>;
+  <D.4650>:
+  D.4651 = r;
+  return D.4651;
+}
+
+
+int x2 (int a)
+{
+  int D.4655;
+  int r;
+
+  r = 10;
+  if (a > 10) goto <D.4653>; else goto <D.4654>;
+  <D.4653>:
+  r = MIN_EXPR <a, 20>;
+  <D.4654>:
+  D.4655 = r;
+  return D.4655;
+}
+
+
+unsigned int p1 (unsigned int x, int y)
+{
+  unsigned int D.4659;
+  unsigned int r;
+
+  r = x;
+  if (y != 0) goto <D.4657>; else goto <D.4658>;
+  <D.4657>:
+  _1 = y & 31;
+  r = x << _1;
+  <D.4658>:
+  D.4659 = r;
+  return D.4659;
+}
+
+
+int z1 (_Bool f, int x, int y)
+{
+  int D.4663;
+  int r;
+
+  r = y;
+  if (f != 0) goto <D.4661>; else goto <D.4662>;
+  <D.4661>:
+  r = x + y;
+  <D.4662>:
+  D.4663 = r;
+  return D.4663;
+}
+
+
+unsigned int c1 (unsigned int a)
+{
+  unsigned int D.4667;
+  unsigned int r;
+
+  r = a;
+  if (a > 1) goto <D.4665>; else goto <D.4666>;
+  <D.4665>:
+  r = 0;
+  <D.4666>:
+  D.4667 = r;
+  return D.4667;
+}
+
+

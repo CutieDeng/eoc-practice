@@ -1,0 +1,388 @@
+
+;; Function v1 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = b;
+
+    int r = b;
+  if (a != b)
+    {
+      r = a;
+    }
+  return r;
+}
+
+
+;; Function v2 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 0;
+
+    int r = 0;
+  if (a != 0)
+    {
+      r = a;
+    }
+  return r;
+}
+
+
+;; Function v3 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = y;
+
+    int r = y;
+  if (x != 0)
+    {
+      r = x + y;
+    }
+  return r;
+}
+
+
+;; Function v4 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 0;
+
+    int r = 0;
+  if (x != 0)
+    {
+      r = x * y;
+    }
+  return r;
+}
+
+
+;; Function v5 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int r = x;
+
+    unsigned int r = x;
+  if (y != 0)
+    {
+      r = x << y;
+    }
+  return r;
+}
+
+
+;; Function v6 (null)
+;; enabled by -tree-original
+
+
+{
+  int i = 6;
+
+    int i = 6;
+  if (a != 4)
+    {
+      i = a;
+    }
+  return i != 0;
+}
+
+
+;; Function v8 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int u = 4294967295;
+
+    unsigned int u = 4294967295;
+  if (n != 0)
+    {
+      u = n + 4294967295;
+    }
+  return (int) u;
+}
+
+
+;; Function m1 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = b;
+
+    int r = b;
+  if (a < b)
+    {
+      r = a;
+    }
+  return r;
+}
+
+
+;; Function m2 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = b;
+
+    int r = b;
+  if (a > b)
+    {
+      r = a;
+    }
+  return r;
+}
+
+
+;; Function m3 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 10;
+
+    int r = 10;
+  if (a <= 9)
+    {
+      r = a;
+    }
+  return r;
+}
+
+
+;; Function m4 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 9;
+
+    int r = 9;
+  if (a <= 9)
+    {
+      r = a;
+    }
+  return r;
+}
+
+
+;; Function m5 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int r = 1;
+
+    unsigned int r = 1;
+  if (a != 0)
+    {
+      r = a;
+    }
+  return r;
+}
+
+
+;; Function m6 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = 100;
+
+    int x = 100;
+  if (a <= 100)
+    {
+      x = MAX_EXPR <a, 5>;
+    }
+  return x;
+}
+
+
+;; Function m7 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = a;
+
+    int r = a;
+  if (a <= b)
+    {
+      r = b;
+    }
+  return r;
+}
+
+
+;; Function m8 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int r = a;
+
+    unsigned int r = a;
+  if (a == 0)
+    {
+      r = 1;
+    }
+  return r;
+}
+
+
+;; Function a3 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = -a;
+
+    int r = -a;
+  if (a != 0)
+    {
+      r = a;
+    }
+  return r;
+}
+
+
+;; Function a4 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 0;
+
+    int r = 0;
+  if (x <= 0)
+    {
+      r = -x;
+    }
+  return r;
+}
+
+
+;; Function n1 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 0;
+
+    int r = 0;
+  if (a != b)
+    {
+      r = a - b;
+    }
+  return r;
+}
+
+
+;; Function n2 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = a;
+
+    int r = a;
+  if (a != b)
+    {
+      r = a & b;
+    }
+  return r;
+}
+
+
+;; Function x1 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  if (a < b)
+    {
+      r = MIN_EXPR <c, a>;
+    }
+  else
+    {
+      r = MIN_EXPR <c, b>;
+    }
+  return r;
+}
+
+
+;; Function x2 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 10;
+
+    int r = 10;
+  if (a > 10)
+    {
+      r = MIN_EXPR <a, 20>;
+    }
+  return r;
+}
+
+
+;; Function p1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int r = x;
+
+    unsigned int r = x;
+  if (y != 0)
+    {
+      r = x << (y & 31);
+    }
+  return r;
+}
+
+
+;; Function z1 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = y;
+
+    int r = y;
+  if (f != 0)
+    {
+      r = x + y;
+    }
+  return r;
+}
+
+
+;; Function c1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int r = a;
+
+    unsigned int r = a;
+  if (a > 1)
+    {
+      r = 0;
+    }
+  return r;
+}
+

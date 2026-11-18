@@ -1,0 +1,60 @@
+
+;; Function a1 (a1, funcdef_no=0, decl_uid=4462, cgraph_uid=1, symbol_order=0)
+
+int a1 (int a)
+{
+  int r;
+  int D.4472;
+  int _5;
+
+  <bb 2> :
+  r_3 = a_2(D);
+  if (a_2(D) < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  r_4 = -a_2(D);
+
+  <bb 4> :
+  # r_1 = PHI <r_3(2), r_4(3)>
+  _5 = r_1;
+
+  <bb 5> :
+<L2>:
+  return _5;
+
+}
+
+
+
+;; Function a2 (a2, funcdef_no=1, decl_uid=4466, cgraph_uid=2, symbol_order=1)
+
+int a2 (int a)
+{
+  int r;
+  int D.4476;
+  int _5;
+
+  <bb 2> :
+  r_3 = a_2(D);
+  if (a_2(D) > 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  r_4 = -a_2(D);
+
+  <bb 4> :
+  # r_1 = PHI <r_3(2), r_4(3)>
+  _5 = r_1;
+
+  <bb 5> :
+<L2>:
+  return _5;
+
+}
+
+

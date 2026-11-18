@@ -1,0 +1,32 @@
+
+;; Function a1 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = a;
+
+    int r = a;
+  if (a < 0)
+    {
+      r = -a;
+    }
+  return r;
+}
+
+
+;; Function a2 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = a;
+
+    int r = a;
+  if (a > 0)
+    {
+      r = -a;
+    }
+  return r;
+}
+
