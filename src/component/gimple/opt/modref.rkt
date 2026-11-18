@@ -1448,13 +1448,17 @@
   ;; whether the IPA pass keeps a summary for this function: the walk
   ;; without the calls, useful_p of the result (its parameter flags,
   ;; which the IPA escape-point analysis computes, are not modelled)
+  ;; the state the IPA analysis's finiteness check leaves (the loop
+  ;; bounds estimate_numbers_of_iterations records, GCC 15's finite_p)
+  (define ipa-st #f)
   (define (ipa-summary-exists? ecf)
     (define saved (list summary msgs pending recursive-calls always-executed))
     (set! summary (make-msum)) (set! ipa-mode? #t)
     (walk-statements! (always-executed-list))
     ;; analyze_function's finiteness check sets side_effects in IPA mode too
     (unless (msum-side-effects summary)
-      (define-values (finite? _st) (finite-function? st0 m cfg fndecl (lambda _ (void))))
+      (define-values (finite? st-f) (finite-function? st0 m cfg fndecl (lambda _ (void))))
+      (set! ipa-st st-f)
       (unless finite? (set-msum-side-effects! summary #t)))
     (define useful (sum-useful? summary ecf #t major))
     (set! summary (list-ref saved 0)) (set! msgs (list-ref saved 1)) (set! pending (list-ref saved 2))
@@ -1518,11 +1522,26 @@
     ;; the early summary is the callees' summary; a function whose early
     ;; summary is useless can still have the IPA pass's summary, which the
     ;; late instance dumps as its past summary
-    (define st3
+    ;; modref_generate analyzes every function in IPA mode (the summary
+    ;; kept or not): its finiteness check leaves loop bounds
+    (define ipa-useful (ipa-summary-exists? ecf2))
+    (define st3a
       (cond
         [keep? (set-decl-flag st2 fndecl 'modref summary)]
-        [(and (not past) (not (decl-flag st2 fndecl 'modref-ipa #f)) (ipa-summary-exists? ecf2))
+        [(and (not past) (not (decl-flag st2 fndecl 'modref-ipa #f)) ipa-useful)
          (set-decl-flag st2 fndecl 'modref-ipa summary)]
         [else st2]))
+    (define st3
+      (cond
+        [(not ipa-st) st3a]
+        [else
+         (define (merged key)
+           (define a (decl-flag st3a fndecl key #f)) (define b (decl-flag ipa-st fndecl key #f))
+           (cond [(not b) a] [(not a) b]
+                 [(hash? a) (for/fold ([h a]) ([(k v) (in-hash b)]) (hash-set h k v))]
+                 [else (remove-duplicates (append a b))]))
+         (for/fold ([st st3a]) ([key (in-list '(loop-bounds finite-loops))])
+           (define v (merged key))
+           (if v (set-decl-flag st fndecl key v) st))]))
     (define cfg1 (for/fold ([c cfg]) ([mm (in-list (reverse msgs))]) (cfg-add-message c mm)))
     (if fixup? (fixup-cfg st3 cfg1) (values cfg1 st3))))

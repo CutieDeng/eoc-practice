@@ -1,0 +1,30 @@
+
+;; Function capture (null)
+;; enabled by -tree-original
+
+
+{
+  int status = 1;
+
+    int status = 1;
+  {
+    long unsigned int it = 0;
+
+        long unsigned int it = 0;
+    goto <D.3618>;
+    <D.3617>:;
+    {
+      const char * v = lookup ((const char *) *(names + (sizetype) (it * 8)));
+
+            const char * v = lookup ((const char *) *(names + (sizetype) (it * 8)));
+      *(saved + (sizetype) (it * 8)) = v != 0B ? (const char *) dup (v) : 0B;
+      status = *(saved + (sizetype) (it * 8)) != 0B & status;
+    }
+     ++it;
+    <D.3618>:;
+    if (it <= 1) goto <D.3617>; else goto <D.3615>;
+    <D.3615>:;
+  }
+  return status;
+}
+

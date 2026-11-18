@@ -257,6 +257,14 @@
        [(and (eq? code 'bit_and_expr) (all-ones? st b)) (val a)]
        ;; x | -1
        [(and (eq? code 'bit_ior_expr) (all-ones? st b) integral?) (val (build-int-cst st type -1))]
+       ;; match.pd 12.5:1233 / 15.2:1697 (GIMPLE): x & C -> x when
+       ;; get_nonzero_bits (x) & ~C == 0
+       [(and (eq? code 'bit_and_expr) (ssa-name? a) (icst? b) (integral-type-p st (tree-type a))
+             (let* ([prec (type-precision* st (tree-type a))]
+                    [info (range-info st (GS-fndecl st) a)]
+                    [nz (if (and info (not (ir-undefined? info))) (to-pattern (ir-nonzero-bits info) prec) (to-pattern -1 prec))])
+               (zero? (bitwise-and nz (bitwise-not (to-pattern (integer-cst-value b) prec))))))
+        (val a)]
        ;; (bit_xor (cmp @0 @1) integer_truep) -> the inverted comparison
        ;; (12.5 and 15.2; integral / pointer operands have no NaNs)
        [(and (eq? code 'bit_xor_expr) (integer-onep b) ac (comparison-code? st ac)

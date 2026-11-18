@@ -185,13 +185,17 @@
                    (cons src latch)))))]))
 
 ;; get_loop_body_in_dom_order: the dominator tree inside the loop, the
-;; son dominating the latch last (dominator sons: newest first)
+;; son dominating the latch last.  Dominator sons are newest first
+;; (et_set_father puts a new son at the head): a block added to an
+;; existing tree (split_edge's set_immediate_dominator, e.g. sink's
+;; split_critical_edges) precedes the older sons, so the sons are taken
+;; by block index, highest first
 (define (loop-body-in-dom-order l)
   (define cfg (ctx-cfg))
   (define dom (cfg-dom cfg))
   (define chain-pos (for/hasheqv ([b (in-pvector (cfg-bbs cfg))] [i (in-naturals)]) (values b i)))
   (define (sons bb)
-    (sort (for/list ([c (in-pvector (dom-children dom (dom-index dom bb)))]) (dom-node dom c)) > #:key (lambda (b) (hash-ref chain-pos b -1))))
+    (sort (for/list ([c (in-pvector (dom-children dom (dom-index dom bb)))]) (dom-node dom c)) >))
   (define latch (loop-latch l))
   (define (dominates? a b) (dom-dominates? dom (dom-index dom a) (dom-index dom b)))
   (let fill ([bb (Loop-header l)])
