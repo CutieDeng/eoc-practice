@@ -1,0 +1,31 @@
+
+;; Function half (null)
+;; enabled by -tree-original
+
+
+{
+  struct S * right;
+
+    struct S * right;
+  if (slist == 0B)
+    {
+      return slist;
+    }
+  right = (struct S *) slist->next;
+  if (right == 0B)
+    {
+      return slist;
+    }
+  goto <D.4469>;
+  <D.4470>:;
+  if (right == 0B || (right = (struct S *) right->next) == 0B)
+    {
+      goto <D.4468>;
+    }
+  slist = (struct S *) slist->next;
+  <D.4469>:;
+  if (right != 0B && (right = (struct S *) right->next) != 0B) goto <D.4470>; else goto <D.4468>;
+  <D.4468>:;
+  return slist;
+}
+

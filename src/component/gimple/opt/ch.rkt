@@ -60,7 +60,9 @@
          (only-in "range-info.rkt" copy-range-info)
          "update-ssa.rkt"
          (only-in "niter-bounds.rkt" estimate-all-loops)
-         (only-in "loop-bounds.rkt" loop-bound lbnd-upper adjust-loop-info-after-peeling))
+         (only-in "loop-bounds.rkt" loop-bound lbnd-upper adjust-loop-info-after-peeling)
+         (only-in "mfn.rkt" gcfg->mfn)
+         (only-in "ranger.rkt" make-ranger rg-path-range-of-cond))
 
 (provide ch-pass)
 
@@ -206,6 +208,24 @@
       (for ([ph (in-pvector (block-phis bb))]) (hash-set! m (ssa-name-version (gphi-result ph)) bb))
       (for* ([g (in-pvector (block-stmts bb))] [d (in-list (stmt-def-names g))]) (hash-set! m (ssa-name-version d) bb)))
     m)
+  ;; the ranger of the analysis (built on first use, before any copy:
+  ;; GCC deletes it before changing the IL)
+  (define ranger #f)
+  (define (ranger!) (or ranger (begin (set! ranger (make-ranger st fndecl (gcfg->mfn cfg) dom)) ranger)))
+  ;; static_loop_exit's path_range_query: the path is the preheader's
+  ;; source, the loop header and the single-predecessor chain to BB
+  ;; (resolve mode: names from outside the path take the ranger's range on
+  ;; entry, so a dominating test of the entry value counts); the value of
+  ;; BB's condition when it is a singleton
+  (define (path-cond-value l bb last)
+    (define lh (Loop-header l))
+    (define pre-src (for/first ([p (in-pvector (cfg-preds cfg lh))] #:unless (loop-inside? l p)) p))
+    (define chain (let loop ([b bb] [acc '()])
+                    (cond [(= b lh) (cons lh acc)]
+                          [(single-pred-p cfg b) (loop (pvector-first (cfg-preds cfg b)) (cons b acc))]
+                          [else #f])))
+    (and pre-src chain
+         (rg-path-range-of-cond (ranger!) (cons pre-src chain) (gcond-code last) (gcond-lhs last) (gcond-rhs last))))
   (define (should-duplicate-15 l header defs bits svals limit-box static-exits invariant-exits)
     (define succs (cfg-succs cfg header))
     (define last (bb-last-stmt cfg header))
@@ -278,13 +298,15 @@
              ;; and takes the in-loop edge
              (define-values (te fe) (extract-true-false-edges cfg header))
              (define static-exit
-               (let ([a (static-value lhs)] [b (static-value rhs)])
-                 (and a b
-                      (let ([val (icmp (gcond-code last) (integer-cst-value a) (integer-cst-value b))])
-                        (cond
-                          [(not (loop-inside? l (GEdge-dest te))) (and (not val) (cons header (GEdge-dest te)))]
-                          [(not (loop-inside? l (GEdge-dest fe))) (and val (cons header (GEdge-dest fe)))]
-                          [else #f])))))
+               (let* ([a (static-value lhs)] [b (static-value rhs)]
+                      [val (cond
+                             [(and a b) (if (icmp (gcond-code last) (integer-cst-value a) (integer-cst-value b)) 1 0)]
+                             [else (path-cond-value l header last)])])
+                 (and val
+                      (cond
+                        [(not (loop-inside? l (GEdge-dest te))) (and (eqv? val 0) (cons header (GEdge-dest te)))]
+                        [(not (loop-inside? l (GEdge-dest fe))) (and (eqv? val 1) (cons header (GEdge-dest fe)))]
+                        [else #f]))))
              (when static-exit (set-box! static-exits (cons static-exit (unbox static-exits))))
              (cond
                [(and lhs-inv rhs-inv)

@@ -1452,6 +1452,10 @@
     (define saved (list summary msgs pending recursive-calls always-executed))
     (set! summary (make-msum)) (set! ipa-mode? #t)
     (walk-statements! (always-executed-list))
+    ;; analyze_function's finiteness check sets side_effects in IPA mode too
+    (unless (msum-side-effects summary)
+      (define-values (finite? _st) (finite-function? st0 m cfg fndecl (lambda _ (void))))
+      (unless finite? (set-msum-side-effects! summary #t)))
     (define useful (sum-useful? summary ecf #t major))
     (set! summary (list-ref saved 0)) (set! msgs (list-ref saved 1)) (set! pending (list-ref saved 2))
     (set! recursive-calls (list-ref saved 3)) (set! always-executed (list-ref saved 4)) (set! ipa-mode? #f)

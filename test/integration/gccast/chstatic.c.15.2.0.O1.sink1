@@ -1,0 +1,80 @@
+
+;; Function half (half, funcdef_no=0, decl_uid=4465, cgraph_uid=1, symbol_order=0)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 8 4 5 6 7
+;;
+;; Loop 1
+;;  header 6, latch 5
+;;  depth 1, outer 0
+;;  iterations by profile: 8.103249 (unreliable, maybe flat) entry count:113634474 (estimated locally, freq 0.6709)
+;;  nodes: 6 5 4
+;; 2 succs { 7 3 }
+;; 3 succs { 7 8 }
+;; 8 succs { 6 }
+;; 4 succs { 7 5 }
+;; 5 succs { 6 }
+;; 6 succs { 4 7 }
+;; 7 succs { 1 }
+struct S * half (struct S * slist)
+{
+  struct S * right;
+  struct S * _3;
+
+  <bb 2> [local count: 169369909]:
+  if (slist_4(D) == 0B)
+    goto <bb 9>; [18.09%]
+  else
+    goto <bb 3>; [81.91%]
+
+  <bb 9> [local count: 30639017]:
+  goto <bb 7>; [100.00%]
+
+  <bb 3> [local count: 138730893]:
+  right_6 = slist_4(D)->next;
+  if (right_6 == 0B)
+    goto <bb 10>; [18.09%]
+  else
+    goto <bb 8>; [81.91%]
+
+  <bb 10> [local count: 25096419]:
+  goto <bb 7>; [100.00%]
+
+  <bb 8> [local count: 113634474]:
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 996582262]:
+  right_8 = right_7->next;
+  if (right_8 == 0B)
+    goto <bb 11>; [3.66%]
+  else
+    goto <bb 5>; [96.34%]
+
+  <bb 11> [local count: 36474912]:
+  goto <bb 7>; [100.00%]
+
+  <bb 5> [local count: 960107350]:
+  slist_9 = slist_12->next;
+
+  <bb 6> [local count: 1034442872]:
+  # slist_12 = PHI <slist_9(5), slist_4(D)(8)>
+  # right_13 = PHI <right_8(5), right_6(8)>
+  right_7 = right_13->next;
+  if (right_7 != 0B)
+    goto <bb 4>; [96.34%]
+  else
+    goto <bb 12>; [3.66%]
+
+  <bb 12> [local count: 37860610]:
+
+  <bb 7> [local count: 169369909]:
+  # _3 = PHI <0B(9), slist_4(D)(10), slist_12(11), slist_12(12)>
+  return _3;
+
+}
+
+

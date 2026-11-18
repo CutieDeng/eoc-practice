@@ -209,6 +209,8 @@
           (unless (equal? args* (gphi-args ph)) (set! changed #t) (mfn-replace! m pid (phi-set-args ph args*))))))
     (for ([k (in-pvector (dom-children dom idx))]) (walk k)))
   (define cfg1 (dce-from-worklist st (mfn->gcfg m) dce))
-  (if (or changed (not (intbits-empty? dce)))
+  ;; TODO_cleanup_cfg only when substitute_and_fold changed something: the
+  ;; removal of dead statements and PHIs does not count (12.5 and 15.2)
+  (if changed
       (cleanup-tree-cfg st cfg1 print-cond-rhs)
       (values cfg1 st)))
