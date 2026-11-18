@@ -1,0 +1,168 @@
+
+;; Function use (use, funcdef_no=2, decl_uid=3623, cgraph_uid=3, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+g = NONLOCAL
+g = &NULL
+ESCAPED = &NULL
+i_4 = i_3
+i_4 = &NONLOCAL
+i_3 = &NULL
+i_3 = i_4
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+g = { NULL ESCAPED NONLOCAL }
+i_4 = { NULL NONLOCAL }
+i_3 = { NULL NONLOCAL } same as i_4
+
+
+Alias information for use
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+void use ()
+{
+  int i;
+
+  <bb 2> [local count: 1073741824]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 4294967221]:
+  g[i_3] = 0;
+  i_4 = i_3 + 1;
+
+  <bb 4> [local count: 5368709040]:
+  # i_3 = PHI <0(2), i_4(3)>
+  if (i_3 <= 3)
+    goto <bb 3>; [80.00%]
+  else
+    goto <bb 5>; [20.00%]
+
+  <bb 5> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function use2 (use2, funcdef_no=3, decl_uid=3626, cgraph_uid=4, symbol_order=4)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+g = NONLOCAL
+_4 = g
+s_6 = _4
+s_6 = s_5
+i_7 = i_3
+i_7 = &NONLOCAL
+s_5 = &NULL
+s_5 = s_6
+i_3 = &NULL
+i_3 = i_7
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as g
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+_4 = { ESCAPED NONLOCAL } same as g
+g = { ESCAPED NONLOCAL }
+s_6 = { NULL ESCAPED NONLOCAL }
+s_5 = { NULL ESCAPED NONLOCAL } same as s_6
+i_7 = { NULL NONLOCAL }
+i_3 = { NULL NONLOCAL } same as i_7
+use2 = { }
+
+
+Alias information for use2
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+int use2 ()
+{
+  int s;
+  int i;
+  int D.3648;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 4294967221]:
+  _4 = g[i_3];
+  s_6 = _4 + s_5;
+  i_7 = i_3 + 1;
+
+  <bb 4> [local count: 5368709040]:
+  # s_5 = PHI <0(2), s_6(3)>
+  # i_3 = PHI <0(2), i_7(3)>
+  if (i_3 <= 3)
+    goto <bb 3>; [80.00%]
+  else
+    goto <bb 5>; [20.00%]
+
+  <bb 5> [local count: 1073741824]:
+  return s_5;
+
+}
+
+

@@ -47,6 +47,12 @@
 (struct ga (st cfg vop stamp [only #:auto #:mutable]) #:auto-value #f)     ; vop: the .MEM declaration; stamp: next use-list stamp; only: uids of the variables to rename (update_ssa) or #f
 (define (ga-only? a d) (or (not (ga-only a)) (intbits-ref (ga-only a) (decl-uid d))))
 (define (ga* st cfg vop stamp only) (let ([a (ga st cfg vop stamp)]) (set-ga-only! a only) a))
+;; update_ssa with the virtual operand marked for renaming (rename_vops):
+;; every VUSE / VDEF and virtual PHI takes part; existing virtual names
+;; stay, bare `.MEM` VDEFs get new names
+(define (vop-update? a) (and (ga-only a) (ga-vop a) (intbits-ref (ga-only a) (decl-uid (ga-vop a))) #t))
+(define (virtual-phi? ph) (virtual-operand? (gphi-var ph)))
+(define (ssa-name? t) (and (Tree? t) (eq? (tree-code t) 'ssa_name)))
 
 (define (reg-decl? st t)
   (and t (memq (tree-code t) '(var_decl parm_decl result_decl)) (is-gimple-reg st t)))
@@ -181,16 +187,34 @@
                 (intmap-set m (decl-uid u) u))
               (or any vu vd))))
   (define regs (for/pvector ([p (in-list (intmap->literal-datum found))] #:when (ga-only? a (cdr p))) (cdr p)))
-  (if (and any-vop (not (ga-only a))) (pvector-cons-right regs (ga-vop a)) regs))
+  (cond
+    [(and any-vop (not (ga-only a))) (pvector-cons-right regs (ga-vop a))]
+    ;; update_ssa sorts the symbols by DECL_UID
+    [(and (vop-update? a)
+          (for*/or ([i (in-pvector (cfg-bbs (ga-cfg a)))])
+            (or (for/or ([g (in-pvector (block-stmts a i))]) (or (stmt-vuse g) (stmt-vdef g)))
+                (for/or ([ph (in-pvector (block-phis a i))]) (virtual-phi? ph)))))
+     (define vop (ga-vop a))
+     (for/pvector ([p (in-list (intmap->literal-datum (intmap-set (for/fold ([m intmap-empty]) ([r (in-pvector regs)]) (intmap-set m (decl-uid r) r))
+                                                                 (decl-uid vop) vop)))])
+       (cdr p))]
+    [else regs]))
 
 ;; kills and upward-exposed uses of a block (mark_def_sites), virtual
 ;; operand included
 (define (block-summary a i)
   (define st (ga-st a))
   (define vop (ga-vop a))
-  (define-values (kills ups _seen)
-    (for/fold ([kills (pvector-empty)] [ups (pvector-empty)] [killed intbits-empty]) ([g (in-pvector (block-stmts a i))])
-      (define-values (vu vd) (if (ga-only a) (values #f #f) (stmt-vops st g)))
+  (define vupd? (vop-update? a))
+  ;; an existing virtual PHI defines the virtual operand at the block start
+  (define phi-kill? (and vupd? (for/or ([ph (in-pvector (block-phis a i))]) (virtual-phi? ph))))
+  (define-values (kills0 ups0 _seen)
+    (for/fold ([kills (if phi-kill? (pvector vop) (pvector-empty))] [ups (pvector-empty)]
+               [killed (if phi-kill? (intbits-set intbits-empty (decl-uid vop)) intbits-empty)])
+              ([g (in-pvector (block-stmts a i))])
+      (define-values (vu vd) (cond [vupd? (values (and (stmt-vuse g) #t) (and (stmt-vdef g) #t))]
+                                   [(ga-only a) (values #f #f)]
+                                   [else (stmt-vops st g)]))
       (define uses (append (filter (lambda (u) (ga-only? a u)) (stmt-uses st g)) (if vu (list vop) '())))
       (define ups*
         (for/fold ([ups ups]) ([u (in-list uses)])
@@ -200,9 +224,22 @@
         (if (intbits-ref killed (decl-uid d))
             (values kills ups killed)
             (values (pvector-cons-right kills d) ups (intbits-set killed (decl-uid d)))))))
-  (values kills ups))
+  ;; the arguments of a successor's virtual PHI are uses at the block end
+  (define ups
+    (if (and vupd? (not (pvector-index-of kills0 vop)) (not (pvector-index-of ups0 vop))
+             (for/or ([e (in-pvector (cfg-succs (ga-cfg a) i))])
+               (and (not (= (GEdge-dest e) EXIT))
+                    (for/or ([ph (in-pvector (block-phis a (GEdge-dest e)))]) (virtual-phi? ph)))))
+        (pvector-cons-right ups0 vop)
+        ups0))
+  (values kills0 ups))
 
 (define (new-name a var kind)
+  (define existing-dd
+    (and (eq? kind 'default) (ga-only a) (virtual-operand? var)
+         (let ([e (assv (decl-uid var) (decl-flag (ga-st a) (GS-fndecl (ga-st a)) 'default-defs '()))]) (and e (cdr e)))))
+  (if existing-dd (values existing-dd a) (new-name* a var kind)))
+(define (new-name* a var kind)
   (define-values (name0 st0) (make-ssa-name (ga-st a) var))
   (define name (if (eq? kind 'default) (tree-set-attr name0 'default-def #t) name0))
   ;; update_ssa: a default definition (get_or_create_ssa_default_def) joins
@@ -250,14 +287,27 @@
   (define-values (stmts* a* acc*)
     (for/fold ([out (pvector-empty)] [a a] [acc acc] #:result (values out a acc)) ([g (in-pvector (block-stmts a i))])
       (define st (ga-st a))
-      (define-values (vu? vd?) (if (ga-only a) (values #f #f) (stmt-vops st g)))
+      (define vupd? (vop-update? a))
+      (define-values (vu? vd?) (cond [vupd? (values (and (stmt-vuse g) #t) (and (stmt-vdef g) #t))]
+                                     [(ga-only a) (values #f #f)]
+                                     [else (stmt-vops st g)]))
       (define-values (vuse a0 acc0) (if vu? (use a acc vop) (values #f a acc)))
       (define-values (map1 a2 acc2)
         (for/fold ([m intmap-empty] [a a0] [acc acc0]) ([u (in-list (stmt-uses st g))] #:when (ga-only? a u))
           (cond
             [(intmap-has-key? m (decl-uid u)) (values m a acc)]
             [else (let-values ([(n a acc) (use a acc u)]) (values (intmap-set m (decl-uid u) n) a acc))])))
-      (define-values (vdef a3 acc3) (if vd? (def a2 acc2 vop) (values #f a2 acc2)))
+      ;; maybe_register_def: an SSA name VDEF stays, a bare one is new
+      (define old-vdef (and vupd? (ssa-name? (stmt-vdef g)) (stmt-vdef g)))
+      (define-values (vdef a3 acc3)
+        (cond
+          [(not vd?) (values #f a2 acc2)]
+          [old-vdef (def a2 acc2 vop #:existing old-vdef)]
+          [else (def a2 acc2 vop)]))
+      (define vops-same?
+        (or (not vupd?)
+            (and (or (not vu?) (and (ssa-name? (stmt-vuse g)) (= (ssa-name-version (stmt-vuse g)) (ssa-name-version vuse))))
+                 (or (not vd?) old-vdef))))
       (define d (let ([d (stmt-def st g)]) (and d (ga-only? a d) d)))
       ;; a clobber of a variable put into SSA form: the statement goes and
       ;; the variable's default definition becomes current
@@ -266,7 +316,7 @@
       (define-values (dn a4 acc4) (if d (def a3 acc3 d clobber?) (values #f a3 acc3)))
       (cond
         [clobber? (values out a4 acc4)]
-        [(and (ga-only a) (not d) (intmap-empty? map1))
+        [(and (ga-only a) (not d) (intmap-empty? map1) vops-same?)
          ;; update_ssa leaves untouched statements alone
          (values (pvector-cons-right out g) a4 acc4)]
         [else
@@ -370,11 +420,11 @@
 ;; sons, newest first; cfg.rkt), or #f for freshly computed dominators;
 ;; GCC >= 13 visits them in attachment order (dom_walker pushes
 ;; first_dom_son .. next_dom_son and pops the last first)
-(define (update-ssa-vars st fndecl cfg vars #:dom-sons [dom-sons #f])
+(define (update-ssa-vars st fndecl cfg vars #:dom-sons [dom-sons #f] #:vop [vop #f])
   (cond
-    [(null? vars) (values cfg st)]
+    [(and (null? vars) (not vop)) (values cfg st)]
     [else
-     (define only (for/fold ([s intbits-empty]) ([v (in-list vars)]) (intbits-set s (decl-uid v))))
+     (define only (for/fold ([s (if vop (intbits-set intbits-empty (decl-uid vop)) intbits-empty)]) ([v (in-list vars)]) (intbits-set s (decl-uid v))))
      ;; the recorded sons must be the dominator tree of CFG (same idoms),
      ;; else the dominators are taken as freshly computed
      (define sons-ok?
@@ -387,7 +437,7 @@
                                 [(< (gcc-major-version st) 13) gimple-update-port-12]
                                 [sons-ok? (gimple-port* (lambda (b) (reverse (hash-ref dom-sons b '()))))]
                                 [else gimple-update-port-13])
-                              (ga* (gs-set-fndecl st fndecl) cfg #f (cfg-next-stamp cfg) only)))
+                              (ga* (gs-set-fndecl st fndecl) cfg vop (cfg-next-stamp cfg) only)))
      (values (ga-cfg a) (ga-st a))]))
 
 ;; all SSA names of the function in version order (for the dump's

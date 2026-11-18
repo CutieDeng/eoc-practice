@@ -131,8 +131,12 @@
   (define st0 (make-gs (TU-gcc-version tu) #:next-uid (add1 (max-uid tu)) #:optimize optimize))
   (define st1
     (for/fold ([st st0]) ([fn (in-list (TU-fns tu))])
-      (define-values (_d _b st*) (convert-fn st fn))
-      st*))
+      (define-values (d b st*) (convert-fn st fn))
+      ;; a function defined in the unit: a call serialized before the
+      ;; definition refers to a snapshot of the decl still marked
+      ;; DECL_EXTERNAL (the prototype); the passes run after parsing,
+      ;; when GCC's one decl is the definition
+      (if b (set-decl-flag st* d 'defined #t) st*)))
   (install-global-types st1))
 
 (define (import-fn st fn)

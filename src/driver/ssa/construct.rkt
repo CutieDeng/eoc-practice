@@ -51,16 +51,22 @@
 ;;   entry-vars   : A -> pvector var
 ;;   new-name     : A var kind -> (values name A)   kind: 'def 'phi 'default 'entry
 ;;   insert-phi   : A bid var name-or-#f -> A
-;;   phis         : A bid -> pvector (cons var name-or-#f)
+;;   phis         : A bid -> pvector (cons var name-or-#f); a block with
+;;                  a named PHI of a variable gets no new PHI for it
+;;                  (insert_phi_nodes_for removes the phi_blocks)
 ;;   set-phi-result : A bid var name -> A
 ;;   set-phi-arg  : A bid var pred-bid name -> A
 ;;   rename-stmts : A bid acc use def -> (values A acc)
 ;;                  use : A acc var -> (values name A acc)
-;;                  def : A acc var [default?] -> (values name A acc)
+;;                  def : A acc var [default?] [#:existing name]
+;;                        -> (values name A acc)
 ;;                        DEFAULT?: the variable's default definition
 ;;                        (created on demand, shared with the uses) becomes
 ;;                        the current definition instead of a new name
-;;                        (GCC: a clobber of a variable put into SSA form)
+;;                        (GCC: a clobber of a variable put into SSA form);
+;;                        EXISTING: that name becomes current (update_ssa
+;;                        of a symbol whose definitions are partly SSA
+;;                        names already: maybe_register_def keeps them)
 ;;                  the port threads (A, acc) through its statements in
 ;;                  order, calling use for every use before def for the
 ;;                  statement's definitions; acc is opaque to the port
@@ -140,7 +146,10 @@
          (define cands (dom-idf d kills))
          (define places
            (if (ssa-port-prune? p) (intbits-intersect cands (live-in kills (intmap-ref uses-of (vkey v) intbits-empty))) cands))
-         (for/fold ([a a]) ([i (in-list (sort (intbits->list places) < #:key (lambda (i) (bkey (bid i)))))])
+         (define (has-phi? a i)
+           (for/or ([pr (in-pvector ((ssa-port-phis p) a (bid i)))]) (and (cdr pr) (= (vkey (car pr)) (vkey v)))))
+         (for/fold ([a a]) ([i (in-list (sort (intbits->list places) < #:key (lambda (i) (bkey (bid i)))))]
+                            #:unless (has-phi? a i))
            (define b (bid i))
            (cond
              [(eq? (ssa-port-phi-names p) 'insert)
@@ -160,8 +169,9 @@
       [else
        (let-values ([(dd a) (new-name a v 'default)])
          (values dd a (cons (car acc) (intmap-set (cdr acc) (vkey v) dd))))]))
-  (define (def a acc v [default? #f])
+  (define (def a acc v [default? #f] #:existing [existing #f])
     (cond
+      [existing (values existing a (cons (push (car acc) v existing) (cdr acc)))]
       [default?
        (define-values (dd a1 acc1)
          (cond

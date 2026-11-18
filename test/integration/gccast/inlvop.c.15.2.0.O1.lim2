@@ -1,0 +1,96 @@
+
+;; Function use (use, funcdef_no=2, decl_uid=4480, cgraph_uid=4, symbol_order=3)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 5 4
+;;
+;; Loop 1
+;;  header 3, latch 5
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 3
+;;  likely_upper_bound 3
+;;  estimate 3
+;;  iterations by profile: 3.000000 (unreliable) entry count:1073741824 (estimated locally, freq 1.0000)
+;;  nodes: 3 5
+;; 2 succs { 3 }
+;; 3 succs { 5 4 }
+;; 5 succs { 3 }
+;; 4 succs { 1 }
+void use ()
+{
+  int i;
+
+  <bb 2> [local count: 1073741824]:
+
+  <bb 3> [local count: 4294967216]:
+  # i_8 = PHI <i_4(5), 0(2)>
+  g[i_8] = 0;
+  i_4 = i_8 + 1;
+  if (i_4 <= 3)
+    goto <bb 5>; [75.00%]
+  else
+    goto <bb 4>; [25.00%]
+
+  <bb 5> [local count: 3221225380]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function use2 (use2, funcdef_no=3, decl_uid=4483, cgraph_uid=5, symbol_order=4)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 5 4
+;;
+;; Loop 1
+;;  header 3, latch 5
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 3
+;;  likely_upper_bound 3
+;;  estimate 3
+;;  iterations by profile: 3.000000 (unreliable) entry count:1073741824 (estimated locally, freq 1.0000)
+;;  nodes: 3 5
+;; 2 succs { 3 }
+;; 3 succs { 5 4 }
+;; 5 succs { 3 }
+;; 4 succs { 1 }
+int use2 ()
+{
+  int s;
+  int i;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+
+  <bb 3> [local count: 4294967216]:
+  # i_9 = PHI <i_7(5), 0(2)>
+  # s_10 = PHI <s_6(5), 0(2)>
+  _4 = g[i_9];
+  s_6 = _4 + s_10;
+  i_7 = i_9 + 1;
+  if (i_7 <= 3)
+    goto <bb 5>; [75.00%]
+  else
+    goto <bb 4>; [25.00%]
+
+  <bb 5> [local count: 3221225380]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 1073741824]:
+  return s_6;
+
+}
+
+

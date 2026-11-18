@@ -17,14 +17,16 @@
 ;; by `lhs = retvar`; return edges fall through to the block after the
 ;; call.  After all calls of the function, update_ssa renames the new
 ;; variables (one dominator walk: their SSA versions follow the copied
-;; bodies' versions).  Virtual operands of the body are threaded from
-;; the call's VUSE; the call's VDEF users take the memory state at the
-;; callee's exit (single-exit callees).
+;; bodies' versions).  Virtual operands: the copies get bare `.MEM`
+;; operands (remap_gimple_stmt clears them), virtual PHIs are not copied,
+;; the call's VDEF is released, and the same update_ssa renames the
+;; virtual operand (rename_vops): existing virtual names and PHIs stay,
+;; new PHIs first, then the copies' VDEFs in the dominator walk.
 ;;
 ;; Not ported: statement folding of the copied body, debug binds,
 ;; non-register parameters needing initialization statements beyond a
 ;; plain copy, aggregate / by-reference returns, EH, abnormal edges,
-;; static chains, multi-exit callees with memory side effects.
+;; static chains.
 ;; ============================================================
 
 (require racket/list
@@ -38,29 +40,13 @@
          "../ssa.rkt"
          "../print.rkt"
          "ssa-ops.rkt"
-         (only-in "simplify.rkt" fold-stmt-no-follow))
+         (only-in "simplify.rkt" fold-stmt-no-follow)
+         (only-in "loop-bounds.rkt" loop-bound lbnd lbnd-upper lbnd-likely lbnd-estimate copy-loop-bound))
 
 (provide inline-calls)
 
 (define (scale-count v num den)
   (if (or (not v) (not num) (not den) (zero? den)) v (quotient (+ (* v num) (quotient den 2)) den)))
-
-;; the memory state live at the end of callee block BB (an SSA name of
-;; the callee), following single predecessors; #f when unknown
-(define (exit-memory-state ccfg bb entry-vuse)
-  (let loop ([bb bb] [depth 0])
-    (cond
-      [(> depth 64) #f]
-      [else
-       (define b (cfg-block ccfg bb))
-       (define last-vdef (for/last ([g (in-pvector (GBlock-stmts b))] #:when (stmt-vdef g)) (stmt-vdef g)))
-       (cond
-         [last-vdef last-vdef]
-         [(for/first ([ph (in-pvector (GBlock-phis b))] #:when (ssa-virtual? (gphi-result ph))) (gphi-result ph)) => values]
-         [(= 1 (pvector-length (GBlock-preds b)))
-          (define p (pvector-first (GBlock-preds b)))
-          (if (= p ENTRY) entry-vuse (loop p (add1 depth)))]
-         [else #f])])))
 
 ;; (values cfg locals st): inline every call to a callee in PLAN (hash
 ;; callee-uid -> (vector decl cfg locals)) within FNDECL's CFG
@@ -88,13 +74,26 @@
   (define cfg cfg0)
   (define stamp (cfg-next-stamp cfg0))
   (define (fresh-stamp!) (begin0 stamp (set! stamp (add1 stamp))))
+  ;; gimple_vop (cfun): the caller's `.MEM`
+  (define fn-vop
+    (or (for/first ([p (in-list (decl-flag st fndecl 'default-defs '()))] #:when (ssa-virtual? (cdr p))) (ssa-name-var (cdr p)))
+        (for*/first ([i (in-pvector (cfg-bbs cfg0))] [g (in-pvector (GBlock-stmts (cfg-block cfg0 i)))]
+                     #:when (or (stmt-vuse g) (stmt-vdef g)))
+          (ssa-name-var (or (stmt-vuse g) (stmt-vdef g))))))
   (define (stamped g) (stmt-set-flag g 'stamp (fresh-stamp!)))
   (define copied-blocks (make-hasheqv))   ; the blocks copy_bb made (statements_to_fold)
   (define inlined? #f)
+  ;; copy_loops / copy_loop_info: per inlined call, the callee's loops by
+  ;; header with their bounds, and the block map
+  (define loop-copies '())
 
   (define (expand! bb k call)
-    (define callee (gcall-fndecl call))
-    (define rec (hash-ref plan (decl-uid callee)))
+    (define rec (hash-ref plan (decl-uid (gcall-fndecl call))))
+    ;; the definition's declaration: a call before the definition refers
+    ;; to the prototype's decl, whose DECL_ARGUMENTS are the prototype's
+    ;; PARM_DECLs (the body and its default definitions use the
+    ;; definition's)
+    (define callee (vector-ref rec 0))
     (define ccfg (vector-ref rec 1))
     (define clocals (vector-ref rec 2))
     (define cdefault-defs (decl-flag st callee 'default-defs '()))
@@ -163,6 +162,11 @@
     (define num (prof-count cfg bb))
     (define den (prof-count ccfg ENTRY))
     (define rbs (box '()))                     ; callee return blocks (preds of EXIT)
+    (set! loop-copies
+          (cons (cons (let-values ([(ls _b) (find-loops ccfg (cfg-dom ccfg))])
+                        (for/list ([l (in-list ls)]) (cons (Loop-header l) (loop-bound st callee (Loop-num l)))))
+                      bb-map)
+                loop-copies))
     (for/fold ([after bb]) ([cb (in-list cbbs)])
       (define-values (nb c) (create-bb cfg (pvector-empty) after))
       (set! cfg c)
@@ -192,14 +196,9 @@
          (define v (ssa-name-version t))
          (cond
            [(hash-ref name-map v #f) => values]
-           [(ssa-virtual? t)
-            (cond
-              [(tree-attr t 'default-def #f) (or call-vuse t)]
-              [else
-               (define-values (n st1) (make-ssa-name st (or caller-vop-var (ssa-name-var t))))
-               (set! st st1)
-               (hash-set! name-map v n)
-               n])]
+           ;; remap_gimple_stmt clears the copied virtual operands: the
+           ;; statement gets bare `.MEM` operands, renamed by update_ssa
+           [(ssa-virtual? t) (or fn-vop caller-vop-var (ssa-name-var t))]
            [else
             (define var (ssa-name-var t))
             (define-values (n st1)
@@ -278,7 +277,8 @@
         (define preds (cfg-preds cfg nb))
         (define inv (for/hasheqv ([cb2 (in-list (cons ENTRY cbbs))]) (values (hash-ref bb-map cb2) cb2)))
         (define phis
-          (for/pvector ([ph (in-pvector (GBlock-phis b))])
+          ;; (virtual PHIs are not copied)
+          (for/pvector ([ph (in-pvector (GBlock-phis b))] #:unless (ssa-virtual? (gphi-result ph)))
             (define res (remap (gphi-result ph)))
             (define args
               (for/pvector ([p (in-pvector preds)])
@@ -298,26 +298,10 @@
     (set! cfg (set-block cfg (block-set-stmts rb-block
                                               (let ([tail (for/pvector ([g (in-pvector rest)] [i (in-naturals)] #:when (> i 0)) g)])
                                                 (if replacement (pvector-cons-left tail replacement) tail)))))
-    ;; the call's VDEF users take the memory state at the callee's exit
-    (when call-vdef
-      (define exit-preds (cfg-preds ccfg EXIT))
-      (define state
-        (cond
-          [(= 1 (pvector-length exit-preds))
-           (define s (exit-memory-state ccfg (pvector-first exit-preds) #f))
-           (cond [(not s) call-vuse] [else (remap s)])]
-          [else call-vuse]))
-      (when state
-        (define (f t) (if (and t (ssa-name? t) (ssa-name=? t call-vdef)) state t))
-        (set! cfg
-              (for/fold ([c cfg]) ([i (in-pvector (cfg-bbs cfg))])
-                (define b (cfg-block c i))
-                (set-block c (block-set-stmts
-                              (block-set-phis b (for/pvector ([ph (in-pvector (GBlock-phis b))])
-                                                  (gphi (gphi-loc ph) (gphi-flags ph) (gphi-var ph) (gphi-result ph)
-                                                        (for/pvector ([a (in-pvector (gphi-args ph))]) (cons (car a) (f (cdr a)))))))
-                              (for/pvector ([g (in-pvector (GBlock-stmts b))])
-                                (let* ([g (if (stmt-vuse g) (stmt-set-flag g 'vuse (f (stmt-vuse g))) g)]) g)))))))))
+    ;; unlink_stmt_vdef + release_ssa_name of the call's VDEF; its users
+    ;; get the reaching memory state from update_ssa
+    (when (and call-vdef (ssa-name? call-vdef))
+      (set! st (ssa-queue-release st (ssa-name-version call-vdef)))))
 
   ;; optimize_inline_calls: blocks forward (new blocks follow the split block), statements backward
   (let walk ([bb (bb-next cfg ENTRY)])
@@ -357,7 +341,17 @@
   (cond
     [(not inlined?) (values cfg0 locals0 st0)]
     [else
+     ;; the copied loops keep the callee's iteration bounds (copy_loop_info);
+     ;; loops are matched by header before the CFG cleanup renumbers the
+     ;; blocks (loop numbers stay)
+     (define-values (cloops _b) (find-loops cfg (cfg-dom cfg)))
+     (define stb
+       (for*/fold ([st st]) ([lc (in-list (reverse loop-copies))] [hb (in-list (car lc))])
+         (define nh (hash-ref (cdr lc) (car hb) #f))
+         (define l (and nh (for/first ([l (in-list cloops)] #:when (= (Loop-header l) nh)) l)))
+         (define b (cdr hb))
+         (if (and l (or (lbnd-upper b) (lbnd-likely b) (lbnd-estimate b))) (copy-loop-bound st fndecl (Loop-num l) b) st)))
      ;; TODO_cleanup_cfg | TODO_update_ssa
-     (define-values (cfg1 st1) (cleanup-tree-cfg st cfg print-cond-rhs))
-     (define-values (cfg2 st2) (update-ssa-vars st1 fndecl cfg1 new-vars))
+     (define-values (cfg1 st1) (cleanup-tree-cfg stb cfg print-cond-rhs))
+     (define-values (cfg2 st2) (update-ssa-vars st1 fndecl cfg1 new-vars #:vop fn-vop))
      (values cfg2 locals st2)]))

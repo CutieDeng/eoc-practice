@@ -1,0 +1,69 @@
+
+;; Function use (use, funcdef_no=2, decl_uid=4480, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'use/4' (ipa=0)
+Past summary:
+  loads:
+  stores:
+    Every base
+  Nondeterministic
+  Global memory written
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing store: g[0]
+   - Recording base_set=0 ref_set=0 
+ - Analyzing store: g[1]
+   - Recording base_set=0 ref_set=0 
+ - Analyzing store: g[2]
+   - Recording base_set=0 ref_set=0 
+ - Analyzing store: g[3]
+   - Recording base_set=0 ref_set=0 
+ - modref done with result: tracked.
+  loads:
+  stores:
+    Every base
+  Global memory written
+void use ()
+{
+  <bb 2> [local count: 1073741836]:
+  g[0] = 0;
+  g[1] = 0;
+  g[2] = 0;
+  g[3] = 0;
+  return;
+
+}
+
+
+
+;; Function use2 (use2, funcdef_no=3, decl_uid=4483, cgraph_uid=5, symbol_order=4)
+
+
+
+modref analyzing 'use2/5' (ipa=0) (pure)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing load: g[0]
+   - Recording base_set=0 ref_set=0 
+ - modref done with result: tracked.
+int use2 ()
+{
+  int s;
+  int _4;
+  int _13;
+  int _20;
+  int _27;
+
+  <bb 2> [local count: 1073741836]:
+  _13 = g[0];
+  _20 = g[1];
+  s_21 = _13 + _20;
+  _27 = g[2];
+  s_28 = s_21 + _27;
+  _4 = g[3];
+  s_6 = _4 + s_28;
+  return s_6;
+
+}
+
+

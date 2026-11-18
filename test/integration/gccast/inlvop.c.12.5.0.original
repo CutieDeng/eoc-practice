@@ -1,0 +1,62 @@
+
+;; Function clr (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3612>;
+    <D.3611>:;
+    (*p)[i] = 0;
+    i++ ;
+    <D.3612>:;
+    if (i <= 3) goto <D.3611>; else goto <D.3609>;
+    <D.3609>:;
+  }
+}
+
+
+;; Function sum (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3621>;
+    <D.3620>:;
+    s = (*p)[i] + s;
+    i++ ;
+    <D.3621>:;
+    if (i <= 3) goto <D.3620>; else goto <D.3618>;
+    <D.3618>:;
+  }
+  return s;
+}
+
+
+;; Function use (null)
+;; enabled by -tree-original
+
+
+{
+  clr (&g);
+}
+
+
+;; Function use2 (null)
+;; enabled by -tree-original
+
+
+{
+  return sum (&g);
+}
+

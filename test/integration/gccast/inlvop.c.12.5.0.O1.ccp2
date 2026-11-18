@@ -1,0 +1,59 @@
+
+;; Function use (use, funcdef_no=2, decl_uid=3623, cgraph_uid=3, symbol_order=3)
+
+void use ()
+{
+  int i;
+
+  <bb 2> [local count: 1073741824]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 4294967221]:
+  g[i_3] = 0;
+  i_4 = i_3 + 1;
+
+  <bb 4> [local count: 5368709040]:
+  # i_3 = PHI <0(2), i_4(3)>
+  if (i_3 <= 3)
+    goto <bb 3>; [80.00%]
+  else
+    goto <bb 5>; [20.00%]
+
+  <bb 5> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function use2 (use2, funcdef_no=3, decl_uid=3626, cgraph_uid=4, symbol_order=4)
+
+int use2 ()
+{
+  int s;
+  int i;
+  int D.3648;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 4294967221]:
+  _4 = g[i_3];
+  s_6 = _4 + s_5;
+  i_7 = i_3 + 1;
+
+  <bb 4> [local count: 5368709040]:
+  # s_5 = PHI <0(2), s_6(3)>
+  # i_3 = PHI <0(2), i_7(3)>
+  if (i_3 <= 3)
+    goto <bb 3>; [80.00%]
+  else
+    goto <bb 5>; [20.00%]
+
+  <bb 5> [local count: 1073741824]:
+  return s_5;
+
+}
+
+

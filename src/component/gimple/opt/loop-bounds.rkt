@@ -17,11 +17,15 @@
 ;;   (record-niter-bound st decl num bound realistic? upper?) -> st
 ;;   (set-loop-upper-bound st decl num bound) -> st     (the exact count)
 ;;   (adjust-loop-info-after-peeling st decl num npeel precise?) -> st
+;;   (copy-loop-bound st decl num lbnd) -> st           (copy_loop_info)
 ;; ============================================================
 
 (require "../state.rkt")
 
-(provide (struct-out lbnd) loop-bound record-niter-bound set-loop-upper-bound adjust-loop-info-after-peeling)
+(provide (struct-out lbnd) loop-bound record-niter-bound set-loop-upper-bound adjust-loop-info-after-peeling copy-loop-bound)
+
+;; copy_loop_info (the inliner's copy_loops): the bounds of another loop
+(define (copy-loop-bound st decl num b) (put st decl num b))
 
 (struct lbnd (upper likely estimate) #:prefab)
 

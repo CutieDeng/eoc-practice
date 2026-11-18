@@ -80,9 +80,10 @@
 
 ;; decl_binds_to_current_def_p / availability for the fixtures' model: a
 ;; function defined in this unit binds (no -shared), an external
-;; declaration is not available
-(define (binds-to-current-def? st d) (not (decl-external d)))
-(define (function-available? st d) (not (decl-external d)))
+;; declaration is not available (import.rkt marks the defined functions:
+;; a call made before the definition carries the prototype's snapshot)
+(define (binds-to-current-def? st d) (or (decl-flag st d 'defined #f) (not (decl-external d))))
+(define (function-available? st d) (or (decl-flag st d 'defined #f) (not (decl-external d))))
 
 ;; auto_var_in_fn_p
 (define (auto-var? d)

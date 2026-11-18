@@ -1,0 +1,56 @@
+void use ()
+{
+  clr (&g);
+}
+
+
+void clr (int[4] * p)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.4469>;
+    <D.4468>:
+    (*p)[i] = 0;
+    i = i + 1;
+    <D.4469>:
+    if (i <= 3) goto <D.4468>; else goto <D.4466>;
+    <D.4466>:
+  }
+}
+
+
+int use2 ()
+{
+  int D.4486;
+
+  D.4486 = sum (&g);
+  return D.4486;
+}
+
+
+int sum (int[4] * p)
+{
+  int D.4488;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4478>;
+    <D.4477>:
+    _1 = (*p)[i];
+    s = s + _1;
+    i = i + 1;
+    <D.4478>:
+    if (i <= 3) goto <D.4477>; else goto <D.4475>;
+    <D.4475>:
+  }
+  D.4488 = s;
+  return D.4488;
+}
+
+

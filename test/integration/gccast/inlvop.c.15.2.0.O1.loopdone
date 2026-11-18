@@ -1,0 +1,67 @@
+
+;; Function use (use, funcdef_no=2, decl_uid=4480, cgraph_uid=4, symbol_order=3)
+
+void use ()
+{
+  int i;
+  unsigned int ivtmp_3;
+  unsigned int ivtmp_14;
+  unsigned int ivtmp_20;
+  unsigned int ivtmp_26;
+
+  <bb 2> [local count: 1073741836]:
+  g[0] = 0;
+  i_13 = 1;
+  ivtmp_14 = 3;
+  g[i_13] = 0;
+  i_19 = i_13 + 1;
+  ivtmp_20 = ivtmp_14 + 4294967295;
+  g[i_19] = 0;
+  i_25 = i_19 + 1;
+  ivtmp_26 = ivtmp_20 + 4294967295;
+  g[i_25] = 0;
+  i_4 = i_25 + 1;
+  ivtmp_3 = ivtmp_26 + 4294967295;
+  return;
+
+}
+
+
+
+;; Function use2 (use2, funcdef_no=3, decl_uid=4483, cgraph_uid=5, symbol_order=4)
+
+int use2 ()
+{
+  int s;
+  int i;
+  int _4;
+  unsigned int ivtmp_5;
+  int _13;
+  unsigned int ivtmp_16;
+  int _20;
+  unsigned int ivtmp_23;
+  int _27;
+  unsigned int ivtmp_30;
+
+  <bb 2> [local count: 1073741836]:
+  _13 = g[0];
+  s_14 = _13;
+  i_15 = 1;
+  ivtmp_16 = 3;
+  _20 = g[i_15];
+  s_21 = s_14 + _20;
+  i_22 = i_15 + 1;
+  ivtmp_23 = ivtmp_16 + 4294967295;
+  _27 = g[i_22];
+  s_28 = s_21 + _27;
+  i_29 = i_22 + 1;
+  ivtmp_30 = ivtmp_23 + 4294967295;
+  _4 = g[i_29];
+  s_6 = _4 + s_28;
+  i_7 = i_29 + 1;
+  ivtmp_5 = ivtmp_30 + 4294967295;
+  return s_6;
+
+}
+
+
