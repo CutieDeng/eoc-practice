@@ -63,7 +63,7 @@
          (only-in "loop-bounds.rkt" loop-bound lbnd-upper adjust-loop-info-after-peeling)
          (only-in "mfn.rkt" gcfg->mfn)
          (only-in "ranger.rkt" make-ranger rg-path-range-of-cond)
-         (only-in "simplify.rkt" simplify-cond))
+         (only-in "simplify.rkt" simplify-cond use-count-oracle))
 
 (provide ch-pass)
 
@@ -603,8 +603,20 @@
       (for*/fold ([h (hasheqv)]) ([bb (in-pvector (cfg-bbs cfg))] [x (in-pvector (block-stmts bb))])
         (define l (stmt-ssa-lhs x))
         (if l (hash-set h (ssa-name-version l) x) h)))
-    (define r (simplify-cond st (lambda (t) (hash-ref defs (ssa-name-version t) #f)) values
-                             (gcond-code g) (gcond-lhs g) (gcond-rhs g)))
+    ;; single_use in match.pd: GCC 12.5 counts the real uses (a shared
+    ;; X +- C1 keeps the comparison); 15.2 folds it (observed on einl.c
+    ;; f_big2; the versions in between are not checked)
+    (define uses
+      (and (< (gcc-major-version st) 15)
+           (let ([h (make-hasheqv)])
+             (for* ([bb (in-pvector (cfg-bbs cfg))]
+                    [x (in-sequences (in-pvector (block-phis bb)) (in-pvector (block-stmts bb)))]
+                    [u (in-list (stmt-use-names x))])
+               (hash-update! h (ssa-name-version u) add1 0))
+             (lambda (t) (hash-ref h (ssa-name-version t) 0)))))
+    (define r (parameterize ([use-count-oracle uses])
+                (simplify-cond st (lambda (t) (hash-ref defs (ssa-name-version t) #f)) values
+                               (gcond-code g) (gcond-lhs g) (gcond-rhs g))))
     (define (gval? t) (or (ssa-name? t) (is-gimple-min-invariant st t)))
     (cond
       [(and r (icst? (cadr r)) (icst? (caddr r)))

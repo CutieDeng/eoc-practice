@@ -1,0 +1,609 @@
+
+;; Function grow7 (grow7, funcdef_no=1, decl_uid=4479, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of grow7/2
+   scanning: if (a_6(D) == -1)
+  scanning: g1 = a_6(D);
+    static/global memory write is not const/pure
+  scanning: _1 = a_6(D) + 1;
+  scanning: g2 = _1;
+    static/global memory write is not const/pure
+  scanning: _2 = a_6(D) ^ 5;
+  scanning: g3 = _2;
+    static/global memory write is not const/pure
+  scanning: _3 = a_6(D) * 3;
+  scanning: _4 = a_6(D) >> 1;
+  scanning: _11 = _3 + _4;
+  scanning: return _11;
+int grow7 (int a)
+{
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _11;
+
+  <bb 2> [local count: 1073741824]:
+  if (a_6(D) == -1)
+    goto <bb 3>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 3> [local count: 365072224]:
+  g1 = a_6(D);
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 708669600]:
+  _1 = a_6(D) + 1;
+  g2 = _1;
+  _2 = a_6(D) ^ 5;
+  g3 = _2;
+
+  <bb 5> [local count: 1073741824]:
+  _3 = a_6(D) * 3;
+  _4 = a_6(D) >> 1;
+  _11 = _3 + _4;
+  return _11;
+
+}
+
+
+
+;; Function add1 (add1, funcdef_no=2, decl_uid=4482, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of add1/3
+   scanning: _2 = x_1(D) + 1;
+  scanning: return _2;
+Function is locally const.
+Function found to be const: add1/3
+Declaration updated to be const: add1/3
+int add1 (int x)
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = x_1(D) + 1;
+  return _2;
+
+}
+
+
+
+;; Function plain (plain, funcdef_no=3, decl_uid=4485, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of plain/4
+   scanning: _2 = x_1(D) * 3;
+  scanning: return _2;
+Function is locally const.
+Function found to be const: plain/4
+Declaration updated to be const: plain/4
+int plain (int x)
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = x_1(D) * 3;
+  return _2;
+
+}
+
+
+
+;; Function big (big, funcdef_no=4, decl_uid=4489, cgraph_uid=5, symbol_order=4)
+
+
+
+ local analysis of big/5
+   scanning: _1 = (long unsigned int) i_16;
+  scanning: _2 = _1 * 4;
+  scanning: _3 = p_22(D) + _2;
+  scanning: _4 = *_3;
+    Indirect ref read is not const
+  scanning: _9 = _4 * _4;
+  scanning: _14 = _4 + _9;
+  scanning: s_23 = _14 + s_15;
+  scanning: i_24 = i_16 + 1;
+  scanning: if (i_16 < n_19(D))
+  scanning: return s_15;
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483647
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:118111600 (estimated locally, freq 1.0000)
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+Function is locally pure.
+Function found to be pure: big/5
+Declaration updated to be pure: big/5
+int big (int * p, int n)
+{
+  int i;
+  int s;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+  int _9;
+  int _14;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = (long unsigned int) i_16;
+  _2 = _1 * 4;
+  _3 = p_22(D) + _2;
+  _4 = *_3;
+  _9 = _4 * _4;
+  _14 = _4 + _9;
+  s_23 = _14 + s_15;
+  i_24 = i_16 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # s_15 = PHI <0(2), s_23(3)>
+  # i_16 = PHI <0(2), i_24(3)>
+  if (i_16 < n_19(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return s_15;
+
+}
+
+
+
+;; Function twice (twice, funcdef_no=5, decl_uid=4498, cgraph_uid=6, symbol_order=5)
+
+
+
+ local analysis of twice/6
+   scanning: _5 = x_3(D) + 2;
+  scanning: return _5;
+Function is locally const.
+Function found to be const: twice/6
+Declaration updated to be const: twice/6
+int twice (int x)
+{
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _5 = x_3(D) + 2;
+  return _5;
+
+}
+
+
+
+;; Function put (put, funcdef_no=6, decl_uid=4502, cgraph_uid=7, symbol_order=6)
+
+
+
+ local analysis of put/7
+   scanning: *p_2(D) = v_3(D);
+    Indirect ref write is not const/pure
+  scanning: return;
+void put (int * p, int v)
+{
+  <bb 2> [local count: 1073741824]:
+  *p_2(D) = v_3(D);
+  return;
+
+}
+
+
+
+;; Function note (note, funcdef_no=7, decl_uid=4505, cgraph_uid=8, symbol_order=7)
+
+
+
+ local analysis of note/8
+   scanning: gsink = x_2(D);
+    static/global memory write is not const/pure
+  scanning: return;
+void note (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  gsink = x_2(D);
+  return;
+
+}
+
+
+
+;; Function logged (logged, funcdef_no=8, decl_uid=4509, cgraph_uid=9, symbol_order=8)
+
+
+
+ local analysis of logged/9
+   scanning: note (x_8(D));
+  scanning: _1 = x_8(D) * y_10(D);
+  scanning: _2 = _1 + x_8(D);
+  scanning: _3 = _2 - y_10(D);
+  scanning: _4 = x_8(D) >> 3;
+  scanning: _5 = _3 ^ _4;
+  scanning: _6 = x_8(D) & y_10(D);
+  scanning: _11 = _5 + _6;
+  scanning: return _11;
+Function is locally looping.
+int logged (int x, int y)
+{
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _5;
+  int _6;
+  int _11;
+
+  <bb 2> [local count: 1073741824]:
+  note (x_8(D));
+  _1 = x_8(D) * y_10(D);
+  _2 = _1 + x_8(D);
+  _3 = _2 - y_10(D);
+  _4 = x_8(D) >> 3;
+  _5 = _3 ^ _4;
+  _6 = x_8(D) & y_10(D);
+  _11 = _5 + _6;
+  return _11;
+
+}
+
+
+
+;; Function mk_err (mk_err, funcdef_no=0, decl_uid=4476, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of mk_err/1
+   scanning: ext (e_2(D), buf_3(D), size_4(D));
+  scanning: return buf_3(D);
+Function is locally looping.
+char * mk_err (char * buf, long unsigned int size, int e)
+{
+  <bb 2> [local count: 1073741824]:
+  ext (e_2(D), buf_3(D), size_4(D));
+  return buf_3(D);
+
+}
+
+
+
+;; Function f_err (f_err, funcdef_no=9, decl_uid=4512, cgraph_uid=10, symbol_order=9)
+
+
+
+ local analysis of f_err/10
+   scanning: ext (e_3(D), &b, 64);
+  scanning: _6 = use (&b, 0B);
+  scanning: b ={v} {CLOBBER(eos)};
+  scanning: return _6;
+Function is locally looping.
+char * f_err (int e)
+{
+  char b[64];
+  char * _6;
+
+  <bb 2> [local count: 1073741824]:
+  ext (e_3(D), &b, 64);
+  _6 = use (&b, 0B);
+  b ={v} {CLOBBER(eos)};
+  return _6;
+
+}
+
+
+
+;; Function f_ts (f_ts, funcdef_no=10, decl_uid=4516, cgraph_uid=11, symbol_order=10)
+
+
+
+ local analysis of f_ts/11
+   scanning: gx.0_1 = gx;
+    global memory read is not const
+  scanning: _4 = grow7 (gx.0_1);
+  scanning: return _4;
+Function is locally looping.
+int f_ts ()
+{
+  int gx.0_1;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  gx.0_1 = gx;
+  _4 = grow7 (gx.0_1);
+  return _4;
+
+}
+
+
+
+;; Function f_add (f_add, funcdef_no=11, decl_uid=4519, cgraph_uid=12, symbol_order=11)
+
+
+
+ local analysis of f_add/12
+   scanning: _6 = x_4(D) + 1;
+  scanning: _2 = plain (x_4(D));
+  scanning: _7 = _2 + _6;
+  scanning: return _7;
+Function is locally const.
+Function found to be const: f_add/12
+Declaration updated to be const: f_add/12
+int f_add (int x)
+{
+  int _2;
+  int _6;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  _6 = x_4(D) + 1;
+  _2 = plain (x_4(D));
+  _7 = _2 + _6;
+  return _7;
+
+}
+
+
+
+;; Function f_big (f_big, funcdef_no=12, decl_uid=4523, cgraph_uid=13, symbol_order=12)
+
+
+
+ local analysis of f_big/13
+   scanning: _7 = (long unsigned int) i_5;
+  scanning: _8 = _7 * 4;
+  scanning: _9 = p_3(D) + _8;
+  scanning: _10 = *_9;
+    Indirect ref read is not const
+  scanning: _11 = _10 * _10;
+  scanning: _12 = _10 + _11;
+  scanning: s_14 = _12 + s_13;
+  scanning: i_15 = i_5 + 1;
+  scanning: if (n_4(D) > i_5)
+  scanning: _6 = s_13 + 1;
+  scanning: return _6;
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483647
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:118111600 (estimated locally, freq 1.0000)
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+Assume loop 1 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+Function is locally pure.
+Function found to be pure: f_big/13
+Declaration updated to be pure: f_big/13
+int f_big (int * p, int n)
+{
+  int s;
+  int i;
+  int _6;
+  long unsigned int _7;
+  long unsigned int _8;
+  int * _9;
+  int _10;
+  int _11;
+  int _12;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _7 = (long unsigned int) i_5;
+  _8 = _7 * 4;
+  _9 = p_3(D) + _8;
+  _10 = *_9;
+  _11 = _10 * _10;
+  _12 = _10 + _11;
+  s_14 = _12 + s_13;
+  i_15 = i_5 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # s_13 = PHI <0(2), s_14(3)>
+  # i_5 = PHI <0(2), i_15(3)>
+  if (n_4(D) > i_5)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  _6 = s_13 + 1;
+  return _6;
+
+}
+
+
+
+;; Function f_big2 (f_big2, funcdef_no=13, decl_uid=4527, cgraph_uid=14, symbol_order=13)
+
+
+
+ local analysis of f_big2/14
+   scanning: if (n_4(D) > 8)
+  scanning: _1 = n_4(D) + -1;
+  scanning: _10 = (long unsigned int) i_8;
+  scanning: _11 = _10 * 4;
+  scanning: _12 = p_7(D) + _11;
+  scanning: _13 = *_12;
+    Indirect ref read is not const
+  scanning: _14 = _13 * _13;
+  scanning: _15 = _13 + _14;
+  scanning: s_17 = _15 + s_16;
+  scanning: i_18 = i_8 + 1;
+  scanning: if (_1 > i_8)
+  scanning: return _2;
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;;
+;; Loop 1
+;;  header 5, latch 4
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:118111600 (estimated locally, freq 0.5000)
+;;  nodes: 5 4
+;; 2 succs { 3 6 }
+;; 3 succs { 5 }
+;; 4 succs { 5 }
+;; 5 succs { 4 6 }
+;; 6 succs { 1 }
+Assume loop 1 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+Function is locally pure.
+Function found to be pure: f_big2/14
+Declaration updated to be pure: f_big2/14
+int f_big2 (int * p, int n)
+{
+  int s;
+  int i;
+  int _1;
+  int _2;
+  long unsigned int _10;
+  long unsigned int _11;
+  int * _12;
+  int _13;
+  int _14;
+  int _15;
+
+  <bb 2> [local count: 236223200]:
+  if (n_4(D) > 8)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 3> [local count: 118111600]:
+  _1 = n_4(D) + -1;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 955630224]:
+  _10 = (long unsigned int) i_8;
+  _11 = _10 * 4;
+  _12 = p_7(D) + _11;
+  _13 = *_12;
+  _14 = _13 * _13;
+  _15 = _13 + _14;
+  s_17 = _15 + s_16;
+  i_18 = i_8 + 1;
+
+  <bb 5> [local count: 1073741824]:
+  # s_16 = PHI <0(3), s_17(4)>
+  # i_8 = PHI <0(3), i_18(4)>
+  if (_1 > i_8)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 236223200]:
+  # _2 = PHI <n_4(D)(2), s_16(5)>
+  return _2;
+
+}
+
+
+
+;; Function f_twice (f_twice, funcdef_no=14, decl_uid=4530, cgraph_uid=15, symbol_order=14)
+
+
+
+ local analysis of f_twice/15
+   scanning: _4 = x_3(D) + 2;
+  scanning: _5 = _4 * 2;
+  scanning: return _5;
+Function is locally const.
+Function found to be const: f_twice/15
+Declaration updated to be const: f_twice/15
+int f_twice (int x)
+{
+  int _4;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _4 = x_3(D) + 2;
+  _5 = _4 * 2;
+  return _5;
+
+}
+
+
+
+;; Function f_put (f_put, funcdef_no=15, decl_uid=4534, cgraph_uid=16, symbol_order=15)
+
+
+
+ local analysis of f_put/16
+   scanning: *p_4(D) = n_5(D);
+    Indirect ref write is not const/pure
+  scanning: _2 = n_5(D) + 1;
+  scanning: MEM[(int *)p_4(D) + 4B] = _2;
+    Indirect ref write is not const/pure
+  scanning: return;
+void f_put (int * p, int n)
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  *p_4(D) = n_5(D);
+  _2 = n_5(D) + 1;
+  MEM[(int *)p_4(D) + 4B] = _2;
+  return;
+
+}
+
+
+
+;; Function f_logged (f_logged, funcdef_no=16, decl_uid=4537, cgraph_uid=17, symbol_order=16)
+
+
+
+ local analysis of f_logged/17
+   scanning: gx.1_1 = gx;
+    global memory read is not const
+  scanning: _4 = logged (gx.1_1, 3);
+  scanning: return _4;
+Function is locally looping.
+int f_logged ()
+{
+  int gx.1_1;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  gx.1_1 = gx;
+  _4 = logged (gx.1_1, 3);
+  return _4;
+
+}
+
+

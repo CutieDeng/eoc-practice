@@ -33,13 +33,14 @@
 ;; execute_fixup_cfg keeping CFG's messages (the pass that changed a
 ;; declaration returns it: local-pure-const, modref)
 (define (fixup-cfg* st fndecl cfg)
-  (define st0 (gs-set-fndecl st fndecl))
+  (define st0* (gs-set-fndecl st fndecl))
   (define m (gcfg->mfn cfg))
+  (define released '())                         ; versions in release order (statement walk)
   (define todo #f)
   (for* ([bb (in-pvector (cfg-bbs cfg))] [id (in-list (mfn-stmts m bb))])
     (define g (mfn-stmt m id))
     (when (and (gcall? g) (gcall-fndecl g))
-      (define flags (call-ecf st0 g))
+      (define flags (call-ecf st0* g))
       (when (not (zero? (bitwise-and flags (bitwise-ior ECF-CONST ECF-PURE ECF-LOOPING))))
         (set! todo #t)
         ;; update_stmt: rebuild the virtual operands
@@ -50,6 +51,7 @@
             [(and (or const? pure?) (stmt-vdef g))
              (mfn-unlink-vdef! m id)
              (mfn-release-name! m (stmt-vdef g))
+             (set! released (cons (ssa-name-version (stmt-vdef g)) released))
              (stmt-set-flag g 'vdef #f)]
             [else g]))
         (define g2 (if (and const? (stmt-vuse g1)) (stmt-set-flag g1 'vuse #f) g1))
@@ -57,4 +59,5 @@
         (mfn-replace! m id g2)
         (mfn-relink! m id))))
   (define cfg1 (mfn->gcfg m))
+  (define st0 (for/fold ([st st0*]) ([v (in-list (reverse released))]) (ssa-queue-release st v)))
   (if todo (cleanup-tree-cfg st0 cfg1 print-cond-rhs) (values cfg1 st0)))

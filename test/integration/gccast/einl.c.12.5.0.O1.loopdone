@@ -1,0 +1,103 @@
+
+;; Function f_big (f_big, funcdef_no=12, decl_uid=3666, cgraph_uid=13, symbol_order=12)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+int f_big (int * p, int n)
+{
+  unsigned long ivtmp.28;
+  int s;
+  int i;
+  int _5;
+  int _9;
+  int _10;
+  int _11;
+  void * _20;
+  unsigned long _21;
+  unsigned long _22;
+  unsigned long _23;
+  unsigned long _24;
+
+  <bb 2> [local count: 118111600]:
+  if (n_3(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  ivtmp.28_16 = (unsigned long) p_2(D);
+  _21 = (unsigned long) n_3(D);
+  _22 = _21 * 4;
+  _23 = (unsigned long) p_2(D);
+  _24 = _22 + _23;
+
+  <bb 4> [local count: 955630225]:
+  # s_18 = PHI <s_13(4), 0(3)>
+  # ivtmp.28_12 = PHI <ivtmp.28_15(4), ivtmp.28_16(3)>
+  _20 = (void *) ivtmp.28_12;
+  _9 = MEM[(int *)_20];
+  _10 = _9 * _9;
+  _11 = _9 + _10;
+  s_13 = _11 + s_18;
+  ivtmp.28_15 = ivtmp.28_12 + 4;
+  if (ivtmp.28_15 != _24)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  # s_19 = PHI <s_13(4), 0(2)>
+  _5 = s_19 + 1;
+  return _5;
+
+}
+
+
+
+;; Function f_big2 (f_big2, funcdef_no=13, decl_uid=3670, cgraph_uid=14, symbol_order=13)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+int f_big2 (int * p, int n)
+{
+  unsigned long ivtmp.34;
+  int s;
+  int i;
+  int _1;
+  int iftmp.1_2;
+  int _10;
+  int _11;
+  int _12;
+
+  <bb 2> [local count: 236223200]:
+  if (n_3(D) > 8)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 3> [local count: 118111600]:
+  _1 = n_3(D) + -1;
+
+  <bb 4> [local count: 955630225]:
+  # s_19 = PHI <s_14(4), 0(3)>
+  # ivtmp.34_13 = PHI <ivtmp.34_16(4), 0(3)>
+  _10 = MEM[(int *)p_5(D) + ivtmp.34_13 * 4];
+  _11 = _10 * _10;
+  _12 = _10 + _11;
+  s_14 = _12 + s_19;
+  ivtmp.34_16 = ivtmp.34_13 + 1;
+  i_17 = (int) ivtmp.34_16;
+  if (_1 > i_17)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 236223200]:
+  # iftmp.1_2 = PHI <s_14(4), n_3(D)(2)>
+  return iftmp.1_2;
+
+}
+
+

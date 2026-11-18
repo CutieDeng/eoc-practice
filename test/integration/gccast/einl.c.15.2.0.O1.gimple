@@ -1,0 +1,218 @@
+char * f_err (int e)
+{
+  char * D.4540;
+  char b[64];
+
+  try
+    {
+      _1 = mk_err (&b, 64, e);
+      D.4540 = use (_1, 0B);
+      return D.4540;
+    }
+  finally
+    {
+      b = {CLOBBER(eos)};
+    }
+}
+
+
+char * mk_err (char * buf, long unsigned int size, int e)
+{
+  char * D.4543;
+
+  ext (e, buf, size);
+  D.4543 = buf;
+  return D.4543;
+}
+
+
+int f_ts ()
+{
+  int D.4545;
+
+  gx.0_1 = gx;
+  D.4545 = grow7 (gx.0_1);
+  return D.4545;
+}
+
+
+int grow7 (int a)
+{
+  int D.4550;
+
+  if (a == -1) goto <D.4547>; else goto <D.4548>;
+  <D.4547>:
+  g1 = a;
+  goto <D.4549>;
+  <D.4548>:
+  _1 = a + 1;
+  g2 = _1;
+  _2 = a ^ 5;
+  g3 = _2;
+  <D.4549>:
+  _3 = a * 3;
+  _4 = a >> 1;
+  D.4550 = _3 + _4;
+  return D.4550;
+}
+
+
+int f_add (int x)
+{
+  int D.4552;
+
+  _1 = add1 (x);
+  _2 = plain (x);
+  D.4552 = _1 + _2;
+  return D.4552;
+}
+
+
+int add1 (int x)
+{
+  int D.4554;
+
+  D.4554 = x + 1;
+  return D.4554;
+}
+
+
+int plain (int x)
+{
+  int D.4556;
+
+  D.4556 = x * 3;
+  return D.4556;
+}
+
+
+int f_big (int * p, int n)
+{
+  int D.4558;
+
+  _1 = big (p, n);
+  D.4558 = _1 + 1;
+  return D.4558;
+}
+
+
+int big (int * p, int n)
+{
+  int D.4560;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4496>;
+    <D.4495>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 4;
+    _3 = p + _2;
+    _4 = *_3;
+    _5 = (long unsigned int) i;
+    _6 = _5 * 4;
+    _7 = p + _6;
+    _8 = *_7;
+    _9 = _4 * _8;
+    _10 = (long unsigned int) i;
+    _11 = _10 * 4;
+    _12 = p + _11;
+    _13 = *_12;
+    _14 = _9 + _13;
+    s = s + _14;
+    i = i + 1;
+    <D.4496>:
+    if (i < n) goto <D.4495>; else goto <D.4493>;
+    <D.4493>:
+  }
+  D.4560 = s;
+  return D.4560;
+}
+
+
+int f_big2 (int * p, int n)
+{
+  int D.4562;
+
+  if (n > 8) goto <D.4563>; else goto <D.4564>;
+  <D.4563>:
+  _1 = n + -1;
+  D.4562 = big (p, _1);
+  goto <D.4565>;
+  <D.4564>:
+  D.4562 = n;
+  <D.4565>:
+  return D.4562;
+}
+
+
+int f_twice (int x)
+{
+  int D.4567;
+
+  _1 = twice (x);
+  D.4567 = _1 * 2;
+  return D.4567;
+}
+
+
+int twice (int x)
+{
+  int D.4569;
+
+  _1 = add1 (x);
+  D.4569 = add1 (_1);
+  return D.4569;
+}
+
+
+void f_put (int * p, int n)
+{
+  put (p, n);
+  _1 = p + 4;
+  _2 = n + 1;
+  put (_1, _2);
+}
+
+
+void put (int * p, int v)
+{
+  *p = v;
+}
+
+
+int f_logged ()
+{
+  int D.4571;
+
+  gx.1_1 = gx;
+  D.4571 = logged (gx.1_1, 3);
+  return D.4571;
+}
+
+
+int logged (int x, int y)
+{
+  int D.4573;
+
+  note (x);
+  _1 = x * y;
+  _2 = x + _1;
+  _3 = _2 - y;
+  _4 = x >> 3;
+  _5 = _3 ^ _4;
+  _6 = y & x;
+  D.4573 = _5 + _6;
+  return D.4573;
+}
+
+
+void note (int x)
+{
+  gsink = x;
+}
+
+

@@ -25,6 +25,8 @@
 ;; effects and relop_early_resolve's relation cases never apply.
 ;; lshift: operator_lshift::fold_range (wi_fold's in-bounds cross
 ;; product, a constant count as a wrapping multiplication).
+;; rshift: operator_rshift::fold_range (the cross product; op1_range is
+;; not ported).
 ;; trunc_mod: operator_trunc_mod (wi_fold: the constant case, then
 ;; |A % B| < |B| with the sign of A; op1_range / op2_range from a
 ;; positive or negative result; 12.5 to 15.2 the same, GCC 15 also
@@ -49,7 +51,7 @@
          wi-add wi-sub value-range-with-overflow)
 
 (define supported
-  '(plus_expr minus_expr mult_expr lshift_expr negate_expr bit_not_expr nop_expr convert_expr
+  '(plus_expr minus_expr mult_expr lshift_expr rshift_expr negate_expr bit_not_expr nop_expr convert_expr
     lt_expr le_expr gt_expr ge_expr eq_expr ne_expr bit_and_expr bit_ior_expr bit_xor_expr
     min_expr max_expr ssa_name integer_cst pointer_plus_expr trunc_mod_expr abs_expr absu_expr
     trunc_div_expr exact_div_expr floor_div_expr ceil_div_expr round_div_expr))
@@ -118,6 +120,7 @@
     [(max_expr) (value-range-with-overflow t (max a c) (max b d))]
     [(mult_expr) (mult-fold t a b c d)]
     [(lshift_expr) (lshift-wi-fold t a b c d)]
+    [(rshift_expr) (rshift-wi-fold t a b c d)]
     [(bit_and_expr) (and-fold t a b c d)]
     [(bit_ior_expr) (ior-fold t a b c d)]
     [(bit_xor_expr) (xor-fold t a b c d)]
@@ -281,6 +284,29 @@
         (define-values (x1 x2) (if (> cp1 cp2) (values cp2 cp1) (values cp1 cp2)))
         (define-values (x3 x4) (if (> cp3 cp4) (values cp4 cp3) (values cp3 cp4)))
         (value-range-with-overflow t (min x1 x3) (max x2 x4))])]))
+
+;; operator_rshift::wi_fold: cross_product_operator::wi_cross_product
+;; with wi_op_overflows an arithmetic (signed) or logical shift that never
+;; overflows (the count is in [0, prec - 1] after get_shift_range)
+(define (rshift-wi-fold t a b c d)
+  (define (op x y) (arithmetic-shift x (- y)))
+  (define cp1 (op a c))
+  (define cp3 (if (= a b) cp1 (op b c)))
+  (define cp2 (if (= c d) cp1 (op a d)))
+  (define cp4 (if (= a b) cp2 (op b d)))
+  (define-values (x1 x2) (if (> cp1 cp2) (values cp2 cp1) (values cp1 cp2)))
+  (define-values (x3 x4) (if (> cp3 cp4) (values cp4 cp3) (values cp3 cp4)))
+  (value-range-with-overflow t (min x1 x3) (max x2 x4)))
+
+;; operator_rshift::fold_range: the base fold over the count limited to
+;; [0, prec - 1] (get_shift_range); none left: zero, as for lshift
+(define (rshift-fold t lh rh)
+  (define rt (irange-ti rh))
+  (cond
+    [(ir-undefined? rh) rh]
+    [else
+     (define-values (sr _c) (ir-intersect (ir-set rt 0 (sub1 (ti-prec t))) rh))
+     (if (ir-undefined? sr) (ir-zero t) (base-fold 'rshift_expr t lh sr))]))
 
 ;; operator_lshift::fold_range: the shift count limited to [0, prec - 1]
 ;; (get_shift_range; none left: zero); a constant count is a wrapping
@@ -721,6 +747,7 @@
        [else (base-fold 'minus_expr t (ir-const t -1) lh)])]
     [(lt_expr le_expr gt_expr ge_expr eq_expr ne_expr) (compare-fold t code lh rh)]
     [(lshift_expr) (lshift-fold t lh rh)]
+    [(rshift_expr) (rshift-fold t lh rh)]
     [(pointer_plus_expr)
      (cond
        [(or (ir-undefined? lh) (ir-undefined? rh)) (ir-varying t)]

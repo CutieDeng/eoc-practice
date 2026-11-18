@@ -2,7 +2,7 @@
 #s(TU "12.5.0" "analyze.c" (
   #s(Fn "unused" #s(TreeId 0) #s(TreeId 33)
     #(
-      #s(Node function_decl #s(TreeId 1) ("analyze.c" 10 19) ((uid . 3612) (name . "unused") (public . #f) (static . #t) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #f) (ignored . #f) (register . #f) (size . #f) (size-unit . #f) (arguments . (#s(TreeId 31))) (result . #s(TreeId 32)) (end-locus . ("analyze.c" 10 51))))
+      #s(Node function_decl #s(TreeId 1) ("analyze.c" 10 19) ((uid . 3612) (name . "unused") (public . #f) (static . #t) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #f) (ignored . #f) (register . #f) (size . #f) (size-unit . #f) (declared-inline . #t) (arguments . (#s(TreeId 31))) (result . #s(TreeId 32)) (end-locus . ("analyze.c" 10 51))))
       #s(Node function_type #s(TreeId 2) #f ((uid . 1458) (name . #f) (size . #s(TreeId 4)) (align . 32) (quals . 0) (addressable . #f) (mode . "SI") (canonical-uid . 1458) (prototype . #t) (size-unit . #s(TreeId 17)) (arg-types . #s(TreeId 20))))
       #s(Node integer_type #f #f ((uid . 10) (name . #s(TreeId 3)) (size . #s(TreeId 4)) (align . 32) (quals . 0) (addressable . #f) (mode . "SI") (canonical-uid . 10) (size-unit . #s(TreeId 17)) (precision . 32) (unsigned . #f) (min . #s(TreeId 18)) (max . #s(TreeId 19))))
       #s(Node type_decl #s(TreeId 2) #f ((uid . 1) (name . "int") (public . #f) (static . #f) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #f) (ignored . #f) (register . #f) (size . #f) (size-unit . #f)))

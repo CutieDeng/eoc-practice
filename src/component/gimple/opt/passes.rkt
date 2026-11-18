@@ -44,6 +44,7 @@
          "sccp.rkt"
          "ivcanon.rkt"
          "cunroll.rkt"
+         "einline.rkt"
          "ivopts.rkt"
          "switchlower.rkt"
          "sink.rkt"
@@ -145,15 +146,8 @@
       "Uniting pointer but not location equivalent variables" "Finding indirect cycles" "Solving graph"))
   (values (for/fold ([c (cfg-clear-messages cfg)]) ([l (in-list lines)]) (cfg-add-message c l)) st))
 
-; pass_early_inline: nothing is inlined by the port (early inlining is not
-;; ported), which is what the fixtures show; the dump still reports the
-;; iteration count.  A function the cdtor merge adds during IPA
-;; (cgraph_node::add_new_function) finds ipa_node_params_sum allocated:
-;; early_inliner returns at once and prints nothing
-(define (einline st fndecl cfg)
-  (if (decl-flag st fndecl 'added-during-ipa #f)
-      (values (cfg-clear-messages cfg) st)
-      (values (cfg-add-message (cfg-clear-messages cfg) "Iterations: 0") st)))
+;; pass_early_inline: opt/einline.rkt
+(define (einline st fndecl cfg) (early-inline st fndecl cfg))
 
 (define (o1-passes st)
   (define major (gcc-major-version st))

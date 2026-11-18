@@ -1,0 +1,111 @@
+
+;; Function f_big (f_big, funcdef_no=12, decl_uid=3666, cgraph_uid=13, symbol_order=12)
+
+int f_big (int * p, int n)
+{
+  int s;
+  int i;
+  int _5;
+  long unsigned int _6;
+  long unsigned int _7;
+  int * _8;
+  int _9;
+  int _10;
+  int _11;
+
+  <bb 2> [local count: 118111600]:
+  if (n_3(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # i_17 = PHI <i_14(6), 0(5)>
+  # s_18 = PHI <s_13(6), 0(5)>
+  _6 = (long unsigned int) i_17;
+  _7 = _6 * 4;
+  _8 = p_2(D) + _7;
+  _9 = *_8;
+  _10 = _9 * _9;
+  _11 = _9 + _10;
+  s_13 = _11 + s_18;
+  i_14 = i_17 + 1;
+  if (n_3(D) > i_14)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  # s_19 = PHI <s_13(8), 0(7)>
+  _5 = s_19 + 1;
+  return _5;
+
+}
+
+
+
+;; Function f_big2 (f_big2, funcdef_no=13, decl_uid=3670, cgraph_uid=14, symbol_order=13)
+
+int f_big2 (int * p, int n)
+{
+  int s;
+  int i;
+  int _1;
+  int iftmp.1_2;
+  long unsigned int _7;
+  long unsigned int _8;
+  int * _9;
+  int _10;
+  int _11;
+  int _12;
+
+  <bb 2> [local count: 236223200]:
+  if (n_3(D) > 8)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 3> [local count: 118111600]:
+  _1 = n_3(D) + -1;
+
+  <bb 4> [local count: 955630225]:
+  # i_18 = PHI <i_15(6), 0(3)>
+  # s_19 = PHI <s_14(6), 0(3)>
+  _7 = (long unsigned int) i_18;
+  _8 = _7 * 4;
+  _9 = p_5(D) + _8;
+  _10 = *_9;
+  _11 = _10 * _10;
+  _12 = _10 + _11;
+  s_14 = _12 + s_19;
+  i_15 = i_18 + 1;
+  if (_1 > i_15)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 5>; [100.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 4>; [100.00%]
+
+  <bb 7> [local count: 118111600]:
+
+  <bb 5> [local count: 236223200]:
+  # iftmp.1_2 = PHI <s_14(8), n_3(D)(7)>
+  return iftmp.1_2;
+
+}
+
+

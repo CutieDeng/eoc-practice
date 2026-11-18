@@ -58,7 +58,7 @@
          (only-in "modref.rkt" modref-merge-after-inlining)
          (only-in "cdtor.rkt" static-cdtor-p))
 
-(provide ipa-stage estimate-num-insns)
+(provide ipa-stage estimate-num-insns summarize fsum-min-size fsum-inlined-size fsum-calls)
 
 (define size-scale 2)
 (define param-uninlined-function-insns 2)
@@ -203,7 +203,11 @@
 
 ;; fns: list of (vector decl cfg locals ssa-version); returns
 ;; (values st remaining-fns plan) with plan : hash caller-uid -> hash callee-uid -> fn record
-(define (ipa-stage st-in fns0)
+(define (ipa-stage st-in fns-all)
+  ;; remove_unreachable_nodes before the IPA passes: a static function
+  ;; that no needed function reaches through calls or address references
+  ;; (one whose calls were all early inlined) leaves the unit
+  (define fns0 (reachable-fns st-in fns-all))
   ;; ipa_fn_summary_generate -> inline_analyze_function ->
   ;; compute_fn_summary (node, false) for every defined function:
   ;; analyze_function_body runs loop_optimizer_init (LOOPS_NORMAL |
@@ -349,3 +353,33 @@
                           (append (cdr todo) (hash-keys sub))
                           (hash-set seen (car todo) #t))]))))
   (values st1 remaining closed))
+
+;; the functions of FNS reachable from the needed ones (symtab_node::needed_p:
+;; public, `used', a static constructor / destructor) through direct calls
+;; and function addresses in their bodies
+(define (reachable-fns st fns)
+  (define by-uid (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) f)))
+  (define (refs f)
+    (define acc '())
+    (define (scan t)
+      (when (and t (Tree? t))
+        (when (and (eq? (tree-code t) 'addr_expr) (Tree? (tree-operand t 0)) (eq? (tree-code (tree-operand t 0)) 'function_decl))
+          (set! acc (cons (decl-uid (tree-operand t 0)) acc)))
+        (for ([o (in-pvector (tree-ops t))]) (scan o))))
+    (define cfg (vector-ref f 1))
+    (for* ([bb (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg bb)))])
+      (cond
+        [(gcall? g) (scan (gcall-fn g)) (for ([a (in-pvector (gcall-args g))]) (scan a))]
+        [else (for ([t (in-list (stmt-use-trees* g))]) (scan t)) (let ([l (stmt-get-lhs g)]) (when l (scan l)))]))
+    acc)
+  (define (needed? d)
+    (define a (let ([a (tree-attr d 'attributes #f)]) (if (list? a) a '())))
+    (or (tree-attr d 'public #f) (member "used" a) (static-cdtor-p st d)))
+  (define seen (make-hasheqv))
+  (let loop ([todo (for/list ([f (in-list fns)] #:when (needed? (vector-ref f 0))) (decl-uid (vector-ref f 0)))])
+    (unless (null? todo)
+      (define u (car todo))
+      (cond
+        [(or (hash-ref seen u #f) (not (hash-ref by-uid u #f))) (loop (cdr todo))]
+        [else (hash-set! seen u #t) (loop (append (refs (hash-ref by-uid u)) (cdr todo)))])))
+  (for/list ([f (in-list fns)] #:when (hash-ref seen (decl-uid (vector-ref f 0)) #f)) f))

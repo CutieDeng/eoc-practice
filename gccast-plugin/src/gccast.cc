@@ -247,6 +247,10 @@ struct Serializer {
           else
             field_str(o, "built-in", DECL_BUILT_IN_CLASS(t) == BUILT_IN_MD ? "md" : "frontend");
         }
+        // inlining flags, emitted only when set
+        if (DECL_DECLARED_INLINE_P(t)) field_bool(o, "declared-inline", true);
+        if (DECL_UNINLINABLE(t)) field_bool(o, "uninlinable", true);
+        if (DECL_DISREGARD_INLINE_LIMITS(t)) field_bool(o, "disregard-inline-limits", true);
         field_chain(o, "arguments", DECL_ARGUMENTS(t));
         field_ref(o, "result", DECL_RESULT(t));
         if (DECL_STRUCT_FUNCTION(t)) {

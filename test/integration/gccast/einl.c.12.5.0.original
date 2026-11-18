@@ -1,0 +1,183 @@
+
+;; Function mk_err (null)
+;; enabled by -tree-original
+
+
+{
+  ext (e, buf, size);
+  return buf;
+}
+
+
+;; Function grow7 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a == -1)
+    {
+      g1 = a;
+    }
+  else
+    {
+      g2 = a + 1;
+      g3 = a ^ 5;
+    }
+  return a * 3 + (a >> 1);
+}
+
+
+;; Function add1 (null)
+;; enabled by -tree-original
+
+
+{
+  return x + 1;
+}
+
+
+;; Function plain (null)
+;; enabled by -tree-original
+
+
+{
+  return x * 3;
+}
+
+
+;; Function big (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3639>;
+    <D.3638>:;
+    s = (*(p + (sizetype) ((long unsigned int) i * 4)) * *(p + (sizetype) ((long unsigned int) i * 4)) + *(p + (sizetype) ((long unsigned int) i * 4))) + s;
+    i++ ;
+    <D.3639>:;
+    if (i < n) goto <D.3638>; else goto <D.3636>;
+    <D.3636>:;
+  }
+  return s;
+}
+
+
+;; Function twice (null)
+;; enabled by -tree-original
+
+
+{
+  return add1 (add1 (x));
+}
+
+
+;; Function put (null)
+;; enabled by -tree-original
+
+
+{
+  *p = v;
+}
+
+
+;; Function note (null)
+;; enabled by -tree-original
+
+
+{
+  gsink = x;
+}
+
+
+;; Function logged (null)
+;; enabled by -tree-original
+
+
+{
+  note (x);
+  return ((x * y + x) - y ^ x >> 3) + (y & x);
+}
+
+
+;; Function f_err (null)
+;; enabled by -tree-original
+
+
+{
+  char b[64];
+
+    char b[64];
+  return use (mk_err ((char *) &b, 64, e), 0B);
+}
+
+
+;; Function f_ts (null)
+;; enabled by -tree-original
+
+
+{
+  return grow7 (gx);
+}
+
+
+;; Function f_add (null)
+;; enabled by -tree-original
+
+
+{
+  return add1 (x) + plain (x);
+}
+
+
+;; Function f_big (null)
+;; enabled by -tree-original
+
+
+{
+  return big (p, n) + 1;
+}
+
+
+;; Function f_big2 (null)
+;; enabled by -tree-original
+
+
+{
+  return n > 8 ? big (p, n + -1) : n;
+}
+
+
+;; Function f_twice (null)
+;; enabled by -tree-original
+
+
+{
+  return twice (x) * 2;
+}
+
+
+;; Function f_put (null)
+;; enabled by -tree-original
+
+
+{
+  put (p, n);
+  put (p + 4, n + 1);
+}
+
+
+;; Function f_logged (null)
+;; enabled by -tree-original
+
+
+{
+  return logged (gx, 3);
+}
+

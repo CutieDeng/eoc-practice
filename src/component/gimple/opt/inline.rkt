@@ -77,9 +77,15 @@
        (vops (gcall (gcall-loc g) (gcall-flags g) lhs fn args (gcall-fntype g) (gcall-internal? g) (gcall-ecf g))))]
     [else (map-stmt-trees g f)]))
 
-(define (inline-calls st0 fndecl cfg0 locals0 plan)
+;; CALL-OK?: the early inliner decides per call edge and does not expand
+;; the calls the copied bodies bring in (it passes the original calls)
+;; SSA-DUMP?: the pass has a dump file (pass_early_inline): update_ssa's
+;; "Symbols to be put in SSA form" block is printed, the decl uids of the
+;; new variables and of `.MEM' when a copied statement has memory operands
+(define (inline-calls st0 fndecl cfg0 locals0 plan #:call-ok? [call-ok? (lambda (g) #t)] #:ssa-dump? [ssa-dump? #f])
   (define st (gs-set-fndecl st0 fndecl))
   (define new-vars '())                        ; declarations to put into SSA form afterwards, in creation order
+  (define marked-vop #f)                       ; the bare `.MEM' a copy got, if any
   (define locals locals0)
   (define cfg cfg0)
   (define stamp (cfg-next-stamp cfg0))
@@ -110,6 +116,9 @@
     (set! inlined? #t)
     ;; split before the call: RB starts with the call
     (define-values (rb c1) (split-block cfg bb k))
+    ;; statements_to_fold marks statements: the ones a nested expansion
+    ;; moves out of a copied block stay marked
+    (when (hash-ref copied-blocks bb #f) (hash-set! copied-blocks rb #t))
     (set! cfg (let-values ([(c) (remove-edge c1 bb rb)]) c))
     ;; the memory operands of the call
     (define call-vuse (stmt-vuse call))
@@ -199,7 +208,8 @@
       (define-values (nb c) (create-bb cfg (pvector-empty) after))
       (set! cfg c)
       (hash-set! bb-map cb nb)
-      (define cnt (scale-count (prof-count ccfg cb) num den))
+      ;; an uninitialized call count (early inlining) leaves the copies uninitialized
+      (define cnt (and num (scale-count (prof-count ccfg cb) num den)))
       (when (and cnt (GCfg-profile cfg))
         (define pf (GCfg-profile cfg))
         (set! cfg (cfg-set-profile cfg (GProf (intmap-set (GProf-counts pf) nb cnt) (GProf-probs pf)))))
@@ -226,7 +236,7 @@
            [(hash-ref name-map v #f) => values]
            ;; remap_gimple_stmt clears the copied virtual operands: the
            ;; statement gets bare `.MEM` operands, renamed by update_ssa
-           [(ssa-virtual? t) (or fn-vop caller-vop-var (ssa-name-var t))]
+           [(ssa-virtual? t) (let ([v (or fn-vop caller-vop-var (ssa-name-var t))]) (set! marked-vop v) v)]
            [else
             (define var (ssa-name-var t))
             (define-values (n st1)
@@ -290,6 +300,11 @@
         (define-values (_new c) (make-edge cfg nsrc ndest flags))
         (set! cfg c)
         (define pr (if (= src ENTRY) 134217728 (prof-prob ccfg src d)))
+        ;; before profile_estimate (early inlining) the caller's counts and
+        ;; probabilities are uninitialized; the copied edges still get the
+        ;; callee's probabilities
+        (when (and pr (not (GCfg-profile cfg)) (GCfg-profile ccfg))
+          (set! cfg (cfg-set-profile cfg (GProf intmap-empty (hash)))))
         (when (and pr (GCfg-profile cfg))
           (define pf (GCfg-profile cfg))
           (set! cfg (cfg-set-profile cfg (GProf (GProf-counts pf) (hash-set (GProf-probs pf) (cons nsrc ndest) pr)))))))
@@ -337,7 +352,7 @@
       (let stmts-loop ([k (sub1 (pvector-length (GBlock-stmts (cfg-block cfg bb))))])
         (when (>= k 0)
           (define g (pvector-ref (GBlock-stmts (cfg-block cfg bb)) k))
-          (when (and (gcall? g) (gcall-fndecl g) (hash-ref plan (decl-uid (gcall-fndecl g)) #f))
+          (when (and (gcall? g) (gcall-fndecl g) (hash-ref plan (decl-uid (gcall-fndecl g)) #f) (call-ok? g))
             (expand! bb k g))
           (stmts-loop (sub1 k))))
       (walk (bb-next cfg bb))))
@@ -390,12 +405,18 @@
      ;; follow the block indices the inlining made)
      (define-values (cfg2 st2)
        (cleanup-tree-cfg stb cfg print-cond-rhs
-                         #:after-pre (lambda (st c _pre) (update-ssa-vars st fndecl c new-vars #:vop fn-vop))))
+                         #:after-pre
+                         (lambda (st c _pre)
+                           (define-values (c1 st1) (update-ssa-vars st fndecl c new-vars #:vop fn-vop))
+                           (values (if ssa-dump? (ssa-update-messages c1 (append (if marked-vop (list marked-vop) '()) new-vars)) c1)
+                                   st1))))
      ;; GCC 12.5: TODO_rebuild_frequencies (a guessed profile is
      ;; re-estimated from the edge probabilities, every count of the
      ;; function recomputed); GCC 15 no longer requests it here
      (define-values (cfg3 st3)
-       (if (and (< (gcc-major-version st2) 13) (GCfg-profile cfg2))
+       ;; (profile_status != PROFILE_ABSENT: the caller had a profile before
+       ;; inlining; at early inlining it has none)
+       (if (and (< (gcc-major-version st2) 13) (GCfg-profile cfg0) (GCfg-profile cfg2))
            (let-values ([(c s) (rebuild-frequencies st2 fndecl cfg2 #:force? #t)]) (values (cfg-set-profile cfg2 (GCfg-profile c)) s))
            (values cfg2 st2)))
      ;; then fixup_cfg3's execute_fixup_cfg scales every count by the node
@@ -414,3 +435,18 @@
                                        (GProf-probs pf)))]
          [else cfg3]))
      (values cfg4 locals st3)]))
+
+;; update_ssa's dump with symbols to rename: every block of the dominator
+;; tree from ENTRY is updated
+(define (ssa-update-messages cfg syms)
+  (define lbb (last-basic-block cfg))
+  (define c (add1 (pvector-length (cfg-bbs cfg))))
+  (define pct (number->string (inexact->exact (round (/ (* c 100) lbb)))))
+  (for/fold ([cfg cfg])
+            ([l (list "" "Symbols to be put in SSA form"
+                      (format "{ ~a}" (apply string-append (for/list ([d (in-list (sort syms < #:key decl-uid))]) (format "D.~a " (decl-uid d)))))
+                      "Incremental SSA update started at block: 0"
+                      (format "Number of blocks in CFG: ~a" lbb)
+                      (format "Number of blocks to update: ~a (~a~a%)" c (make-string (max 0 (- 3 (string-length pct))) #\space) pct)
+                      "" "")])
+    (cfg-add-message cfg l)))
