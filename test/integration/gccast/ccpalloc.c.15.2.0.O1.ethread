@@ -1,0 +1,131 @@
+
+;; Function box (box, funcdef_no=3, decl_uid=5681, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+struct S * box (const void * u)
+{
+  struct S * item;
+
+  <bb 2> :
+  item_4 = malloc (16);
+  if (item_4 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  item_4->next = 0B;
+  item_4->userdata = u_6(D);
+
+  <bb 4> :
+  return item_4;
+
+}
+
+
+
+;; Function cbox (cbox, funcdef_no=4, decl_uid=5685, cgraph_uid=5, symbol_order=4)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+int * cbox (int n)
+{
+  int * p;
+  long unsigned int _1;
+
+  <bb 2> :
+  _1 = (long unsigned int) n_3(D);
+  p_6 = calloc (_1, 4);
+  if (p_6 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  *p_6 = n_3(D);
+
+  <bb 4> :
+  return p_6;
+
+}
+
+
+
+;; Function sdup (sdup, funcdef_no=5, decl_uid=5689, cgraph_uid=6, symbol_order=5)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+char * sdup (const char * s)
+{
+  char * d;
+
+  <bb 2> :
+  d_5 = strdup (s_3(D));
+  if (d_5 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  *d_5 = 120;
+
+  <bb 4> :
+  return d_5;
+
+}
+
+
+
+;; Function aal (aal, funcdef_no=6, decl_uid=5693, cgraph_uid=7, symbol_order=6)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+void * aal ()
+{
+  void * p;
+
+  <bb 2> :
+  p_4 = aligned_alloc (64, 128);
+  if (p_4 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  MEM[(char *)p_4] = 0;
+
+  <bb 4> :
+  return p_4;
+
+}
+
+

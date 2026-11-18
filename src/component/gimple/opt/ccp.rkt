@@ -33,8 +33,9 @@
 ;; evaluate_stmt, visit_phi/visit_assignment/visit_cond_stmt,
 ;; ccp_folder::fold_stmt, substitute_and_fold_dom_walker::
 ;; before_dom_children, simple_dce_from_worklist).  Not ported: the
-;; built-in function cases of evaluate_stmt (malloc/alloca/assume_
-;; aligned/bswap/...), ipa-cp parameter bits, SSA_NAME_PTR_INFO
+;; built-in function cases of evaluate_stmt beyond the allocation
+;; functions and ERF_RETURNS_ARG (assume_aligned, bswap; see
+;; bit-value-call), ipa-cp parameter bits, SSA_NAME_PTR_INFO
 ;; alignment, the pointer alignment of anything but &DECL
 ;; (the dump carries no DECL_ALIGN: TYPE_ALIGN of the object is used),
 ;; EH and abnormal edges, gimple_fold_call after a substitution.
@@ -55,6 +56,7 @@
          "propagate.rkt"
          "fold.rkt"
          "bit-value.rkt"
+         (only-in "fnspec.rkt" builtin-code call-fnspec)
          "irange.rkt"
          "range-info.rkt"
          "mfn.rkt"
@@ -483,6 +485,7 @@
           (define ty (tree-type (gcond-lhs g)))
           (when (int-or-ptr? c ty)
             (set! val (bit-value-binop c (gcond-code g) ty (gcond-lhs g) (gcond-rhs g))))]
+         [(and (gcall? g) (gcall-lhs g)) (set! val (bit-value-call c g val))]
          [else (void)])
        (set! is-constant (lat? val 'constant)))
      ;; flag_tree_bit_ccp: the nonzero bits of the lhs's range info
@@ -504,6 +507,47 @@
        [is-constant val]
        [(and simplified (ssa-name? simplified)) (lv 'constant simplified -1)]
        [else (varying)])]))
+
+;; evaluate_stmt's calls (12.5 and 15.2 the same; 15.2 adds
+;; BUILT_IN_GOMP_REALLOC): the allocation functions return
+;; MALLOC_ABI_ALIGNMENT (16 bytes on aarch64) aligned pointers, alloca
+;; BIGGEST_ALIGNMENT (16 bytes) or its align argument, aligned_alloc its
+;; constant power-of-two alignment; then a call that returns one of its
+;; arguments (gimple_call_return_flags: ERF_RETURNS_ARG from the fnspec,
+;; not for ECF_MALLOC) has that argument's value.  Not ported:
+;; __builtin_assume_aligned, the assume_aligned / alloc_align type
+;; attributes, bswap.
+(define (bit-value-call c g val0)
+  (define st (C-st c))
+  (define lhs-ty (tree-type (gcall-lhs g)))
+  (define code (builtin-code (call-fndecl g)))
+  (define (aligned bytes) (lv 'constant (build-int-cst st lhs-ty 0) (- bytes)))
+  (define args (gcall-args g))
+  (define val
+    (cond
+      [(not code) val0]
+      [(or (member code '("BUILT_IN_MALLOC" "BUILT_IN_REALLOC" "BUILT_IN_CALLOC" "BUILT_IN_STRDUP" "BUILT_IN_STRNDUP"))
+           (and (>= (gcc-major-version st) 15) (equal? code "BUILT_IN_GOMP_REALLOC")))
+       (aligned 16)]
+      [(equal? code "BUILT_IN_ALLOCA") (aligned 16)]
+      [(member code '("BUILT_IN_ALLOCA_WITH_ALIGN" "BUILT_IN_ALLOCA_WITH_ALIGN_AND_MAX"))
+       (define a (and (> (pvector-length args) 1) (pvector-ref args 1)))
+       (if (icst? a) (aligned (quotient (integer-cst-value a) 8)) val0)]
+      [(member code '("BUILT_IN_ALIGNED_ALLOC" "BUILT_IN_GOMP_ALLOC"))
+       (define a (and (> (pvector-length args) 0) (get-constant-value c (pvector-ref args 0))))
+       (define n (and a (icst? a) (integer-cst-value a)))
+       (if (and n (> n 1) (zero? (bitwise-and n (sub1 n))))
+           (lv 'constant (build-int-cst st (ptr-type st) 0) (- n))
+           val0)]
+      [else val0]))
+  (define fs (call-fnspec st g))
+  (define ret-arg
+    (and (zero? (bitwise-and (call-ecf st g) 16))          ; ECF_MALLOC
+         (> (string-length fs) 0) (char<=? #\1 (string-ref fs 0) #\4)
+         (- (char->integer (string-ref fs 0)) (char->integer #\1))))
+  (if (and ret-arg (< ret-arg (pvector-length args)))
+      (get-value-for-expr c (pvector-ref args ret-arg) #t)
+      val))
 
 ;; ------------------------------------------------------------
 ;; visitors

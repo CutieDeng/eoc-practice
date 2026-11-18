@@ -1,0 +1,361 @@
+
+;; Function box (box, funcdef_no=3, decl_uid=4824, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+u = &NONLOCAL
+callescape(10) = &NONLOCAL
+CALLUSED(11) = callescape(10)
+callarg(13) = &NONLOCAL
+callarg(13) = callarg(13) + UNKNOWN
+callarg(13) = *callarg(13) + UNKNOWN
+CALLUSED(11) = callarg(13)
+*callarg(13) = callescape(10)
+CALLCLOBBERED(12) = callarg(13)
+callescape(10) = callarg(13)
+item_4 = &HEAP(15)
+derefaddrtmp(16) = &NULL
+*item_4 = derefaddrtmp(16)
+*item_4 + 64 = u
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL HEAP(15) }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+HEAP(15) = { NULL NONLOCAL }
+u = { NONLOCAL }
+malloc = { }
+callescape(10) = { ESCAPED NONLOCAL }
+CALLUSED(11) = { ESCAPED NONLOCAL } same as callescape(10)
+CALLCLOBBERED(12) = { ESCAPED NONLOCAL } same as callescape(10)
+callarg(13) = { ESCAPED NONLOCAL } same as callescape(10)
+item_4 = { HEAP(15) }
+derefaddrtmp(16) = { NULL }
+box = { }
+
+
+Alias information for box
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.4860 } (escaped, escaped heap)
+
+Flow-insensitive points-to information
+
+item_4, points-to NULL, points-to vars: { D.4860 } (escaped, escaped heap)
+u_6(D), points-to non-local, points-to NULL, points-to vars: { }
+
+struct S * box (const void * u)
+{
+  struct S * item;
+
+  <bb 2> :
+  item_4 = malloc (16);
+  if (item_4 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  item_4->next = 0B;
+  item_4->userdata = u_6(D);
+
+  <bb 4> :
+  return item_4;
+
+}
+
+
+
+;; Function cbox (cbox, funcdef_no=4, decl_uid=4828, cgraph_uid=5, symbol_order=4)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+n = &NONLOCAL
+_1 = n
+callescape(11) = &NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = _1
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+callarg(15) = &NONLOCAL
+callarg(15) = callarg(15) + UNKNOWN
+callarg(15) = *callarg(15) + UNKNOWN
+CALLUSED(12) = callarg(15)
+*callarg(15) = callescape(11)
+CALLCLOBBERED(13) = callarg(15)
+callescape(11) = callarg(15)
+p_6 = &HEAP(17)
+*p_6 = n
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL HEAP(17) }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+HEAP(17) = { NONLOCAL }
+n = { NONLOCAL }
+_1 = { NONLOCAL } same as n
+calloc = { }
+callescape(11) = { ESCAPED NONLOCAL }
+CALLUSED(12) = { ESCAPED NONLOCAL } same as callescape(11)
+CALLCLOBBERED(13) = { ESCAPED NONLOCAL } same as callescape(11)
+callarg(14) = { ESCAPED NONLOCAL }
+callarg(15) = { ESCAPED NONLOCAL }
+p_6 = { HEAP(17) }
+cbox = { }
+
+
+Alias information for cbox
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.4862 } (escaped, escaped heap)
+
+Flow-insensitive points-to information
+
+p_6, points-to NULL, points-to vars: { D.4862 } (escaped, escaped heap)
+
+int * cbox (int n)
+{
+  int * p;
+  long unsigned int _1;
+
+  <bb 2> :
+  _1 = (long unsigned int) n_3(D);
+  p_6 = calloc (_1, 4);
+  if (p_6 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  *p_6 = n_3(D);
+
+  <bb 4> :
+  return p_6;
+
+}
+
+
+
+;; Function sdup (sdup, funcdef_no=5, decl_uid=4832, cgraph_uid=6, symbol_order=5)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+s = &NONLOCAL
+d_5 = &HEAP(10)
+doubledereftmp(11) = *s
+*d_5 = doubledereftmp(11)
+derefaddrtmp(12) = &NONLOCAL
+*d_5 = derefaddrtmp(12)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL HEAP(10) }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+HEAP(10) = { ESCAPED NONLOCAL }
+s = { NONLOCAL }
+d_5 = { HEAP(10) }
+doubledereftmp(11) = { ESCAPED NONLOCAL }
+derefaddrtmp(12) = { NONLOCAL } same as s
+sdup = { }
+
+
+Alias information for sdup
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.4864 } (escaped, escaped heap)
+
+Flow-insensitive points-to information
+
+s_3(D), points-to non-local, points-to NULL, points-to vars: { }
+d_5, points-to NULL, points-to vars: { D.4864 } (escaped, escaped heap)
+
+char * sdup (const char * s)
+{
+  char * d;
+
+  <bb 2> :
+  d_5 = strdup (s_3(D));
+  if (d_5 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  *d_5 = 120;
+
+  <bb 4> :
+  return d_5;
+
+}
+
+
+
+;; Function aal (aal, funcdef_no=6, decl_uid=4836, cgraph_uid=7, symbol_order=6)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+callescape(9) = &NONLOCAL
+CALLUSED(10) = callescape(9)
+callarg(12) = &NONLOCAL
+callarg(12) = callarg(12) + UNKNOWN
+callarg(12) = *callarg(12) + UNKNOWN
+CALLUSED(10) = callarg(12)
+*callarg(12) = callescape(9)
+CALLCLOBBERED(11) = callarg(12)
+callescape(9) = callarg(12)
+callarg(13) = &NONLOCAL
+callarg(13) = callarg(13) + UNKNOWN
+callarg(13) = *callarg(13) + UNKNOWN
+CALLUSED(10) = callarg(13)
+*callarg(13) = callescape(9)
+CALLCLOBBERED(11) = callarg(13)
+callescape(9) = callarg(13)
+p_4 = &HEAP(15)
+derefaddrtmp(16) = &NULL
+*p_4 = derefaddrtmp(16)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL HEAP(15) }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+HEAP(15) = { NULL }
+aligned_alloc = { }
+callescape(9) = { ESCAPED NONLOCAL }
+CALLUSED(10) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(11) = { ESCAPED NONLOCAL } same as callescape(9)
+callarg(12) = { ESCAPED NONLOCAL }
+callarg(13) = { ESCAPED NONLOCAL }
+p_4 = { HEAP(15) }
+derefaddrtmp(16) = { NULL }
+aal = { }
+
+
+Alias information for aal
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.4866 } (escaped, escaped heap)
+
+Flow-insensitive points-to information
+
+p_4, points-to NULL, points-to vars: { D.4866 } (escaped, escaped heap)
+
+void * aal ()
+{
+  void * p;
+
+  <bb 2> :
+  p_4 = aligned_alloc (64, 128);
+  if (p_4 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  MEM[(char *)p_4] = 0;
+
+  <bb 4> :
+  return p_4;
+
+}
+
+

@@ -1,0 +1,62 @@
+struct S * box (const void * u)
+{
+  struct S * D.4842;
+  struct S * item;
+
+  item = malloc (16);
+  if (item != 0B) goto <D.4840>; else goto <D.4841>;
+  <D.4840>:
+  item->next = 0B;
+  item->userdata = u;
+  <D.4841>:
+  D.4842 = item;
+  return D.4842;
+}
+
+
+int * cbox (int n)
+{
+  int * D.4846;
+  int * p;
+
+  _1 = (long unsigned int) n;
+  p = calloc (_1, 4);
+  if (p != 0B) goto <D.4844>; else goto <D.4845>;
+  <D.4844>:
+  *p = n;
+  <D.4845>:
+  D.4846 = p;
+  return D.4846;
+}
+
+
+char * sdup (const char * s)
+{
+  char * D.4850;
+  char * d;
+
+  d = strdup (s);
+  if (d != 0B) goto <D.4848>; else goto <D.4849>;
+  <D.4848>:
+  *d = 120;
+  <D.4849>:
+  D.4850 = d;
+  return D.4850;
+}
+
+
+void * aal ()
+{
+  void * D.4854;
+  void * p;
+
+  p = aligned_alloc (64, 128);
+  if (p != 0B) goto <D.4852>; else goto <D.4853>;
+  <D.4852>:
+  MEM[(char *)p] = 0;
+  <D.4853>:
+  D.4854 = p;
+  return D.4854;
+}
+
+

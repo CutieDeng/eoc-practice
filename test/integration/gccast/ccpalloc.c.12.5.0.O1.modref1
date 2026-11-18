@@ -1,0 +1,170 @@
+
+;; Function box (box, funcdef_no=3, decl_uid=4824, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'box/3' (ipa=0)
+Analyzing flags of ssa name: u_6(D)
+  Analyzing stmt: item_4->userdata = u_6(D);
+  ssa name saved to memory
+  current flags of u_6(D)
+flags of ssa name u_6(D)
+ - Analyzing call:item_4 = malloc (16);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing store: item_4->next
+ - Analyzing store: item_4->userdata
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+struct S * box (const void * u)
+{
+  struct S * item;
+
+  <bb 2> [local count: 1073741824]:
+  item_4 = malloc (16);
+  if (item_4 != 0B)
+    goto <bb 3>; [99.96%]
+  else
+    goto <bb 4>; [0.04%]
+
+  <bb 3> [local count: 1073312329]:
+  item_4->next = 0B;
+  item_4->userdata = u_6(D);
+
+  <bb 4> [local count: 1073741824]:
+  return item_4;
+
+}
+
+
+
+;; Function cbox (cbox, funcdef_no=4, decl_uid=4828, cgraph_uid=5, symbol_order=4)
+
+
+
+modref analyzing 'cbox/4' (ipa=0)
+Analyzing flags of ssa name: n_3(D)
+  Analyzing stmt: *p_6 = n_3(D);
+  ssa name saved to memory
+  current flags of n_3(D)
+flags of ssa name n_3(D)
+ - Analyzing call:p_6 = calloc (_1, 4);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing store: *p_6
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+int * cbox (int n)
+{
+  int * p;
+  long unsigned int _1;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = (long unsigned int) n_3(D);
+  p_6 = calloc (_1, 4);
+  if (p_6 != 0B)
+    goto <bb 3>; [99.96%]
+  else
+    goto <bb 4>; [0.04%]
+
+  <bb 3> [local count: 1073312329]:
+  *p_6 = n_3(D);
+
+  <bb 4> [local count: 1073741824]:
+  return p_6;
+
+}
+
+
+
+;; Function sdup (sdup, funcdef_no=5, decl_uid=4832, cgraph_uid=6, symbol_order=5)
+
+
+
+modref analyzing 'sdup/5' (ipa=0)
+Analyzing flags of ssa name: s_3(D)
+  Analyzing stmt: d_5 = strdup (s_3(D));
+    Analyzing flags of ssa name: d_5
+      Analyzing stmt: return d_5;
+      current flags of d_5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: *d_5 = 120;
+      current flags of d_5 no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: if (d_5 != 0B)
+      current flags of d_5 no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name d_5 no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of s_3(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_indirect_read
+flags of ssa name s_3(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_indirect_read
+ - Analyzing call:d_5 = strdup (s_3(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing store: *d_5
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Parm 0 param offset:0 offset:0 size:-1 max_size:-1
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+  parm 0 flags: no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_indirect_read
+char * sdup (const char * s)
+{
+  char * d;
+
+  <bb 2> [local count: 1073741824]:
+  d_5 = strdup (s_3(D));
+  if (d_5 != 0B)
+    goto <bb 3>; [99.96%]
+  else
+    goto <bb 4>; [0.04%]
+
+  <bb 3> [local count: 1073312329]:
+  *d_5 = 120;
+
+  <bb 4> [local count: 1073741824]:
+  return d_5;
+
+}
+
+
+
+;; Function aal (aal, funcdef_no=6, decl_uid=4836, cgraph_uid=7, symbol_order=6)
+
+
+
+modref analyzing 'aal/6' (ipa=0)
+ - Analyzing call:p_4 = aligned_alloc (64, 128);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing store: MEM[(char *)p_4]
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+void * aal ()
+{
+  void * p;
+
+  <bb 2> [local count: 1073741824]:
+  p_4 = aligned_alloc (64, 128);
+  if (p_4 != 0B)
+    goto <bb 3>; [99.96%]
+  else
+    goto <bb 4>; [0.04%]
+
+  <bb 3> [local count: 1073312329]:
+  MEM[(char *)p_4] = 0;
+
+  <bb 4> [local count: 1073741824]:
+  return p_4;
+
+}
+
+

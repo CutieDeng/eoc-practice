@@ -1,0 +1,136 @@
+
+;; Function box (box, funcdef_no=3, decl_uid=4824, cgraph_uid=4, symbol_order=3)
+
+struct S * box (const void * u)
+{
+  struct S * item;
+  struct S * D.4842;
+  struct S * _8;
+
+  <bb 2> :
+  # .MEM_3 = VDEF <.MEM_2(D)>
+  item_4 = malloc (16);
+  if (item_4 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_3>
+  item_4->next = 0B;
+  # .MEM_7 = VDEF <.MEM_5>
+  item_4->userdata = u_6(D);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_3(2), .MEM_7(3)>
+  _8 = item_4;
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_1>
+  return _8;
+
+}
+
+
+
+;; Function cbox (cbox, funcdef_no=4, decl_uid=4828, cgraph_uid=5, symbol_order=4)
+
+int * cbox (int n)
+{
+  int * p;
+  int * D.4846;
+  long unsigned int _1;
+  int * _8;
+
+  <bb 2> :
+  _1 = (long unsigned int) n_3(D);
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  p_6 = calloc (_1, 4);
+  if (p_6 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_7 = VDEF <.MEM_5>
+  *p_6 = n_3(D);
+
+  <bb 4> :
+  # .MEM_2 = PHI <.MEM_5(2), .MEM_7(3)>
+  _8 = p_6;
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_2>
+  return _8;
+
+}
+
+
+
+;; Function sdup (sdup, funcdef_no=5, decl_uid=4832, cgraph_uid=6, symbol_order=5)
+
+char * sdup (const char * s)
+{
+  char * d;
+  char * D.4850;
+  char * _7;
+
+  <bb 2> :
+  # .MEM_4 = VDEF <.MEM_2(D)>
+  d_5 = strdup (s_3(D));
+  if (d_5 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_4>
+  *d_5 = 120;
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(2), .MEM_6(3)>
+  _7 = d_5;
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_1>
+  return _7;
+
+}
+
+
+
+;; Function aal (aal, funcdef_no=6, decl_uid=4836, cgraph_uid=7, symbol_order=6)
+
+void * aal ()
+{
+  void * p;
+  void * D.4854;
+  void * _6;
+
+  <bb 2> :
+  # .MEM_3 = VDEF <.MEM_2(D)>
+  p_4 = aligned_alloc (64, 128);
+  if (p_4 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_3>
+  MEM[(char *)p_4] = 0;
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_3(2), .MEM_5(3)>
+  _6 = p_4;
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_1>
+  return _6;
+
+}
+
+

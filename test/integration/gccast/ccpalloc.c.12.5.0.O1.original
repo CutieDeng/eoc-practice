@@ -1,0 +1,117 @@
+
+;; Function _OSSwapInt16 (null)
+;; enabled by -tree-original
+
+
+{
+  return (__uint16_t) ((signed short) ((int) _data << 8) | (signed short) ((short unsigned int) _data >> 8));
+}
+
+
+;; Function _OSSwapInt32 (null)
+;; enabled by -tree-original
+
+
+{
+  _data = (_data r<< 16 ^ _data) >> 8 & 16711935 ^ _data r<< 24;
+  return _data;
+}
+
+
+;; Function _OSSwapInt64 (null)
+;; enabled by -tree-original
+
+
+{
+  typedef union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } unionunion 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  };
+  union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+
+    union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+  _u._ul[0] = (unsigned int) (_data >> 32);
+  _u._ul[1] = (unsigned int) _data;
+  _u._ul[0] = _OSSwapInt32 (_u._ul[0]);
+  _u._ul[1] = _OSSwapInt32 (_u._ul[1]);
+  return _u._ull;
+}
+
+
+;; Function box (null)
+;; enabled by -tree-original
+
+
+{
+  struct S * item = (struct S *) malloc (16);
+
+    struct S * item = (struct S *) malloc (16);
+  if (item != 0B)
+    {
+      item->next = 0B;
+      item->userdata = u;
+    }
+  return item;
+}
+
+
+;; Function cbox (null)
+;; enabled by -tree-original
+
+
+{
+  int * p = (int *) calloc ((size_t) n, 4);
+
+    int * p = (int *) calloc ((size_t) n, 4);
+  if (p != 0B)
+    {
+      *p = n;
+    }
+  return p;
+}
+
+
+;; Function sdup (null)
+;; enabled by -tree-original
+
+
+{
+  char * d = strdup (s);
+
+    char * d = strdup (s);
+  if (d != 0B)
+    {
+      *d = 120;
+    }
+  return d;
+}
+
+
+;; Function aal (null)
+;; enabled by -tree-original
+
+
+{
+  void * p = aligned_alloc (64, 128);
+
+    void * p = aligned_alloc (64, 128);
+  if (p != 0B)
+    {
+      *(char *) p = 0;
+    }
+  return p;
+}
+
