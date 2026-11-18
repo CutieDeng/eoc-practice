@@ -143,9 +143,13 @@
                  (values stk seen)
                  (values (cons u stk) (hash-set seen u #t)))))
          (loop st* stack* seen* (hash-set acc (car stack) entry))])))
-  (define fns
+  (define fns-src
     (for/list ([g (in-list gens)] #:when (hash-ref entries (decl-uid (car g)) #f))
       (hash-ref entries (decl-uid (car g)))))
+  ;; the early passes (pass_build_ssa_passes' and
+  ;; pass_local_optimization_passes' GIMPLE passes) run per function in
+  ;; do_per_function_toporder's order: callees first
+  (define fns (toporder st-ssa fns-src))
   (define-values (st-early fns-early)
     (for/fold ([st st-ssa] [acc '()] #:result (values st (reverse acc))) ([f (in-list fns)])
       (define decl (vector-ref f 0))
@@ -206,6 +210,74 @@
 ;; (one edge per call) and of the function addresses taken anywhere else
 ;; in a statement (walk_stmt_load_store_addr_ops: not the call's own
 ;; callee), both in creation order
+;; do_per_function_toporder (passes.cc) over ipa_reverse_postorder
+;; (ipa-utils.cc): FNS (vectors decl cfg ...) in the order the early
+;; passes visit them.  The cgraph nodes are the defined functions and the
+;; functions they call; FOR_EACH_FUNCTION visits them newest first (by
+;; cgraph uid: the plugin records it on the declarations that had a node
+;; when they were serialized; a callee without one counts as created
+;; after those, in first-call order).  The callers lists are newest edge
+;; first, edges created per caller in FNS order, statements in order.
+;; Pass 0 starts a depth-first walk over the callers from every node that
+;; is not address-taken and not only called directly (a defined public
+;; function, or a constructor / destructor / `used' one); pass 1 from all
+;; the rest.  Nodes are emitted in postorder and visited from the last.
+;; GCC 12 ignores an edge from an always_inline caller to a callee that
+;; is not always_inline.
+(define (toporder st fns)
+  (define major (gcc-major-version st))
+  (define defined (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) f)))
+  (define decls (make-hasheqv))                 ; uid -> a declaration tree
+  (define edges '())                            ; (caller . callee) in creation order
+  (define addr-taken (make-hasheqv))
+  (for ([f (in-list fns)])
+    (define d (vector-ref f 0))
+    (hash-set! decls (decl-uid d) d)
+    (define cfg (vector-ref f 1))
+    (for* ([bb (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg bb)))])
+      (define c (and (gcall? g) (gcall-fndecl g)))
+      (when c
+        (unless (hash-ref decls (decl-uid c) #f) (hash-set! decls (decl-uid c) c))
+        (set! edges (cons (cons (decl-uid d) (decl-uid c)) edges))))
+    (define-values (_c refs) (cgraph-edges cfg))
+    (for ([u (in-list refs)]) (hash-set! addr-taken u #t)))
+  (define edges* (reverse edges))
+  ;; creation order
+  (define known (for/hasheqv ([(u d) (in-hash decls)] #:when (tree-attr d 'cgraph-uid #f)) (values u (tree-attr d 'cgraph-uid))))
+  (define top (for/fold ([m 0]) ([(u c) (in-hash known)]) (max m c)))
+  (define cuid
+    (let loop ([es edges*] [m known] [next (add1 top)])
+      (cond
+        [(null? es) m]
+        [(hash-ref m (cdr (car es)) #f) (loop (cdr es) m next)]
+        [else (loop (cdr es) (hash-set m (cdr (car es)) next) (add1 next))])))
+  (define nodes (sort (hash-keys cuid) > #:key (lambda (u) (hash-ref cuid u))))
+  (define (attrs d) (let ([a (tree-attr d 'attributes #f)]) (if (list? a) a '())))
+  (define (always-inline? u) (and (member "always_inline" (attrs (hash-ref decls u))) #t))
+  ;; callers lists, newest edge first
+  (define callers
+    (for/fold ([h (hasheqv)]) ([e (in-list edges*)])
+      (hash-set h (cdr e) (cons (car e) (hash-ref h (cdr e) '())))))
+  (define (root0? u)
+    (define d (hash-ref decls u))
+    (and (hash-ref defined u #f) (not (hash-ref addr-taken u #f))
+         (or (tree-attr d 'public #f)
+             (ormap (lambda (a) (member a '("used" "constructor" "destructor"))) (attrs d)))))
+  (define seen (make-hasheqv))
+  (define order '())                            ; newest emitted first
+  (define (dfs! u)
+    (hash-set! seen u #t)
+    (for ([c (in-list (hash-ref callers u '()))])
+      (unless (or (hash-ref seen c #f)
+                  (and (< major 13) (always-inline? c) (not (always-inline? u))))
+        (dfs! c)))
+    (set! order (cons u order)))
+  (for* ([pass (in-list '(0 1))] [u (in-list nodes)])
+    (when (and (not (hash-ref seen u #f)) (or (= pass 1) (root0? u)))
+      (dfs! u)))
+  ;; visited from the last emitted
+  (for/list ([u (in-list order)] #:when (hash-ref defined u #f)) (hash-ref defined u)))
+
 (define (cgraph-edges cfg)
   (define callees '()) (define refs '())
   (define (walk! x)
@@ -251,10 +323,10 @@
 ;; ending in a noreturn call; modref1 (GCC 15) prints "Always executed
 ;; bbbs" differently and local-pure-const2 needs the IPA pure-const
 ;; propagation (not ported).
-;; inlvop.c: modref2 prints the IPA modref summaries (past summaries,
+;; inlvop.c, inltopo.c: modref2 prints the IPA modref summaries (past summaries,
 ;; their pruning after propagation), not ported
-(define fixture-stop '(("noret.c" . modref1) ("inlvop.c" . modref2)))
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c"))
+(define fixture-stop '(("noret.c" . modref1) ("inlvop.c" . modref2) ("inltopo.c" . modref2)))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c" "inltopo.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))
