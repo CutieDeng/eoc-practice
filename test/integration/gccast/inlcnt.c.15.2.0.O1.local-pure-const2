@@ -1,0 +1,303 @@
+
+;; Function once_in_branch (once_in_branch, funcdef_no=2, decl_uid=4485, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of once_in_branch/3
+   scanning: if (k_3(D) > 3)
+  scanning: if (n_6(D) > 0)
+  scanning: ivtmp.9_1 = (unsigned long) p_5(D);
+  scanning: _22 = (unsigned long) n_6(D);
+  scanning: _23 = _22 * 4;
+  scanning: _25 = ivtmp.9_1 + _23;
+  scanning: _21 = (void *) ivtmp.9_13;
+  scanning: _12 = MEM[(const int *)_21];
+    Indirect ref read is not const
+  scanning: if (_12 > 0)
+  scanning: c_14 = c_19 + 1;
+  scanning: ivtmp.9_17 = ivtmp.9_13 + 4;
+  scanning: if (ivtmp.9_17 != _25)
+  scanning: _7 = k_3(D) + c_20;
+  scanning: return _2;
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 10 3 11 4 5 12 6 7 13 14 8 9
+;;
+;; Loop 1
+;;  header 5, latch 13
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:324914280 (estimated locally, freq 0.3026)
+;;  nodes: 5 13 7 12 6
+;; 2 succs { 3 10 }
+;; 10 succs { 9 }
+;; 3 succs { 4 11 }
+;; 11 succs { 8 }
+;; 4 succs { 5 }
+;; 5 succs { 6 12 }
+;; 12 succs { 7 }
+;; 6 succs { 7 }
+;; 7 succs { 13 14 }
+;; 13 succs { 5 }
+;; 14 succs { 8 }
+;; 8 succs { 9 }
+;; 9 succs { 1 }
+Assume loop 1 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+Function is locally pure.
+int once_in_branch (const int * p, int n, int k)
+{
+  unsigned long ivtmp.9;
+  int c;
+  int _2;
+  int _7;
+  int _12;
+  void * _21;
+  unsigned long _22;
+  unsigned long _23;
+  unsigned long _25;
+
+  <bb 2> [local count: 1073741824]:
+  if (k_3(D) > 3)
+    goto <bb 3>; [34.00%]
+  else
+    goto <bb 10>; [66.00%]
+
+  <bb 10> [local count: 708669600]:
+  goto <bb 9>; [100.00%]
+
+  <bb 3> [local count: 365072224]:
+  if (n_6(D) > 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 40157944]:
+  goto <bb 8>; [100.00%]
+
+  <bb 4> [local count: 324914280]:
+  ivtmp.9_1 = (unsigned long) p_5(D);
+  _22 = (unsigned long) n_6(D);
+  _23 = _22 * 4;
+  _25 = ivtmp.9_1 + _23;
+
+  <bb 5> [local count: 2953766244]:
+  # c_19 = PHI <c_16(13), 0(4)>
+  # ivtmp.9_13 = PHI <ivtmp.9_17(13), ivtmp.9_1(4)>
+  _21 = (void *) ivtmp.9_13;
+  _12 = MEM[(const int *)_21];
+  if (_12 > 0)
+    goto <bb 6>; [59.00%]
+  else
+    goto <bb 12>; [41.00%]
+
+  <bb 12> [local count: 1211044149]:
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 1742722096]:
+  c_14 = c_19 + 1;
+
+  <bb 7> [local count: 2953766250]:
+  # c_16 = PHI <c_19(12), c_14(6)>
+  ivtmp.9_17 = ivtmp.9_13 + 4;
+  if (ivtmp.9_17 != _25)
+    goto <bb 13>; [89.00%]
+  else
+    goto <bb 14>; [11.00%]
+
+  <bb 13> [local count: 2628851964]:
+  goto <bb 5>; [100.00%]
+
+  <bb 14> [local count: 324914286]:
+
+  <bb 8> [local count: 365072230]:
+  # c_20 = PHI <c_16(14), 0(11)>
+  _7 = k_3(D) + c_20;
+
+  <bb 9> [local count: 1073741824]:
+  # _2 = PHI <_7(8), k_3(D)(10)>
+  return _2;
+
+}
+
+
+
+;; Function once_in_loop (once_in_loop, funcdef_no=3, decl_uid=4490, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of once_in_loop/4
+   scanning: if (m_9(D) > 0)
+  scanning: _37 = (unsigned long) m_9(D);
+  scanning: _12 = (unsigned long) n_11(D);
+  scanning: _32 = _12 * 4;
+  scanning: _33 = (unsigned long) p_10(D);
+  scanning: _34 = _32 + _33;
+  scanning: _4 = MEM[(const int *)p_10(D) + ivtmp.21_35 * 4];
+    Indirect ref read is not const
+  scanning: if (_4 != 0)
+  scanning: if (n_11(D) > 0)
+  scanning: _23 = (void *) ivtmp.18_20;
+  scanning: _19 = MEM[(const int *)_23];
+    Indirect ref read is not const
+  scanning: j_38 = (int) ivtmp.21_35;
+  scanning: if (_19 > j_38)
+  scanning: c_21 = _19 + c_30;
+  scanning: ivtmp.18_24 = ivtmp.18_20 + 4;
+  scanning: if (ivtmp.18_24 != _34)
+  scanning: t_13 = t_26 + c_31;
+  scanning: ivtmp.21_36 = ivtmp.21_35 + 1;
+  scanning: if (ivtmp.21_36 != _37)
+  scanning: return t_27;
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 11 3 4 12 5 14 13 6 15 7 16 17 8 9 18 19 10
+;;
+;; Loop 1
+;;  header 4, latch 18
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 4 18 9 12 8 15 17 14 5 7 6 16 13
+;;
+;; Loop 2
+;;  header 6, latch 16
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.347979 (unreliable, maybe flat) entry count:451535281 (estimated locally, freq 3.8230)
+;;  nodes: 6 16 7
+;; 2 succs { 3 11 }
+;; 11 succs { 10 }
+;; 3 succs { 4 }
+;; 4 succs { 5 12 }
+;; 12 succs { 9 }
+;; 5 succs { 13 14 }
+;; 14 succs { 8 }
+;; 13 succs { 6 }
+;; 6 succs { 15 7 }
+;; 15 succs { 8 }
+;; 7 succs { 16 17 }
+;; 16 succs { 6 }
+;; 17 succs { 8 }
+;; 8 succs { 9 }
+;; 9 succs { 18 19 }
+;; 18 succs { 4 }
+;; 19 succs { 10 }
+;; 10 succs { 1 }
+Assume loop 1 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+Assume loop 2 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+Function is locally pure.
+int once_in_loop (const int * p, int n, int m)
+{
+  unsigned long ivtmp.21;
+  unsigned long ivtmp.18;
+  int c;
+  int j;
+  int t;
+  int _4;
+  unsigned long _12;
+  int _19;
+  void * _23;
+  unsigned long _32;
+  unsigned long _33;
+  unsigned long _34;
+  unsigned long _37;
+
+  <bb 2> [local count: 118111600]:
+  if (m_9(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 12992276]:
+  goto <bb 10>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  _37 = (unsigned long) m_9(D);
+  _12 = (unsigned long) n_11(D);
+  _32 = _12 * 4;
+  _33 = (unsigned long) p_10(D);
+  _34 = _32 + _33;
+
+  <bb 4> [local count: 955630224]:
+  # t_26 = PHI <t_5(18), 0(3)>
+  # ivtmp.21_35 = PHI <ivtmp.21_36(18), 0(3)>
+  _4 = MEM[(const int *)p_10(D) + ivtmp.21_35 * 4];
+  if (_4 != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 12> [local count: 477815112]:
+  goto <bb 9>; [100.00%]
+
+  <bb 5> [local count: 477815112]:
+  if (n_11(D) > 0)
+    goto <bb 13>; [94.50%]
+  else
+    goto <bb 14>; [5.50%]
+
+  <bb 14> [local count: 26279831]:
+  goto <bb 8>; [100.00%]
+
+  <bb 13> [local count: 451535281]:
+
+  <bb 6> [local count: 4220942162]:
+  # c_30 = PHI <c_21(16), 0(13)>
+  # ivtmp.18_20 = PHI <ivtmp.18_24(16), _33(13)>
+  _23 = (void *) ivtmp.18_20;
+  _19 = MEM[(const int *)_23];
+  j_38 = (int) ivtmp.21_35;
+  if (_19 > j_38)
+    goto <bb 15>; [5.50%]
+  else
+    goto <bb 7>; [94.50%]
+
+  <bb 15> [local count: 232151818]:
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 3988790349]:
+  c_21 = _19 + c_30;
+  ivtmp.18_24 = ivtmp.18_20 + 4;
+  if (ivtmp.18_24 != _34)
+    goto <bb 16>; [94.50%]
+  else
+    goto <bb 17>; [5.50%]
+
+  <bb 16> [local count: 3769406881]:
+  goto <bb 6>; [100.00%]
+
+  <bb 17> [local count: 219383468]:
+
+  <bb 8> [local count: 477815116]:
+  # c_31 = PHI <c_30(15), c_21(17), 0(14)>
+  t_13 = t_26 + c_31;
+
+  <bb 9> [local count: 955630224]:
+  # t_5 = PHI <t_26(12), t_13(8)>
+  ivtmp.21_36 = ivtmp.21_35 + 1;
+  if (ivtmp.21_36 != _37)
+    goto <bb 18>; [89.00%]
+  else
+    goto <bb 19>; [11.00%]
+
+  <bb 18> [local count: 850510900]:
+  goto <bb 4>; [100.00%]
+
+  <bb 19> [local count: 105119324]:
+
+  <bb 10> [local count: 118111600]:
+  # t_27 = PHI <t_5(19), 0(11)>
+  return t_27;
+
+}
+
+

@@ -21,7 +21,11 @@
 ;; operands (remap_gimple_stmt clears them), virtual PHIs are not copied,
 ;; the call's VDEF is released, and the same update_ssa renames the
 ;; virtual operand (rename_vops): existing virtual names and PHIs stay,
-;; new PHIs first, then the copies' VDEFs in the dominator walk.
+;; new PHIs first, then the copies' VDEFs in the dominator walk.  Copied
+;; loops keep the callee's bounds and finite_p (copy_loop_info).  GCC 12.5
+;; then rebuilds the guessed profile from the edge probabilities
+;; (TODO_rebuild_frequencies) and fixup_cfg3 scales it back to the node
+;; count; GCC 15.2 keeps the scaled copy.
 ;;
 ;; Not ported: statement folding of the copied body, debug binds,
 ;; non-register parameters needing initialization statements beyond a
@@ -41,6 +45,7 @@
          "../print.rkt"
          "ssa-ops.rkt"
          (only-in "simplify.rkt" fold-stmt-no-follow)
+         (only-in "profile.rkt" rebuild-frequencies)
          (only-in "loop-bounds.rkt" loop-bound lbnd lbnd-upper lbnd-likely lbnd-estimate copy-loop-bound))
 
 (provide inline-calls)
@@ -177,7 +182,9 @@
     (define rbs (box '()))                     ; callee return blocks (preds of EXIT)
     (set! loop-copies
           (cons (cons (let-values ([(ls _b) (find-loops ccfg (cfg-dom ccfg))])
-                        (for/list ([l (in-list ls)]) (cons (Loop-header l) (loop-bound st callee (Loop-num l)))))
+                        (for/list ([l (in-list ls)])
+                          (list (Loop-header l) (loop-bound st callee (Loop-num l))
+                                (and (memv (Loop-num l) (decl-flag st callee 'finite-loops '())) #t))))
                       bb-map)
                 loop-copies))
     (for/fold ([after bb]) ([cb (in-list cbbs)])
@@ -354,17 +361,44 @@
   (cond
     [(not inlined?) (values cfg0 locals0 st0)]
     [else
-     ;; the copied loops keep the callee's iteration bounds (copy_loop_info);
-     ;; loops are matched by header before the CFG cleanup renumbers the
-     ;; blocks (loop numbers stay)
+     ;; the copied loops keep the callee's iteration bounds and finite_p
+     ;; (copy_loop_info; finite_p is the 'finite-loops flag); loops are
+     ;; matched by header before the CFG cleanup renumbers the blocks (loop
+     ;; numbers stay)
      (define-values (cloops _b) (find-loops cfg (cfg-dom cfg)))
      (define stb
        (for*/fold ([st st]) ([lc (in-list (reverse loop-copies))] [hb (in-list (car lc))])
          (define nh (hash-ref (cdr lc) (car hb) #f))
          (define l (and nh (for/first ([l (in-list cloops)] #:when (= (Loop-header l) nh)) l)))
-         (define b (cdr hb))
-         (if (and l (or (lbnd-upper b) (lbnd-likely b) (lbnd-estimate b))) (copy-loop-bound st fndecl (Loop-num l) b) st)))
+         (define b (cadr hb))
+         (define st1 (if (and l (or (lbnd-upper b) (lbnd-likely b) (lbnd-estimate b))) (copy-loop-bound st fndecl (Loop-num l) b) st))
+         (define fl (decl-flag st1 fndecl 'finite-loops '()))
+         (if (and l (caddr hb) (not (memv (Loop-num l) fl)))
+             (set-decl-flag st1 fndecl 'finite-loops (cons (Loop-num l) fl))
+             st1)))
      ;; TODO_cleanup_cfg | TODO_update_ssa
      (define-values (cfg1 st1) (cleanup-tree-cfg stb cfg print-cond-rhs))
      (define-values (cfg2 st2) (update-ssa-vars st1 fndecl cfg1 new-vars #:vop fn-vop))
-     (values cfg2 locals st2)]))
+     ;; GCC 12.5: TODO_rebuild_frequencies (a guessed profile is
+     ;; re-estimated from the edge probabilities, every count of the
+     ;; function recomputed); GCC 15 no longer requests it here
+     (define-values (cfg3 st3)
+       (if (and (< (gcc-major-version st2) 13) (GCfg-profile cfg2))
+           (let-values ([(c s) (rebuild-frequencies st2 fndecl cfg2 #:force? #t)]) (values (cfg-set-profile cfg2 (GCfg-profile c)) s))
+           (values cfg2 st2)))
+     ;; then fixup_cfg3's execute_fixup_cfg scales every count by the node
+     ;; count (the ENTRY count before inlining) over the rebuilt ENTRY count
+     ;; and sets ENTRY to the node count (a no-op without the rebuild)
+     (define entry0 (prof-count cfg0 ENTRY))
+     (define entry1 (prof-count cfg3 ENTRY))
+     (define cfg4
+       (cond
+         [(and (exact-positive-integer? entry0) (exact-positive-integer? entry1) (not (= entry0 entry1)) (GCfg-profile cfg3))
+          (define pf (GCfg-profile cfg3))
+          (cfg-set-profile cfg3 (GProf (for/fold ([m (GProf-counts pf)]) ([(k v) (in-intmap (GProf-counts pf))])
+                                         (intmap-set m k (cond [(= k ENTRY) entry0]
+                                                               [(exact-integer? v) (scale-count v entry0 entry1)]
+                                                               [else v])))
+                                       (GProf-probs pf)))]
+         [else cfg3]))
+     (values cfg4 locals st3)]))

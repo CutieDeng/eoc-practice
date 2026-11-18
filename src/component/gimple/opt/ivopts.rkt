@@ -2604,7 +2604,14 @@
   (define v (var-at-stmt c g))
   (define hint (and (iv-base-object (cand-iv c)) v))
   (define ref (stmt-operand g (use-op u)))
-  (define alias (let-values ([(pt s) (pointer-to (gs) (type-main-variant (gs) (tree-type ref)))]) (gs! s) pt))
+  ;; reference_alias_ptr_type: a MEM_REF reference keeps its offset type
+  ;; (with the pointer's qualifiers, `const int *`); a component of one
+  ;; gets a pointer to the reference's main variant type.  Not ported: the
+  ;; MEM_REF base with an embedded conversion, ref-all pointer types.
+  (define alias
+    (if (eq? (tree-code ref) 'mem_ref)
+        (tree-type (tree-operand ref 1))
+        (let-values ([(pt s) (pointer-to (gs) (type-main-variant (gs) (tree-type ref)))]) (gs! s) pt)))
   (define bb (stmt-bb g))
   (define new-ref (create-mem-ref! bb g (use-mem-type u) a alias v hint))
   (define g2 (set-stmt-operand g (use-op u) new-ref))

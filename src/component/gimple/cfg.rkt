@@ -868,8 +868,13 @@
         (for/fold ([gs (pvector-empty)] [sites sites1]) ([g (in-pvector (GBlock-stmts b))] [k (in-naturals)])
           (define g1 (fs g))
           (define g2 (fv (if (equal? (stmt-core g1) (stmt-core g)) g1 (fold-replaced st g1 canonicalize))))
+          ;; a statement whose VUSE alone was replaced is updated too
+          ;; (update_stmt relinks all of its uses)
           (values (pvector-cons-right gs g2)
-                  (if (equal? (stmt-core g2) (stmt-core g)) sites
+                  (if (and (equal? (stmt-core g2) (stmt-core g))
+                           (equal? (stmt-flag g2 'vuse #f) (stmt-flag g 'vuse #f))
+                           (equal? (stmt-flag g2 'vdef #f) (stmt-flag g 'vdef #f)))
+                      sites
                       (cons (list (or (stmt-stamp g) 0) (list 'stmt i k)) sites)))))
       (values (cons (list i phis* stmts*) acc) sites3)))
   (define n0 (cfg-next-stamp c))

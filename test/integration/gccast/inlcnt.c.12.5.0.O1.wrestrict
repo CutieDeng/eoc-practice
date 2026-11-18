@@ -1,0 +1,163 @@
+
+;; Function once_in_branch (once_in_branch, funcdef_no=2, decl_uid=3628, cgraph_uid=3, symbol_order=2)
+
+int once_in_branch (const int * p, int n, int k)
+{
+  unsigned long ivtmp.9;
+  int c;
+  int i;
+  int _2;
+  int _7;
+  int _12;
+  void * _21;
+  unsigned long _22;
+  unsigned long _23;
+  unsigned long _25;
+
+  <bb 2> [local count: 1073741824]:
+  if (k_3(D) > 3)
+    goto <bb 3>; [34.00%]
+  else
+    goto <bb 9>; [66.00%]
+
+  <bb 3> [local count: 365072224]:
+  if (n_6(D) > 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 4> [local count: 324914280]:
+  ivtmp.9_1 = (unsigned long) p_5(D);
+  _22 = (unsigned long) n_6(D);
+  _23 = _22 * 4;
+  _25 = ivtmp.9_1 + _23;
+
+  <bb 5> [local count: 2953766246]:
+  # c_19 = PHI <c_16(10), 0(4)>
+  # ivtmp.9_13 = PHI <ivtmp.9_17(10), ivtmp.9_1(4)>
+  _21 = (void *) ivtmp.9_13;
+  _12 = MEM[(const int *)_21];
+  if (_12 > 0)
+    goto <bb 6>; [59.00%]
+  else
+    goto <bb 7>; [41.00%]
+
+  <bb 6> [local count: 1742722097]:
+  c_14 = c_19 + 1;
+
+  <bb 7> [local count: 2953766253]:
+  # c_16 = PHI <c_19(5), c_14(6)>
+  ivtmp.9_17 = ivtmp.9_13 + 4;
+  if (ivtmp.9_17 != _25)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 10> [local count: 2628851967]:
+  goto <bb 5>; [100.00%]
+
+  <bb 8> [local count: 365072230]:
+  # c_20 = PHI <c_16(7), 0(3)>
+  _7 = k_3(D) + c_20;
+
+  <bb 9> [local count: 1073741833]:
+  # _2 = PHI <_7(8), k_3(D)(2)>
+  return _2;
+
+}
+
+
+
+;; Function once_in_loop (once_in_loop, funcdef_no=3, decl_uid=3633, cgraph_uid=4, symbol_order=3)
+
+int once_in_loop (const int * p, int n, int m)
+{
+  unsigned long ivtmp.21;
+  unsigned long ivtmp.18;
+  int c;
+  int i;
+  int j;
+  int t;
+  int _4;
+  int _20;
+  void * _21;
+  unsigned long _24;
+  unsigned long _25;
+  unsigned long _26;
+  unsigned long _27;
+  unsigned long _37;
+
+  <bb 2> [local count: 118111600]:
+  if (m_10(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _37 = (unsigned long) m_10(D);
+  _25 = (unsigned long) n_12(D);
+  _26 = _25 * 4;
+  _27 = (unsigned long) p_11(D);
+  _24 = _27 + _26;
+
+  <bb 4> [local count: 955630256]:
+  # t_28 = PHI <t_5(12), 0(3)>
+  # ivtmp.21_13 = PHI <ivtmp.21_36(12), 0(3)>
+  _4 = MEM[(const int *)p_11(D) + ivtmp.21_13 * 4];
+  if (_4 != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 5> [local count: 477815128]:
+  if (n_12(D) > 0)
+    goto <bb 6>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 6> [local count: 451535296]:
+
+  <bb 7> [local count: 4220942309]:
+  # c_34 = PHI <c_22(13), 0(6)>
+  # ivtmp.18_7 = PHI <ivtmp.18_6(13), _27(6)>
+  _21 = (void *) ivtmp.18_7;
+  _20 = MEM[(const int *)_21];
+  j_38 = (int) ivtmp.21_13;
+  if (_20 > j_38)
+    goto <bb 9>; [5.50%]
+  else
+    goto <bb 8>; [94.50%]
+
+  <bb 8> [local count: 3988790480]:
+  c_22 = _20 + c_34;
+  ivtmp.18_6 = ivtmp.18_7 + 4;
+  if (ivtmp.18_6 != _24)
+    goto <bb 13>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 13> [local count: 3769407005]:
+  goto <bb 7>; [100.00%]
+
+  <bb 9> [local count: 477815132]:
+  # c_35 = PHI <c_34(7), c_22(8), 0(5)>
+  t_14 = t_28 + c_35;
+
+  <bb 10> [local count: 955630261]:
+  # t_5 = PHI <t_28(4), t_14(9)>
+  ivtmp.21_36 = ivtmp.21_13 + 1;
+  if (ivtmp.21_36 != _37)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 12> [local count: 850510933]:
+  goto <bb 4>; [100.00%]
+
+  <bb 11> [local count: 118111604]:
+  # t_29 = PHI <t_5(10), 0(2)>
+  return t_29;
+
+}
+
+

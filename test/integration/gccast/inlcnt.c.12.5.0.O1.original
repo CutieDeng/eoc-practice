@@ -1,0 +1,95 @@
+
+;; Function count_pos (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 0;
+
+    int c = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3613>;
+    <D.3612>:;
+    if (*(p + (sizetype) ((long unsigned int) i * 4)) > 0)
+      {
+        c++ ;
+      }
+    i++ ;
+    <D.3613>:;
+    if (i < n) goto <D.3612>; else goto <D.3610>;
+    <D.3610>:;
+  }
+  return c;
+}
+
+
+;; Function scan (null)
+;; enabled by -tree-original
+
+
+{
+  int c = 0;
+
+    int c = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3624>;
+    <D.3623>:;
+    if ((int) *(p + (sizetype) ((long unsigned int) i * 4)) > lim)
+      {
+        goto <D.3621>;
+      }
+    c = (int) *(p + (sizetype) ((long unsigned int) i * 4)) + c;
+    i++ ;
+    <D.3624>:;
+    if (i < n) goto <D.3623>; else goto <D.3621>;
+    <D.3621>:;
+  }
+  return c;
+}
+
+
+;; Function once_in_branch (null)
+;; enabled by -tree-original
+
+
+{
+  if (k > 3)
+    {
+      return count_pos (p, n) + k;
+    }
+  return k;
+}
+
+
+;; Function once_in_loop (null)
+;; enabled by -tree-original
+
+
+{
+  int t = 0;
+
+    int t = 0;
+  {
+    int j = 0;
+
+        int j = 0;
+    goto <D.3640>;
+    <D.3639>:;
+    if (*(p + (sizetype) ((long unsigned int) j * 4)) != 0)
+      {
+        SAVE_EXPR <scan (p, n, j)>;, t = SAVE_EXPR <scan (p, n, j)> + t;;
+      }
+    j++ ;
+    <D.3640>:;
+    if (j < m) goto <D.3639>; else goto <D.3637>;
+    <D.3637>:;
+  }
+  return t;
+}
+

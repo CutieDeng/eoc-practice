@@ -1,0 +1,228 @@
+
+;; Function once_in_branch (once_in_branch, funcdef_no=2, decl_uid=4485, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 10 8 9
+;;
+;; Loop 1
+;;  header 5, latch 10
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:324914280 (estimated locally, freq 0.3026)
+;;  nodes: 5 10 7 6
+;; 2 succs { 3 9 }
+;; 3 succs { 4 8 }
+;; 4 succs { 5 }
+;; 5 succs { 6 7 }
+;; 6 succs { 7 }
+;; 7 succs { 10 8 }
+;; 10 succs { 5 }
+;; 8 succs { 9 }
+;; 9 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _22 = [irange] unsigned long [1, 2147483647] MASK 0x7fffffff VALUE 0x0
+Global Exported: _23 = [irange] unsigned long [4, 8589934588] MASK 0x1fffffffc VALUE 0x0
+========= Done =============
+Removing basic block 10
+int once_in_branch (const int * p, int n, int k)
+{
+  unsigned long ivtmp.9;
+  int c;
+  int i;
+  int _2;
+  int _7;
+  int _12;
+  void * _21;
+  unsigned long _22;
+  unsigned long _23;
+  unsigned long _24;
+  unsigned long _25;
+
+  <bb 2> [local count: 1073741824]:
+  if (k_3(D) > 3)
+    goto <bb 3>; [34.00%]
+  else
+    goto <bb 9>; [66.00%]
+
+  <bb 3> [local count: 365072224]:
+  if (n_6(D) > 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 4> [local count: 324914280]:
+  ivtmp.9_1 = (unsigned long) p_5(D);
+  _22 = (unsigned long) n_6(D);
+  _23 = _22 * 4;
+  _24 = ivtmp.9_1;
+  _25 = ivtmp.9_1 + _23;
+
+  <bb 5> [local count: 2953766244]:
+  # c_19 = PHI <c_16(7), 0(4)>
+  # ivtmp.9_13 = PHI <ivtmp.9_17(7), ivtmp.9_1(4)>
+  _21 = (void *) ivtmp.9_13;
+  _12 = MEM[(const int *)_21];
+  if (_12 > 0)
+    goto <bb 6>; [59.00%]
+  else
+    goto <bb 7>; [41.00%]
+
+  <bb 6> [local count: 1742722096]:
+  c_14 = c_19 + 1;
+
+  <bb 7> [local count: 2953766250]:
+  # c_16 = PHI <c_19(5), c_14(6)>
+  ivtmp.9_17 = ivtmp.9_13 + 4;
+  if (ivtmp.9_17 != _25)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 365072230]:
+  # c_20 = PHI <c_16(7), 0(3)>
+  _7 = k_3(D) + c_20;
+
+  <bb 9> [local count: 1073741824]:
+  # _2 = PHI <_7(8), k_3(D)(2)>
+  return _2;
+
+}
+
+
+
+;; Function once_in_loop (once_in_loop, funcdef_no=3, decl_uid=4490, cgraph_uid=4, symbol_order=3)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 13 9 10 12 11
+;;
+;; Loop 1
+;;  header 4, latch 12
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 4 12 10 9 7 8 5 13 6
+;;
+;; Loop 2
+;;  header 7, latch 13
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.347979 (unreliable, maybe flat) entry count:451535281 (estimated locally, freq 3.8230)
+;;  nodes: 7 13 8
+;; 2 succs { 3 11 }
+;; 3 succs { 4 }
+;; 4 succs { 5 10 }
+;; 5 succs { 6 9 }
+;; 6 succs { 7 }
+;; 7 succs { 9 8 }
+;; 8 succs { 13 9 }
+;; 13 succs { 7 }
+;; 9 succs { 10 }
+;; 10 succs { 12 11 }
+;; 12 succs { 4 }
+;; 11 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _12 = [irange] unsigned long [0, 2147483647][18446744071562067968, +INF]
+Global Exported: _32 = [irange] unsigned long [0, 0][4, 8589934588][18446744065119617024, 18446744073709551612] MASK 0xfffffffffffffffc VALUE 0x0
+Global Exported: _37 = [irange] unsigned long [1, 2147483647] MASK 0x7fffffff VALUE 0x0
+========= Done =============
+Removing basic block 12
+Removing basic block 13
+int once_in_loop (const int * p, int n, int m)
+{
+  unsigned long ivtmp.21;
+  unsigned long ivtmp.18;
+  int c;
+  int i;
+  int j;
+  int t;
+  int _4;
+  unsigned long _12;
+  int _19;
+  void * _23;
+  unsigned long _32;
+  unsigned long _33;
+  unsigned long _34;
+  unsigned long _37;
+
+  <bb 2> [local count: 118111600]:
+  if (m_9(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _37 = (unsigned long) m_9(D);
+  _12 = (unsigned long) n_11(D);
+  _32 = _12 * 4;
+  _33 = (unsigned long) p_10(D);
+  _34 = _33 + _32;
+
+  <bb 4> [local count: 955630224]:
+  # t_26 = PHI <t_5(10), 0(3)>
+  # ivtmp.21_35 = PHI <ivtmp.21_36(10), 0(3)>
+  _4 = MEM[(const int *)p_10(D) + ivtmp.21_35 * 4];
+  if (_4 != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 5> [local count: 477815112]:
+  if (n_11(D) > 0)
+    goto <bb 6>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 6> [local count: 451535281]:
+  ivtmp.18_25 = _33;
+
+  <bb 7> [local count: 4220942162]:
+  # c_30 = PHI <c_21(8), 0(6)>
+  # ivtmp.18_20 = PHI <ivtmp.18_24(8), _33(6)>
+  _23 = (void *) ivtmp.18_20;
+  _19 = MEM[(const int *)_23];
+  j_38 = (int) ivtmp.21_35;
+  if (_19 > j_38)
+    goto <bb 9>; [5.50%]
+  else
+    goto <bb 8>; [94.50%]
+
+  <bb 8> [local count: 3988790349]:
+  c_21 = _19 + c_30;
+  ivtmp.18_24 = ivtmp.18_20 + 4;
+  if (ivtmp.18_24 != _34)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 9> [local count: 477815116]:
+  # c_31 = PHI <c_30(7), c_21(8), 0(5)>
+  t_13 = t_26 + c_31;
+
+  <bb 10> [local count: 955630224]:
+  # t_5 = PHI <t_26(4), t_13(9)>
+  ivtmp.21_36 = ivtmp.21_35 + 1;
+  if (ivtmp.21_36 != _37)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 118111600]:
+  # t_27 = PHI <t_5(10), 0(2)>
+  return t_27;
+
+}
+
+

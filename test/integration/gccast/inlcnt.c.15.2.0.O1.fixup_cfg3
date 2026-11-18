@@ -1,0 +1,139 @@
+
+;; Function once_in_branch (once_in_branch, funcdef_no=2, decl_uid=4485, cgraph_uid=3, symbol_order=2)
+
+int once_in_branch (const int * p, int n, int k)
+{
+  int c;
+  int i;
+  int D.4527;
+  int _1;
+  int _2;
+  int _7;
+  long unsigned int _9;
+  long unsigned int _10;
+  const int * _11;
+  int _12;
+  int _17;
+
+  <bb 2> [local count: 1073741824]:
+  if (k_3(D) > 3)
+    goto <bb 6>; [34.00%]
+  else
+    goto <bb 8>; [66.00%]
+
+  <bb 3> [local count: 2953766244]:
+  _9 = (long unsigned int) i_8;
+  _10 = _9 * 4;
+  _11 = p_5(D) + _10;
+  _12 = *_11;
+  if (_12 > 0)
+    goto <bb 4>; [59.00%]
+  else
+    goto <bb 5>; [41.00%]
+
+  <bb 4> [local count: 1742722096]:
+  c_14 = c_13 + 1;
+
+  <bb 5> [local count: 2953766244]:
+  # c_16 = PHI <c_13(3), c_14(4)>
+  i_15 = i_8 + 1;
+
+  <bb 6> [local count: 3318838474]:
+  # c_13 = PHI <0(2), c_16(5)>
+  # i_8 = PHI <0(2), i_15(5)>
+  if (n_6(D) > i_8)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 365072230]:
+  _17 = c_13;
+  _1 = _17;
+  _7 = _1 + k_3(D);
+
+  <bb 8> [local count: 1073741824]:
+  # _2 = PHI <_7(7), k_3(D)(2)>
+  return _2;
+
+}
+
+
+
+;; Function once_in_loop (once_in_loop, funcdef_no=3, decl_uid=4490, cgraph_uid=4, symbol_order=3)
+
+int once_in_loop (const int * p, int n, int m)
+{
+  int c;
+  int i;
+  int D.4541;
+  int j;
+  int t;
+  long unsigned int _1;
+  long unsigned int _2;
+  const int * _3;
+  int _4;
+  int _12;
+  long unsigned int _16;
+  long unsigned int _17;
+  const int * _18;
+  int _19;
+  int _23;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 9>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = (long unsigned int) j_7;
+  _2 = _1 * 4;
+  _3 = p_10(D) + _2;
+  _4 = *_3;
+  if (_4 != 0)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 4> [local count: 4220942162]:
+  _16 = (long unsigned int) i_15;
+  _17 = _16 * 4;
+  _18 = p_10(D) + _17;
+  _19 = *_18;
+  if (j_7 < _19)
+    goto <bb 7>; [5.50%]
+  else
+    goto <bb 5>; [94.50%]
+
+  <bb 5> [local count: 3988790349]:
+  c_21 = _19 + c_20;
+  i_22 = i_15 + 1;
+
+  <bb 6> [local count: 4466605457]:
+  # c_20 = PHI <0(3), c_21(5)>
+  # i_15 = PHI <0(3), i_22(5)>
+  if (n_11(D) > i_15)
+    goto <bb 4>; [94.50%]
+  else
+    goto <bb 7>; [5.50%]
+
+  <bb 7> [local count: 477815116]:
+  _23 = c_20;
+  _12 = _23;
+  t_13 = t_6 + _12;
+
+  <bb 8> [local count: 955630224]:
+  # t_5 = PHI <t_6(3), t_13(7)>
+  j_14 = j_7 + 1;
+
+  <bb 9> [local count: 1073741824]:
+  # t_6 = PHI <0(2), t_5(8)>
+  # j_7 = PHI <0(2), j_14(8)>
+  if (j_7 < m_9(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 10> [local count: 118111600]:
+  return t_6;
+
+}
+
+

@@ -1,0 +1,113 @@
+int count_pos (const int * p, int n)
+{
+  int D.3644;
+  int c;
+
+  c = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3613>;
+    <D.3612>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 4;
+    _3 = p + _2;
+    _4 = *_3;
+    if (_4 > 0) goto <D.3642>; else goto <D.3643>;
+    <D.3642>:
+    c = c + 1;
+    <D.3643>:
+    i = i + 1;
+    <D.3613>:
+    if (i < n) goto <D.3612>; else goto <D.3610>;
+    <D.3610>:
+  }
+  D.3644 = c;
+  return D.3644;
+}
+
+
+int scan (const int * p, int n, int lim)
+{
+  int D.3648;
+  int c;
+
+  c = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3624>;
+    <D.3623>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 4;
+    _3 = p + _2;
+    _4 = *_3;
+    if (lim < _4) goto <D.3646>; else goto <D.3647>;
+    <D.3646>:
+    goto <D.3621>;
+    <D.3647>:
+    _5 = (long unsigned int) i;
+    _6 = _5 * 4;
+    _7 = p + _6;
+    _8 = *_7;
+    c = c + _8;
+    i = i + 1;
+    <D.3624>:
+    if (i < n) goto <D.3623>; else goto <D.3621>;
+    <D.3621>:
+  }
+  D.3648 = c;
+  return D.3648;
+}
+
+
+int once_in_branch (const int * p, int n, int k)
+{
+  int D.3652;
+
+  if (k > 3) goto <D.3650>; else goto <D.3651>;
+  <D.3650>:
+  _1 = count_pos (p, n);
+  D.3652 = k + _1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3652;
+  <D.3651>:
+  D.3652 = k;
+  return D.3652;
+}
+
+
+int once_in_loop (const int * p, int n, int m)
+{
+  int D.3656;
+  int D.3657;
+  int t;
+
+  t = 0;
+  {
+    int j;
+
+    j = 0;
+    goto <D.3640>;
+    <D.3639>:
+    _1 = (long unsigned int) j;
+    _2 = _1 * 4;
+    _3 = p + _2;
+    _4 = *_3;
+    if (_4 != 0) goto <D.3654>; else goto <D.3655>;
+    <D.3654>:
+    D.3656 = scan (p, n, j);
+    t = D.3656 + t;
+    <D.3655>:
+    j = j + 1;
+    <D.3640>:
+    if (j < m) goto <D.3639>; else goto <D.3637>;
+    <D.3637>:
+  }
+  D.3657 = t;
+  return D.3657;
+}
+
+

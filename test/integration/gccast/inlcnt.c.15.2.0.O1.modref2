@@ -1,0 +1,544 @@
+
+;; Function once_in_branch (once_in_branch, funcdef_no=2, decl_uid=4485, cgraph_uid=3, symbol_order=2)
+
+
+
+modref analyzing 'once_in_branch/3' (ipa=0) (pure)
+Past summary:
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Parm 0
+  stores:
+  Try dse
+  parm 0 flags: not_returned_directly not_returned_indirectly no_indirect_read
+  parm 1 flags: not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  parm 2 flags: not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: p_5(D)
+  Analyzing stmt: ivtmp.9_1 = (unsigned long) p_5(D);
+    Analyzing flags of ssa name: ivtmp.9_1
+      Analyzing stmt: _25 = ivtmp.9_1 + _23;
+        Analyzing flags of ssa name: _25
+          Analyzing stmt: if (ivtmp.9_17 != _25)
+          current flags of _25 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _25 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      current flags of ivtmp.9_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: ivtmp.9_13 = PHI <ivtmp.9_17(13), ivtmp.9_1(4)>
+        Analyzing flags of ssa name: ivtmp.9_13
+          Analyzing stmt: ivtmp.9_17 = ivtmp.9_13 + 4;
+            Analyzing flags of ssa name: ivtmp.9_17
+              Analyzing stmt: ivtmp.9_13 = PHI <ivtmp.9_17(13), ivtmp.9_1(4)>
+                Cycle in SSA graph
+                Will propgate from ssa_name 13 to 17
+              current flags of ivtmp.9_17 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+              Analyzing stmt: if (ivtmp.9_17 != _25)
+              current flags of ivtmp.9_17 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+            flags of ssa name ivtmp.9_17 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+            Will propgate from ssa_name 17 to 13
+          current flags of ivtmp.9_13 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+          Analyzing stmt: _21 = (void *) ivtmp.9_13;
+            Analyzing flags of ssa name: _21
+              Analyzing stmt: _12 = MEM[(const int *)_21];
+                Analyzing flags of ssa name: _12
+                  Analyzing stmt: if (_12 > 0)
+                  current flags of _12 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+                flags of ssa name _12 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+              current flags of _21 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+            flags of ssa name _21 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+          current flags of ivtmp.9_13 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+        flags of ssa name ivtmp.9_13 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+        Will propgate from ssa_name 13 to 1
+      current flags of ivtmp.9_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+    flags of ssa name ivtmp.9_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+    Will propgate from ssa_name 1 to 5
+  current flags of p_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+flags of ssa name p_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+Analyzing flags of ssa name: n_6(D)
+  Analyzing stmt: _22 = (unsigned long) n_6(D);
+    Analyzing flags of ssa name: _22
+      Analyzing stmt: _23 = _22 * 4;
+        Analyzing flags of ssa name: _23
+          Analyzing stmt: _25 = ivtmp.9_1 + _23;
+          current flags of _23 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _23 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _22 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _22 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of n_6(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (n_6(D) > 0)
+  current flags of n_6(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name n_6(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: k_3(D)
+  Analyzing stmt: _2 = PHI <_7(8), k_3(D)(10)>
+    Analyzing flags of ssa name: _2
+      Analyzing stmt: return _2;
+      current flags of _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of k_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: _7 = k_3(D) + c_20;
+    Analyzing flags of ssa name: _7
+      Analyzing stmt: _2 = PHI <_7(8), k_3(D)(10)>
+      current flags of _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of k_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (k_3(D) > 3)
+  current flags of k_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name k_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+Propagating EAF flags
+ iteration 1
+  Visiting ssa name 13
+   Propagating flags of ssa name 13 to 17
+   New lattice:  no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+   Propagating flags of ssa name 13 to 1
+  Visiting ssa name 1
+   Propagating flags of ssa name 1 to 5
+  Visiting ssa name 17
+   Propagating flags of ssa name 17 to 13
+ iteration 2
+EAF flags propagated in 2 iterations
+Always executed bbbs (assuming return or EH): 2, 9
+ - Analyzing load: MEM[(const int *)_21]
+   - Recording base_set=0 ref_set=0 
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 10 3 11 4 5 12 6 7 13 14 8 9
+;;
+;; Loop 1
+;;  header 5, latch 13
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:324914280 (estimated locally, freq 0.3026)
+;;  nodes: 5 13 7 12 6
+;; 2 succs { 3 10 }
+;; 10 succs { 9 }
+;; 3 succs { 4 11 }
+;; 11 succs { 8 }
+;; 4 succs { 5 }
+;; 5 succs { 6 12 }
+;; 12 succs { 7 }
+;; 6 succs { 7 }
+;; 7 succs { 13 14 }
+;; 13 succs { 5 }
+;; 14 succs { 8 }
+;; 8 succs { 9 }
+;; 9 succs { 1 }
+Assume loop 1 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+  Global memory read
+  Try dse
+  parm 0 flags: not_returned_directly not_returned_indirectly no_indirect_read
+  parm 1 flags: not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  parm 2 flags: not_returned_indirectly no_direct_read no_indirect_read
+int once_in_branch (const int * p, int n, int k)
+{
+  unsigned long ivtmp.9;
+  int c;
+  int _2;
+  int _7;
+  int _12;
+  void * _21;
+  unsigned long _22;
+  unsigned long _23;
+  unsigned long _25;
+
+  <bb 2> [local count: 1073741824]:
+  if (k_3(D) > 3)
+    goto <bb 3>; [34.00%]
+  else
+    goto <bb 10>; [66.00%]
+
+  <bb 10> [local count: 708669600]:
+  goto <bb 9>; [100.00%]
+
+  <bb 3> [local count: 365072224]:
+  if (n_6(D) > 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 40157944]:
+  goto <bb 8>; [100.00%]
+
+  <bb 4> [local count: 324914280]:
+  ivtmp.9_1 = (unsigned long) p_5(D);
+  _22 = (unsigned long) n_6(D);
+  _23 = _22 * 4;
+  _25 = ivtmp.9_1 + _23;
+
+  <bb 5> [local count: 2953766244]:
+  # c_19 = PHI <c_16(13), 0(4)>
+  # ivtmp.9_13 = PHI <ivtmp.9_17(13), ivtmp.9_1(4)>
+  _21 = (void *) ivtmp.9_13;
+  _12 = MEM[(const int *)_21];
+  if (_12 > 0)
+    goto <bb 6>; [59.00%]
+  else
+    goto <bb 12>; [41.00%]
+
+  <bb 12> [local count: 1211044149]:
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 1742722096]:
+  c_14 = c_19 + 1;
+
+  <bb 7> [local count: 2953766250]:
+  # c_16 = PHI <c_19(12), c_14(6)>
+  ivtmp.9_17 = ivtmp.9_13 + 4;
+  if (ivtmp.9_17 != _25)
+    goto <bb 13>; [89.00%]
+  else
+    goto <bb 14>; [11.00%]
+
+  <bb 13> [local count: 2628851964]:
+  goto <bb 5>; [100.00%]
+
+  <bb 14> [local count: 324914286]:
+
+  <bb 8> [local count: 365072230]:
+  # c_20 = PHI <c_16(14), 0(11)>
+  _7 = k_3(D) + c_20;
+
+  <bb 9> [local count: 1073741824]:
+  # _2 = PHI <_7(8), k_3(D)(10)>
+  return _2;
+
+}
+
+
+
+;; Function once_in_loop (once_in_loop, funcdef_no=3, decl_uid=4490, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'once_in_loop/4' (ipa=0) (pure)
+Past summary:
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Parm 0
+  stores:
+  Try dse
+  parm 0 flags: not_returned_directly no_indirect_read
+  parm 1 flags: not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  parm 2 flags: not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: p_10(D)
+  Analyzing stmt: _4 = MEM[(const int *)p_10(D) + ivtmp.21_35 * 4];
+    Analyzing flags of ssa name: _4
+      Analyzing stmt: if (_4 != 0)
+      current flags of _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of p_10(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+  Analyzing stmt: _33 = (unsigned long) p_10(D);
+    Analyzing flags of ssa name: _33
+      Analyzing stmt: ivtmp.18_20 = PHI <ivtmp.18_24(16), _33(13)>
+        Analyzing flags of ssa name: ivtmp.18_20
+          Analyzing stmt: ivtmp.18_24 = ivtmp.18_20 + 4;
+            Analyzing flags of ssa name: ivtmp.18_24
+              Analyzing stmt: ivtmp.18_20 = PHI <ivtmp.18_24(16), _33(13)>
+                Cycle in SSA graph
+                Will propgate from ssa_name 20 to 24
+              current flags of ivtmp.18_24 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+              Analyzing stmt: if (ivtmp.18_24 != _34)
+              current flags of ivtmp.18_24 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+            flags of ssa name ivtmp.18_24 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+            Will propgate from ssa_name 24 to 20
+          current flags of ivtmp.18_20 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+          Analyzing stmt: _23 = (void *) ivtmp.18_20;
+            Analyzing flags of ssa name: _23
+              Analyzing stmt: _19 = MEM[(const int *)_23];
+                Analyzing flags of ssa name: _19
+                  Analyzing stmt: if (_19 > j_38)
+                  current flags of _19 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+                  Analyzing stmt: c_21 = _19 + c_30;
+                    Analyzing flags of ssa name: c_21
+                      Analyzing stmt: c_31 = PHI <c_30(15), c_21(17), 0(14)>
+                        Analyzing flags of ssa name: c_31
+                          Analyzing stmt: t_13 = t_26 + c_31;
+                            Analyzing flags of ssa name: t_13
+                              Analyzing stmt: t_5 = PHI <t_26(12), t_13(8)>
+                                Analyzing flags of ssa name: t_5
+                                  Analyzing stmt: t_27 = PHI <t_5(19), 0(11)>
+                                    Analyzing flags of ssa name: t_27
+                                      Analyzing stmt: return t_27;
+                                      current flags of t_27 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                                    flags of ssa name t_27 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                                  current flags of t_5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                                  Analyzing stmt: t_26 = PHI <t_5(18), 0(3)>
+                                    Analyzing flags of ssa name: t_26
+                                      Analyzing stmt: t_5 = PHI <t_26(12), t_13(8)>
+                                        Cycle in SSA graph
+                                        Will propgate from ssa_name 5 to 26
+                                      current flags of t_26 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                                      Analyzing stmt: t_13 = t_26 + c_31;
+                                        Cycle in SSA graph
+                                        Will propgate from ssa_name 13 to 26
+                                      current flags of t_26 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                                    flags of ssa name t_26 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                                    Will propgate from ssa_name 26 to 5
+                                  current flags of t_5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                                flags of ssa name t_5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                                Will propgate from ssa_name 5 to 13
+                              current flags of t_13 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                            flags of ssa name t_13 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                            Will propgate from ssa_name 13 to 31
+                          current flags of c_31 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                        flags of ssa name c_31 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                        Will propgate from ssa_name 31 to 21
+                      current flags of c_21 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                      Analyzing stmt: c_30 = PHI <c_21(16), 0(13)>
+                        Analyzing flags of ssa name: c_30
+                          Analyzing stmt: c_31 = PHI <c_30(15), c_21(17), 0(14)>
+                            Will propgate from ssa_name 31 to 30
+                          current flags of c_30 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                          Analyzing stmt: c_21 = _19 + c_30;
+                            Will propgate from ssa_name 21 to 30
+                          current flags of c_30 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                        flags of ssa name c_30 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                        Will propgate from ssa_name 30 to 21
+                      current flags of c_21 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                    flags of ssa name c_21 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                    Will propgate from ssa_name 21 to 19
+                  current flags of _19 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                flags of ssa name _19 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+                Will propgate from ssa_name 19 to 23 (deref)
+              current flags of _23 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+            flags of ssa name _23 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+            Will propgate from ssa_name 23 to 20
+          current flags of ivtmp.18_20 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+        flags of ssa name ivtmp.18_20 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+        Will propgate from ssa_name 20 to 33
+      current flags of _33 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+      Analyzing stmt: _34 = _32 + _33;
+        Analyzing flags of ssa name: _34
+          Analyzing stmt: if (ivtmp.18_24 != _34)
+          current flags of _34 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _34 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _33 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+    flags of ssa name _33 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+    Will propgate from ssa_name 33 to 10
+  current flags of p_10(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+flags of ssa name p_10(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+Analyzing flags of ssa name: n_11(D)
+  Analyzing stmt: _12 = (unsigned long) n_11(D);
+    Analyzing flags of ssa name: _12
+      Analyzing stmt: _32 = _12 * 4;
+        Analyzing flags of ssa name: _32
+          Analyzing stmt: _34 = _32 + _33;
+          current flags of _32 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _32 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _12 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _12 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of n_11(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (n_11(D) > 0)
+  current flags of n_11(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name n_11(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: m_9(D)
+  Analyzing stmt: _37 = (unsigned long) m_9(D);
+    Analyzing flags of ssa name: _37
+      Analyzing stmt: if (ivtmp.21_36 != _37)
+      current flags of _37 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _37 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of m_9(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (m_9(D) > 0)
+  current flags of m_9(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name m_9(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Propagating EAF flags
+ iteration 1
+  Visiting ssa name 5
+   Propagating flags of ssa name 5 to 26
+   Propagating flags of ssa name 5 to 13
+  Visiting ssa name 13
+   Propagating flags of ssa name 13 to 26
+   Propagating flags of ssa name 13 to 31
+  Visiting ssa name 31
+   Propagating flags of ssa name 31 to 21
+   Propagating flags of ssa name 31 to 30
+  Visiting ssa name 21
+   Propagating flags of ssa name 21 to 30
+   Propagating flags of ssa name 21 to 19
+  Visiting ssa name 19
+   Propagating flags of ssa name 19 to 23 (deref)
+  Visiting ssa name 23
+   Propagating flags of ssa name 23 to 20
+  Visiting ssa name 30
+   Propagating flags of ssa name 30 to 21
+  Visiting ssa name 26
+   Propagating flags of ssa name 26 to 5
+  Visiting ssa name 20
+   Propagating flags of ssa name 20 to 24
+   New lattice:  no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+   Propagating flags of ssa name 20 to 33
+  Visiting ssa name 33
+   Propagating flags of ssa name 33 to 10
+  Visiting ssa name 24
+   Propagating flags of ssa name 24 to 20
+ iteration 2
+EAF flags propagated in 2 iterations
+Always executed bbbs (assuming return or EH): 2, 10
+ - Analyzing load: MEM[(const int *)p_10(D) + ivtmp.21_35 * 4]
+   - Recording base_set=0 ref_set=0  Parm 0
+ - Analyzing load: MEM[(const int *)_23]
+   - Recording base_set=0 ref_set=0 
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 11 3 4 12 5 14 13 6 15 7 16 17 8 9 18 19 10
+;;
+;; Loop 1
+;;  header 4, latch 18
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 4 18 9 12 8 15 17 14 5 7 6 16 13
+;;
+;; Loop 2
+;;  header 6, latch 16
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.347979 (unreliable, maybe flat) entry count:451535281 (estimated locally, freq 3.8230)
+;;  nodes: 6 16 7
+;; 2 succs { 3 11 }
+;; 11 succs { 10 }
+;; 3 succs { 4 }
+;; 4 succs { 5 12 }
+;; 12 succs { 9 }
+;; 5 succs { 13 14 }
+;; 14 succs { 8 }
+;; 13 succs { 6 }
+;; 6 succs { 15 7 }
+;; 15 succs { 8 }
+;; 7 succs { 16 17 }
+;; 16 succs { 6 }
+;; 17 succs { 8 }
+;; 8 succs { 9 }
+;; 9 succs { 18 19 }
+;; 18 succs { 4 }
+;; 19 succs { 10 }
+;; 10 succs { 1 }
+Assume loop 1 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+Assume loop 2 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+  Global memory read
+  Try dse
+  parm 0 flags: not_returned_directly no_indirect_read
+  parm 1 flags: not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  parm 2 flags: not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+int once_in_loop (const int * p, int n, int m)
+{
+  unsigned long ivtmp.21;
+  unsigned long ivtmp.18;
+  int c;
+  int j;
+  int t;
+  int _4;
+  unsigned long _12;
+  int _19;
+  void * _23;
+  unsigned long _32;
+  unsigned long _33;
+  unsigned long _34;
+  unsigned long _37;
+
+  <bb 2> [local count: 118111600]:
+  if (m_9(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 12992276]:
+  goto <bb 10>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  _37 = (unsigned long) m_9(D);
+  _12 = (unsigned long) n_11(D);
+  _32 = _12 * 4;
+  _33 = (unsigned long) p_10(D);
+  _34 = _32 + _33;
+
+  <bb 4> [local count: 955630224]:
+  # t_26 = PHI <t_5(18), 0(3)>
+  # ivtmp.21_35 = PHI <ivtmp.21_36(18), 0(3)>
+  _4 = MEM[(const int *)p_10(D) + ivtmp.21_35 * 4];
+  if (_4 != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 12> [local count: 477815112]:
+  goto <bb 9>; [100.00%]
+
+  <bb 5> [local count: 477815112]:
+  if (n_11(D) > 0)
+    goto <bb 13>; [94.50%]
+  else
+    goto <bb 14>; [5.50%]
+
+  <bb 14> [local count: 26279831]:
+  goto <bb 8>; [100.00%]
+
+  <bb 13> [local count: 451535281]:
+
+  <bb 6> [local count: 4220942162]:
+  # c_30 = PHI <c_21(16), 0(13)>
+  # ivtmp.18_20 = PHI <ivtmp.18_24(16), _33(13)>
+  _23 = (void *) ivtmp.18_20;
+  _19 = MEM[(const int *)_23];
+  j_38 = (int) ivtmp.21_35;
+  if (_19 > j_38)
+    goto <bb 15>; [5.50%]
+  else
+    goto <bb 7>; [94.50%]
+
+  <bb 15> [local count: 232151818]:
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 3988790349]:
+  c_21 = _19 + c_30;
+  ivtmp.18_24 = ivtmp.18_20 + 4;
+  if (ivtmp.18_24 != _34)
+    goto <bb 16>; [94.50%]
+  else
+    goto <bb 17>; [5.50%]
+
+  <bb 16> [local count: 3769406881]:
+  goto <bb 6>; [100.00%]
+
+  <bb 17> [local count: 219383468]:
+
+  <bb 8> [local count: 477815116]:
+  # c_31 = PHI <c_30(15), c_21(17), 0(14)>
+  t_13 = t_26 + c_31;
+
+  <bb 9> [local count: 955630224]:
+  # t_5 = PHI <t_26(12), t_13(8)>
+  ivtmp.21_36 = ivtmp.21_35 + 1;
+  if (ivtmp.21_36 != _37)
+    goto <bb 18>; [89.00%]
+  else
+    goto <bb 19>; [11.00%]
+
+  <bb 18> [local count: 850510900]:
+  goto <bb 4>; [100.00%]
+
+  <bb 19> [local count: 105119324]:
+
+  <bb 10> [local count: 118111600]:
+  # t_27 = PHI <t_5(19), 0(11)>
+  return t_27;
+
+}
+
+

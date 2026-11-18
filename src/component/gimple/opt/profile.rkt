@@ -32,7 +32,8 @@
 ;; unlikely block's count is the precise zero ('zero, "[count: 0]").  A
 ;; block with a self-recursive call has its frequency capped at 9/10
 ;; ("Dropping frequency of recursive call").  rebuild-frequencies is
-;; pass_rebuild_frequencies (GCC >= 14).
+;; pass_rebuild_frequencies (GCC >= 14); with #:force? it is GCC 12's
+;; unconditional rebuild_frequencies (after inlining).
 ;;
 ;; Not ported: fake exit edges for infinite loops (the noreturn ones of
 ;; add_noreturn_fake_exit_edges are), the hot attribute and
@@ -1103,18 +1104,43 @@
 ;; probability check only prints: GCC never sets its flag.
 ;; ------------------------------------------------------------
 
-(define (rebuild-frequencies st0 fndecl cfg0)
+;; GCC 12's rebuild_frequencies (TODO_rebuild_frequencies, which
+;; optimize_inline_calls returns after inlining): with a guessed profile
+;; estimate_bb_frequencies (true) runs unconditionally on the existing
+;; edge probabilities.  #:force? selects it.
+(define (rebuild-frequencies st0 fndecl cfg0 #:force? [force? #f])
   (define st (gs-set-fndecl st0 fndecl))
   (define cfg (cfg-clear-messages cfg0))
   (define pf (GCfg-profile cfg))
   (define msgs '())
   (define (note! fmt . args) (set! msgs (cons (apply format fmt args) msgs)))
   (define (finish c) (for/fold ([c c]) ([l (in-list (reverse msgs))]) (cfg-add-message c l)))
+  (define all-bbs (append (list ENTRY) (pvector->list (cfg-bbs cfg)) (list EXIT)))
+  (define (raw-count bb) (intmap-ref (GProf-counts pf) bb #f))
+  (define (re-estimate)
+    (define m (gcfg->mfn cfg))
+    (define nodes (pvector-cons-left (pvector-cons-left (cfg-bbs cfg) EXIT) ENTRY))
+    (define succs (lambda (i) (for/pvector ([e (in-pvector (cfg-succs cfg i))]) (GEdge-dest e))))
+    (define dom (compute-dom nodes ENTRY succs))
+    (define pdom (compute-post-dom nodes EXIT succs))
+    (define-values (loops back) (find-loops cfg dom))
+    (define probs (make-hash))
+    (for ([(k v) (in-hash (GProf-probs pf))]) (hash-set! probs k v))
+    (define never (make-hash))
+    (for ([(k v) (in-hash (GProf-probs pf))] #:when (eqv? v 0)) (hash-set! never k #t))
+    (define zero (make-hasheqv))
+    (for ([bb (in-list all-bbs)] #:when (eq? (raw-count bb) 'zero)) (hash-set! zero bb #t))
+    (define p (P st m cfg dom pdom loops back (make-hasheqv) probs never zero '()))
+    (define counts (estimate-bb-frequencies! p))
+    (for ([l (in-list (reverse (P-msgs p)))]) (note! "~a" l))
+    (define new-probs (for/hash ([(k v) (in-hash (P-probs p))]) (values k v)))
+    (values (cfg-set-profile cfg (GProf counts new-probs)) (P-st p)))
   (cond
     [(not pf) (values cfg st)]
+    [force?
+     (define-values (c st1) (re-estimate))
+     (values (finish c) st1)]
     [else
-     (define all-bbs (append (list ENTRY) (pvector->list (cfg-bbs cfg)) (list EXIT)))
-     (define (raw-count bb) (intmap-ref (GProf-counts pf) bb #f))
      ;; profile_count values: 'zero (precise), an integer, #f (uninitialized)
      (define (edge-count s d)
        (define c (raw-count s)) (define pr (hash-ref (GProf-probs pf) (cons s d) #f))
@@ -1156,21 +1182,6 @@
         (note! "Profile is consistent")
         (values (finish cfg) st)]
        [else
-        (define m (gcfg->mfn cfg))
-        (define nodes (pvector-cons-left (pvector-cons-left (cfg-bbs cfg) EXIT) ENTRY))
-        (define succs (lambda (i) (for/pvector ([e (in-pvector (cfg-succs cfg i))]) (GEdge-dest e))))
-        (define dom (compute-dom nodes ENTRY succs))
-        (define pdom (compute-post-dom nodes EXIT succs))
-        (define-values (loops back) (find-loops cfg dom))
-        (define probs (make-hash))
-        (for ([(k v) (in-hash (GProf-probs pf))]) (hash-set! probs k v))
-        (define never (make-hash))
-        (for ([(k v) (in-hash (GProf-probs pf))] #:when (eqv? v 0)) (hash-set! never k #t))
-        (define zero (make-hasheqv))
-        (for ([bb (in-list all-bbs)] #:when (eq? (raw-count bb) 'zero)) (hash-set! zero bb #t))
-        (define p (P st m cfg dom pdom loops back (make-hasheqv) probs never zero '()))
-        (define counts (estimate-bb-frequencies! p))
-        (for ([l (in-list (reverse (P-msgs p)))]) (note! "~a" l))
+        (define-values (c st1) (re-estimate))
         (note! "Rebuilt basic block counts")
-        (define new-probs (for/hash ([(k v) (in-hash (P-probs p))]) (values k v)))
-        (values (finish (cfg-set-profile cfg (GProf counts new-probs))) (P-st p))])]))
+        (values (finish c) st1)])]))
