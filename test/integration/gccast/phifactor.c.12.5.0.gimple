@@ -1,0 +1,144 @@
+int f1 (unsigned int a)
+{
+  int D.3656;
+  int r;
+
+  r = (int) a;
+  if (a > 1) goto <D.3654>; else goto <D.3655>;
+  <D.3654>:
+  r = 0;
+  <D.3655>:
+  D.3656 = r;
+  return D.3656;
+}
+
+
+long int f2 (int c, int a, int b)
+{
+  long int D.3661;
+  long int r;
+
+  if (c != 0) goto <D.3658>; else goto <D.3659>;
+  <D.3658>:
+  r = (long int) a;
+  goto <D.3660>;
+  <D.3659>:
+  r = (long int) b;
+  <D.3660>:
+  D.3661 = r;
+  return D.3661;
+}
+
+
+long int f3 (int c, int a, long int b)
+{
+  long int D.3665;
+  long int r;
+
+  r = b;
+  if (c != 0) goto <D.3663>; else goto <D.3664>;
+  <D.3663>:
+  r = (long int) a;
+  <D.3664>:
+  D.3665 = r;
+  return D.3665;
+}
+
+
+long int f4 (int a)
+{
+  long int D.3669;
+  long int r;
+
+  r = 5;
+  if (a <= 4) goto <D.3667>; else goto <D.3668>;
+  <D.3667>:
+  r = (long int) a;
+  <D.3668>:
+  D.3669 = r;
+  return D.3669;
+}
+
+
+int f5 (int c, int a, int b)
+{
+  int D.3674;
+  int r;
+
+  if (c != 0) goto <D.3671>; else goto <D.3672>;
+  <D.3671>:
+  r = -a;
+  goto <D.3673>;
+  <D.3672>:
+  r = -b;
+  <D.3673>:
+  D.3674 = r;
+  return D.3674;
+}
+
+
+int f6 (int c, int a, int b)
+{
+  int D.3678;
+  int r;
+
+  r = -b;
+  if (c != 0) goto <D.3676>; else goto <D.3677>;
+  <D.3676>:
+  r = -a;
+  <D.3677>:
+  D.3678 = r;
+  return D.3678;
+}
+
+
+int f7 (_Bool c, _Bool x)
+{
+  int D.3682;
+  int r;
+
+  r = 0;
+  if (c != 0) goto <D.3680>; else goto <D.3681>;
+  <D.3680>:
+  r = (int) x;
+  <D.3681>:
+  D.3682 = r;
+  return D.3682;
+}
+
+
+unsigned int f8 (unsigned char a, int c)
+{
+  unsigned int D.3686;
+  unsigned int r;
+
+  r = 300;
+  if (c != 0) goto <D.3684>; else goto <D.3685>;
+  <D.3684>:
+  r = (unsigned int) a;
+  <D.3685>:
+  D.3686 = r;
+  return D.3686;
+}
+
+
+long int f9 (int c, int a, int b)
+{
+  long int D.3690;
+  long int r;
+
+  r = 0;
+  if (c != 0) goto <D.3688>; else goto <D.3689>;
+  <D.3688>:
+  {
+    int t;
+
+    t = a * b;
+    r = (long int) t;
+  }
+  <D.3689>:
+  D.3690 = r;
+  return D.3690;
+}
+
+

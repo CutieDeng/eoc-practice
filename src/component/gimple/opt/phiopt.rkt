@@ -44,7 +44,8 @@
 ;;     with minmax_from_comparison (also !=); (a > 1) ? 0 : (cast) a;
 ;;     A cmp B ? A : B -> min / max / A / B; the (a != b) ? (a op b) : ...
 ;;     group; (a CMP b) ? minmax<a, c> : minmax<b, c>; (a CMP c1) ?
-;;     max<a, c2> : a; the (cmp @0 zerop) group (bitwise_equal_p).
+;;     max<a, c2> : a; (cond @0 zero_one zero_one) -> bit_and / bit_ior;
+;;     the (cmp @0 zerop) group (bitwise_equal_p).
 ;; Inner operations are resimplified with the port's GIMPLE rules
 ;; (simplify.rkt).
 ;;
@@ -64,15 +65,21 @@
 ;; to two preparation statements (moved before the condition), subject to
 ;; the profitability test on guessed profiles.
 ;;
+;; factor_out_conditional_conversion (12.5: a cast on the selected PHI of
+;; a half-diamond) / factor_out_conditional_operation (15: a one-operand
+;; operation on every PHI, diamonds too, is_factor_profitable): the
+;; operation moves after a new PHI of its operands (a constant argument
+;; converted, PR71016 limits).
+;;
 ;; Not ported (the candidate is left alone; GCC may transform it or take
-;; and release names): factor_out_conditional_conversion (12.5) /
-;; factor_out_conditional_operation (15), two_value_replacement (12.5),
+;; and release names): two_value_replacement (12.5),
 ;; cond_removal_in_builtin_zero_pattern, spaceship_replacement,
 ;; hoist_adjacent_loads (-O2), jump_function_from_stmt, the remaining
 ;; match.pd COND_EXPR rules (the A == C1 ? A : C2 case of the minmax rule,
 ;; a ? -1 : 0 / power-of-two arms, the two-valued range rule, the
 ;; (A - B) zerop group, abs and negate / bit_not with constants,
-;; zero_one_valued arms, ...), floating-point MIN / MAX, calls as the
+;; ...), VIEW_CONVERT / REALPART / IMAGPART and calls in factor_out,
+;; floating-point MIN / MAX, calls as the
 ;; moved statement, mark_ssa_maybe_undefs propagation through PHIs (only
 ;; default definitions of locals count as maybe undefined).
 ;; ============================================================
@@ -80,6 +87,7 @@
 (require racket/list
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
+         (only-in "../../../driver/dominance/dom.rkt" dom-dominates? dom-index)
          "../state.rkt"
          "../tree.rkt"
          "../gimple.rkt"
@@ -483,6 +491,16 @@
           [(and mc (memq cmp-pat '(lt_expr le_expr)) (eq? mc 'min_expr) (known-le? st a3 fv)) (E type 'min_expr tv fv)]
           [(and mc (memq cmp-pat '(gt_expr ge_expr)) (eq? mc 'max_expr) (known-ge? st a3 fv)) (E type 'max_expr tv fv)]
           [else #f]))
+      ;; (cond @0 zero_one_valued_p@1 zero_one_valued_p@2) -> bit_and /
+      ;; bit_ior of the (converted) condition
+      (and ity? (zero-one? st tv) (zero-one? st fv)
+           (let ([c0 (E type 'nop_expr (E (boolean-type st) code x y) #f)])
+             (cond
+               [(integer-zerop fv) (E type 'bit_and_expr c0 tv)]
+               [(integer-zerop tv) (E type 'bit_and_expr (E type 'bit_xor_expr c0 (build-int-cst st type 1)) fv)]
+               [(integer-onep tv) (E type 'bit_ior_expr c0 fv)]
+               [(integer-onep fv) (E type 'bit_ior_expr (E type 'bit_xor_expr c0 fv) tv)]
+               [else #f])))
       (zerop-group))]))
 
 ;; phiopt_early_allow on the final op FIN (a value or (list type code a b))
@@ -509,9 +527,13 @@
     (set! st st1)
     (set! seq (cons (gassign loc (hasheq) n code a b #f) seq))
     n)
+  ;; the new statements' definitions are followed too
+  (define (D* t)
+    (or (and (ssa-name? t) (for/first ([g (in-list seq)] #:when (ssa-name=? (gassign-lhs g) t)) g))
+        (D t)))
   (define (simp type code a b)
     (parameterize ([materialize-hook (lambda (code type x [y #f]) (push! type code x y))])
-      (or (simplify-assign-rhs st D values type code a b #f) (list code a b #f))))
+      (or (simplify-assign-rhs st D* values type code a b #f) (list code a b #f))))
   (define (single? r) (eq? (gimple-rhs-class st (car r)) 'single))
   (define (inner n)
     (cond
@@ -651,12 +673,25 @@
     ;; GCC 15 returns when the merge block has no PHIs
     [(and (>= major 15) (pvector-empty? (GBlock-phis (cfg-block c0 merge)))) (values c0 st #f)]
     [else
+     ;; GCC 15: factor_out_conditional_operation on every PHI, from the
+     ;; first one again after a change
+     (define-values (cf stf)
+       (cond
+         [(and (>= major 15) (single-pred-p c0 mid) (= 2 (pvector-length (cfg-preds c0 merge))))
+          (let loop ([i 0] [c c0] [st st])
+            (define phis (GBlock-phis (cfg-block c merge)))
+            (cond
+              [(>= i (pvector-length phis)) (values c st)]
+              [else
+               (define-values (c1 st1 nph) (factor-out st c major cond-bb mid alt merge src0 src1 (pvector-ref phis i)))
+               (if nph (loop 0 c1 st1) (loop (add1 i) c st))]))]
+         [else (values c0 st)]))
      ;; value_replacement on every PHI (late)
      (define-values (c st1 done?)
        (cond
-         [(or early? diamond?) (values c0 st #f)]
+         [(or early? diamond?) (values cf stf #f)]
          [else
-          (let loop ([i 0] [c c0] [st st])
+          (let loop ([i 0] [c cf] [st stf])
             (define phis (GBlock-phis (cfg-block c merge)))
             (cond
               [(>= i (pvector-length phis)) (values c st #f)]
@@ -667,15 +702,172 @@
      (cond
        [done? (values c st1 #t)]
        [else
-        (define ph (and (not (pvector-empty? (GBlock-phis (cfg-block c merge))))
-                        (single-non-singleton-phi c merge src0 src1)))
+        (define ph0 (and (not (pvector-empty? (GBlock-phis (cfg-block c merge))))
+                         (single-non-singleton-phi c merge src0 src1)))
+        ;; GCC 12: factor_out_conditional_conversion on that PHI
+        (define-values (cx stx ph)
+          (cond
+            [(and ph0 (< major 15) (single-pred-p c mid))
+             (define-values (c1 s1 nph) (factor-out st1 c major cond-bb mid alt merge src0 src1 ph0))
+             (if nph (values c1 s1 nph) (values c st1 ph0))]
+            [else (values c st1 ph0)]))
         (cond
-          [(not ph) (values c st1 #f)]
+          [(not ph) (values cx stx (not (eq? cx c)))]
           [else
-           (define-values (c2 st2 ok?) (match-simplify-replacement st1 c major early? cond-bb mid alt merge src0 src1 ph))
+           (define-values (c2 st2 ok?) (match-simplify-replacement stx cx major early? cond-bb mid alt merge src0 src1 ph))
            (cond
              [ok? (values c2 st2 #t)]
              [else (minmax-replacement st2 c2 major cond-bb mid alt merge src0 src1 ph)])])])]))
+
+;; ------------------------------------------------------------
+;; factor_out_conditional_conversion (12.5) / factor_out_conditional_operation
+;; (15) -> (values c st new-phi-or-#f)
+;; ------------------------------------------------------------
+(define CAST-CODES '(nop_expr convert_expr fix_trunc_expr))
+;; the one operand of a unary operation (15: gimple_extract_op with one
+;; operand; VIEW_CONVERT / REALPART / IMAGPART not ported) -> (cons code op)
+(define (unary-op st g major)
+  (and g (gassign? g) (ssa-name? (gassign-lhs g))
+       (let ([code (gassign-code g)] [cls (gimple-rhs-class st (gassign-code g))])
+         (cond
+           [(< major 15) (and (memq code CAST-CODES) (cons code (gassign-rhs1 g)))]
+           [(eq? cls 'unary) (cons code (gassign-rhs1 g))]
+           [(and (eq? cls 'single) (ssa-name? (gassign-rhs1 g))) (cons 'ssa_name (gassign-rhs1 g))]
+           [else #f]))))
+
+(define (factor-out st c major cond-bb mid alt merge src0* src1* ph)
+  (define (no) (values c st #f))
+  (define tab (def-table c))
+  (define (def-site t) (and (ssa-name? t) (hash-ref tab (ssa-name-version t) #f)))
+  ;; the definition is conditional: in an arm (it does not dominate the merge block)
+  (define (conditional? bb) (or (eqv? bb mid) (and alt (eqv? bb alt))))
+  (define (uses t) (length (use-stmts c t)))
+  (define cond-g (bb-last-stmt c cond-bb))
+  (define a0* (phi-arg ph src0*)) (define a1* (phi-arg ph src1*))
+  (define swap? (not (ssa-name? a0*)))
+  (define-values (arg0 arg1 src0 src1) (if swap? (values a1* a0* src1* src0*) (values a0* a1* src0* src1*)))
+  (define d0 (def-site arg0))
+  (define op0 (and d0 (unary-op st (cdr d0) major)))
+  (cond
+    [(not (= 2 (pvector-length (gphi-args ph)))) (no)]
+    [(and (>= major 15) (or (ssa-virtual? (gphi-result ph)) (same-arg? a0* a1*))) (no)]
+    [(not (and (ssa-name? arg0) (or (ssa-name? arg1) (icst? arg1)))) (no)]
+    [(not op0) (no)]
+    [(and (>= major 15) (not (= 1 (uses arg0)))) (no)]
+    [(and (>= major 15) (not (factor-profitable? st c merge (car d0) (cdr d0) (cdr op0) conditional?))) (no)]
+    [else
+     (define code (car op0))
+     (define new0 (cdr op0))
+     (define d1 (and (ssa-name? arg1) (def-site arg1)))
+     (define new1
+       (cond
+         [(ssa-name? arg1)
+          (define op1 (and d1 (unary-op st (cdr d1) major)))
+          (cond
+            [(not (and op1 (eq? (car op1) code))) #f]
+            [(< major 15)
+             ;; one of the definitions is conditional
+             (and (or (conditional? (car d0)) (conditional? (car d1))) (cdr op1))]
+            [(not (= 1 (uses arg1))) #f]
+            [(not (factor-profitable? st c merge (car d1) (cdr d1) (cdr op1) conditional?)) #f]
+            [else (cdr op1)])]
+         [else (factor-constant st c major cond-g merge src0 src1 d0 code new0 arg1 conditional?)]))
+     (cond
+       [(not new1) (no)]
+       [(and (< major 15) (or (not (= 1 (uses arg0))) (and d1 (not (= 1 (uses arg1)))))) (no)]
+       [(not (types-match? st (tree-type new0) (tree-type new1))) (no)]
+       [else
+        (define result (gphi-result ph))
+        (define-values (temp st1) (make-ssa-name st (tree-type new0)))
+        ;; the operation on the new PHI's result, at the start of the merge block
+        (define g (if (eq? code 'ssa_name)
+                      (gassign (gphi-loc ph) (hasheq) result 'ssa_name temp #f #f)
+                      (gassign (gphi-loc ph) (hasheq) result code temp #f #f)))
+        ;; the old definitions go (release_defs: ARG0's, then ARG1's)
+        (define st2 (let* ([s (ssa-queue-release st1 (ssa-name-version arg0))])
+                      (if d1 (ssa-queue-release s (ssa-name-version arg1)) s)))
+        (define (drop-stmt c site)
+          (define b (cfg-block c (car site)))
+          (set-block c (block-set-stmts b (for/pvector ([x (in-pvector (GBlock-stmts b))] #:unless (eq? x (cdr site))) x))))
+        (define c1 (let ([c (drop-stmt c d0)]) (if d1 (drop-stmt c d1) c)))
+        ;; stamps: 12.5 links the PHI arguments (e0 then e1) before the
+        ;; statement, 15 the statement first
+        (define n0 (cfg-next-stamp c1))
+        (define-values (s-e0 s-e1 s-g) (if (< major 15) (values n0 (+ n0 1) (+ n0 2)) (values (+ n0 1) (+ n0 2) n0)))
+        (define mb (cfg-block c1 merge))
+        (define args (for/pvector ([a (in-pvector (gphi-args ph))])
+                       (cons (car a) (if (= (car a) src0) new0 new1))))
+        (define stamps (for/pvector ([a (in-pvector (gphi-args ph))]) (if (= (car a) src0) s-e0 s-e1)))
+        (define nph (stmt-set-flag (gphi (gphi-loc ph) (hasheq) (gphi-var ph) temp args) 'arg-stamps stamps))
+        (define phis* (pvector-cons-right (for/pvector ([p (in-pvector (GBlock-phis mb))] #:unless (eq? p ph)) p) nph))
+        (define body (pvector->list (GBlock-stmts mb)))
+        (define-values (labels rest) (splitf-at body glabel?))
+        (define body* (for/pvector ([x (in-list (append labels (list (stmt-set-flag g 'stamp s-g)) rest))]) x))
+        (values (set-block c1 (block-set-stmts (block-set-phis mb phis*) body*)) st2 nph)])]))
+
+;; the INTEGER_CST argument case -> the constant in the new type or #f
+(define (factor-constant st c major cond-g merge src0 src1 d0 code new0 arg1 conditional?)
+  (define t0 (tree-type new0))
+  (define b0 (car d0)) (define g0 (cdr d0))
+  (define cast? (memq code CAST-CODES))
+  (define fit? (and (int-type? st t0) (fits? st (ival arg1) t0)))
+  ;; PR71016: the conversion only moves when its operand is in the
+  ;; condition or it is alone in its block (after a MIN / MAX feeding it)
+  (define (pr71016-ok?)
+    (define ss (pvector->list (GBlock-stmts (cfg-block c b0))))
+    (define-values (before after) (let ([i (index-of ss g0 eq?)]) (values (reverse (take ss i)) (drop ss (add1 i)))))
+    (cond
+      [(or (same-arg? new0 (gcond-lhs cond-g)) (same-arg? new0 (gcond-rhs cond-g)) (not (eqv? b0 src0))) #t]
+      [else
+       (define prev (if (>= major 15) (dropf before glabel?) before))
+       (and (or (null? prev)
+                (let ([p (car prev)])
+                  (and (gassign? p)
+                       (or (memq (gassign-code p) '(min_expr max_expr))
+                           (and (>= major 15) (let ([lt (tree-type (gassign-lhs p))])
+                                                (and (int-type? st lt) (tuns? st lt) (= 1 (tprec st lt))))))
+                       (same-arg? (gassign-lhs p) (gassign-rhs1 g0))
+                       (null? (cdr prev)))))
+            (or (>= major 15) (null? after)))]))
+  (define (convert v) (build-int-cst st t0 (if (tuns? st t0) (bitwise-and v (sub1 (arithmetic-shift 1 (tprec st t0))))
+                                                (let* ([p (tprec st t0)] [m (bitwise-and v (sub1 (arithmetic-shift 1 p)))])
+                                                  (if (>= m (arithmetic-shift 1 (sub1 p))) (- m (arithmetic-shift 1 p)) m)))))
+  (cond
+    [(< major 15)
+     (and (conditional? b0) fit? (pr71016-ok?) (convert (ival arg1)))]
+    [else
+     (define same-prec? (= (tprec st t0) (tprec st (tree-type arg1))))
+     (and (single-non-singleton-phi c merge src0 src1)
+          cast?
+          (conditional? b0)
+          (int-type? st t0)
+          (or fit? (and same-prec? (or (not (boolean-type-p st t0)) (= 1 (tprec st t0)))))
+          (or same-prec? (pr71016-ok?))
+          (convert (ival arg1)))]))
+
+;; is_factor_profitable (15)
+(define (factor-profitable? st c merge bb g arg conditional?)
+  (cond
+    [(not (conditional? bb)) #f]
+    [(icst? arg) #t]
+    [(not (ssa-name? arg)) #f]
+    [else
+     (define ss (pvector->list (GBlock-stmts (cfg-block c bb))))
+     (define after (drop ss (add1 (index-of ss g eq?))))
+     (cond
+       [(null? after) #t]
+       [(let ([dom (cfg-dom c)])
+          (for*/or ([b (in-pvector (cfg-bbs c))] [x (block-stmts* c b)] #:when (memf (lambda (u) (ssa-name=? u arg)) (stmt-uses* x)))
+            (dom-dominates? dom (dom-index dom merge) (dom-index dom b))))
+        #t]
+       ;; param_phiopt_factor_max_stmts_live (5)
+       [else
+        (let loop ([xs after] [n 5])
+          (cond
+            [(null? xs) #t]
+            [(not (gassign? (car xs))) #f]
+            [(= (sub1 n) 0) #f]
+            [else (loop (cdr xs) (sub1 n))]))])]))
 
 ;; empty_block_p (no PHIs, nothing but labels)
 (define (middle-ok? c bb)

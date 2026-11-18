@@ -1,0 +1,157 @@
+
+;; Function f1 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = (int) a;
+
+    int r = (int) a;
+  if (a > 1)
+    {
+      r = 0;
+    }
+  return r;
+}
+
+
+;; Function f2 (null)
+;; enabled by -tree-original
+
+
+{
+  long int r;
+
+    long int r;
+  if (c != 0)
+    {
+      r = (long int) a;
+    }
+  else
+    {
+      r = (long int) b;
+    }
+  return r;
+}
+
+
+;; Function f3 (null)
+;; enabled by -tree-original
+
+
+{
+  long int r = b;
+
+    long int r = b;
+  if (c != 0)
+    {
+      r = (long int) a;
+    }
+  return r;
+}
+
+
+;; Function f4 (null)
+;; enabled by -tree-original
+
+
+{
+  long int r = 5;
+
+    long int r = 5;
+  if (a <= 4)
+    {
+      r = (long int) a;
+    }
+  return r;
+}
+
+
+;; Function f5 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  if (c != 0)
+    {
+      r = -a;
+    }
+  else
+    {
+      r = -b;
+    }
+  return r;
+}
+
+
+;; Function f6 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = -b;
+
+    int r = -b;
+  if (c != 0)
+    {
+      r = -a;
+    }
+  return r;
+}
+
+
+;; Function f7 (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 0;
+
+    int r = 0;
+  if (c != 0)
+    {
+      r = (int) x;
+    }
+  return r;
+}
+
+
+;; Function f8 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int r = 300;
+
+    unsigned int r = 300;
+  if (c != 0)
+    {
+      r = (unsigned int) a;
+    }
+  return r;
+}
+
+
+;; Function f9 (null)
+;; enabled by -tree-original
+
+
+{
+  long int r = 0;
+
+    long int r = 0;
+  if (c != 0)
+    {
+      {
+        int t = a * b;
+
+                int t = a * b;
+        r = (long int) t;
+      }
+    }
+  return r;
+}
+

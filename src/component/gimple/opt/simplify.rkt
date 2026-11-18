@@ -255,6 +255,12 @@
        [(and (eq? code 'bit_and_expr) (all-ones? st b)) (val a)]
        ;; x | -1
        [(and (eq? code 'bit_ior_expr) (all-ones? st b) integral?) (val (build-int-cst st type -1))]
+       ;; (bit_xor (cmp @0 @1) integer_truep) -> the inverted comparison
+       ;; (12.5 and 15.2; integral / pointer operands have no NaNs)
+       [(and (eq? code 'bit_xor_expr) (integer-onep b) ac (comparison-code? st ac)
+             (let ([t (tree-type a1)]) (or (integral-type-p st t) (pointer-type-p st t)))
+             (invert-tree-comparison ac))
+        (bin (invert-tree-comparison ac) a1 a2)]
        ;; x - x, x ^ x
        [(and (memq code '(minus_expr bit_xor_expr)) integral? (same-operand? a b)) (val (build-int-cst st type 0))]
        ;; x & x, x | x
