@@ -1,0 +1,467 @@
+
+;; Function two (two, funcdef_no=0, decl_uid=3612, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+b = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = a_5
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+ESCAPED = a_5
+callarg(16) = b_6
+callarg(16) = callarg(16) + UNKNOWN
+callarg(16) = *callarg(16) + UNKNOWN
+CALLUSED(12) = callarg(16)
+*callarg(16) = callescape(11)
+CALLCLOBBERED(13) = callarg(16)
+callescape(11) = callarg(16)
+ESCAPED = b_6
+_1 = NONLOCAL
+_1 = callarg(14)
+_1 = callarg(16)
+*t_7 = a_5
+a_24 = *a_5
+*t_7 = b_6
+b_21 = *b_6
+a_20 = a_5
+a_20 = a_24
+b_23 = b_21
+b_23 = b_6
+t_13 = b_6
+t_13 = a_5
+a_5 = a_20
+a_5 = a
+b_6 = b_23
+b_6 = b
+t_7 = t_13
+t_7 = &head
+_4 = _2
+_4 = _3
+iftmp.0_8 = a_5
+iftmp.0_8 = b_6
+*t_7 = iftmp.0_8
+_16 = head
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+head = { ESCAPED NONLOCAL } same as _16
+a = { NONLOCAL }
+b = { NONLOCAL } same as a
+cmp = { }
+callescape(11) = { ESCAPED NONLOCAL }
+CALLUSED(12) = { ESCAPED NONLOCAL } same as callescape(11)
+CALLCLOBBERED(13) = { ESCAPED NONLOCAL }
+callarg(14) = { ESCAPED NONLOCAL }
+a_5 = { ESCAPED NONLOCAL }
+callarg(16) = { ESCAPED NONLOCAL }
+b_6 = { ESCAPED NONLOCAL }
+_1 = { ESCAPED NONLOCAL } same as callescape(11)
+t_7 = { ESCAPED NONLOCAL head }
+a_24 = { ESCAPED NONLOCAL }
+b_21 = { ESCAPED NONLOCAL }
+a_20 = { ESCAPED NONLOCAL } same as a_5
+b_23 = { ESCAPED NONLOCAL } same as b_6
+t_13 = { ESCAPED NONLOCAL }
+_2 = { }
+_3 = { }
+_4 = { }
+iftmp.0_8 = { ESCAPED NONLOCAL } same as t_13
+_16 = { ESCAPED NONLOCAL }
+two = { }
+
+
+Alias information for two
+
+Aliased symbols
+
+head, UID D.3614, struct N, is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+a_5, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+b_6, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+t_7, points-to non-local, points-to escaped, points-to NULL, points-to vars: { D.3614 }
+iftmp.0_8, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+a_10(D), points-to non-local, points-to NULL, points-to vars: { }
+b_11(D), points-to non-local, points-to NULL, points-to vars: { }
+t_13, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_16, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+a_20, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+b_21, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+b_23, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+a_24, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+struct N * two (struct N * a, struct N * b)
+{
+  struct N * t;
+  struct N head;
+  int _1;
+  _Bool _2;
+  _Bool _3;
+  _Bool _4;
+  struct N * iftmp.0_8;
+  struct N * _16;
+
+  <bb 2> [local count: 118111598]:
+  goto <bb 10>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  _1 = cmp (a_5, b_6);
+  if (_1 <= 0)
+    goto <bb 4>; [41.00%]
+  else
+    goto <bb 5>; [59.00%]
+
+  <bb 4> [local count: 391808389]:
+  t_7->next = a_5;
+  a_24 = a_5->next;
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 563821837]:
+  t_7->next = b_6;
+  b_21 = b_6->next;
+
+  <bb 6> [local count: 955630225]:
+  # a_20 = PHI <a_5(5), a_24(4)>
+  # b_23 = PHI <b_21(5), b_6(4)>
+  # t_13 = PHI <b_6(5), a_5(4)>
+
+  <bb 10> [local count: 1073741824]:
+  # a_5 = PHI <a_20(6), a_10(D)(2)>
+  # b_6 = PHI <b_23(6), b_11(D)(2)>
+  # t_7 = PHI <t_13(6), &head(2)>
+  _2 = a_5 != 0B;
+  _3 = b_6 != 0B;
+  _4 = _2 & _3;
+  if (_4 != 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  if (a_5 != 0B)
+    goto <bb 9>; [70.00%]
+  else
+    goto <bb 8>; [30.00%]
+
+  <bb 8> [local count: 35433480]:
+
+  <bb 9> [local count: 118111600]:
+  # iftmp.0_8 = PHI <a_5(7), b_6(8)>
+  t_7->next = iftmp.0_8;
+  _16 = head.next;
+  head ={v} {CLOBBER(eol)};
+  return _16;
+
+}
+
+
+
+;; Function three (three, funcdef_no=1, decl_uid=3621, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+p = &NONLOCAL
+n = &NONLOCAL
+_1 = i_7
+_2 = _1
+_2 = &NONLOCAL
+_3 = p
+_4 = *_3
+s_16 = s_8
+s_16 = &NONLOCAL
+i_17 = i_7
+i_17 = &NONLOCAL
+s_14 = s_8
+s_14 = &NONLOCAL
+i_15 = i_7
+i_15 = &NONLOCAL
+s_12 = _4
+s_12 = s_8
+i_13 = i_7
+i_13 = &NONLOCAL
+i_5 = i_13
+i_5 = i_17
+i_5 = i_15
+s_6 = s_12
+s_6 = s_16
+s_6 = s_14
+i_7 = i_5
+i_7 = &NULL
+s_8 = s_6
+s_8 = &NULL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+p = { NONLOCAL }
+n = { NONLOCAL } same as p
+_1 = { NULL NONLOCAL }
+i_7 = { NULL NONLOCAL } same as _1
+_2 = { NULL NONLOCAL } same as _1
+_3 = { NONLOCAL } same as p
+_4 = { ESCAPED NONLOCAL }
+s_16 = { NULL ESCAPED NONLOCAL }
+s_8 = { NULL ESCAPED NONLOCAL } same as s_16
+i_17 = { NULL NONLOCAL } same as _1
+s_14 = { NULL ESCAPED NONLOCAL } same as s_16
+i_15 = { NULL NONLOCAL } same as _1
+s_12 = { NULL ESCAPED NONLOCAL } same as s_16
+i_13 = { NULL NONLOCAL } same as _1
+i_5 = { NULL NONLOCAL } same as _1
+s_6 = { NULL ESCAPED NONLOCAL } same as s_16
+three = { }
+
+
+Alias information for three
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_3, points-to non-local, points-to NULL, points-to vars: { }
+p_11(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int three (int * p, int n)
+{
+  int s;
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 10>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  _1 = (long unsigned int) i_7;
+  _2 = _1 * 4;
+  _3 = p_11(D) + _2;
+  _4 = *_3;
+  if (_4 > 10)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 4> [local count: 477815112]:
+  s_16 = s_8 + 2;
+  i_17 = i_7 + 2;
+  goto <bb 8>; [100.00%]
+
+  <bb 5> [local count: 477815112]:
+  if (_4 < 0)
+    goto <bb 6>; [41.00%]
+  else
+    goto <bb 7>; [59.00%]
+
+  <bb 6> [local count: 195904194]:
+  s_14 = s_8 + -1;
+  i_15 = i_7 + 3;
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 281910918]:
+  s_12 = _4 + s_8;
+  i_13 = i_7 + 1;
+
+  <bb 8> [local count: 955630227]:
+  # i_5 = PHI <i_13(7), i_17(4), i_15(6)>
+  # s_6 = PHI <s_12(7), s_16(4), s_14(6)>
+
+  <bb 10> [local count: 1073741824]:
+  # i_7 = PHI <i_5(8), 0(2)>
+  # s_8 = PHI <s_6(8), 0(2)>
+  if (i_7 < n_9(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 9> [local count: 118111600]:
+  return s_8;
+
+}
+
+
+
+;; Function entries (entries, funcdef_no=2, decl_uid=3633, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+p = &NONLOCAL
+n = &NONLOCAL
+c = &NONLOCAL
+a = &NONLOCAL
+b = &NONLOCAL
+i_15 = a
+i_15 = b
+_1 = i_5
+_2 = _1
+_2 = &NONLOCAL
+_3 = p
+_4 = *_3
+s_13 = _4
+s_13 = s_6
+i_14 = i_5
+i_14 = &NONLOCAL
+i_5 = i_15
+i_5 = i_14
+s_6 = &NULL
+s_6 = s_13
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+p = { NONLOCAL }
+n = { NONLOCAL } same as p
+c = { NONLOCAL } same as p
+a = { NONLOCAL } same as p
+b = { NONLOCAL } same as p
+i_15 = { NONLOCAL } same as p
+_1 = { NONLOCAL } same as p
+i_5 = { NONLOCAL } same as p
+_2 = { NONLOCAL } same as p
+_3 = { NONLOCAL } same as p
+_4 = { ESCAPED NONLOCAL }
+s_13 = { NULL ESCAPED NONLOCAL }
+s_6 = { NULL ESCAPED NONLOCAL } same as s_13
+i_14 = { NONLOCAL } same as p
+entries = { }
+
+
+Alias information for entries
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_3, points-to non-local, points-to NULL, points-to vars: { }
+p_12(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int entries (int * p, int n, int c, int a, int b)
+{
+  int s;
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+
+  <bb 2> [local count: 118111600]:
+  if (c_8(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 59055800]:
+
+  <bb 4> [local count: 118111600]:
+  # i_15 = PHI <a_7(D)(2), b_9(D)(3)>
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 955630225]:
+  _1 = (long unsigned int) i_5;
+  _2 = _1 * 4;
+  _3 = p_12(D) + _2;
+  _4 = *_3;
+  s_13 = _4 + s_6;
+  i_14 = i_5 + 1;
+
+  <bb 6> [local count: 1073741824]:
+  # i_5 = PHI <i_15(4), i_14(5)>
+  # s_6 = PHI <0(4), s_13(5)>
+  if (i_5 < n_10(D))
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  return s_6;
+
+}
+
+

@@ -37,7 +37,8 @@
          "../cfg.rkt"
          "../ssa.rkt"
          "../print.rkt"
-         "ssa-ops.rkt")
+         "ssa-ops.rkt"
+         (only-in "simplify.rkt" fold-stmt-no-follow))
 
 (provide inline-calls)
 
@@ -63,6 +64,23 @@
 
 ;; (values cfg locals st): inline every call to a callee in PLAN (hash
 ;; callee-uid -> (vector decl cfg locals)) within FNDECL's CFG
+;; map-stmt-trees in walk_gimple_op's operand order, which decides the
+;; order remap_ssa_name allocates names in: an assignment's right-hand
+;; operands before its lhs, a call's function and arguments before its lhs
+(define (map-stmt-trees/walk-order g f)
+  (define (vops g*)
+    (let* ([g* (if (stmt-vuse g) (stmt-set-flag g* 'vuse (f (stmt-vuse g))) g*)]
+           [g* (if (stmt-vdef g) (stmt-set-flag g* 'vdef (f (stmt-vdef g))) g*)])
+      g*))
+  (cond
+    [(gassign? g)
+     (let* ([r1 (f (gassign-rhs1 g))] [r2 (f (gassign-rhs2 g))] [r3 (f (gassign-rhs3 g))] [lhs (f (gassign-lhs g))])
+       (vops (gassign (gassign-loc g) (gassign-flags g) lhs (gassign-code g) r1 r2 r3)))]
+    [(gcall? g)
+     (let* ([fn (f (gcall-fn g))] [args (for/pvector ([x (in-pvector (gcall-args g))]) (f x))] [lhs (f (gcall-lhs g))])
+       (vops (gcall (gcall-loc g) (gcall-flags g) lhs fn args (gcall-fntype g) (gcall-internal? g) (gcall-ecf g))))]
+    [else (map-stmt-trees g f)]))
+
 (define (inline-calls st0 fndecl cfg0 locals0 plan)
   (define st (gs-set-fndecl st0 fndecl))
   (define new-vars '())                        ; declarations to put into SSA form afterwards, in creation order
@@ -71,6 +89,7 @@
   (define stamp (cfg-next-stamp cfg0))
   (define (fresh-stamp!) (begin0 stamp (set! stamp (add1 stamp))))
   (define (stamped g) (stmt-set-flag g 'stamp (fresh-stamp!)))
+  (define copied-blocks (make-hasheqv))   ; the blocks copy_bb made (statements_to_fold)
   (define inlined? #f)
 
   (define (expand! bb k call)
@@ -206,7 +225,7 @@
            [else #f])]
         [(glabel? g) (stamped (glabel (glabel-loc g) (hasheq) (remap-decl (glabel-label g))))]
         [else
-         (define g1 (map-stmt-trees g remap))
+         (define g1 (map-stmt-trees/walk-order g remap))
          (define g2 (cond
                       [(gassign? g1)
                        ;; a GIMPLE_SINGLE_RHS keeps gimple_assign_rhs_code = TREE_CODE (rhs1)
@@ -215,22 +234,19 @@
                            g1)]
                       [else g1]))
          (stamped g2)]))
-    ;; ---- copy blocks: statements and PHIs
+    ;; ---- copy blocks: the statements (copy_bb, block order); the PHIs
+    ;; follow once the edges exist (copy_phis_for_bb), so a PHI result a
+    ;; statement uses is named at that use
     (for ([cb (in-list cbbs)])
       (define nb (hash-ref bb-map cb))
       (define b (cfg-block ccfg cb))
-      (define phis
-        (for/pvector ([ph (in-pvector (GBlock-phis b))])
-          (define res (remap (gphi-result ph)))
-          (define args (for/pvector ([a (in-pvector (gphi-args ph))]) (cons (hash-ref bb-map (car a)) (remap (cdr a)))))
-          (define-values (g* n) (restamp #f (gphi (gphi-loc ph) (hasheq) (gphi-var ph) res args) stamp))
-          (set! stamp n)
-          g*))
       ;; remap-stmt allocates names: evaluate once per statement
       (define stmts* (for/fold ([acc (pvector-empty)]) ([g (in-pvector (GBlock-stmts b))])
                        (define g* (remap-stmt g))
                        (if g* (pvector-cons-right acc g*) acc)))
-      (set! cfg (set-block cfg (block-set-stmts (block-set-phis (cfg-block cfg nb) phis) stmts*)))
+      ;; copy_bb marks every copied statement for folding
+      (hash-set! copied-blocks nb #t)
+      (set! cfg (set-block cfg (block-set-stmts (cfg-block cfg nb) stmts*)))
       (for ([g (in-pvector stmts*)] #:when (glabel? g))
         (define-values (st1 c1) (assign-label-uid st cfg (glabel-label g)))
         (set! st st1)
@@ -252,6 +268,28 @@
           (set! cfg (cfg-set-profile cfg (GProf (GProf-counts pf) (hash-set (GProf-probs pf) (cons nsrc ndest) pr)))))))
     (copy-edges ENTRY)
     (for ([cb (in-list cbbs)]) (copy-edges cb))
+    ;; copy_phis_for_bb, block order: the result, then the arguments in the
+    ;; copied block's predecessor order (FOR_EACH_EDGE over new_bb->preds,
+    ;; the edge copying above decides it); stamps in add_phi_arg order
+    (for ([cb (in-list cbbs)])
+      (define nb (hash-ref bb-map cb))
+      (define b (cfg-block ccfg cb))
+      (unless (pvector-empty? (GBlock-phis b))
+        (define preds (cfg-preds cfg nb))
+        (define inv (for/hasheqv ([cb2 (in-list (cons ENTRY cbbs))]) (values (hash-ref bb-map cb2) cb2)))
+        (define phis
+          (for/pvector ([ph (in-pvector (GBlock-phis b))])
+            (define res (remap (gphi-result ph)))
+            (define args
+              (for/pvector ([p (in-pvector preds)])
+                (define old-src (hash-ref inv p))
+                (define a (or (for/first ([a (in-pvector (gphi-args ph))] #:when (= (car a) old-src)) a)
+                              (error 'inline "a PHI has no argument for a copied predecessor")))
+                (cons p (remap (cdr a)))))
+            (define-values (g* n) (restamp #f (gphi (gphi-loc ph) (hasheq) (gphi-var ph) res args) stamp))
+            (set! stamp n)
+            g*))
+        (set! cfg (set-block cfg (block-set-phis (cfg-block cfg nb) phis)))))
     ;; ---- the call becomes lhs = retvar (or disappears)
     (define rb-block (cfg-block cfg rb))
     (define rest (GBlock-stmts rb-block))      ; the call is first
@@ -291,6 +329,31 @@
             (expand! bb k g))
           (stmts-loop (sub1 k))))
       (walk (bb-next cfg bb))))
+  ;; fold_marked_statements (last, statements_to_fold): a depth-first walk
+  ;; from ENTRY over an edge stack; in the blocks created by inlining
+  ;; (index >= the old last_basic_block) every marked statement goes
+  ;; through fold_stmt (no SSA edges followed; assignments and conditions:
+  ;; the builtin call folding is not ported), a changed one gets a new
+  ;; stamp (update_stmt)
+  (when inlined?
+    (define first (last-basic-block cfg0))
+    (define visited (make-hasheqv))
+    (let loop ([stack (list (bb-next cfg ENTRY))])
+      (unless (null? stack)
+        (define dest (car stack))
+        (cond
+          [(or (= dest EXIT) (hash-ref visited dest #f)) (loop (cdr stack))]
+          [else
+           (hash-set! visited dest #t)
+           (when (>= dest first)
+             (define b (cfg-block cfg dest))
+             (when (hash-ref copied-blocks dest #f)
+               (define stmts*
+                 (for/pvector ([g (in-pvector (GBlock-stmts b))])
+                   (define g1 (fold-stmt-no-follow st g))
+                   (if (equal? g1 g) g (stamped g1))))
+               (set! cfg (set-block cfg (block-set-stmts b stmts*)))))
+           (loop (append (reverse (for/list ([e (in-pvector (cfg-succs cfg dest))]) (GEdge-dest e))) (cdr stack)))]))))
   (cond
     [(not inlined?) (values cfg0 locals0 st0)]
     [else

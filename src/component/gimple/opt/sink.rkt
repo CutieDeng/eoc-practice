@@ -84,8 +84,7 @@
 (define MAXP 134217728)
 
 (define ((sink-pass unsplit?) st0 fndecl cfg0)
-  (define st (gs-set-fndecl st0 fndecl))
-  (define cfg1 (normalize-loops st (cfg-clear-messages cfg0)))
+  (define-values (cfg1 st) (normalize-loops/st (gs-set-fndecl st0 fndecl) (cfg-clear-messages cfg0)))
   (define-values (cfg2 st2) (split-edges-for-insertion st cfg1))
   (define-values (cfg3 st3 commoned?) (sink-code st2 cfg2))
   (if (or unsplit? commoned?) (cleanup-tree-cfg st3 cfg3 print-cond-rhs) (values cfg3 st3)))

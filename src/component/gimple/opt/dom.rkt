@@ -107,10 +107,9 @@
 ;; MAY-PEEL-LOOP-HEADERS?: pass_dominator's parameter (dom2 #t, dom3 #f)
 (define ((dom-pass* may-peel-loop-headers?) st0 fndecl cfg0)
   (define major (gcc-major-version st0))
-  (define st (gs-set-fndecl st0 fndecl))
   (define loop-opts-done (decl-flag st0 fndecl 'loop-opts-done #f))   ; PROP_loop_opts_done
   ;; loop_optimizer_init (LOOPS_HAVE_PREHEADERS | LOOPS_HAVE_SIMPLE_LATCHES)
-  (define cfg (normalize-loops st (cfg-clear-messages cfg0)))
+  (define-values (cfg st) (normalize-loops/st (gs-set-fndecl st0 fndecl) (cfg-clear-messages cfg0)))
   (define messages '())
   (define (msg! fmt . args) (set! messages (cons (apply format fmt args) messages)))
   (define dom (compute-dom (pvector-cons-left (pvector-cons-left (cfg-bbs cfg) EXIT) ENTRY) ENTRY

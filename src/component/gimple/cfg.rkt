@@ -37,7 +37,7 @@
          "../../driver/dominance/dom.rkt"
          (only-in "gimplify.rkt" tree-swap-operands-p))
 
-(provide stmt-defs-for-release build-cfg cleanup-tree-cfg find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
+(provide stmt-defs-for-release build-cfg cleanup-tree-cfg make-forwarder-block find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
          cfg-set-profile prof-count prof-count-zero? prof-prob split-edge label-to-block make-edge remove-edge create-bb
          EDGE-FALLTHRU EDGE-TRUE-VALUE EDGE-FALSE-VALUE EDGE-COMPLEX
          cfg-bbs cfg-block cfg-succs cfg-preds bb-last-stmt find-fallthru-edge extract-true-false-edges
@@ -1398,15 +1398,121 @@
 ;; flow is cleaned (cleanup_tree_cfg_noloop's update_ssa):
 ;; (st cfg pre-released) -> (values cfg st), PRE-RELEASED the versions
 ;; the pre phase released (removed blocks), in order
+;; ------------------------------------------------------------
+;; make_forwarder_block (cfghooks.cc) with gimple_make_forwarder_block
+;; (tree-cfg.cc), the same in 12.5 and 15.2: split HEADER after its
+;; labels (split_block_after_labels: the statements go to a new block NB
+;; placed after it, with the fallthru edge HEADER -> NB); every
+;; predecessor edge for which KEEP? (of its source) is false is
+;; redirected to NB (redirect_edge_and_branch_force; the walk keeps its
+;; position over the unordered removal).  HEADER (the "dummy") keeps the
+;; PHIs, each with a new result (copy_ssa_name); NB gets a PHI per PHI
+;; with the original result, its fallthru argument the new name and the
+;; redirected edges' arguments as redirect_edge_var_map saved them
+;; (flush_pending_stmts).  The use-list stamps follow the add_phi_arg
+;; order.  HEADER's count becomes the sum of the kept edges' counts.
+;; (values dummy nb cfg st)
+;; ------------------------------------------------------------
+(define (make-forwarder-block st c0 header keep?)
+  (define nlabels (for/sum ([g (in-pvector (GBlock-stmts (cfg-block c0 header)))] #:break (not (glabel? g))) 1))
+  (define-values (nb c1) (split-block c0 header nlabels))
+  (define phis0 (GBlock-phis (cfg-block c1 header)))
+  (define (arg-of ph src) (for/first ([a (in-pvector (gphi-args ph))] #:when (= (car a) src)) (cdr a)))
+  ;; the kept edges' counts, before redirecting
+  (define (edge-count c src dest)
+    (define pf (GCfg-profile c))
+    (and pf
+         (let ([sc (intmap-ref (GProf-counts pf) src #f)] [pr (hash-ref (GProf-probs pf) (cons src dest) #f)])
+           (cond [(eq? sc 'zero) 0]
+                 [(and (exact-integer? sc) pr) (quotient (+ (* sc pr) (quotient 134217728 2)) 134217728)]
+                 [else #f]))))
+  (define-values (c2 st2 saved kept-sum)
+    (let loop ([c c1] [st st] [i 0] [saved '()] [sum 0])
+      (define preds (cfg-preds c header))
+      (cond
+        [(>= i (pvector-length preds)) (values c st (reverse saved) sum)]
+        [else
+         (define src (pvector-ref preds i))
+         (cond
+           [(keep? src)
+            (define ec (edge-count c src header))
+            (loop c st (add1 i) saved (and sum ec (+ sum ec)))]
+           [else
+            (define args (for/list ([ph (in-pvector (GBlock-phis (cfg-block c header)))]) (arg-of ph src)))
+            (define-values (c* st*) (redirect-edge-and-branch st c src header nb))
+            (loop c* st* i (cons (cons src args) saved) sum)])])))
+  (define c3
+    (let ([pf (GCfg-profile c2)])
+      (if pf
+          (cfg-set-profile c2 (GProf (if (exact-integer? kept-sum)
+                                         (intmap-set (GProf-counts pf) header (if (zero? kept-sum) 'zero kept-sum))
+                                         (GProf-counts pf))
+                                     (GProf-probs pf)))
+          c2)))
+  (cond
+    [(= 1 (pvector-length (cfg-preds c3 nb))) (values header nb c3 st2)]
+    [else
+     (define dphis (GBlock-phis (cfg-block c3 header)))
+     (define nphis (pvector-length dphis))
+     (define-values (names st3)
+       (for/fold ([acc '()] [st st2] #:result (values (reverse acc) st)) ([ph (in-pvector dphis)])
+         (define r (gphi-result ph))
+         (define-values (n st*) (make-ssa-name st (or (ssa-name-var r) (tree-type r)) #:name (ssa-name-identifier r)))
+         (values (cons n acc) st*)))
+     (define n0 (cfg-next-stamp c3))
+     (define npreds (cfg-preds c3 nb))
+     (define new-phis
+       (for/pvector ([ph (in-pvector dphis)] [nm (in-list names)] [k (in-naturals)])
+         (define args
+           (for/pvector ([src (in-pvector npreds)])
+             (if (= src header) (cons header nm) (cons src (list-ref (cdr (assv src saved)) k)))))
+         (define stamps
+           (for/pvector ([src (in-pvector npreds)] [j (in-naturals)])
+             (if (= src header) (+ n0 k) (+ n0 (* nphis j) k))))
+         (stmt-set-flag (gphi (gphi-loc ph) (gphi-flags ph) (gphi-var ph) (gphi-result ph) args) 'arg-stamps stamps)))
+     (define renamed
+       (for/pvector ([ph (in-pvector dphis)] [nm (in-list names)])
+         (gphi (gphi-loc ph) (gphi-flags ph) (gphi-var ph) nm (gphi-args ph))))
+     (define c4 (set-block (set-block c3 (block-set-phis (cfg-block c3 header) renamed))
+                           (block-set-phis (cfg-block c3 nb) new-phis)))
+     (values header nb c4 st3)]))
+
+;; cleanup_tree_cfg_noloop's first step (tree-cfgcleanup.cc, the same in
+;; 12.5 and 15.2): every loop whose header has a latch and more than one
+;; entry edge (none abnormal) gets a forwarder: make_forwarder_block
+;; (header, mfb_keep_latches) keeps the entry edges on the old header and
+;; moves the latch edges to the new block, which becomes the header.  No
+;; dump message.  A latch edge is one whose source the header dominates
+;; (GCC: dominance when available, else EDGE_DFS_BACK; the same on
+;; reducible loops).  (values cfg st)
+(define (ensure-single-loop-entries st c0)
+  (define-values (loops _b) (find-loops c0 (cfg-dom c0)))
+  (for/fold ([c c0] [st st]) ([l (in-list loops)])
+    (define h (Loop-header l))
+    (cond
+      [(not (cfg-block c h)) (values c st)]
+      [else
+       (define dom (cfg-dom c))
+       (define preds (pvector->list (cfg-preds c h)))
+       (define (latch? p) (and (not (= p ENTRY)) (dominates? dom h p)))
+       (define abnormal? (for/or ([p (in-list preds)])
+                           (let ([e (find-edge c p h)]) (and e (not (zero? (bitwise-and (GEdge-flags e) EDGE-ABNORMAL)))))))
+       (define n (for/sum ([p (in-list preds)] #:unless (latch? p)) 1))
+       (if (and (ormap latch? preds) (not abnormal?) (> n 1))
+           (let-values ([(_d _nb c* st*) (make-forwarder-block st c h (lambda (src) (not (latch? src))))])
+             (values c* st*))
+           (values c st))])))
+
 (define (cleanup-tree-cfg st0 c cond->string #:after-pre [after-pre #f])
-  (define c0 (cfg-set-altered c intbits-empty))
+  (define-values (cfe st0*) (ensure-single-loop-entries st0 c))
+  (define c0 (cfg-set-altered cfe intbits-empty))
   (define (logged) (let ([b (ssa-pass-log)]) (if b (hash-ref (unbox b) 'released '()) '())))
   (define logged0 (length (logged)))
-  (define-values (_changed c1a) (cleanup-control-flow-pre st0 c0 cond->string))
+  (define-values (_changed c1a) (cleanup-control-flow-pre st0* c0 cond->string))
   ;; the names released by the pre phase, in release order: the hook
   ;; (update_ssa) releases the unregistered ones before its own
   (define pre-released (let ([l (logged)]) (reverse (take l (- (length l) logged0)))))
-  (define-values (c1 st) (if after-pre (after-pre st0 c1a pre-released) (values c1a st0)))
+  (define-values (c1 st) (if after-pre (after-pre st0* c1a pre-released) (values c1a st0*)))
   (define dt (domtrack-fresh c1))
   ;; cleanup_tree_cfg_bb, the dominator tree updated as GCC does
   (define (tracked-bb st c i)

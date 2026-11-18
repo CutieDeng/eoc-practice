@@ -1,0 +1,165 @@
+
+;; Function two (two, funcdef_no=0, decl_uid=4469, cgraph_uid=1, symbol_order=0)
+
+struct N * two (struct N * a, struct N * b)
+{
+  struct N * t;
+  struct N head;
+  int _1;
+  _Bool _2;
+  _Bool _3;
+  _Bool _4;
+  struct N * iftmp.0_8;
+  struct N * _16;
+
+  <bb 2> [local count: 118111598]:
+  goto <bb 11>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = cmp (a_5, b_6);
+  if (_1 <= 0)
+    goto <bb 4>; [41.00%]
+  else
+    goto <bb 5>; [59.00%]
+
+  <bb 4> [local count: 391808389]:
+  t_7->next = a_5;
+  a_24 = a_5->next;
+  goto <bb 11>; [100.00%]
+
+  <bb 5> [local count: 563821836]:
+  t_7->next = b_6;
+  b_21 = b_6->next;
+
+  <bb 11> [local count: 1073741824]:
+  # a_5 = PHI <a_5(5), a_10(D)(2), a_24(4)>
+  # b_6 = PHI <b_21(5), b_11(D)(2), b_6(4)>
+  # t_7 = PHI <b_6(5), &head(2), a_5(4)>
+  _2 = a_5 != 0B;
+  _3 = b_6 != 0B;
+  _4 = _2 & _3;
+  if (_4 != 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  if (a_5 != 0B)
+    goto <bb 9>; [70.00%]
+  else
+    goto <bb 8>; [30.00%]
+
+  <bb 8> [local count: 35433480]:
+
+  <bb 9> [local count: 118111600]:
+  # iftmp.0_8 = PHI <a_5(7), b_6(8)>
+  t_7->next = iftmp.0_8;
+  _16 = head.next;
+  head ={v} {CLOBBER(eos)};
+  return _16;
+
+}
+
+
+
+;; Function three (three, funcdef_no=1, decl_uid=4478, cgraph_uid=2, symbol_order=1)
+
+int three (int * p, int n)
+{
+  int s;
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 11>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = (long unsigned int) i_7;
+  _2 = _1 * 4;
+  _3 = p_11(D) + _2;
+  _4 = *_3;
+  if (_4 > 10)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 4> [local count: 477815112]:
+  s_16 = s_8 + 2;
+  i_17 = i_7 + 2;
+  goto <bb 11>; [100.00%]
+
+  <bb 5> [local count: 477815112]:
+  if (_4 < 0)
+    goto <bb 6>; [41.00%]
+  else
+    goto <bb 7>; [59.00%]
+
+  <bb 6> [local count: 195904194]:
+  s_14 = s_8 + -1;
+  i_15 = i_7 + 3;
+  goto <bb 11>; [100.00%]
+
+  <bb 7> [local count: 281910918]:
+  s_12 = _4 + s_8;
+  i_13 = i_7 + 1;
+
+  <bb 11> [local count: 1073741824]:
+  # i_7 = PHI <i_15(6), 0(2), i_17(4), i_13(7)>
+  # s_8 = PHI <s_14(6), 0(2), s_16(4), s_12(7)>
+  if (i_7 < n_9(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 9> [local count: 118111600]:
+  return s_8;
+
+}
+
+
+
+;; Function entries (entries, funcdef_no=2, decl_uid=4490, cgraph_uid=3, symbol_order=2)
+
+int entries (int * p, int n, int c, int a, int b)
+{
+  int s;
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+
+  <bb 2> [local count: 118111600]:
+  if (c_8(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 3> [local count: 59055800]:
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 955630224]:
+  _1 = (long unsigned int) i_5;
+  _2 = _1 * 4;
+  _3 = p_12(D) + _2;
+  _4 = *_3;
+  s_13 = _4 + s_6;
+  i_14 = i_5 + 1;
+
+  <bb 6> [local count: 1073741824]:
+  # i_5 = PHI <a_7(D)(2), i_14(5), b_9(D)(3)>
+  # s_6 = PHI <0(2), s_13(5), 0(3)>
+  if (i_5 < n_10(D))
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  return s_6;
+
+}
+
+

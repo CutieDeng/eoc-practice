@@ -254,4 +254,4 @@
 
 ;; a pass whose only visible effect on the fixtures is loop_optimizer_init (LOOPS_NORMAL)
 (define (loops-normal-pass st fndecl cfg)
-  (values (normalize-loops (gs-set-fndecl st fndecl) (cfg-clear-messages cfg)) st))
+  (normalize-loops/st (gs-set-fndecl st fndecl) (cfg-clear-messages cfg)))

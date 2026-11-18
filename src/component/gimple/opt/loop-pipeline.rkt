@@ -68,8 +68,7 @@
   (values (cfg-clear-messages cfg) (set-decl-flag st decl 'loop-pipeline #t)))
 
 (define (loop-init-pass st0 decl cfg0)
-  (define st (gs-set-fndecl st0 decl))
-  (define cfg1 (normalize-loops st (cfg-clear-messages cfg0)))
+  (define-values (cfg1 st) (normalize-loops/st (gs-set-fndecl st0 decl) (cfg-clear-messages cfg0)))
   (define-values (cfg2 st2) (rewrite-into-loop-closed-ssa st decl cfg1))
   (values cfg2 (set-loops-state st2 decl '(preheaders simple-latches recorded-exits lcssa scev))))
 

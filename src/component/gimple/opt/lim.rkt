@@ -65,7 +65,7 @@
          "ssa-ops.rkt"
          "mfn.rkt"
          (only-in "fold.rkt" type-precision* type-unsigned?*)
-         (only-in "loops.rkt" normalize-loops/dom loop-preheader-edge loop-exits)
+         (only-in "loops.rkt" normalize-loops/dom/st loop-preheader-edge loop-exits)
          (only-in "loop-bounds.rkt" loop-bound lbnd-upper)
          (only-in "niter-bounds.rkt" estimate-one-loop)
          (only-in "range-info.rkt" reset-range-info))
@@ -75,15 +75,15 @@
 (define LIM-EXPENSIVE 20)              ; param_lim_expensive
 
 (define ((lim-pass in-loop-pipeline?) st fndecl cfg0)
-  (define st0 (gs-set-fndecl st fndecl))
+  (define st00 (gs-set-fndecl st fndecl))
   ;; lim2: the dominator sons as loop_optimizer_init's split_edge calls
   ;; leave them (CDI_DOMINATORS is available on entry)
-  (define-values (cfg1 split-sons)
-    (if in-loop-pipeline? (values cfg0 #f) (normalize-loops/dom st0 (cfg-clear-messages cfg0))))
+  (define-values (cfg1 split-sons st0)
+    (if in-loop-pipeline? (values cfg0 #f st00) (normalize-loops/dom/st st00 (cfg-clear-messages cfg0))))
   (define cfg (if in-loop-pipeline? (cfg-clear-messages cfg1) cfg1))
   (define-values (loops _b) (find-loops cfg (cfg-dom cfg)))
   (cond
-    [(null? loops) (values cfg st)]
+    [(null? loops) (values cfg st0)]
     [else
      (define-values (cfg2 st2 cleanup?) (loop-invariant-motion st0 fndecl cfg loops split-sons))
      (if cleanup? (cleanup-tree-cfg st2 cfg2 print-cond-rhs) (values cfg2 st2))]))

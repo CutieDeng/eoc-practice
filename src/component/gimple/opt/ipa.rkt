@@ -201,12 +201,13 @@
   ;; LOOPS_HAVE_RECORDED_EXITS), creating preheaders and simple latches;
   ;; loop_optimizer_finalize keeps the blocks (PROP_loops).  IPA passes
   ;; have no dump file under -fdump-tree-all: the messages are dropped
-  (define fns
-    (for/list ([f (in-list fns0)])
-      (define c (normalize-loops (gs-set-fndecl st-in (vector-ref f 0)) (vector-ref f 1)))
-      (vector (vector-ref f 0) (cfg-clear-messages c) (vector-ref f 2) (vector-ref f 3))))
+  (define-values (fns st-loops)
+    (for/fold ([acc '()] [st st-in] #:result (values (reverse acc) st)) ([f (in-list fns0)])
+      (define-values (c st*)
+        (normalize-loops/st (gs-set-ssa-version (gs-set-fndecl st (vector-ref f 0)) (vector-ref f 3)) (vector-ref f 1)))
+      (values (cons (vector (vector-ref f 0) (cfg-clear-messages c) (vector-ref f 2) (GS-ssa-version st*)) acc) st*)))
   ;; pure_const_generate_summary (its loop bounds and finite_p)
-  (define st (for/fold ([st st-in]) ([f (in-list fns)])
+  (define st (for/fold ([st st-loops]) ([f (in-list fns)])
                (ipa-pure-const-summary (gs-set-ssa-version st (vector-ref f 3)) (vector-ref f 0) (vector-ref f 1))))
   (define by-uid (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) f)))
   (define sums (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) (summarize st (vector-ref f 0) (vector-ref f 1)))))

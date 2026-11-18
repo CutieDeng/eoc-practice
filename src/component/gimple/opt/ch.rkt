@@ -74,9 +74,8 @@
 
 (define (ch-pass st0 fndecl cfg0)
   (define major (gcc-major-version st0))
-  (define st (gs-set-fndecl st0 fndecl))
   ;; loop_optimizer_init (LOOPS_HAVE_PREHEADERS | LOOPS_HAVE_SIMPLE_LATCHES)
-  (define cfg (normalize-loops st (cfg-clear-messages cfg0)))
+  (define-values (cfg st) (normalize-loops/st (gs-set-fndecl st0 fndecl) (cfg-clear-messages cfg0)))
   (define dom (dom-of cfg))
   (define-values (loops _back) (find-loops cfg dom))
   (define stamp (cfg-next-stamp cfg))

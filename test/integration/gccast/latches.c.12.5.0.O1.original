@@ -1,0 +1,92 @@
+
+;; Function two (null)
+;; enabled by -tree-original
+
+
+{
+  struct N head;
+  struct N * t = &head;
+
+    struct N head;
+    struct N * t = &head;
+  goto <D.3617>;
+  <D.3618>:;
+  if (cmp (a, b) <= 0)
+    {
+      t = t->next = a;
+      a = a->next;
+    }
+  else
+    {
+      t = t->next = b;
+      b = b->next;
+    }
+  <D.3617>:;
+  if (a != 0B && b != 0B) goto <D.3618>; else goto <D.3616>;
+  <D.3616>:;
+  t->next = a != 0B ? a : b;
+  return head.next;
+}
+
+
+;; Function three (null)
+;; enabled by -tree-original
+
+
+{
+  int i = 0;
+  int s = 0;
+
+    int i = 0;
+    int s = 0;
+  goto <D.3626>;
+  <D.3627>:;
+  if (*(p + (sizetype) ((long unsigned int) i * 4)) > 10)
+    {
+      s = s + 2;
+      i = i + 2;
+    }
+  else
+    {
+      if (*(p + (sizetype) ((long unsigned int) i * 4)) < 0)
+        {
+          s = s + -1;
+          i = i + 3;
+        }
+      else
+        {
+          s = *(p + (sizetype) ((long unsigned int) i * 4)) + s;
+          i++ ;
+        }
+    }
+  <D.3626>:;
+  if (i < n) goto <D.3627>; else goto <D.3625>;
+  <D.3625>:;
+  return s;
+}
+
+
+;; Function entries (null)
+;; enabled by -tree-original
+
+
+{
+  int i = a;
+  int s = 0;
+
+    int i = a;
+    int s = 0;
+  if (c != 0)
+    {
+      i = b;
+    }
+  goto <D.3638>;
+  <D.3639>:;
+  s = *(p + (sizetype) ((long unsigned int) i * 4)) + s;
+  i++ ;
+  <D.3638>:;
+  if (i < n) goto <D.3639>; else goto <D.3637>;
+  <D.3637>:;
+  return s;
+}
+
