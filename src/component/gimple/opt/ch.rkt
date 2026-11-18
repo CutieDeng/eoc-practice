@@ -62,7 +62,8 @@
          (only-in "niter-bounds.rkt" estimate-all-loops)
          (only-in "loop-bounds.rkt" loop-bound lbnd-upper adjust-loop-info-after-peeling)
          (only-in "mfn.rkt" gcfg->mfn)
-         (only-in "ranger.rkt" make-ranger rg-path-range-of-cond))
+         (only-in "ranger.rkt" make-ranger rg-path-range-of-cond)
+         (only-in "simplify.rkt" simplify-cond))
 
 (provide ch-pass)
 
@@ -594,6 +595,23 @@
       [(tree-swap-operands-p st a b)
        (gcond (gcond-loc g) (gcond-flags g) (swap-code (gcond-code g)) b a (gcond-true-label g) (gcond-false-label g))]
       [else g]))
+  ;; eliminate on a condition whose uses were replaced: fold_stmt with
+  ;; follow_all_ssa_edges (gimple_simplify of the comparison through the
+  ;; operands' definitions; a result needing new statements is not taken)
+  (define (fold-modified-cond g)
+    (define defs
+      (for*/fold ([h (hasheqv)]) ([bb (in-pvector (cfg-bbs cfg))] [x (in-pvector (block-stmts bb))])
+        (define l (stmt-ssa-lhs x))
+        (if l (hash-set h (ssa-name-version l) x) h)))
+    (define r (simplify-cond st (lambda (t) (hash-ref defs (ssa-name-version t) #f)) values
+                             (gcond-code g) (gcond-lhs g) (gcond-rhs g)))
+    (define (gval? t) (or (ssa-name? t) (is-gimple-min-invariant st t)))
+    (cond
+      [(and r (icst? (cadr r)) (icst? (caddr r)))
+       (fold-cond (gcond (gcond-loc g) (gcond-flags g) (car r) (cadr r) (caddr r) (gcond-true-label g) (gcond-false-label g)))]
+      [(and r (gval? (cadr r)) (gval? (caddr r)))
+       (gcond (gcond-loc g) (gcond-flags g) (car r) (cadr r) (caddr r) (gcond-true-label g) (gcond-false-label g))]
+      [else (fold-cond g)]))
   ;; do_rpo_vn (entry, exit_bbs): the blocks reachable from the copied
   ;; header without entering the loop's exit blocks or the new header
   ;; eliminate's to_remove: the copied PHIs, released last-pushed first
@@ -640,7 +658,9 @@
       (set-stmts! bb (for/pvector ([g (in-pvector (block-stmts bb))])
                        (define changed #f)
                        (define g1 (map-uses g (lambda (t) (define v (value t)) (unless (eq? v t) (set! changed #t)) v)))
-                       (define g2 (if (gcond? g1) (fold-cond g1) g1))
+                       (define g2 (cond [(not (gcond? g1)) g1]
+                                        [changed (fold-modified-cond g1)]
+                                        [else (fold-cond g1)]))
                        ;; propagate_value: SET_USE relinks the replaced uses; a folded
                        ;; condition is updated as a whole
                        (cond

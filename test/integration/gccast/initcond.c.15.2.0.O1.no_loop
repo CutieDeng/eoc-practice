@@ -1,0 +1,52 @@
+
+;; Function above_min (above_min, funcdef_no=1, decl_uid=4479, cgraph_uid=2, symbol_order=1)
+
+int above_min (unsigned int x)
+{
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536870912]:
+
+  <bb 4> [local count: 1073741824]:
+  # _1 = PHI <5(3), 3(5)>
+  return _1;
+
+}
+
+
+
+;; Function below_max (below_max, funcdef_no=2, decl_uid=4483, cgraph_uid=3, symbol_order=2)
+
+int below_max (unsigned char c, int k)
+{
+  int _1;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_2(D) != 255)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536870912]:
+  _4 = k_3(D) + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # _1 = PHI <_4(3), k_3(D)(5)>
+  return _1;
+
+}
+
+

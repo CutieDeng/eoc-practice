@@ -1,0 +1,108 @@
+
+;; Function copy_bounded (null)
+;; enabled by -tree-original
+
+
+{
+  long unsigned int n;
+  char * p;
+  const char * q;
+
+    long unsigned int n;
+    char * p;
+    const char * q;
+  if (size == 0)
+    {
+      trap ();
+    }
+  p = dst;, q = src;;, n = 0;;
+  goto <D.3617>;
+  <D.3616>:;
+  *p = (char) *q;
+  n++ ;, p++ ;;, q++ ;;
+  <D.3617>:;
+  if (*q != 0 && size + 18446744073709551615 > n) goto <D.3616>; else goto <D.3614>;
+  <D.3614>:;
+  *(dst + (sizetype) n) = 0;
+  goto <D.3619>;
+  <D.3620>:;
+  n++ ;
+  <D.3619>:;
+  if (*q++  != 0) goto <D.3620>; else goto <D.3618>;
+  <D.3618>:;
+  return n;
+}
+
+
+;; Function above_min (null)
+;; enabled by -tree-original
+
+
+{
+  return x != 0 ? 3 : 5;
+}
+
+
+;; Function below_max (null)
+;; enabled by -tree-original
+
+
+{
+  if (c != 255)
+    {
+      return k + 1;
+    }
+  return k;
+}
+
+
+;; Function guarded (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  if (m > 2)
+    {
+      {
+        int i = 2;
+
+                int i = 2;
+        goto <D.3637>;
+        <D.3636>:;
+        s = *(a + (sizetype) ((long unsigned int) i * 4)) + s;
+        i++ ;
+        <D.3637>:;
+        if (i < m) goto <D.3636>; else goto <D.3634>;
+        <D.3634>:;
+      }
+    }
+  return s;
+}
+
+
+;; Function zero_tail (null)
+;; enabled by -tree-original
+
+
+{
+  if (m > 5)
+    {
+      *a = 1;
+      {
+        long unsigned int i = 6;
+
+                long unsigned int i = 6;
+        goto <D.3646>;
+        <D.3645>:;
+        *(a + (sizetype) i) = 0;
+        i++ ;
+        <D.3646>:;
+        if (i < m) goto <D.3645>; else goto <D.3643>;
+        <D.3643>:;
+      }
+    }
+}
+

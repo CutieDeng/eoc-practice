@@ -759,6 +759,8 @@
    ;; (X ^ Y) eq/ne 0
    (and (memq code '(eq_expr ne_expr)) (icst? b) (integer-zerop b) (eq? ac 'bit_xor_expr)
         (bin code (v a1) (v a2)))
+   ;; comparisons with the type's extremes
+   (extreme-compare st code a b bool-cst)
    ;; X +- C1 cmp C2
    (and (icst? b) (memq ac '(plus_expr minus_expr)) (icst? (v a2)) ta (integral-type-p st ta)
         (let* ([x0 (v a1)] [c1 (v a2)] [t0 (tree-type x0)]
@@ -781,6 +783,30 @@
                [(single-use? m a) (bin code x0 res)]
                [else #f])]
             [else #f])))))
+
+;; match.pd "Comparisons with the highest or lowest possible integer of the
+;; specified precision" (12.5:5675-5753, 15.2:7940-8020 alike for scalars):
+;; (cmp (convert?@2 @0) INTEGER_CST@1), cmp lt / gt / le / ge, an integral or
+;; pointer constant: C = max: gt false, ge ==, le true, lt !=; C = min: lt
+;; false, le ==, ge true, gt !=; C = max - 1: gt == max, le != max;
+;; C = min + 1: ge != min, lt == min.  Not ported: the unsigned
+;; C = signed max case (a signed comparison with 0).  -> #f or a result
+(define (extreme-compare st code a b bool-cst)
+  (define t (and (icst? b) (tree-type b)))
+  (and t (memq code '(lt_expr gt_expr le_expr ge_expr))
+       (or (integral-type-p st t) (pointer-type-p st t))
+       (let* ([prec (type-precision* st t)]
+              [uns (or (type-unsigned?* st t) (pointer-type-p st t))]
+              [mx (if uns (sub1 (arithmetic-shift 1 prec)) (sub1 (arithmetic-shift 1 (sub1 prec))))]
+              [mn (if uns 0 (- (arithmetic-shift 1 (sub1 prec))))]
+              [c (let ([x (integer-cst-value b)]) (if (and uns (< x 0)) (+ x (arithmetic-shift 1 prec)) x))]
+              [bin* (lambda (c2 k) (list c2 a (build-int-cst st t k) #f))])
+         (cond
+           [(= c mx) (case code [(gt_expr) (bool-cst #f)] [(ge_expr) (bin* 'eq_expr c)] [(le_expr) (bool-cst #t)] [else (bin* 'ne_expr c)])]
+           [(= c mn) (case code [(lt_expr) (bool-cst #f)] [(le_expr) (bin* 'eq_expr c)] [(ge_expr) (bool-cst #t)] [else (bin* 'ne_expr c)])]
+           [(= c (sub1 mx)) (case code [(gt_expr) (bin* 'eq_expr mx)] [(le_expr) (bin* 'ne_expr mx)] [else #f])]
+           [(= c (add1 mn)) (case code [(ge_expr) (bin* 'ne_expr mn)] [(lt_expr) (bin* 'eq_expr mn)] [else #f])]
+           [else #f]))))
 
 ;; match.pd "Fold ~X op C as X op' ~C, where op' is the swapped comparison"
 ;; (12.5:4821-4828 (cmp (bit_not@2 @0) CONSTANT_CLASS_P@1) -> (scmp @0

@@ -1452,7 +1452,25 @@
       [(lt_expr le_expr gt_expr ge_expr)
        (define a (gf-strip-sign-nops c0*)) (define b (gf-strip-sign-nops c1*))
        (values a b cmp* (useless-conv? (tree-type a) type))]
-      [else (values c0* c1* cmp* #f)]))                         ; EQ / NE guards: not ported
+      ;; NE_EXPR against VAR's current bound or the type's bound: GT / LT;
+      ;; any other NE gives nothing in GCC 15, while GCC 12 goes on with NE
+      ;; (its final step then raises the lower bound, as for GE)
+      [(ne_expr)
+       (cond
+         [(not (and (icst? c1*) (ty-int? type) (= (ty-prec (tree-type c0*)) (ty-prec type)))) (values c0* c1* cmp* #f)]
+         [else
+          (define a (gf-convert type c0*)) (define b (gf-convert type c1*))
+          (define p (ty-prec type))
+          (define m (bitwise-and (icst-val b) (sub1 (arithmetic-shift 1 p))))
+          (define v (if (and (not (ty-uns? type)) (bitwise-bit-set? m (sub1 p))) (- m (arithmetic-shift 1 p)) m))
+          (define c
+            (if (operand-equal? var a)
+                (cond [(= v up) 'lt_expr] [(= v below) 'gt_expr] [else 'ne_expr])
+                (cond [(= v tmax) 'lt_expr] [(= v tmin) 'gt_expr] [else 'ne_expr])))
+          (if (and (eq? c 'ne_expr) (>= (gcc-major-version (gs)) 15))
+              (values c0* c1* cmp* #f)
+              (values a b c #t))])]
+      [else (values c0* c1* cmp* #f)]))                         ; EQ guards: not ported
   (cond
     [(not ok) (values below up)]
     [else
@@ -1528,6 +1546,19 @@
       [(lt_expr le_expr gt_expr ge_expr)
        (define a (gf-strip-sign-nops c0*)) (define b (gf-strip-sign-nops c1*))
        (values a b cmp* (useless-conv? (tree-type a) type))]
+      ;; NE_EXPR with the type's minimum / maximum: GT / LT
+      [(ne_expr)
+       (cond
+         [(not (and (icst? c1*) (ty-int? type) (= (ty-prec (tree-type c0*)) (ty-prec type)))) (values c0* c1* cmp* #f)]
+         [else
+          (define a (gf-convert type c0*)) (define b (gf-convert type c1*))
+          (define p (ty-prec type))
+          (define m (bitwise-and (icst-val b) (sub1 (arithmetic-shift 1 p))))
+          (define v (if (and (not (ty-uns? type)) (bitwise-bit-set? m (sub1 p))) (- m (arithmetic-shift 1 p)) m))
+          (cond
+            [(= v (ty-min type)) (values a b 'gt_expr #t)]
+            [(= v (ty-max type)) (values a b 'lt_expr #t)]
+            [else (values c0* c1* cmp* #f)])])]
       [else (values c0* c1* cmp* #f)]))
   (cond
     [(not ok) (values below up)]
@@ -1604,15 +1635,144 @@
                   e)]
              [else e])])])]))
 
-;; simplify_using_initial_conditions: only constant results of the
-;; dominating conditions are used (tree_simplify_using_condition_1 with
-;; fold of truth operations on constants)
+;; simplify_using_initial_conditions (12.5 and 15.2 alike): EXPR's simple
+;; operations expanded, then simplified with the condition of each
+;; dominator of the header (at most 8, MAX_DOMINATORS_TO_WALK) entered by a
+;; true / false edge from its single predecessor
+;; (tree_simplify_using_condition: the condition expanded too), stopping
+;; at a constant; the original EXPR when nothing changed.
 (define (simplify-using-initial-conditions l e)
   (cond
     [(icst? e) e]
     [else
-     (define folded (gf-binary* e))
-     (if (and folded (icst? folded)) folded e)]))
+     (define cfg (lctx-cfg (C)))
+     (define bool (boolean-type (gs)))
+     (define backup (expand-simple-operations e #f))
+     (let loop ([bb (Loop-header l)] [ex backup] [cnt 0])
+       (cond
+         [(or (not bb) (= bb ENTRY) (>= cnt 8)) (if (operand-equal? backup ex) e ex)]
+         [(not (single-pred-p cfg bb)) (loop (idom bb) ex cnt)]
+         [else
+          (define p (pvector-ref (cfg-preds cfg bb) 0))
+          (define ed (find-edge cfg p bb))
+          (cond
+            [(not (or (edge-flag? ed EDGE-TRUE-VALUE) (edge-flag? ed EDGE-FALSE-VALUE))) (loop (idom bb) ex cnt)]
+            [else
+             (define g (bb-last-stmt cfg p))
+             (define cond0 (gf-build2 (gcond-code g) bool (gcond-lhs g) (gcond-rhs g)))
+             (define cnd (if (edge-flag? ed EDGE-FALSE-VALUE) (invert-truthvalue cond0) cond0))
+             (define ex1 (if cnd (simplify-using-condition-1 (expand-simple-operations cnd #f) ex) ex))
+             (if (icst? ex1) ex1 (loop (idom bb) ex1 (add1 cnt)))])]))]))
+
+;; invert_truthvalue on comparisons (no NaNs), constants and truth
+;; operations; #f otherwise (not ported)
+(define (invert-truthvalue c)
+  (define code (and (Tree? c) (tree-code c)))
+  (cond
+    [(icst? c) (icst (tree-type c) (if (zero? (icst-val c)) 1 0))]
+    [(and code (comparison-code? code)
+          (let ([t (tree-type (tree-operand c 0))]) (and t (or (ty-int? t) (ty-ptr? t)))))
+     (gf-build2 (invert-cmp code) (tree-type c) (tree-operand c 0) (tree-operand c 1))]
+    [(memq code '(truth_and_expr truth_or_expr))
+     (define a (invert-truthvalue (tree-operand c 0))) (define b (invert-truthvalue (tree-operand c 1)))
+     (and a b (gf-build2 (if (eq? code 'truth_and_expr) 'truth_or_expr 'truth_and_expr) (tree-type c) a b))]
+    [(eq? code 'truth_not_expr) (tree-operand c 0)]
+    [else #f]))
+
+;; simplify_replace_tree (do_fold): OLD replaced by NEW, the rebuilt nodes folded
+(define (simplify-replace-tree e old new)
+  (cond
+    [(not e) e]
+    [(memq (tree-code e) '(integer_cst real_cst)) e]
+    [(operand-equal? e old) new]
+    [(eq? (tree-code e) 'ssa_name) e]
+    [(not (memq (tree-code-class (gs) (tree-code e)) '(tcc_unary tcc_binary tcc_comparison tcc_expression))) e]
+    [else
+     (define ops (for/list ([i (in-range (tree-operand-length e))]) (tree-operand e i)))
+     (define new-ops (for/list ([o (in-list ops)]) (simplify-replace-tree o old new)))
+     (cond
+       [(andmap eq? ops new-ops) e]
+       [else
+        (case (length new-ops)
+          [(1) (gf-build1 (tree-code e) (tree-type e) (car new-ops))]
+          [(2) (gf-build2 (tree-code e) (tree-type e) (car new-ops) (cadr new-ops))]
+          [(3) (gf-build3 (tree-code e) (tree-type e) (car new-ops) (cadr new-ops) (caddr new-ops))]
+          [else e])])]))
+
+;; fold_binary of TRUTH_OR_EXPR / TRUTH_AND_EXPR, only as far as a constant
+;; result: constant operands, and combine_comparisons on two comparisons of
+;; the same operands (integral / pointer: LT 1, EQ 2, GT 4)
+(define (truth-fold-constant code a b)
+  (define (cst? x) (icst? x))
+  (define (true? x) (and (cst? x) (not (zero? (icst-val x)))))
+  (define (false? x) (and (cst? x) (zero? (icst-val x))))
+  (define (bits c) (case c [(lt_expr) 1] [(eq_expr) 2] [(le_expr) 3] [(gt_expr) 4] [(ne_expr) 5] [(ge_expr) 6] [else #f]))
+  (define (cmp? x) (and (Tree? x) (comparison-code? (tree-code x))
+                        (let ([t (tree-type (tree-operand x 0))]) (and t (or (ty-int? t) (ty-ptr? t))))))
+  (cond
+    [(eq? code 'truth_or_expr)
+     (cond [(or (true? a) (true? b)) #t] [(and (false? a) (false? b)) #f] [else (combine a b #t)])]
+    [else
+     (cond [(or (false? a) (false? b)) #f] [(and (true? a) (true? b)) #t] [else (combine a b #f)])])
+  )
+(define (combine a b or?)
+  (define (bits c) (case c [(lt_expr) 1] [(eq_expr) 2] [(le_expr) 3] [(gt_expr) 4] [(ne_expr) 5] [(ge_expr) 6] [else #f]))
+  (define (cmp? x) (and (Tree? x) (comparison-code? (tree-code x))
+                        (let ([t (tree-type (tree-operand x 0))]) (and t (or (ty-int? t) (ty-ptr? t))))))
+  (cond
+    [(not (and (cmp? a) (cmp? b))) 'unknown]
+    [else
+     (define a0 (tree-operand a 0)) (define a1 (tree-operand a 1))
+     (define b0 (tree-operand b 0)) (define b1 (tree-operand b 1))
+     (define rb
+       (cond
+         [(and (operand-equal? a0 b0) (operand-equal? a1 b1)) (bits (tree-code b))]
+         [(and (operand-equal? a0 b1) (operand-equal? a1 b0)) (bits (swap-cmp (tree-code b)))]
+         [else #f]))
+     (cond
+       [(not rb) 'unknown]
+       [else
+        (define r (if or? (bitwise-ior (bits (tree-code a)) rb) (bitwise-and (bits (tree-code a)) rb)))
+        (cond [(= r 7) #t] [(= r 0) #f] [else 'unknown])])]))
+
+;; tree_simplify_using_condition_1
+(define (simplify-using-condition-1 cnd ex)
+  (define code (and (Tree? ex) (tree-code ex)))
+  (define bool (boolean-type (gs)))
+  (define (zero? x) (and (icst? x) (= 0 (icst-val x))))
+  (define (const? x) (icst? x))
+  (cond
+    [(icst? ex) ex]
+    [(memq code '(truth_or_expr truth_and_expr cond_expr))
+     (define ops (for/list ([i (in-range (tree-operand-length ex))]) (tree-operand ex i)))
+     (define new (for/list ([o (in-list ops)]) (simplify-using-condition-1 cnd o)))
+     (cond
+       [(andmap eq? ops new) ex]
+       [(eq? code 'cond_expr) (gf-build3 code bool (car new) (cadr new) (caddr new))]
+       [else (gf-build2 code bool (car new) (cadr new))])]
+    [else
+     (let/ec return
+       (when (eq? (tree-code cnd) 'eq_expr)
+         (define e0 (tree-operand cnd 0)) (define e1 (tree-operand cnd 1))
+         (define x (simplify-replace-tree ex e0 e1))
+         (when (const? x) (return x))
+         (define y (simplify-replace-tree ex e1 e0))
+         (when (const? y) (return y)))
+       (when (eq? code 'eq_expr)
+         (define e0 (tree-operand ex 0)) (define e1 (tree-operand ex 1))
+         (define x (simplify-replace-tree cnd e0 e1))
+         (when (zero? x) (return x))
+         (define y (simplify-replace-tree cnd e1 e0))
+         (when (zero? y) (return y)))
+       (when (eq? code 'ne_expr)
+         (define e0 (tree-operand ex 0)) (define e1 (tree-operand ex 1))
+         (when (or (zero? (simplify-replace-tree cnd e0 e1)) (zero? (simplify-replace-tree cnd e1 e0)))
+           (return (icst bool 1))))
+       ;; COND ==> EXPR, COND ==> not EXPR
+       (define notcond (invert-truthvalue cnd))
+       (when (and notcond (eq? (truth-fold-constant 'truth_or_expr notcond ex) #t)) (return (icst bool 1)))
+       (when (eq? (truth-fold-constant 'truth_and_expr cnd ex) #f) (return (icst bool 0)))
+       ex)]))
 ;; fold of a comparison tree (constant operands)
 (define (gf-binary* e)
   (and (Tree? e) (comparison-code? (tree-code e))

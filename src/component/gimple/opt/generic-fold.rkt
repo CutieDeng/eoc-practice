@@ -419,7 +419,61 @@
        [(and (eq? code 'plus_expr) (>= (gcc-major-version (gs)) 15) (factor-mult-negative-constant t op0 op1))]
        [else #f])]
     [(mult_expr) (simplify-mult t op0 op1)]
+    [(lt_expr le_expr gt_expr ge_expr eq_expr ne_expr) (simplify-compare code t op0 op1)]
     [else #f]))
+
+;; the match.pd comparison rules on an integral / pointer GENERIC
+;; comparison with an INTEGER_CST second operand, in match.pd order (12.5
+;; and 15.2 alike): 12.5:4638 / 15.2 the constant's magnitude reduced
+;; (le / gt C < 0 -> lt / ge C+1, ge / lt C > 0 -> gt / le C-1); 12.5:5675
+;; / 15.2:7940 the type's extremes (max, min, max-1, min+1; the unsigned
+;; signed-max case not ported); 12.5:6828 / 15.2 X +- C1 cmp C2 -> X cmp
+;; C2 -+ C1 for eq / ne (single_use holds on GENERIC), for lt / le / gt /
+;; ge when X's overflow is undefined, an overflowing C2 -+ C1 of undefined
+;; overflow giving the constant.  Results are folded again (fold_build2).
+(define (simplify-compare code t op0 op1)
+  (define ct (and (icst? op1) (tree-type op1)))
+  (define (bool v) (icst t (if v 1 0)))
+  (cond
+    [(not (and ct (or (ty-int? ct) (ty-ptr? ct)))) #f]
+    [else
+     (define c (signed-or-unsigned (icst-val op1) ct))
+     (define mx (ty-max ct)) (define mn (ty-min ct))
+     (define (cmp* code k) (gf-build2 code t op0 (icst ct k)))
+     (cond
+       ;; the constant's magnitude
+       [(and (memq code '(le_expr gt_expr)) (< c 0))
+        (cmp* (if (eq? code 'le_expr) 'lt_expr 'ge_expr) (add1 c))]
+       [(and (memq code '(ge_expr lt_expr)) (> c 0))
+        (cmp* (if (eq? code 'ge_expr) 'gt_expr 'le_expr) (sub1 c))]
+       ;; the extremes
+       [(and (memq code '(lt_expr gt_expr le_expr ge_expr)) (= c mx))
+        (case code [(gt_expr) (bool #f)] [(ge_expr) (cmp* 'eq_expr c)] [(le_expr) (bool #t)] [else (cmp* 'ne_expr c)])]
+       [(and (memq code '(lt_expr gt_expr le_expr ge_expr)) (= c mn))
+        (case code [(lt_expr) (bool #f)] [(le_expr) (cmp* 'eq_expr c)] [(ge_expr) (bool #t)] [else (cmp* 'ne_expr c)])]
+       [(and (memq code '(gt_expr le_expr)) (= c (sub1 mx)))
+        (cmp* (if (eq? code 'gt_expr) 'eq_expr 'ne_expr) mx)]
+       [(and (memq code '(ge_expr lt_expr)) (= c (add1 mn)))
+        (cmp* (if (eq? code 'ge_expr) 'ne_expr 'eq_expr) mn)]
+       ;; X +- C1 cmp C2
+       [(and (memq (tree-code op0) '(plus_expr minus_expr)) (icst? (tree-operand op0 1))
+             (let ([t0 (tree-type (tree-operand op0 0))]) (and t0 (ty-int? t0))))
+        (define x0 (tree-operand op0 0))
+        (define t0 (tree-type x0))
+        (define c1 (signed-or-unsigned (icst-val (tree-operand op0 1)) (tree-type (tree-operand op0 1))))
+        (define raw (if (eq? (tree-code op0) 'plus_expr) (- c c1) (+ c c1)))
+        (define ovf? (not (int-fits-type? raw ct)))
+        (define res (icst ct raw))
+        (cond
+          [(memq code '(eq_expr ne_expr))
+           (if (and ovf? (ty-undef? t0)) (bool (eq? code 'ne_expr)) (gf-build2 code t x0 res))]
+          [(ty-undef? t0)
+           (if ovf?
+               (bool (eq? (and (memq code '(le_expr lt_expr)) #t)
+                          (not (eq? (< c1 0) (eq? (tree-code op0) 'minus_expr)))))
+               (gf-build2 code t x0 res))]
+          [else #f])]
+       [else #f])]))
 
 ;; the match.pd rules rooted at MULT_EXPR that fire on integer GENERIC,
 ;; in match.pd order (12.5 / 15.2 line numbers)
