@@ -33,7 +33,11 @@
 ;; analysis keeps (its walk leaves the calls to the propagation, so a
 ;; function without memory accesses of its own keeps an empty summary).
 ;;
-;; Not ported: fnspec strings and builtins, static chains and return
+;; Calls use gimple_call_fnspec (fnspec.rkt): process_fnspec's per-argument
+;; loads and stores, gimple_call_arg_flags / gimple_call_return_flags,
+;; and builtin_safe_for_const_function_p.
+;;
+;; Not ported: static chains and return
 ;; slots, exceptions, IPA mode's escape points and parameter flags, LTO
 ;; summaries, points-to (pure-const.rkt's local-pointer walk instead),
 ;; interposable_eaf_flags.
@@ -55,7 +59,8 @@
          "alias.rkt"
          "simplify.rkt"
          "loops.rkt"
-         "pure-const.rkt")
+         "pure-const.rkt"
+         "fnspec.rkt")
 
 (provide modref)
 
@@ -70,7 +75,7 @@
 (define implicit-pure-eaf (bitwise-ior EAF-NDC EAF-NIC EAF-NDE EAF-NIE))
 (define ignore-stores-eaf implicit-pure-eaf)
 (define ERF-RETURN-ARG-MASK 3) (define ERF-RETURNS-ARG 4) (define ERF-NOALIAS 8)
-(define ECF-MALLOC 16)
+(define ECF-MALLOC 16) (define ECF-NOVOPS 512)
 (define (f? flags b) (not (zero? (bitwise-and flags b))))
 (define (fnot x) (bitwise-and EAF-ALL (bitwise-not x)))
 
@@ -672,8 +677,9 @@
     [(#f) s]
     [else
      (define t (struct-copy msum s))
-     (set-msum-loads! t (let ([x (make-mtree)]) (set-mtree-every-base?! x #t) x))
-     (when (eq? (msum-ipa-collapse s) 'all)
+     (when (memq (msum-ipa-collapse s) '(all loads))
+       (set-msum-loads! t (let ([x (make-mtree)]) (set-mtree-every-base?! x #t) x)))
+     (when (memq (msum-ipa-collapse s) '(all stores))
        (set-msum-stores! t (let ([x (make-mtree)]) (set-mtree-every-base?! x #t) x)))
      (sum-finalize! t)
      t]))
@@ -721,10 +727,21 @@
         (f? flags ECF-NORETURN)))                       ; !flag_exceptions
   (define (ignore-retval? flags) (f? flags ECF-NORETURN))
   (define (ignore-stores? flags) (or (f? flags (bitwise-ior ECF-PURE ECF-CONST)) (f? flags ECF-NORETURN)))
+  ;; gimple_call_arg_flags: the fnspec's flags, then the callee's modref
+  ;; summary flags or-ed in
   (define (call-arg-flags g i)
     (define s (callee-summary st0 (call-fndecl g)))
-    (if (and s (msum-arg-flags s) (< i (vector-length (msum-arg-flags s)))) (vector-ref (msum-arg-flags s) i) 0))
-  (define (call-return-flags g) (if (f? (call-ecf st0 g) ECF-MALLOC) ERF-NOALIAS 0))
+    (define spec (call-fnspec st0 g))
+    (bitwise-ior (if (fnspec-known? spec) (fnspec-arg-eaf-flags spec i) 0)
+                 (if (and s (msum-arg-flags s) (< i (vector-length (msum-arg-flags s)))) (vector-ref (msum-arg-flags s) i) 0)))
+  ;; gimple_call_return_flags
+  (define (call-return-flags g)
+    (define spec (call-fnspec st0 g))
+    (cond
+      [(f? (call-ecf st0 g) ECF-MALLOC) ERF-NOALIAS]
+      [(and (fnspec-known? spec) (fnspec-returns-arg spec)) => (lambda (n) (bitwise-ior ERF-RETURNS-ARG n))]
+      [(and (fnspec-known? spec) (fnspec-returns-noalias? spec)) ERF-NOALIAS]
+      [else 0]))
   (define (recursive-call? g) (let ([d (call-fndecl g)]) (and d (decl-eq? d fndecl))))
 
   ;; memory_access_to
@@ -865,14 +882,14 @@
                    (define cf (call-arg-flags g i))
                    (unless ign-rv
                      (merge-call-lhs-flags! g i name (not (f? cf (bitwise-ior EAF-NRD EAF-UNUSED))) (not (f? cf (bitwise-ior EAF-NRI EAF-UNUSED)))))
-                   (unless (f? ecf ECF-CONST)
+                   (unless (f? ecf (bitwise-ior ECF-CONST ECF-NOVOPS))
                      (lat-merge! l (callee-to-caller-flags cf ign-st l)))]
                   [(memory-access-to? arg name)
                    (define cf (deref-flags (call-arg-flags g i) ign-st))
                    (when (and (not ign-rv) (not (f? cf EAF-UNUSED))
                               (not (= (bitwise-and cf (bitwise-ior EAF-NRD EAF-NRI)) (bitwise-ior EAF-NRD EAF-NRI))))
                      (merge-call-lhs-flags! g i name #f #t))
-                   (if (f? ecf ECF-CONST)
+                   (if (f? ecf (bitwise-ior ECF-CONST ECF-NOVOPS))
                        (lat-merge-direct-load! l)
                        (lat-merge! l (callee-to-caller-flags cf ign-st l)))]
                   [else (void)]))])]
@@ -1129,21 +1146,73 @@
     (for/or ([arg (in-pvector (gcall-args g))] [i (in-naturals)])
       (not (verify-arg arg (bitwise-ior (call-arg-flags g i) implicit) load?))))
 
+  ;; get_access_for_fnspec: the access through argument I, its maximum
+  ;; size from a constant size argument or the pointed-to type ('t')
+  (define (access-for-fnspec g spec i pm)
+    (define size
+      (cond
+        [(not (fnspec-arg-specified? spec i)) #f]
+        [(fnspec-arg-max-size-arg spec i) => (lambda (k) (and (< k (pvector-length (gcall-args g))) (pvector-ref (gcall-args g) k)))]
+        ;; TYPE_SIZE_UNIT of the pointed-to type of the I-th
+        ;; TYPE_ARG_TYPES entry of the callee's type
+        [(fnspec-arg-size-by-type? spec i)
+         (let loop ([p (type-attr st0 (tree-type (call-fndecl g)) 'arg-types)] [k 0])
+           (cond
+             [(not p) #f]
+             [(= k i) (type-attr st0 (type-type st0 (tree-value p)) 'size-unit)]
+             [else (loop (tree-chain p) (add1 k))]))]
+        [else #f]))
+    (define a (acc 0 -1 -1 (vector-ref pm 2) (vector-ref pm 0) (vector-ref pm 1) 0))
+    (define n (and (Tree? size) (eq? (tree-code size) 'integer_cst) (integer-cst-value size)))
+    (when (and n (>= n 0) (< n (quotient (sub1 (expt 2 63)) 8)))
+      (set-acc-size! a -1)
+      (set-acc-max-size! a (* n 8)))
+    a)
+  ;; process_fnspec
   (define (process-fnspec! g)
     (define flags (call-ecf st0 g))
     (when (or (not (f? flags (bitwise-ior ECF-CONST ECF-PURE))) (f? flags ECF-LOOPING))
       (set-side-effects!)
       (unless (ignore-nondeterminism? flags) (set-nondeterministic!)))
-    (unless (f? flags ECF-CONST)
-      ;; no fnspec known
-      (when (call-fndecl-builtin? (call-fndecl g))
-        (msg! "      Builtin with no fnspec: ~a" (decl-print-name st0 (call-fndecl g))))
+    (unless (f? flags (bitwise-ior ECF-CONST ECF-NOVOPS))
+      (define spec (call-fnspec st0 g))
+      (define (pointer-arg? a) (pointer-type-p st0 (tree-type a)))
+      ;; the per-argument walk: (values) after an unknown access
+      (define (per-arg! want? record-unknown! t)
+        (let/ec stop
+          (for ([a (in-pvector (gcall-args g))] [i (in-naturals)]
+                #:when (pointer-arg? a)
+                #:when (or (not (fnspec-arg-specified? spec i)) (want? spec i)))
+            (define pm (parm-map-for-ptr a))
+            (cond
+              [(= (vector-ref pm 0) LOCAL-PARM) (void)]
+              [(= (vector-ref pm 0) UNKNOWN-PARM) (record-unknown!) (stop (void))]
+              [else
+               (define acc1 (access-for-fnspec g spec i pm))
+               (unless (= (acc-parm-index acc1) LOCAL-PARM)
+                 (tree-insert! t 0 0 acc1 #f))]))))
       (cond
-        [(not (ignore-stores? flags))
-         (if (not (may-access-nonescaping-parm? g flags #f)) (record-global-memory-store!) (record-unknown-store!))
-         (if (not (may-access-nonescaping-parm? g flags #t)) (record-global-memory-load!) (record-unknown-load!))]
+        [(not (fnspec-known? spec))
+         (when (builtin-code (call-fndecl g))
+           (msg! "      Builtin with no fnspec: ~a" (decl-print-name st0 (call-fndecl g))))
+         (cond
+           [(not (ignore-stores? flags))
+            (if (not (may-access-nonescaping-parm? g flags #f)) (record-global-memory-store!) (record-unknown-store!))
+            (if (not (may-access-nonescaping-parm? g flags #t)) (record-global-memory-load!) (record-unknown-load!))]
+           [else
+            (if (not (may-access-nonescaping-parm? g flags #t)) (record-global-memory-load!) (record-unknown-load!))])]
         [else
-         (if (not (may-access-nonescaping-parm? g flags #t)) (record-global-memory-load!) (record-unknown-load!))])))
+         (if (fnspec-global-memory-read? spec)
+             (if (may-access-nonescaping-parm? g flags #t) (record-unknown-load!) (record-global-memory-load!))
+             (per-arg! fnspec-arg-maybe-read? record-unknown-load! (msum-loads summary)))
+         (unless (ignore-stores? flags)
+           (cond
+             [(fnspec-global-memory-written? spec)
+              (if (may-access-nonescaping-parm? g flags #f) (record-unknown-store!) (record-global-memory-store!))]
+             [else
+              (per-arg! fnspec-arg-maybe-written? record-unknown-store! (msum-stores summary))
+              ;; flag_errno_math is on (-fmath-errno, both compilers)
+              (when (fnspec-errno-maybe-written? spec) (set-msum-writes-errno! summary #t))]))])))
 
   (define (merge-call-side-effects! g callee-sum callee record?)
     (define flags (call-ecf st0 g))
@@ -1202,9 +1271,30 @@
         (set-side-effects!)
         (msg! " - Skipping recursive call.")
         (k (void)))
+      (let ([safe (builtin-safe-for-const callee)])
+        (when safe
+          (when (eq? safe 'looping) (set-side-effects!))
+          (msg! " - Builtin is safe for const.")
+          (k (void))))
       (unless (function-available? st0 callee)
         (msg! " - Function availability <= AVAIL_INTERPOSABLE.")
-        (set-msum-ipa-collapse! summary (if (or (eq? (msum-ipa-collapse summary) 'all) (not (ignore-stores? flags))) 'all 'loads))
+        ;; what IPA propagation (propagate_unknown_call) does with this
+        ;; call beyond what process_fnspec records here: nothing for
+        ;; ECF_CONST / ECF_NOVOPS; with a fnspec recorded for the edge
+        ;; (known, and not both global read and global written) only the
+        ;; global parts collapse; without one, loads and (unless ignored)
+        ;; stores collapse
+        (let* ([spec (call-fnspec st0 g)]
+               [none? (f? flags (bitwise-ior ECF-CONST ECF-NOVOPS))]
+               [recorded? (and (fnspec-known? spec)
+                               (or (not (fnspec-global-memory-read? spec)) (not (fnspec-global-memory-written? spec))))]
+               [loads? (and (not none?) (or (not recorded?) (fnspec-global-memory-read? spec)))]
+               [stores? (and (not none?) (not (ignore-stores? flags))
+                             (or (not recorded?) (fnspec-global-memory-written? spec)))]
+               [old (msum-ipa-collapse summary)]
+               [l (or loads? (memq old '(all loads)))]
+               [w (or stores? (memq old '(all stores)))])
+          (set-msum-ipa-collapse! summary (cond [(and l w) 'all] [l 'loads] [w 'stores] [else #f])))
         (process-fnspec! g)
         (k (void)))
       (define cs (callee-summary st0 callee))

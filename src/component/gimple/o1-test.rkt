@@ -250,9 +250,12 @@
 ;; and only the stages before it are compared.  noret.c: a function
 ;; ending in a noreturn call; modref1 (GCC 15) prints "Always executed
 ;; bbbs" differently and local-pure-const2 needs the IPA pure-const
-;; propagation (not ported)
-(define fixture-stop '(("noret.c" . modref1)))
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c"))
+;; propagation (not ported).  fnspec.c: pass_waccess checks the string
+;; builtins and free (check_builtin / check_dealloc through
+;; pointer_query, whose counters waccess3 prints, cumulative over the
+;; functions); the port's waccess3 prints an unused pointer_query
+(define fixture-stop '(("noret.c" . modref1) ("fnspec.c" . waccess3)))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))

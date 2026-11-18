@@ -1,0 +1,81 @@
+
+;; Function f1 (null)
+;; enabled by -tree-original
+
+
+{
+  return strcmp (a, b) == 0;
+}
+
+
+;; Function f2 (null)
+;; enabled by -tree-original
+
+
+{
+  return (const void *) memchr ((const void *) s, 120, n);
+}
+
+
+;; Function f3 (null)
+;; enabled by -tree-original
+
+
+{
+  memset ((void *) p, 0, n);
+}
+
+
+;; Function f4 (null)
+;; enabled by -tree-original
+
+
+{
+  memset ((void *) (p + 4), 1, 40);
+}
+
+
+;; Function f5 (null)
+;; enabled by -tree-original
+
+
+{
+  memcpy ((void *) d, (const void *) s, n);
+}
+
+
+;; Function f6 (null)
+;; enabled by -tree-original
+
+
+{
+  void * d = 0B;
+
+    void * d = 0B;
+  if (s != 0B)
+    {
+      d = s->data;
+      free ((void *) s);
+    }
+  return d;
+}
+
+
+;; Function f7 (null)
+;; enabled by -tree-original
+
+
+{
+  __builtin_prefetch ((const void *) (p + (sizetype) ((long unsigned int) i * 4)));
+  return i;
+}
+
+
+;; Function f8 (null)
+;; enabled by -tree-original
+
+
+{
+  return memcpy (d, s, n);
+}
+

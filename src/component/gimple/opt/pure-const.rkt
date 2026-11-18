@@ -57,6 +57,7 @@
          "../print.rkt"
          "ssa-ops.rkt"
          "mfn.rkt"
+         "fnspec.rkt"
          "loops.rkt"
          "niter.rkt"
          (only-in "fixup-cfg.rkt" fixup-cfg*)
@@ -317,6 +318,10 @@
                                             "BUILT_IN_GOMP_FREE" "BUILT_IN_GOMP_REALLOC"))))))
         (set! can-free #t)))
     (cond
+      ;; builtin_safe_for_const_function_p: worse_state (IPA_CONST,
+      ;; call_looping), in local and IPA mode
+      [(and callee (builtin-safe-for-const callee))
+       => (lambda (safe) (worse-state! 'const (eq? safe 'looping)))]
       [(and (not ipa?) callee (decl-eq? callee fndecl))
        (msg! "    Recursive call can loop.")
        (set! looping #t)]

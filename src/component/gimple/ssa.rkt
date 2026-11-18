@@ -119,10 +119,14 @@
      (define rhs-mem (for/or ([t (list (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g))]) (tree-touches-memory? st t)))
      (values (or lhs-mem rhs-mem) lhs-mem)]
     [(gcall? g)
+     ;; maybe_add_call_vops: none for ECF_NOVOPS (1 << 9, in the call's
+     ;; exported call_expr_flags), a VDEF unless pure / const, a VUSE for
+     ;; pure; the lhs and the arguments add their own
      (define ecf (gcall-ecf g))
+     (define novops? (flag? ecf 512))
      (define const? (flag? ecf ECF-CONST))
-     (define pure? (flag? ecf ECF-PURE))
-     (define call-vdef (not (or const? pure?)))
+     (define pure? (and (not novops?) (flag? ecf ECF-PURE)))
+     (define call-vdef (not (or novops? const? (flag? ecf ECF-PURE))))
      (define lhs-mem (and (gcall-lhs g) (not (stmt-def st g)) (tree-touches-memory? st (gcall-lhs g))))
      (define args-mem (for/or ([t (in-pvector (gcall-args g))]) (tree-touches-memory? st t)))
      (values (or call-vdef pure? lhs-mem args-mem) (or call-vdef lhs-mem))]

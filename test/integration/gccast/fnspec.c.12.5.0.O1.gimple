@@ -1,0 +1,77 @@
+int f1 (const char * a, const char * b)
+{
+  int D.3659;
+
+  _1 = strcmp (a, b);
+  _2 = _1 == 0;
+  D.3659 = (int) _2;
+  return D.3659;
+}
+
+
+const void * f2 (const char * s, size_t n)
+{
+  const void * D.3661;
+
+  D.3661 = memchr (s, 120, n);
+  return D.3661;
+}
+
+
+void f3 (char * p, size_t n)
+{
+  memset (p, 0, n);
+}
+
+
+void f4 (char * p)
+{
+  _1 = p + 4;
+  memset (_1, 1, 40);
+}
+
+
+void f5 (char * d, const char * s, size_t n)
+{
+  memcpy (d, s, n);
+}
+
+
+void * f6 (struct S * s)
+{
+  void * D.3665;
+  void * d;
+
+  d = 0B;
+  if (s != 0B) goto <D.3663>; else goto <D.3664>;
+  <D.3663>:
+  d = s->data;
+  free (s);
+  <D.3664>:
+  D.3665 = d;
+  return D.3665;
+}
+
+
+int f7 (const int * p, int i)
+{
+  int D.3667;
+
+  _1 = (long unsigned int) i;
+  _2 = _1 * 4;
+  _3 = p + _2;
+  __builtin_prefetch (_3);
+  D.3667 = i;
+  return D.3667;
+}
+
+
+void * f8 (void * d, const void * s, size_t n)
+{
+  void * D.3669;
+
+  D.3669 = memcpy (d, s, n);
+  return D.3669;
+}
+
+
