@@ -8,7 +8,7 @@
 - **passes.def 规模**（`gcc.git` 的 releases/gcc-15 与 releases/gcc-12 分支）：NEXT_PASS / INSERT_PASS 条目 426（gcc-15）、406（gcc-12）；不同 pass 名 294（gcc-15）。-fdump-passes 展开为 388 个实例（gcc-15）、360 个（gcc-12）。
 - **优化开关**：`gcc-15 -O{0,1,2,3} -Q --help=optimizers`：275 个开关；-O0 启用 54，-O1 新增 43（共 96），-O2 再增 46（共 142），-O3 再增 14（共 156），135 个在 -O0 到 -O3 下都不默认启用。另有 316 个 `--param`，不在本表。
 - **对齐判据**：`src/component/gimple/o1-test.rkt`，53 夹具（basic.c、calls.c、struct.c、ccp.c、thread.c、sink.c、audit.c、nonnull.c、slsr.c、factor.c、vnneg.c、ethread.c、lim.c、reassoc.c、subtract.c、vnconv.c、rpar.c、rauid.c、prange.c、mneg.c、vnshl.c、xplusx.c、mulrule.c、cpsu.c、ccpsu.c、ccpcond.c、ccpfga.c、constagg.c、ehlower.c、noret.c、addrtk.c、sccopy.c、domord.c、domord2.c、aexec.c、divmod.c、divrng.c、nullret.c、boolnot.c、shared.c、analyze.c、used.c、ipaloop.c、callheur.c、fnspec.c、ptrquery.c、latches.c、phiopt.c、phiminmax.c、phiabs.c、phifactor.c、inlvop.c、inltopo.c）× 2 版本逐函数比较 dump（去掉 `;;` 行；SSA 版本号与临时量编号按原样比较，只把 D.N 的 uid 重新编号）。状态：**完成** = 已移植且对齐；**恒等** = 未移植算法、夹具上 GCC 不改变函数、dump 对齐（换夹具可能触发差异）；**未移植**；**不比较** = 无函数 dump 或夹具上无效果；**范围外** = IPA 跨函数 / RTL 后端（后端为自有 aarch64）；**gate 关闭** = -O1 下 GCC 不执行。
-；inlvop.c 只比较 modref2 之前的阶段（modref2 以恒等运行：IPA modref 的摘要传播（past summary 的保留与删除）未移植）；inltopo.c 只比较 modref2 之前的阶段（modref2 以恒等运行：IPA modref 的摘要传播（past summary 的保留与删除）未移植）
+
 - **执行与否**：`-fdump-passes` 在编译任何函数之前对每个 gate 求值一次，所以看函数的 gate（循环 pass、postreload）打印 OFF，而关闭分组里的子 pass 可能打印 ON。GIMPLE pass 改用夹具的 dump 文件判定：4 个夹具中任一个有该 pass 的 dump 文件即为执行；两者不一致时 gcc-15 列写成 `ON（实际未执行）` / `OFF（实际执行）`。IPA、RTL 与无 dump 名的 pass 仍按 `-fdump-passes`。统计表的“执行 / 不执行”按此口径。
 
 ## 1. 统计（gcc-15 pass 树实例，-O1）
@@ -832,5 +832,5 @@ gcc-12 独有的 pass（gcc-15 树中不存在）：`tree-phiprop`, `rtl-tag_col
 
 ## 6. 测试
 
-- 最近一次实测：`o1-test.rkt` 9612 项（53 夹具 × 2 版本 × 阶段）全部通过；全套 `raco test -x -j 4 src test` 9974/9974 通过（失败中有 1 项是 aarch64 scribble 文档模块，缺 scribble collection 无法加载，与本工作无关）。
+- 最近一次实测：`o1-test.rkt` 9636 项（53 夹具 × 2 版本 × 阶段）全部通过；全套 `raco test -x -j 4 src test` 9998/9998 通过（失败中有 1 项是 aarch64 scribble 文档模块，缺 scribble collection 无法加载，与本工作无关）。
 - 测试驱动按 GCC 的阶段顺序：先对全部函数 gimplify 到 SSA（`ipa-build_ssa_passes`），再逐函数跑 `ipa-opt_local_passes`；调用的 ECF 位按被调声明动态查询（`gimple_call_flags` 语义）。

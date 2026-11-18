@@ -47,7 +47,8 @@
          "ssa-ops.rkt"
          "mfn.rkt"
          "loops.rkt"
-         "pure-const.rkt")
+         "pure-const.rkt"
+         (only-in "modref.rkt" modref-merge-after-inlining))
 
 (provide ipa-stage estimate-num-insns)
 
@@ -282,12 +283,19 @@
           (and ok (or cold? has-hot))])]))
   (define plan (make-hasheqv))                ; caller uid -> hash callee uid -> rec
   (define inlined (make-hasheqv))             ; callee uid -> #t (all callers took it)
+  (define decisions '())                      ; (caller-uid . callee decl), newest first
   (for* ([cold (in-list '(#f #t))] [f (in-list (reverse fns))])
     (define d (vector-ref f 0))
     (when (and (not (hash-ref inlined (decl-uid d) #f)) (want-all-callers? d cold))
       (hash-set! inlined (decl-uid d) #t)
       (for ([c (in-list (hash-ref callers (decl-uid d) '()))])
+        (set! decisions (cons (cons (vector-ref c 0) d) decisions))
         (hash-update! plan (vector-ref c 0) (lambda (h) (hash-set h (decl-uid d) f)) (hasheqv)))))
+  ;; inline_call's modref summary hook, in decision order
+  (define st-m
+    (for/fold ([st st]) ([dc (in-list (reverse decisions))])
+      (define caller (hash-ref by-uid (car dc) #f))
+      (if caller (modref-merge-after-inlining st (vector-ref caller 0) (cdr dc)) st)))
   ;; remove_unreachable_nodes: inlined static functions leave the unit
   (define remaining (for/list ([f (in-list fns)] #:unless (and (hash-ref inlined (decl-uid (vector-ref f 0)) #f) (removable? (vector-ref f 0)))) f))
   ;; ipa_discover_variable_flags over every body (the inlined ones included)
@@ -308,7 +316,7 @@
       (for ([t (in-list (stmt-use-trees* g))]) (scan-addr t))
       (let ([l (stmt-get-lhs g)]) (when l (scan-addr l)))))
   (define st1
-    (for/fold ([st st]) ([(uid d) (in-hash statics)])
+    (for/fold ([st st-m]) ([(uid d) (in-hash statics)])
       (if (and (not (hash-ref written uid #f)) (not (hash-ref addr uid #f)) (not (decl-flag st d 'readonly #f)))
           (set-decl-flag st d 'readonly #t)
           st)))

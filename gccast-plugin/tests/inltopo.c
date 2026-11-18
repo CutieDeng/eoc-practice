@@ -3,8 +3,7 @@
    ipa_reverse_postorder over the callers), so modref / pure-const see
    the callees' summaries; the inliner takes the definition's parameters
    (the call refers to the prototype's snapshot) and substitutes the
-   invariant address.  o1-test stops at modref2 (IPA modref summary
-   propagation not ported).  */
+   invariant address.  */
 static int g[4];
 static void clr (int (*p)[4]);
 static int sum (int (*p)[4]);

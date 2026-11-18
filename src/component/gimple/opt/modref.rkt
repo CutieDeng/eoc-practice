@@ -62,7 +62,7 @@
          "pure-const.rkt"
          "fnspec.rkt")
 
-(provide modref)
+(provide modref modref-merge-after-inlining)
 
 ;; ------------------------------------------------------------
 ;; flags
@@ -683,6 +683,44 @@
        (set-msum-stores! t (let ([x (make-mtree)]) (set-mtree-every-base?! x #t) x)))
      (sum-finalize! t)
      t]))
+
+;; ipa_merge_modref_summary_after_inlining (inline_call's hook, at the
+;; inline decision, before the IPA propagation): the caller's summary
+;; takes the inlined callee's side effects and non-determinism (12.5:
+;; when the callee has no summary or a nondeterministic one; 15: unless
+;; ignore_nondeterminism_p), its loads / stores collapse when the callee
+;; has no summary, and it is removed when useful_p (callee | caller ECF
+;; flags) fails.  The access trees are not merged again: the caller's
+;; early summary already merged the call's (merge_call_side_effects).
+(define (modref-merge-after-inlining st caller callee)
+  (define major (gcc-major-version st))
+  (define (summary-of d) (or (decl-flag st d 'modref #f) (decl-flag st d 'modref-ipa #f)))
+  (define to0 (summary-of caller))
+  (cond
+    [(not to0) st]
+    [else
+     (define slot (if (decl-flag st caller 'modref #f) 'modref 'modref-ipa))
+     (define callee-info (summary-of callee))
+     (define caller-flags (decl-ecf-flags st caller))
+     (define flags (bitwise-ior (decl-ecf-flags st callee) caller-flags))
+     (define ignore-stores?
+       (or (f? flags (bitwise-ior ECF-PURE ECF-CONST)) (f? flags ECF-NORETURN)))
+     (define to (struct-copy msum to0))
+     (define (collapsed) (let ([x (make-mtree)]) (set-mtree-every-base?! x #t) x))
+     (unless callee-info
+       (unless (f? flags (bitwise-ior ECF-CONST ECF-PURE ECF-NOVOPS)) (set-msum-loads! to (collapsed)))
+       (unless ignore-stores? (set-msum-stores! to (collapsed))))
+     (when (or (not (f? flags (bitwise-ior ECF-CONST ECF-PURE))) (f? flags ECF-LOOPING))
+       (when (or (not callee-info) (msum-side-effects callee-info)) (set-msum-side-effects! to #t))
+       (define ignore-nondet?
+         (or (f? (if (>= major 15) (bitwise-ior flags caller-flags) flags) (bitwise-ior ECF-CONST ECF-PURE))
+             (f? flags ECF-NORETURN)))                  ; !flag_exceptions
+       (when (and (not ignore-nondet?)
+                  (or (>= major 15) (not callee-info) (msum-nondeterministic callee-info)))
+         (set-msum-nondeterministic! to #t)))
+     (cond
+       [(sum-useful? to flags #t major) (sum-finalize! to) (set-decl-flag st caller slot to)]
+       [else (set-decl-flag (set-decl-flag st caller 'modref #f) caller 'modref-ipa #f)])]))
 
 ;; the callee's summary (get_modref_function_summary)
 (define (callee-summary st d) (and d (decl-flag st d 'modref #f)))
