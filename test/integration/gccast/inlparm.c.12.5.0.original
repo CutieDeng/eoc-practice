@@ -1,0 +1,25 @@
+
+;; Function len (null)
+;; enabled by -tree-original
+
+
+{
+  goto <D.3612>;
+  <D.3613>:;
+  acc = (int) l->v + acc;
+  l = (const struct N *) l->next;
+  <D.3612>:;
+  if (l != 0B) goto <D.3613>; else goto <D.3611>;
+  <D.3611>:;
+  return acc;
+}
+
+
+;; Function use (null)
+;; enabled by -tree-original
+
+
+{
+  return len (l, k);
+}
+

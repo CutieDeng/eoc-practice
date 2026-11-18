@@ -1,0 +1,26 @@
+int use (const struct N * l, int k)
+{
+  int D.4476;
+
+  D.4476 = len (l, k);
+  return D.4476;
+}
+
+
+int len (const struct N * l, int acc)
+{
+  int D.4478;
+
+  goto <D.4469>;
+  <D.4470>:
+  _1 = l->v;
+  acc = acc + _1;
+  l = l->next;
+  <D.4469>:
+  if (l != 0B) goto <D.4470>; else goto <D.4468>;
+  <D.4468>:
+  D.4478 = acc;
+  return D.4478;
+}
+
+

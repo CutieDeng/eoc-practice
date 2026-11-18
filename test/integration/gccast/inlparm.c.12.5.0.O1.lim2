@@ -1,0 +1,55 @@
+
+;; Function use (use, funcdef_no=1, decl_uid=3616, cgraph_uid=2, symbol_order=1)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 5 3 6 4
+;;
+;; Loop 1
+;;  header 3, latch 6
+;;  depth 1, outer 0
+;;  nodes: 3 6
+;; 2 succs { 5 4 }
+;; 5 succs { 3 }
+;; 3 succs { 6 4 }
+;; 6 succs { 3 }
+;; 4 succs { 1 }
+int use (const struct N * l, int k)
+{
+  const struct N * l;
+  int acc;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  if (l_2(D) != 0B)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 5> [local count: 955630224]:
+
+  <bb 3> [local count: 8687547547]:
+  # l_11 = PHI <l_9(6), l_2(D)(5)>
+  # acc_12 = PHI <acc_8(6), k_3(D)(5)>
+  _6 = l_11->v;
+  acc_8 = _6 + acc_12;
+  l_9 = l_11->next;
+  if (l_9 != 0B)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 6> [local count: 7731917322]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 1073741824]:
+  # acc_13 = PHI <acc_8(3), k_3(D)(2)>
+  return acc_13;
+
+}
+
+

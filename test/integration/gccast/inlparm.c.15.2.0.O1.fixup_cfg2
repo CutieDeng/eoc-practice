@@ -1,0 +1,45 @@
+
+;; Function len (len, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+int len (const struct N * l, int acc)
+{
+  int _1;
+  int _6;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = l_2->v;
+  acc_8 = acc_3 + _1;
+  l_9 = l_2->next;
+
+  <bb 4> :
+  # l_2 = PHI <l_4(D)(2), l_9(3)>
+  # acc_3 = PHI <acc_5(D)(2), acc_8(3)>
+  if (l_2 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _6 = acc_3;
+  return _6;
+
+}
+
+
+
+;; Function use (use, funcdef_no=1, decl_uid=4473, cgraph_uid=2, symbol_order=1)
+
+int use (const struct N * l, int k)
+{
+  int _5;
+
+  <bb 2> :
+  _5 = len (l_2(D), k_3(D));
+  return _5;
+
+}
+
+

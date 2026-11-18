@@ -109,27 +109,40 @@
     (define name-map (make-hasheqv))           ; callee ssa version -> caller tree
     (define (callee-vop-var) (for/first ([p (in-list cdefault-defs)] #:when (ssa-virtual? (cdr p))) (ssa-name-var (cdr p))))
     (define caller-vop-var (and (or call-vuse call-vdef) (ssa-name-var (or call-vuse call-vdef))))
-    ;; parameters: setup_one_parameter, SSA register case
+    ;; parameters: setup_one_parameter.  Every parameter gets a VAR_DECL
+    ;; copy (copy_decl_to_var, chained into the inlined block's variables:
+    ;; a local declaration until remove_unused_locals drops an unused one)
+    ;; that the PARM_DECL maps to, so the callee's other SSA names of a
+    ;; reassigned parameter take it as their variable.  In the SSA register
+    ;; case the default definition maps to the argument; otherwise the
+    ;; copy is initialized from the argument and put into SSA form after.
+    ;; (The TREE_READONLY parameter without a default definition, mapped
+    ;; straight to the argument, is not ported.)
     (define params (pvector->list (decl-arguments callee)))
+    ;; the copies' order among the local declarations: 15.2 lists them
+    ;; after the return variable in reverse parameter order, 12.5 in
+    ;; parameter order (the dumps print the local declarations last first)
+    (define pvars '())
     (for ([p (in-list params)] [i (in-naturals)])
       (define arg (and (< i (pvector-length (gcall-args call))) (pvector-ref (gcall-args call) i)))
       (define dd (let ([x (assv (decl-uid p) cdefault-defs)]) (and x (cdr x))))
+      (define-values (uid st1) (fresh-uid st))
+      (set! st st1)
+      (define var (make-tree 'var_decl #:type (tree-type p)
+                             #:attrs (hash-set* (Tree-attrs p) 'uid uid 'context (cons 'function_decl (decl-uid fndecl)) 'used #t)))
+      (hash-set! decl-map (decl-uid p) var)
+      (set! pvars (cons var pvars))
       (cond
         [(and dd arg (is-gimple-reg st p) (or (ssa-name? arg) (is-gimple-min-invariant st arg)))
          (hash-set! name-map (ssa-name-version dd) arg)]
         [else
-         ;; a variable copy initialized from the argument
-         (define-values (uid st1) (fresh-uid st))
-         (set! st st1)
-         (define var (make-tree 'var_decl #:type (tree-type p)
-                                #:attrs (hash-set* (Tree-attrs p) 'uid uid 'context (cons 'function_decl (decl-uid fndecl)) 'used #t)))
-         (hash-set! decl-map (decl-uid p) var)
-         (set! locals (pvector-cons-right locals var))
          (set! new-vars (append new-vars (list var)))
          (when arg
            (define init (stamped (gassign (gcall-loc call) (hasheq) var (tree-code arg) arg #f #f)))
            (set! cfg (set-block cfg (block-set-stmts (cfg-block cfg bb) (pvector-cons-right (GBlock-stmts (cfg-block cfg bb)) init)))))
          (when dd (hash-set! name-map (ssa-name-version dd) var))]))
+    (for ([v (in-list (if (>= (gcc-major-version st) 15) (reverse pvars) pvars))])
+      (set! locals (pvector-cons-right locals v)))
     ;; return variable
     (define lhs (gcall-lhs call))
     (define ret-type (type-type st (tree-type callee)))

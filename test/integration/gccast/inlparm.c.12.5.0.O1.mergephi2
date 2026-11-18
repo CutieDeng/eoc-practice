@@ -1,0 +1,32 @@
+
+;; Function use (use, funcdef_no=1, decl_uid=3616, cgraph_uid=2, symbol_order=1)
+
+int use (const struct N * l, int k)
+{
+  int D.3629;
+  const struct N * l;
+  int acc;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 8687547547]:
+  _6 = l_5->v;
+  acc_8 = _6 + acc_7;
+  l_9 = l_5->next;
+
+  <bb 4> [local count: 9761289362]:
+  # l_5 = PHI <l_2(D)(2), l_9(3)>
+  # acc_7 = PHI <k_3(D)(2), acc_8(3)>
+  if (l_5 != 0B)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 1073741824]:
+  return acc_7;
+
+}
+
+

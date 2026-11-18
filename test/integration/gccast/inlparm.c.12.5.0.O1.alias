@@ -1,0 +1,94 @@
+
+;; Function use (use, funcdef_no=1, decl_uid=3616, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+l = &NONLOCAL
+k = &NONLOCAL
+_6 = *l_5 + 64
+acc_8 = _6
+acc_8 = acc_7
+l_9 = *l_5
+l_5 = l
+l_5 = l_9
+acc_7 = k
+acc_7 = acc_8
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+l = { NONLOCAL }
+k = { NONLOCAL } same as l
+_6 = { ESCAPED NONLOCAL }
+l_5 = { ESCAPED NONLOCAL }
+acc_8 = { ESCAPED NONLOCAL }
+acc_7 = { ESCAPED NONLOCAL } same as acc_8
+l_9 = { ESCAPED NONLOCAL }
+use = { }
+
+
+Alias information for use
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+l_2(D), points-to non-local, points-to NULL, points-to vars: { }
+l_5, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+l_9, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+int use (const struct N * l, int k)
+{
+  int D.3629;
+  const struct N * l;
+  int acc;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 8687547547]:
+  _6 = l_5->v;
+  acc_8 = _6 + acc_7;
+  l_9 = l_5->next;
+
+  <bb 4> [local count: 9761289362]:
+  # l_5 = PHI <l_2(D)(2), l_9(3)>
+  # acc_7 = PHI <k_3(D)(2), acc_8(3)>
+  if (l_5 != 0B)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 1073741824]:
+  return acc_7;
+
+}
+
+
