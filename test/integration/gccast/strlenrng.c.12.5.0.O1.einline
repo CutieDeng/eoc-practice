@@ -1,0 +1,161 @@
+
+;; Function append (append, funcdef_no=0, decl_uid=3609, cgraph_uid=1, symbol_order=0)
+
+Iterations: 0
+long unsigned int append (char * dst, const char * src, long unsigned int size)
+{
+  char * p;
+  long unsigned int len;
+  const char * src.0_1;
+  char * p.1_2;
+  char _3;
+  char _4;
+  long unsigned int _5;
+  char * _6;
+  long unsigned int _22;
+
+  <bb 2> :
+  len_13 = strlen (dst_12(D));
+  p_14 = dst_12(D) + len_13;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  src.0_1 = src_7;
+  src_17 = src.0_1 + 1;
+  p.1_2 = p_9;
+  p_18 = p.1_2 + 1;
+  _3 = *src.0_1;
+  *p.1_2 = _3;
+  len_20 = len_8 + 1;
+
+  <bb 4> :
+  # src_7 = PHI <src_15(D)(2), src_17(3)>
+  # len_8 = PHI <len_13(2), len_20(3)>
+  # p_9 = PHI <p_14(2), p_18(3)>
+  _4 = *src_7;
+  if (_4 != 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _5 = size_16(D) + 18446744073709551615;
+  if (len_8 < _5)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  _6 = dst_12(D) + len_8;
+  *_6 = 0;
+  _22 = len_8;
+  return _22;
+
+}
+
+
+
+;; Function both (both, funcdef_no=1, decl_uid=3618, cgraph_uid=2, symbol_order=1)
+
+Iterations: 0
+long unsigned int both (const char * s, int f)
+{
+  long unsigned int n;
+  const char * _1;
+  long unsigned int iftmp.2_2;
+  long unsigned int iftmp.2_6;
+  long unsigned int iftmp.2_7;
+  long unsigned int _9;
+
+  <bb 2> :
+  if (f_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  iftmp.2_7 = strlen (s_4(D));
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _1 = s_4(D) + 1;
+  iftmp.2_6 = strlen (_1);
+
+  <bb 5> :
+  # iftmp.2_2 = PHI <iftmp.2_7(3), iftmp.2_6(4)>
+  n_8 = iftmp.2_2;
+  _9 = n_8 + 1;
+  return _9;
+
+}
+
+
+
+;; Function offset2 (offset2, funcdef_no=2, decl_uid=3624, cgraph_uid=3, symbol_order=2)
+
+Iterations: 0
+char * offset2 (char * p, long unsigned int a, long unsigned int b)
+{
+  char * q;
+  char * _5;
+
+  <bb 2> :
+  q_3 = p_1(D) + a_2(D);
+  _5 = q_3 + b_4(D);
+  return _5;
+
+}
+
+
+
+;; Function offset2used (offset2used, funcdef_no=3, decl_uid=3631, cgraph_uid=4, symbol_order=3)
+
+Iterations: 0
+char * offset2used (char * p, long unsigned int a, long unsigned int b, char * * o)
+{
+  char * q;
+  char * _8;
+
+  <bb 2> :
+  q_3 = p_1(D) + a_2(D);
+  *o_5(D) = q_3;
+  _8 = q_3 + b_7(D);
+  return _8;
+
+}
+
+
+
+;; Function pick (pick, funcdef_no=4, decl_uid=3637, cgraph_uid=5, symbol_order=4)
+
+Iterations: 0
+long unsigned int pick (const char * a, const char * b, int f)
+{
+  const char * s;
+  const char * iftmp.3_1;
+  const char * iftmp.3_4;
+  const char * iftmp.3_6;
+  long unsigned int _9;
+
+  <bb 2> :
+  if (f_2(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  iftmp.3_6 = a_5(D);
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  iftmp.3_4 = b_3(D);
+
+  <bb 5> :
+  # iftmp.3_1 = PHI <iftmp.3_6(3), iftmp.3_4(4)>
+  s_7 = iftmp.3_1;
+  _9 = strlen (s_7);
+  return _9;
+
+}
+
+

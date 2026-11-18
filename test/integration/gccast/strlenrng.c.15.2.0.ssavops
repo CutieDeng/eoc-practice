@@ -1,0 +1,183 @@
+
+;; Function append (append, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+long unsigned int append (char * dst, const char * src, long unsigned int size)
+{
+  char * p;
+  long unsigned int len;
+  long unsigned int D.4499;
+  const char * src.0_1;
+  char * p.1_2;
+  char _3;
+  char _4;
+  long unsigned int _5;
+  char * _6;
+  long unsigned int _22;
+
+  <bb 2> :
+  # VUSE <.MEM_11(D)>
+  len_13 = strlen (dst_12(D));
+  p_14 = dst_12(D) + len_13;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  src.0_1 = src_7;
+  src_17 = src.0_1 + 1;
+  p.1_2 = p_9;
+  p_18 = p.1_2 + 1;
+  # VUSE <.MEM_10>
+  _3 = *src.0_1;
+  # .MEM_19 = VDEF <.MEM_10>
+  *p.1_2 = _3;
+  len_20 = len_8 + 1;
+
+  <bb 4> :
+  # src_7 = PHI <src_15(D)(2), src_17(3)>
+  # len_8 = PHI <len_13(2), len_20(3)>
+  # p_9 = PHI <p_14(2), p_18(3)>
+  # .MEM_10 = PHI <.MEM_11(D)(2), .MEM_19(3)>
+  # VUSE <.MEM_10>
+  _4 = *src_7;
+  if (_4 != 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _5 = size_16(D) + 18446744073709551615;
+  if (len_8 < _5)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  _6 = dst_12(D) + len_8;
+  # .MEM_21 = VDEF <.MEM_10>
+  *_6 = 0;
+  _22 = len_8;
+
+  <bb 7> :
+<L4>:
+  # VUSE <.MEM_21>
+  return _22;
+
+}
+
+
+
+;; Function both (both, funcdef_no=1, decl_uid=4475, cgraph_uid=2, symbol_order=1)
+
+long unsigned int both (const char * s, int f)
+{
+  long unsigned int n;
+  long unsigned int D.4504;
+  const char * _1;
+  long unsigned int _8;
+
+  <bb 2> :
+  if (f_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # VUSE <.MEM_5(D)>
+  n_7 = strlen (s_4(D));
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _1 = s_4(D) + 1;
+  # VUSE <.MEM_5(D)>
+  n_6 = strlen (_1);
+
+  <bb 5> :
+  # n_2 = PHI <n_7(3), n_6(4)>
+  _8 = n_2 + 1;
+
+  <bb 6> :
+<L3>:
+  # VUSE <.MEM_5(D)>
+  return _8;
+
+}
+
+
+
+;; Function offset2 (offset2, funcdef_no=2, decl_uid=4481, cgraph_uid=3, symbol_order=2)
+
+char * offset2 (char * p, long unsigned int a, long unsigned int b)
+{
+  char * q;
+  char * D.4506;
+  char * _5;
+
+  <bb 2> :
+  q_3 = p_1(D) + a_2(D);
+  _5 = q_3 + b_4(D);
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_6(D)>
+  return _5;
+
+}
+
+
+
+;; Function offset2used (offset2used, funcdef_no=3, decl_uid=4488, cgraph_uid=4, symbol_order=3)
+
+char * offset2used (char * p, long unsigned int a, long unsigned int b, char * * o)
+{
+  char * q;
+  char * D.4508;
+  char * _8;
+
+  <bb 2> :
+  q_3 = p_1(D) + a_2(D);
+  # .MEM_6 = VDEF <.MEM_4(D)>
+  *o_5(D) = q_3;
+  _8 = q_3 + b_7(D);
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_6>
+  return _8;
+
+}
+
+
+
+;; Function pick (pick, funcdef_no=4, decl_uid=4494, cgraph_uid=5, symbol_order=4)
+
+long unsigned int pick (const char * a, const char * b, int f)
+{
+  const char * s;
+  long unsigned int D.4513;
+  long unsigned int _8;
+
+  <bb 2> :
+  if (f_2(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  s_6 = a_5(D);
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  s_4 = b_3(D);
+
+  <bb 5> :
+  # s_1 = PHI <s_6(3), s_4(4)>
+  # VUSE <.MEM_7(D)>
+  _8 = strlen (s_1);
+
+  <bb 6> :
+<L3>:
+  # VUSE <.MEM_7(D)>
+  return _8;
+
+}
+
+

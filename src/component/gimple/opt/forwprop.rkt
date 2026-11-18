@@ -50,7 +50,10 @@
          "ssa-ops.rkt"
          "fold.rkt"
          "mfn.rkt"
-         "simplify.rkt")
+         "simplify.rkt"
+         (only-in "fnspec.rkt" builtin-code)
+         (only-in "irange.rkt" tinfo ti-prec ir-set)
+         (only-in "range-info.rkt" set-range-info))
 
 (provide forwprop simple-dce!)
 
@@ -357,6 +360,56 @@
     [else #f]))
 
 ;; ------------------------------------------------------------
+;; gimple_fold_builtin_strlen (12.5 and 15.2): when get_range_strlen finds
+;; no string length for the argument, the lhs gets the range
+;; [0, max_object_size () - 2] (set_strlen_range / set_range_info;
+;; "Global Exported" from GCC 13 on).  get_range_strlen fails for a
+;; default definition, a call result, an assignment other than a copy /
+;; nop conversion / COND_EXPR, and a PHI whose arguments all fail.  Not
+;; ported: lengths of constant strings and arrays (the call folded to a
+;; constant, the bounded range), COND_EXPR and non-SSA arguments.
+;; ------------------------------------------------------------
+
+(define (strlen-range! st fndecl m id emit!)
+  (define g (mfn-stmt m id))
+  (define lhs (and (gcall? g) (gcall-lhs g)))
+  (when (and lhs (ssa-name? lhs) (integral-type-p st (tree-type lhs))
+             (equal? (builtin-code (call-fndecl g)) "BUILT_IN_STRLEN")
+             (= (pvector-length (gcall-args g)) 1)
+             (strlen-unknown? st m (pvector-ref (gcall-args g) 0)))
+    (define t (tinfo st (tree-type lhs)))
+    (define r (ir-set t 0 (- (sub1 (expt 2 63)) 2)))
+    (define bx (simplify-state-box))
+    (define-values (st1 line) (set-range-info (unbox bx) fndecl lhs r))
+    (set-box! bx st1)
+    (when (and line (>= (gcc-major-version st) 13)) (emit! line))))
+
+(define (strlen-unknown? st m arg)
+  (let walk ([t arg] [seen '()])
+    (cond
+      [(not (ssa-name? t)) #f]
+      [(memv (ssa-name-version t) seen) #t]
+      [else
+       (define d (mfn-def-stmt m t))
+       (define seen1 (cons (ssa-name-version t) seen))
+       (cond
+         [(not d) #t]
+         [(gcall? d) #t]
+         [(gphi? d) (for/and ([a (in-pvector (gphi-args d))]) (walk (cdr a) seen1))]
+         [(gassign? d)
+          (define code (gassign-code d))
+          (cond
+            [(gassign-single-p st d) (walk (gassign-rhs1 d) seen1)]
+            [(and (memq code '(nop_expr convert_expr))
+                  (let ([a (tree-type (gassign-lhs d))] [b (tree-type (gassign-rhs1 d))])
+                    (and (or (integral-type-p st a) (pointer-type-p st a)) (or (integral-type-p st b) (pointer-type-p st b))
+                         (= (ti-prec (tinfo st a)) (ti-prec (tinfo st b))))))
+             (walk (gassign-rhs1 d) seen1)]
+            [(eq? code 'cond_expr) #f]
+            [else #t])]
+         [else #f])])))
+
+;; ------------------------------------------------------------
 ;; the pass
 ;; ------------------------------------------------------------
 
@@ -497,6 +550,8 @@
                 [(and (gcall? g4) (call-fndecl-builtin? (call-fndecl g4))) #f]
                 [else changed]))
             (when changed* (fold-loop)))
+          ;; fold_stmt's gimple_fold_builtin_strlen on a call that stays
+          (strlen-range! st0 fndecl m id (lambda (l) (set-F-messages! f (cons l (F-messages f)))))
           ;; fill the lattice
           (define g5 (mfn-stmt m id))
           (when (and (gassign? g5) (gassign-single-p st0 g5) (ssa-name? (gassign-lhs g5)))

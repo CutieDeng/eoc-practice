@@ -1,0 +1,110 @@
+
+;; Function append (append, funcdef_no=0, decl_uid=3609, cgraph_uid=1, symbol_order=0)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 10 7 4 11 5 12 8 9 6
+;;
+;; Loop 1
+;;  header 4, latch 8
+;;  depth 1, outer 0
+;;  nodes: 4 8 5
+;; 2 succs { 3 9 }
+;; 3 succs { 7 10 }
+;; 10 succs { 6 }
+;; 7 succs { 4 }
+;; 4 succs { 5 11 }
+;; 11 succs { 6 }
+;; 5 succs { 8 12 }
+;; 12 succs { 6 }
+;; 8 succs { 4 }
+;; 9 succs { 6 }
+;; 6 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+len_2 -> { len_17 }
+len_7 -> { len_17 }
+Incremental SSA update started at block: 2
+Number of blocks in CFG: 13
+Number of blocks to update: 6 ( 46%)
+
+
+long unsigned int append (char * dst, const char * src, long unsigned int size)
+{
+  char * p;
+  long unsigned int len;
+  char _1;
+  char * _3;
+  char _23;
+  long unsigned int _24;
+  char _25;
+
+  <bb 2> [local count: 114863530]:
+  len_10 = strlen (dst_9(D));
+  p_11 = dst_9(D) + len_10;
+  _23 = *src_12(D);
+  if (_23 != 0)
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 3> [local count: 108546036]:
+  _24 = size_13(D) + 18446744073709551615;
+  if (len_10 < _24)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 10>; [5.50%]
+
+  <bb 10> [local count: 5970032]:
+  goto <bb 6>; [100.00%]
+
+  <bb 7> [local count: 102576004]:
+
+  <bb 4> [local count: 958878296]:
+  # _25 = PHI <_1(8), _23(7)>
+  # src_26 = PHI <src_14(8), src_12(D)(7)>
+  # len_27 = PHI <len_17(8), len_10(7)>
+  # p_29 = PHI <p_15(8), p_11(7)>
+  src_14 = src_26 + 1;
+  p_15 = p_29 + 1;
+  *p_29 = _25;
+  len_17 = len_27 + 1;
+  _1 = *src_14;
+  if (_1 != 0)
+    goto <bb 5>; [94.50%]
+  else
+    goto <bb 11>; [5.50%]
+
+  <bb 11> [local count: 52738306]:
+  # len_2 = PHI <len_17(4)>
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 906139990]:
+  if (len_17 < _24)
+    goto <bb 8>; [94.50%]
+  else
+    goto <bb 12>; [5.50%]
+
+  <bb 12> [local count: 49837699]:
+  # len_7 = PHI <len_17(5)>
+  goto <bb 6>; [100.00%]
+
+  <bb 8> [local count: 856302291]:
+  goto <bb 4>; [100.00%]
+
+  <bb 9> [local count: 6317494]:
+
+  <bb 6> [local count: 114863531]:
+  # len_28 = PHI <len_2(11), len_7(12), len_10(9), len_10(10)>
+  _3 = dst_9(D) + len_28;
+  *_3 = 0;
+  return len_28;
+
+}
+
+

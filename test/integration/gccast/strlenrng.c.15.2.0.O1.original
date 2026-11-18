@@ -1,0 +1,71 @@
+
+;; Function append (null)
+;; enabled by -tree-original
+
+
+{
+  long unsigned int len = strlen ((const char *) dst);
+  char * p = dst + (sizetype) len;
+
+    long unsigned int len = strlen ((const char *) dst);
+    char * p = dst + (sizetype) len;
+  goto <D.4471>;
+  <D.4472>:;
+  *p++  = (char) *src++ ;
+  len++ ;
+  <D.4471>:;
+  if (*src != 0 && size + 18446744073709551615 > len) goto <D.4472>; else goto <D.4470>;
+  <D.4470>:;
+  *(dst + (sizetype) len) = 0;
+  return len;
+}
+
+
+;; Function both (null)
+;; enabled by -tree-original
+
+
+{
+  long unsigned int n = f != 0 ? strlen (s) : strlen (s + 1);
+
+    long unsigned int n = f != 0 ? strlen (s) : strlen (s + 1);
+  return n + 1;
+}
+
+
+;; Function offset2 (null)
+;; enabled by -tree-original
+
+
+{
+  char * q = p + (sizetype) a;
+
+    char * q = p + (sizetype) a;
+  return q + (sizetype) b;
+}
+
+
+;; Function offset2used (null)
+;; enabled by -tree-original
+
+
+{
+  char * q = p + (sizetype) a;
+
+    char * q = p + (sizetype) a;
+  *o = q;
+  return q + (sizetype) b;
+}
+
+
+;; Function pick (null)
+;; enabled by -tree-original
+
+
+{
+  const char * s = f != 0 ? a : b;
+
+    const char * s = f != 0 ? a : b;
+  return strlen (s);
+}
+

@@ -245,6 +245,8 @@
        [(and (memq code '(plus_expr pointer_plus_expr minus_expr bit_ior_expr bit_xor_expr lshift_expr rshift_expr))
              (integer-zerop b) (useless-type-conversion-p st type (tree-type a)))
         (val a)]
+       ;; (pointer_plus (pointer_plus:s @0 @1) @3) -> (pointer_plus @0 (plus @1 @3))
+       [(and (eq? code 'pointer_plus_expr) (eq? ac 'pointer_plus_expr) (pointer-plus-assoc st m valueize type a a1 a2 b))]
        ;; x * 1, x / 1
        [(and (memq code '(mult_expr trunc_div_expr exact_div_expr)) (integer-onep b)) (val a)]
        ;; x * 0, x & 0
@@ -427,6 +429,19 @@
       [(and (lookup-hook) ((lookup-hook) (car r) type (cadr r) (caddr r))) => values]
       [hook (hook (car r) type (cadr r) (caddr r))]
       [else #f])))
+
+;; match.pd 12.5:2199 / 15.2 "Associate (p +p off1) +p off2 as
+;; (p +p (off1 + off2))" (12.5 and 15.2 alike): the inner sum may become a
+;; new statement only when the inner POINTER_PLUS has a single use (:s);
+;; the result is resimplified (gimple_resimplify2: p +p 0 -> p)
+(define (pointer-plus-assoc st m valueize type a p o1 o3)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define p* (v p))
+  (define o1* (v o1))
+  (define in (build-operand st m valueize (single-use? m a) (tree-type o1*) 'plus_expr o1* o3))
+  (and in
+       (or (simplify-assign-rhs st m valueize type 'pointer_plus_expr p* in #f)
+           (list 'pointer_plus_expr p* in #f))))
 
 ;; a top-level result marked `!' (force_leaf): resimplified with lseq
 ;; NULL, kept only when it is a value

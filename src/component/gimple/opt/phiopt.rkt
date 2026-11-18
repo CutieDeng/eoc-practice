@@ -98,6 +98,7 @@
          (only-in "simplify.rkt" invert-tree-comparison swap-tree-comparison simplify-assign-rhs materialize-hook
                   tree-expr-nonzero?)
          (only-in "fold.rkt" type-precision* type-unsigned?*)
+         (only-in "fnspec.rkt" builtin-code)
          (only-in "irange.rkt" tinfo ir-lower ir-upper ir-undefined? ir-union ir-set)
          (only-in "range-info.rkt" range-info copy-range-info range-type? reset-range-info gimple-range-global
                   set-range-info))
@@ -684,7 +685,7 @@
               [(>= i (pvector-length phis)) (values c st)]
               [else
                (define-values (c1 st1 nph) (factor-out st c major cond-bb mid alt merge src0 src1 (pvector-ref phis i)))
-               (if nph (loop 0 c1 st1) (loop (add1 i) c st))]))]
+               (if nph (loop 0 c1 st1) (loop (add1 i) c st1))]))]
          [else (values c0 st)]))
      ;; value_replacement on every PHI (late)
      (define-values (c st1 done?)
@@ -725,15 +726,24 @@
 ;; ------------------------------------------------------------
 (define CAST-CODES '(nop_expr convert_expr fix_trunc_expr))
 ;; the one operand of a unary operation (15: gimple_extract_op with one
-;; operand; VIEW_CONVERT / REALPART / IMAGPART not ported) -> (cons code op)
+;; operand; VIEW_CONVERT / REALPART / IMAGPART not ported) -> (cons code op).
+;; 15: a call to a built-in function with one argument is the operation
+;; (call "BUILT_IN_...") (gimple_call_combined_fn; internal functions not
+;; ported)
 (define (unary-op st g major)
-  (and g (gassign? g) (ssa-name? (gassign-lhs g))
-       (let ([code (gassign-code g)] [cls (gimple-rhs-class st (gassign-code g))])
-         (cond
-           [(< major 15) (and (memq code CAST-CODES) (cons code (gassign-rhs1 g)))]
-           [(eq? cls 'unary) (cons code (gassign-rhs1 g))]
-           [(and (eq? cls 'single) (ssa-name? (gassign-rhs1 g))) (cons 'ssa_name (gassign-rhs1 g))]
-           [else #f]))))
+  (cond
+    [(and g (>= major 15) (gcall? g) (gcall-lhs g) (ssa-name? (gcall-lhs g)) (not (gcall-internal? g))
+          (= 1 (pvector-length (gcall-args g))))
+     (define b (builtin-code (call-fndecl g)))
+     (and b (cons (list 'call b) (pvector-ref (gcall-args g) 0)))]
+    [else
+     (and g (gassign? g) (ssa-name? (gassign-lhs g))
+          (let ([code (gassign-code g)] [cls (gimple-rhs-class st (gassign-code g))])
+            (cond
+              [(< major 15) (and (memq code CAST-CODES) (cons code (gassign-rhs1 g)))]
+              [(eq? cls 'unary) (cons code (gassign-rhs1 g))]
+              [(and (eq? cls 'single) (ssa-name? (gassign-rhs1 g))) (cons 'ssa_name (gassign-rhs1 g))]
+              [else #f])))]))
 
 (define (factor-out st c major cond-bb mid alt merge src0* src1* ph)
   (define (no) (values c st #f))
@@ -764,7 +774,7 @@
          [(ssa-name? arg1)
           (define op1 (and d1 (unary-op st (cdr d1) major)))
           (cond
-            [(not (and op1 (eq? (car op1) code))) #f]
+            [(not (and op1 (equal? (car op1) code))) #f]
             [(< major 15)
              ;; one of the definitions is conditional
              (and (or (conditional? (car d0)) (conditional? (car d1))) (cdr op1))]
@@ -776,6 +786,12 @@
        [(not new1) (no)]
        [(and (< major 15) (or (not (= 1 (uses arg0))) (and d1 (not (= 1 (uses arg1)))))) (no)]
        [(not (types-match? st (tree-type new0) (tree-type new1))) (no)]
+       ;; maybe_push_res_to_seq emits no call to a non-const function: the
+       ;; new PHI result made for it is released again (the transformation
+       ;; of a const built-in call is not ported)
+       [(pair? code)
+        (define-values (temp st1) (make-ssa-name st (tree-type new0)))
+        (values c (ssa-queue-release st1 (ssa-name-version temp)) #f)]
        [else
         (define result (gphi-result ph))
         (define-values (temp st1) (make-ssa-name st (tree-type new0)))

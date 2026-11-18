@@ -1,0 +1,93 @@
+long unsigned int append (char * dst, const char * src, long unsigned int size)
+{
+  long unsigned int D.3642;
+  long unsigned int len;
+  char * p;
+
+  len = strlen (dst);
+  p = dst + len;
+  goto <D.3614>;
+  <D.3615>:
+  src.0_1 = src;
+  src = src.0_1 + 1;
+  p.1_2 = p;
+  p = p.1_2 + 1;
+  _3 = *src.0_1;
+  *p.1_2 = _3;
+  len = len + 1;
+  <D.3614>:
+  _4 = *src;
+  if (_4 != 0) goto <D.3641>; else goto <D.3613>;
+  <D.3641>:
+  _5 = size + 18446744073709551615;
+  if (len < _5) goto <D.3615>; else goto <D.3613>;
+  <D.3613>:
+  _6 = dst + len;
+  *_6 = 0;
+  D.3642 = len;
+  return D.3642;
+}
+
+
+long unsigned int both (const char * s, int f)
+{
+  long unsigned int iftmp.2;
+  long unsigned int D.3648;
+  long unsigned int n;
+
+  if (f != 0) goto <D.3645>; else goto <D.3646>;
+  <D.3645>:
+  iftmp.2 = strlen (s);
+  goto <D.3647>;
+  <D.3646>:
+  _1 = s + 1;
+  iftmp.2 = strlen (_1);
+  <D.3647>:
+  n = iftmp.2;
+  D.3648 = n + 1;
+  return D.3648;
+}
+
+
+char * offset2 (char * p, long unsigned int a, long unsigned int b)
+{
+  char * D.3650;
+  char * q;
+
+  q = p + a;
+  D.3650 = q + b;
+  return D.3650;
+}
+
+
+char * offset2used (char * p, long unsigned int a, long unsigned int b, char * * o)
+{
+  char * D.3652;
+  char * q;
+
+  q = p + a;
+  *o = q;
+  D.3652 = q + b;
+  return D.3652;
+}
+
+
+long unsigned int pick (const char * a, const char * b, int f)
+{
+  const char * iftmp.3;
+  long unsigned int D.3658;
+  const char * s;
+
+  if (f != 0) goto <D.3655>; else goto <D.3656>;
+  <D.3655>:
+  iftmp.3 = a;
+  goto <D.3657>;
+  <D.3656>:
+  iftmp.3 = b;
+  <D.3657>:
+  s = iftmp.3;
+  D.3658 = strlen (s);
+  return D.3658;
+}
+
+
