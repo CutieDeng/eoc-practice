@@ -1,0 +1,25 @@
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  struct B * bd = (struct B *) opaque;
+
+    struct B * bd = (struct B *) opaque;
+  use (bd->size);
+  bd->size = bd->size - (long unsigned int) n;
+  return 0;
+}
+
+
+;; Function g (null)
+;; enabled by -tree-original
+
+
+{
+  use (bd->size);
+  bd->size = bd->size - (long unsigned int) n;
+  return 0;
+}
+

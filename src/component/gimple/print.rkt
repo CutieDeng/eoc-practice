@@ -325,6 +325,22 @@
      [(eq? (tree-code v) 'label_decl) " = <<< error >>>"]
      [else ""])))
 
+;; dump_generic_node's test (MEM_REF, and a COMPONENT_REF's MEM_REF base)
+;; for printing MEM[p] as *p / p->f: offset zero, the pointer not a
+;; constant, the pointer's and the offset's pointer types with the same
+;; pointee, mode and TYPE_REF_CAN_ALIAS_ALL, and the access type the main
+;; variant of the offset type's pointee (MR_DEPENDENCE_CLIQUE is not
+;; modelled)
+(define (mem-ref-plain? st e)
+  (define op0 (tree-operand e 0)) (define op1 (tree-operand e 1))
+  (define t0 (tree-type op0)) (define t1 (tree-type op1))
+  (define (pointee t) (and t (type-type st t)))
+  (and (integer-zerop op1) (not (eq? (tree-code op0) 'integer_cst)) t0 t1
+       (equal? (pointee t0) (pointee t1))
+       (equal? (type-attr st t0 'mode #f) (type-attr st t1 'mode #f))
+       (eq? (and (type-attr st t0 'ref-all #f) #t) (and (type-attr st t1 'ref-all #f) #t))
+       (equal? (type-main-variant st (tree-type e)) (type-main-variant st (pointee t1)))))
+
 (define (print-expr st e)
   (define (pe x) (print-expr st x))
   ;; an operand in parentheses when its priority is CMP the node's
@@ -358,10 +374,7 @@
         (define t0 (tree-type op0)) (define t1 (tree-type op1))
         (define (pointee t) (and t (type-type st t)))
         (cond
-          [(and (eq? code 'mem_ref) (integer-zerop op1) (not (eq? (tree-code op0) 'integer_cst)) t0
-                (equal? (pointee t0) (pointee t1))
-                (equal? (type-attr st t0 'mode #f) (type-attr st t1 'mode #f))
-                (equal? (type-main-variant st (tree-type e)) (type-main-variant st (pointee t1))))
+          [(and (eq? code 'mem_ref) (mem-ref-plain? st e))
            (cond
              [(eq? (tree-code op0) 'addr_expr) (pe (tree-operand op0 0))]
              [(eq? (type-code st (pointee t0)) 'array_type) (string-append "(*" (pe op0) ")")]
@@ -386,8 +399,8 @@
         (define base (tree-operand e 0))
         (define field (tree-operand e 1))
         (cond
-          [(and (eq? (tree-code base) 'mem_ref) (integer-zerop (tree-operand base 1))
-                (not (eq? (tree-code (tree-operand base 0)) 'addr_expr)))
+          [(and (eq? (tree-code base) 'mem_ref) (not (eq? (tree-code (tree-operand base 0)) 'addr_expr))
+                (mem-ref-plain? st base))
            (string-append (pe (tree-operand base 0)) "->" (decl-print-name st field))]
           [(eq? (tree-code base) 'indirect_ref)
            (string-append (pe (tree-operand base 0)) "->" (decl-print-name st field))]

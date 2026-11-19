@@ -1,0 +1,32 @@
+int f (void * opaque, int n)
+{
+  int D.3619;
+  struct B * bd;
+
+  bd = opaque;
+  _1 = bd->size;
+  use (_1);
+  _2 = bd->size;
+  _3 = (long unsigned int) n;
+  _4 = _2 - _3;
+  bd->size = _4;
+  D.3619 = 0;
+  return D.3619;
+}
+
+
+int g (struct B * bd, int n)
+{
+  int D.3621;
+
+  _1 = bd->size;
+  use (_1);
+  _2 = bd->size;
+  _3 = (long unsigned int) n;
+  _4 = _2 - _3;
+  bd->size = _4;
+  D.3621 = 0;
+  return D.3621;
+}
+
+

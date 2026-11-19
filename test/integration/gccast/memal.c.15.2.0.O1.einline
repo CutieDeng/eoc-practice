@@ -1,0 +1,52 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+Iterations: 0
+int f (void * opaque, int n)
+{
+  struct B * bd;
+  long unsigned int _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  int _11;
+
+  <bb 2> :
+  bd_6 = opaque_5(D);
+  _1 = bd_6->size;
+  use (_1);
+  _2 = bd_6->size;
+  _3 = (long unsigned int) n_9(D);
+  _4 = _2 - _3;
+  bd_6->size = _4;
+  _11 = 0;
+  return _11;
+
+}
+
+
+
+;; Function g (g, funcdef_no=1, decl_uid=4473, cgraph_uid=2, symbol_order=1)
+
+Iterations: 0
+int g (struct B * bd, int n)
+{
+  long unsigned int _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  int _10;
+
+  <bb 2> :
+  _1 = bd_6(D)->size;
+  use (_1);
+  _2 = bd_6(D)->size;
+  _3 = (long unsigned int) n_8(D);
+  _4 = _2 - _3;
+  bd_6(D)->size = _4;
+  _10 = 0;
+  return _10;
+
+}
+
+

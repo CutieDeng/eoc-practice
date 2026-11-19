@@ -1,0 +1,176 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+
+
+modref analyzing 'f/1' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  kills:
+     Parm 0 param offset:0 offset:64 size:64 max_size:64
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_escape not_returned_directly
+Analyzing flags of ssa name: opaque_5(D)
+  Analyzing stmt: MEM[(struct B *)opaque_5(D)].size = _4;
+  current flags of opaque_5(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: _2 = MEM[(struct B *)opaque_5(D)].size;
+    Analyzing flags of ssa name: _2
+      Analyzing stmt: _4 = _2 - _3;
+        Analyzing flags of ssa name: _4
+          Analyzing stmt: MEM[(struct B *)opaque_5(D)].size = _4;
+          ssa name saved to memory
+          current flags of _4
+        flags of ssa name _4
+      current flags of _2
+    flags of ssa name _2
+  current flags of opaque_5(D) no_direct_escape not_returned_directly
+  Analyzing stmt: _1 = MEM[(struct B *)opaque_5(D)].size;
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: use (_1);
+      current flags of _1
+    flags of ssa name _1
+  current flags of opaque_5(D) no_direct_escape not_returned_directly
+flags of ssa name opaque_5(D) no_direct_escape not_returned_directly
+Analyzing flags of ssa name: n_8(D)
+  Analyzing stmt: _3 = (long unsigned int) n_8(D);
+    Analyzing flags of ssa name: _3
+      Analyzing stmt: _4 = _2 - _3;
+      current flags of _3
+    flags of ssa name _3
+  current flags of n_8(D)
+flags of ssa name n_8(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing load: MEM[(struct B *)opaque_5(D)].size
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:64 size:64 max_size:64
+ - Analyzing call:use (_1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: MEM[(struct B *)opaque_5(D)].size
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:64 size:64 max_size:64
+ - Analyzing store: MEM[(struct B *)opaque_5(D)].size
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:64 size:64 max_size:64
+   - Recording kill
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  kills:
+     Parm 0 param offset:0 offset:64 size:64 max_size:64
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_escape not_returned_directly
+int f (void * opaque, int n)
+{
+  long unsigned int _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = MEM[(struct B *)opaque_5(D)].size;
+  use (_1);
+  _2 = MEM[(struct B *)opaque_5(D)].size;
+  _3 = (long unsigned int) n_8(D);
+  _4 = _2 - _3;
+  MEM[(struct B *)opaque_5(D)].size = _4;
+  return 0;
+
+}
+
+
+
+;; Function g (g, funcdef_no=1, decl_uid=4473, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'g/2' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  kills:
+     Parm 0 param offset:0 offset:64 size:64 max_size:64
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_escape not_returned_directly
+Analyzing flags of ssa name: bd_6(D)
+  Analyzing stmt: bd_6(D)->size = _4;
+  current flags of bd_6(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: _2 = bd_6(D)->size;
+    Analyzing flags of ssa name: _2
+      Analyzing stmt: _4 = _2 - _3;
+        Analyzing flags of ssa name: _4
+          Analyzing stmt: bd_6(D)->size = _4;
+          ssa name saved to memory
+          current flags of _4
+        flags of ssa name _4
+      current flags of _2
+    flags of ssa name _2
+  current flags of bd_6(D) no_direct_escape not_returned_directly
+  Analyzing stmt: _1 = bd_6(D)->size;
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: use (_1);
+      current flags of _1
+    flags of ssa name _1
+  current flags of bd_6(D) no_direct_escape not_returned_directly
+flags of ssa name bd_6(D) no_direct_escape not_returned_directly
+Analyzing flags of ssa name: n_8(D)
+  Analyzing stmt: _3 = (long unsigned int) n_8(D);
+    Analyzing flags of ssa name: _3
+      Analyzing stmt: _4 = _2 - _3;
+      current flags of _3
+    flags of ssa name _3
+  current flags of n_8(D)
+flags of ssa name n_8(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing load: bd_6(D)->size
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:64 size:64 max_size:64
+ - Analyzing call:use (_1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: bd_6(D)->size
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:64 size:64 max_size:64
+ - Analyzing store: bd_6(D)->size
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:64 size:64 max_size:64
+   - Recording kill
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  kills:
+     Parm 0 param offset:0 offset:64 size:64 max_size:64
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_escape not_returned_directly
+int g (struct B * bd, int n)
+{
+  long unsigned int _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = bd_6(D)->size;
+  use (_1);
+  _2 = bd_6(D)->size;
+  _3 = (long unsigned int) n_8(D);
+  _4 = _2 - _3;
+  bd_6(D)->size = _4;
+  return 0;
+
+}
+
+
