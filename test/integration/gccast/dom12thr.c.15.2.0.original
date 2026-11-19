@@ -1,0 +1,72 @@
+
+;; Function f_gt (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  if (k > 3)
+    {
+      r = g (1);
+    }
+  else
+    {
+      r = g (2);
+    }
+  if (k > 5)
+    {
+      SAVE_EXPR <g (3)>, r = SAVE_EXPR <g (3)> + r;
+    }
+  return r;
+}
+
+
+;; Function f_uns (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  if (u <= 9)
+    {
+      r = g (4);
+    }
+  else
+    {
+      r = g (5);
+    }
+  if (u > 20)
+    {
+      SAVE_EXPR <g (6)>, r = SAVE_EXPR <g (6)> + r;
+    }
+  return r;
+}
+
+
+;; Function f_eq (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  if (k > 99)
+    {
+      r = g (7);
+    }
+  else
+    {
+      r = g (8);
+    }
+  if (k == 50)
+    {
+      SAVE_EXPR <g (9)>, r = SAVE_EXPR <g (9)> + r;
+    }
+  return r;
+}
+

@@ -1,0 +1,69 @@
+int f_gt (int k)
+{
+  int D.4481;
+  int D.4482;
+  int r;
+
+  if (k > 3) goto <D.4476>; else goto <D.4477>;
+  <D.4476>:
+  r = g (1);
+  goto <D.4478>;
+  <D.4477>:
+  r = g (2);
+  <D.4478>:
+  if (k > 5) goto <D.4479>; else goto <D.4480>;
+  <D.4479>:
+  D.4481 = g (3);
+  r = D.4481 + r;
+  <D.4480>:
+  D.4482 = r;
+  return D.4482;
+}
+
+
+int f_uns (unsigned int u)
+{
+  int D.4489;
+  int D.4490;
+  int r;
+
+  if (u <= 9) goto <D.4484>; else goto <D.4485>;
+  <D.4484>:
+  r = g (4);
+  goto <D.4486>;
+  <D.4485>:
+  r = g (5);
+  <D.4486>:
+  if (u > 20) goto <D.4487>; else goto <D.4488>;
+  <D.4487>:
+  D.4489 = g (6);
+  r = D.4489 + r;
+  <D.4488>:
+  D.4490 = r;
+  return D.4490;
+}
+
+
+int f_eq (int k)
+{
+  int D.4497;
+  int D.4498;
+  int r;
+
+  if (k > 99) goto <D.4492>; else goto <D.4493>;
+  <D.4492>:
+  r = g (7);
+  goto <D.4494>;
+  <D.4493>:
+  r = g (8);
+  <D.4494>:
+  if (k == 50) goto <D.4495>; else goto <D.4496>;
+  <D.4495>:
+  D.4497 = g (9);
+  r = D.4497 + r;
+  <D.4496>:
+  D.4498 = r;
+  return D.4498;
+}
+
+

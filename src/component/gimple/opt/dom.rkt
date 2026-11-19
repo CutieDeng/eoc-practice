@@ -1027,12 +1027,25 @@
         (or (lookup-avail-expr (gcond #f (hasheq) code a b #f #f) #f)
             (path-simplify code a b))))
   ;; hybrid_jt_simplifier (GCC >= 13): the comparison's range along the
-  ;; jt_state path
+  ;; jt_state path.  GCC 12's dom_jt_simplifier: vrp_evaluate_conditional
+  ;; with the evrp_range_analyzer's ranges, which during the threading of
+  ;; a block's outgoing edges are those of the block's dominator chain
+  ;; (the legacy value_range above); a comparison of an integral SSA name
+  ;; with a constant.  Not ported: the ranges record_ranges_from_stmt
+  ;; pushes for the path's statements, SSA / SSA comparisons,
+  ;; find_case_label_range for a switch, the singleton of an assignment
   (define (path-simplify code a b)
     (define path (filter (lambda (x) (not (eq? x 'marker))) jt-blocks))
-    (and (>= major 13) (> (length path) 1)
-         (let ([v (rg-path-range-of-cond R path code a b)])
-           (and v (bool-cst v)))))
+    (cond
+      [(>= major 13)
+       (and (> (length path) 1)
+            (let ([v (rg-path-range-of-cond R path code a b)])
+              (and v (bool-cst v))))]
+      [else
+       (and (pair? path) (ssa-name? a) (icst? b) (integral-type-p st (tree-type a))
+            (let-values ([(lr _ir) (legacy-range-at a (car path))])
+              (define v (legacy-lr-value lr code (integer-cst-value b)))
+              (and v (bool-cst v))))]))
 
   (define (taken-edge-for d cond-val)
     (define g (last-stmt d))
