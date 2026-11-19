@@ -1,0 +1,69 @@
+
+;; Function f_phi (f_phi, funcdef_no=1, decl_uid=4057, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 3
+Removing basic block 6
+Removing basic block 12
+void f_phi (int k, int j)
+{
+  const char * q;
+  const char * p;
+  const char * iftmp.0_1;
+  char * iftmp.1_2;
+  const char * iftmp.2_3;
+  char * iftmp.3_4;
+  const char * iftmp.2_17;
+  const char * iftmp.2_19;
+
+  <bb 2> :
+  p_9 = name (k_7(D));
+  if (p_9 != 0B)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+
+  <bb 4> :
+  # iftmp.0_1 = PHI <p_9(2), "?"(3)>
+  printf ("x=(%s)\n", iftmp.0_1);
+  if (k_7(D) != 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+
+  <bb 6> :
+  # iftmp.1_2 = PHI <"ab"(4), "cdef"(5)>
+  printf ("y=(%s)\n", iftmp.1_2);
+  if (k_7(D) > 3)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  iftmp.2_19 = name (1);
+  goto <bb 9>; [INV]
+
+  <bb 8> :
+  iftmp.2_17 = name (2);
+
+  <bb 9> :
+  # iftmp.2_3 = PHI <iftmp.2_19(7), iftmp.2_17(8)>
+  printf ("z=%s\n", iftmp.2_3);
+  if (j_22(D) > 5)
+    goto <bb 11>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 10> :
+
+  <bb 11> :
+  # iftmp.3_4 = PHI <&buf(9), "longer one"(10)>
+  printf ("w=%s\n", iftmp.3_4);
+  return;
+
+}
+
+

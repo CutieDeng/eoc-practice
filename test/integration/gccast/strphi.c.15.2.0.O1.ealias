@@ -1,0 +1,71 @@
+
+;; Function f_phi (f_phi, funcdef_no=1, decl_uid=4914, cgraph_uid=2, symbol_order=1)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void f_phi (int k, int j)
+{
+  const char * q;
+  const char * p;
+  const char * iftmp.0_2;
+  char * iftmp.1_3;
+  char * iftmp.2_4;
+
+  <bb 2> :
+  p_9 = name (k_7(D));
+  if (p_9 != 0B)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+
+  <bb 4> :
+  # iftmp.0_2 = PHI <p_9(2), "?"(3)>
+  printf ("x=(%s)\n", iftmp.0_2);
+  if (k_7(D) != 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+
+  <bb 6> :
+  # iftmp.1_3 = PHI <"ab"(4), "cdef"(5)>
+  printf ("y=(%s)\n", iftmp.1_3);
+  if (k_7(D) > 3)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  q_19 = name (1);
+  goto <bb 9>; [INV]
+
+  <bb 8> :
+  q_17 = name (2);
+
+  <bb 9> :
+  # q_1 = PHI <q_19(7), q_17(8)>
+  printf ("z=%s\n", q_1);
+  if (j_21(D) > 5)
+    goto <bb 11>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 10> :
+
+  <bb 11> :
+  # iftmp.2_4 = PHI <&buf(9), "longer one"(10)>
+  printf ("w=%s\n", iftmp.2_4);
+  return;
+
+}
+
+

@@ -1,0 +1,106 @@
+
+;; Function f_phi (f_phi, funcdef_no=1, decl_uid=4914, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 10 11
+;; 2 succs { 4 3 }
+;; 3 succs { 4 }
+;; 4 succs { 6 5 }
+;; 5 succs { 6 }
+;; 6 succs { 7 8 }
+;; 7 succs { 9 }
+;; 8 succs { 9 }
+;; 9 succs { 11 10 }
+;; 10 succs { 11 }
+;; 11 succs { 1 }
+Predictions for bb 2
+  DS theory heuristics: 70.00%
+  combined heuristics: 70.00%
+  pointer (on trees) heuristics of edge 2->4: 70.00%
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  no prediction heuristics: 50.00%
+  combined heuristics: 50.00%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+Predictions for bb 6
+  call heuristics of edge 6->8 (edge pair duplicate): 33.00%
+  call heuristics of edge 6->7 (edge pair duplicate): 33.00%
+  no prediction heuristics: 50.00%
+  combined heuristics: 50.00%
+Predictions for bb 7
+1 edges in bb 7 predicted to even probabilities
+Predictions for bb 8
+1 edges in bb 8 predicted to even probabilities
+Predictions for bb 9
+  no prediction heuristics: 50.00%
+  combined heuristics: 50.00%
+Predictions for bb 10
+1 edges in bb 10 predicted to even probabilities
+Predictions for bb 11
+1 edges in bb 11 predicted to even probabilities
+void f_phi (int k, int j)
+{
+  const char * q;
+  const char * p;
+  const char * iftmp.0_2;
+  char * iftmp.1_3;
+  char * iftmp.2_4;
+
+  <bb 2> [local count: 1073741824]:
+  p_9 = name (k_7(D));
+  if (p_9 != 0B)
+    goto <bb 4>; [70.00%]
+  else
+    goto <bb 3>; [30.00%]
+
+  <bb 3> [local count: 322122544]:
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.0_2 = PHI <p_9(2), "?"(3)>
+  printf ("x=(%s)\n", iftmp.0_2);
+  if (k_7(D) != 0)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+
+  <bb 6> [local count: 1073741824]:
+  # iftmp.1_3 = PHI <"ab"(4), "cdef"(5)>
+  printf ("y=(%s)\n", iftmp.1_3);
+  if (k_7(D) > 3)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 7> [local count: 536870912]:
+  q_19 = name (1);
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 536870912]:
+  q_17 = name (2);
+
+  <bb 9> [local count: 1073741824]:
+  # q_1 = PHI <q_19(7), q_17(8)>
+  printf ("z=%s\n", q_1);
+  if (j_21(D) > 5)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 10> [local count: 536870912]:
+
+  <bb 11> [local count: 1073741824]:
+  # iftmp.2_4 = PHI <&buf(9), "longer one"(10)>
+  printf ("w=%s\n", iftmp.2_4);
+  return;
+
+}
+
+

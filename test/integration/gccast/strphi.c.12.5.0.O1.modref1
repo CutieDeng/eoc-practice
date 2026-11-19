@@ -1,0 +1,117 @@
+
+;; Function f_phi (f_phi, funcdef_no=1, decl_uid=4057, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'f_phi/1' (ipa=0)
+Analyzing flags of ssa name: k_7(D)
+  Analyzing stmt: if (k_7(D) > 3)
+  current flags of k_7(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (k_7(D) != 0)
+  current flags of k_7(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: p_9 = name (k_7(D));
+    Analyzing flags of ssa name: p_9
+      Analyzing stmt: iftmp.0_1 = PHI <p_9(2), "?"(3)>
+        Analyzing flags of ssa name: iftmp.0_1
+          Analyzing stmt: printf ("x=(%s)\n", iftmp.0_1);
+          current flags of iftmp.0_1
+        flags of ssa name iftmp.0_1
+      current flags of p_9
+    flags of ssa name p_9
+  current flags of k_7(D)
+flags of ssa name k_7(D)
+Analyzing flags of ssa name: j_22(D)
+  Analyzing stmt: if (j_22(D) > 5)
+  current flags of j_22(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name j_22(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - Analyzing call:p_9 = name (k_7(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:printf ("x=(%s)\n", iftmp.0_1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: printf
+ - Analyzing call:printf ("y=(%s)\n", iftmp.1_2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: printf
+ - Analyzing call:iftmp.2_19 = name (1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:iftmp.2_17 = name (2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:printf ("z=%s\n", iftmp.2_3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: printf
+ - Analyzing call:printf ("w=%s\n", iftmp.3_4);
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: printf
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void f_phi (int k, int j)
+{
+  const char * q;
+  const char * p;
+  const char * iftmp.0_1;
+  char * iftmp.1_2;
+  const char * iftmp.2_3;
+  char * iftmp.3_4;
+  const char * iftmp.2_17;
+  const char * iftmp.2_19;
+
+  <bb 2> [local count: 1073741824]:
+  p_9 = name (k_7(D));
+  if (p_9 != 0B)
+    goto <bb 4>; [70.00%]
+  else
+    goto <bb 3>; [30.00%]
+
+  <bb 3> [local count: 322122544]:
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.0_1 = PHI <p_9(2), "?"(3)>
+  printf ("x=(%s)\n", iftmp.0_1);
+  if (k_7(D) != 0)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 536870913]:
+
+  <bb 6> [local count: 1073741824]:
+  # iftmp.1_2 = PHI <"ab"(4), "cdef"(5)>
+  printf ("y=(%s)\n", iftmp.1_2);
+  if (k_7(D) > 3)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 7> [local count: 536870913]:
+  iftmp.2_19 = name (1);
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 536870913]:
+  iftmp.2_17 = name (2);
+
+  <bb 9> [local count: 1073741824]:
+  # iftmp.2_3 = PHI <iftmp.2_19(7), iftmp.2_17(8)>
+  printf ("z=%s\n", iftmp.2_3);
+  if (j_22(D) > 5)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 10> [local count: 536870913]:
+
+  <bb 11> [local count: 1073741824]:
+  # iftmp.3_4 = PHI <&buf(9), "longer one"(10)>
+  printf ("w=%s\n", iftmp.3_4);
+  return;
+
+}
+
+

@@ -247,19 +247,92 @@
          [else #f])]
       [else #f])))
 
-;; get_string_length
-(define (string-length-result st m arg)
+;; c_strlen_data as a vector #(minlen maxlen maxbound): an integer, #f
+;; (NULL_TREE) or, for maxbound, 'request (get_string_length's non-null
+;; non-integer node asking for the length of the longest string in a
+;; PHI); SIZE_MAX of size_t is all ones
+(define ALL1 (sub1 (expt 2 64)))
+(define LENMAX (- (sub1 (expt 2 63)) 2))     ; max_object_size () - 2
+
+;; get_range_strlen (gimple-fold.cc), the wrapper over the static walk
+;; (strlen-range above): a failure gives [0, SIZE_MAX]; a MAXBOUND left
+;; at its initial non-null value becomes SIZE_MAX
+(define (lendata-static! st m arg pd)
+  (define mb0 (vector-ref pd 2))
   (define r (strlen-range st m arg))
   (cond
-    [(not r) (fres1)]
+    [r (vector-set! pd 0 (first r)) (vector-set! pd 1 (second r))
+       (let ([mb (vector-ref pd 2)])
+         (when (or (not mb) (not (exact-integer? mb)) (< mb (third r))) (vector-set! pd 2 (third r))))]
+    [else (vector-set! pd 0 0) (vector-set! pd 1 ALL1)])
+  (unless (vector-ref pd 0) (vector-set! pd 0 0))
+  (when (and mb0 (eq? (vector-ref pd 2) mb0)) (vector-set! pd 2 ALL1)))
+
+;; get_range_strlen_dynamic (tree-ssa-strlen.cc, 12.5 and 15.2 alike) without
+;; the strlen pass's string tracking (get_stridx knows only string
+;; constants): a constant string's length, a PHI through
+;; get_range_strlen_phi, else the static get_range_strlen.  -> #f when the
+;; PHI walk ran out of its ssa_name_def_chain_limit (512) budget
+(define (lendata-dyn! st m src pd visited budget)
+  (define phi (and (ssa-name? src) (let ([d (mfn-def-stmt m src)]) (and d (gphi? d) d))))
+  (cond
+    [(and (not phi) (c-getstr src))
+     => (lambda (b) (define n (bytes-length b)) (vector-set! pd 0 n) (vector-set! pd 1 n) (vector-set! pd 2 n) #t)]
+    [phi (lendata-phi! st m src phi pd visited budget)]
+    [else (lendata-static! st m src pd) #t]))
+
+;; get_range_strlen_phi: an argument of unknown length only makes the
+;; maximum unbounded; the others lower the minimum, raise the maximum and
+;; the bound (an all-ones bound does not replace an integer one)
+(define (lendata-phi! st m src phi pd visited budget)
+  (define v (ssa-name-version src))
+  (cond
+    [(hash-ref visited v #f) #t]
+    [(begin (hash-set! visited v #t) (<= (unbox budget) 0)) #f]
     [else
-     (define-values (mn mx mb) (values (first r) (second r) (third r)))
-     (define res (fres2 mn mb))
+     (set-box! budget (sub1 (unbox budget)))
+     (for ([a (in-pvector (gphi-args phi))])
+       (define arg (cdr a))
+       (unless (and (ssa-name? arg) (= (ssa-name-version arg) v))
+         (define ad (vector #f #f #f))
+         (cond
+           [(not (lendata-dyn! st m arg ad visited budget)) (vector-set! pd 1 ALL1)]
+           [(let ([mn (vector-ref ad 0)] [mx (vector-ref ad 1)] [mb (vector-ref ad 2)])
+              (or (not mn) (and (eqv? mn 0) (or (not mb) (eqv? mb ALL1)) (eqv? mx ALL1))))
+            (vector-set! pd 1 ALL1)]
+           [else
+            (define mn (vector-ref ad 0)) (define mx (vector-ref ad 1)) (define mb (vector-ref ad 2))
+            (when (and (exact-integer? mn) (or (not (vector-ref pd 0)) (< mn (vector-ref pd 0)))) (vector-set! pd 0 mn))
+            (when (and (exact-integer? mx) (or (not (vector-ref pd 1)) (< (vector-ref pd 1) mx))) (vector-set! pd 1 mx))
+            (define pmb (vector-ref pd 2))
+            (when (or (not pmb) (not (exact-integer? pmb))
+                      (and (exact-integer? mb) (< pmb mb) (not (= mb ALL1))))
+              (vector-set! pd 2 mb))])))
+     #t]))
+
+;; get_string_length (12.5 and 15.2 alike; max_size 0: -Wrestrict is off)
+(define (string-length-result st m arg)
+  (define pd (vector #f #f 'request))
+  (when arg (lendata-dyn! st m arg pd (make-hasheqv) (box 512)))
+  (define mn (vector-ref pd 0)) (define mx (vector-ref pd 1)) (define mb (vector-ref pd 2))
+  (cond
+    [(or (not arg) (and mb (not (exact-integer? mb))) (not (exact-integer? mx))) (fres1)]
+    [(and (eqv? mn 0) (or (not mb) (<= LENMAX mb)) (<= LENMAX mx)) (fres1)]
+    [else
+     (define min0 (if (exact-integer? mn) mn 0))
+     (define max0 (if (exact-integer? mb) mb HWI-M1U))
+     (define unbounded (or (= mx ALL1) (and (exact-integer? mb) (< mb mx))))
+     (define max1 (if (and (> min0 0) (< min0 HWI-M1U) unbounded) HWI-M1U max0))
+     (define min2 (if (= min0 ALL1) HWI-M1U min0))
+     (define max2 (if (= max1 ALL1) HWI-M1U max1))
+     (define res (fres2 min2 max2))
      (define rg (fres-range res))
      (cond
        [(< (rr-max rg) INT-MAX) (set-fres-knownrange! res #t) (set-rr-likely! rg (rr-max rg))]
-       [else (set-rr-likely! rg (if (> (rr-min rg) 0) (rr-min rg) 0))])
-     (set-rr-unlikely! rg (if (< mb mx) HWI-MAX (rr-max rg)))
+       [else
+        (set-rr-likely! rg (if (> (rr-min rg) 0) (rr-min rg) (if (> WARN-LEVEL 1) 1 0)))
+        (when (and (exact-integer? mb) (not (= mb ALL1))) (set-rr-min! rg 0))])
+     (set-rr-unlikely! rg (if unbounded HWI-MAX (rr-max rg)))
      res]))
 
 (define (format-string st m d arg)

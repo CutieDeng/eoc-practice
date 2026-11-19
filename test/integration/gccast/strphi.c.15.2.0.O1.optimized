@@ -1,0 +1,66 @@
+
+;; Function f_phi (f_phi, funcdef_no=1, decl_uid=4914, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 3
+Removing basic block 9
+Removing basic block 13
+void f_phi (int k, int j)
+{
+  const char * q;
+  const char * p;
+  const char * iftmp.0_2;
+  char * iftmp.2_4;
+
+  <bb 2> [local count: 1073741824]:
+  p_9 = name (k_7(D));
+  if (p_9 != 0B)
+    goto <bb 3>; [70.00%]
+  else
+    goto <bb 4>; [30.00%]
+
+  <bb 3> [local count: 751619280]:
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.0_2 = PHI <p_9(3), "?"(2)>
+  printf ("x=(%s)\n", iftmp.0_2);
+  if (k_7(D) != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 11>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  printf ("y=(%s)\n", "ab");
+  if (k_7(D) > 3)
+    goto <bb 6>; [100.00%]
+  else
+    goto <bb 7>; [0.00%]
+
+  <bb 6> [local count: 536870912]:
+  q_15 = name (1);
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 536870912]:
+  q_13 = name (2);
+
+  <bb 8> [local count: 1073741824]:
+  # q_1 = PHI <q_15(6), q_13(7)>
+  printf ("z=%s\n", q_1);
+  if (j_17(D) > 5)
+    goto <bb 9>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 9> [local count: 536870912]:
+
+  <bb 10> [local count: 1073741824]:
+  # iftmp.2_4 = PHI <&buf(9), "longer one"(8)>
+  printf ("w=%s\n", iftmp.2_4);
+  return;
+
+  <bb 11> [local count: 536870912]:
+  printf ("y=(%s)\n", "cdef");
+  goto <bb 7>; [100.00%]
+
+}
+
+

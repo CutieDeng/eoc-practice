@@ -1,0 +1,276 @@
+
+;; Function f_phi (f_phi, funcdef_no=1, decl_uid=4057, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+k = &NONLOCAL
+j = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = k
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+ESCAPED = k
+p_9 = NONLOCAL
+p_9 = callarg(14)
+iftmp.0_1 = p_9
+iftmp.0_1 = &STRING
+callescape(18) = NONLOCAL
+CALLUSED(19) = callescape(18)
+callarg(21) = &STRING
+callarg(21) = callarg(21) + UNKNOWN
+callarg(21) = *callarg(21) + UNKNOWN
+CALLUSED(19) = callarg(21)
+*callarg(21) = callescape(18)
+CALLCLOBBERED(20) = callarg(21)
+callescape(18) = callarg(21)
+ESCAPED = &STRING
+callarg(22) = iftmp.0_1
+callarg(22) = callarg(22) + UNKNOWN
+callarg(22) = *callarg(22) + UNKNOWN
+CALLUSED(19) = callarg(22)
+*callarg(22) = callescape(18)
+CALLCLOBBERED(20) = callarg(22)
+callescape(18) = callarg(22)
+ESCAPED = iftmp.0_1
+iftmp.1_2 = &STRING
+iftmp.1_2 = &STRING
+callescape(24) = NONLOCAL
+CALLUSED(25) = callescape(24)
+callarg(27) = &STRING
+callarg(27) = callarg(27) + UNKNOWN
+callarg(27) = *callarg(27) + UNKNOWN
+CALLUSED(25) = callarg(27)
+*callarg(27) = callescape(24)
+CALLCLOBBERED(26) = callarg(27)
+callescape(24) = callarg(27)
+ESCAPED = &STRING
+callarg(28) = iftmp.1_2
+callarg(28) = callarg(28) + UNKNOWN
+callarg(28) = *callarg(28) + UNKNOWN
+CALLUSED(25) = callarg(28)
+*callarg(28) = callescape(24)
+CALLCLOBBERED(26) = callarg(28)
+callescape(24) = callarg(28)
+ESCAPED = iftmp.1_2
+callescape(29) = NONLOCAL
+CALLUSED(30) = callescape(29)
+callarg(32) = &NONLOCAL
+callarg(32) = callarg(32) + UNKNOWN
+callarg(32) = *callarg(32) + UNKNOWN
+CALLUSED(30) = callarg(32)
+*callarg(32) = callescape(29)
+CALLCLOBBERED(31) = callarg(32)
+callescape(29) = callarg(32)
+ESCAPED = &NONLOCAL
+iftmp.2_15 = NONLOCAL
+iftmp.2_15 = callarg(32)
+callescape(34) = NONLOCAL
+CALLUSED(35) = callescape(34)
+callarg(37) = &NONLOCAL
+callarg(37) = callarg(37) + UNKNOWN
+callarg(37) = *callarg(37) + UNKNOWN
+CALLUSED(35) = callarg(37)
+*callarg(37) = callescape(34)
+CALLCLOBBERED(36) = callarg(37)
+callescape(34) = callarg(37)
+ESCAPED = &NONLOCAL
+iftmp.2_13 = NONLOCAL
+iftmp.2_13 = callarg(37)
+iftmp.2_3 = iftmp.2_15
+iftmp.2_3 = iftmp.2_13
+callescape(40) = NONLOCAL
+CALLUSED(41) = callescape(40)
+callarg(43) = &STRING
+callarg(43) = callarg(43) + UNKNOWN
+callarg(43) = *callarg(43) + UNKNOWN
+CALLUSED(41) = callarg(43)
+*callarg(43) = callescape(40)
+CALLCLOBBERED(42) = callarg(43)
+callescape(40) = callarg(43)
+ESCAPED = &STRING
+callarg(44) = iftmp.2_3
+callarg(44) = callarg(44) + UNKNOWN
+callarg(44) = *callarg(44) + UNKNOWN
+CALLUSED(41) = callarg(44)
+*callarg(44) = callescape(40)
+CALLCLOBBERED(42) = callarg(44)
+callescape(40) = callarg(44)
+ESCAPED = iftmp.2_3
+buf = NONLOCAL
+iftmp.3_4 = &buf
+iftmp.3_4 = &STRING
+callescape(47) = NONLOCAL
+CALLUSED(48) = callescape(47)
+callarg(50) = &STRING
+callarg(50) = callarg(50) + UNKNOWN
+callarg(50) = *callarg(50) + UNKNOWN
+CALLUSED(48) = callarg(50)
+*callarg(50) = callescape(47)
+CALLCLOBBERED(49) = callarg(50)
+callescape(47) = callarg(50)
+ESCAPED = &STRING
+callarg(51) = iftmp.3_4
+callarg(51) = callarg(51) + UNKNOWN
+callarg(51) = *callarg(51) + UNKNOWN
+CALLUSED(48) = callarg(51)
+*callarg(51) = callescape(47)
+CALLCLOBBERED(49) = callarg(51)
+callescape(47) = callarg(51)
+ESCAPED = iftmp.3_4
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { STRING ESCAPED NONLOCAL buf }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+buf = { STRING ESCAPED NONLOCAL buf }
+k = { NONLOCAL }
+j = { NONLOCAL } same as k
+name = { }
+callescape(11) = { ESCAPED NONLOCAL }
+CALLUSED(12) = { ESCAPED NONLOCAL } same as callescape(11)
+CALLCLOBBERED(13) = { ESCAPED NONLOCAL } same as callarg(14)
+callarg(14) = { ESCAPED NONLOCAL }
+p_9 = { ESCAPED NONLOCAL } same as callescape(11)
+iftmp.0_1 = { STRING ESCAPED NONLOCAL }
+printf = { }
+callescape(18) = { STRING ESCAPED NONLOCAL }
+CALLUSED(19) = { STRING ESCAPED NONLOCAL } same as callescape(18)
+CALLCLOBBERED(20) = { STRING ESCAPED NONLOCAL } same as callescape(18)
+callarg(21) = { STRING }
+callarg(22) = { STRING ESCAPED NONLOCAL }
+iftmp.1_2 = { STRING }
+callescape(24) = { STRING ESCAPED NONLOCAL }
+CALLUSED(25) = { STRING ESCAPED NONLOCAL } same as callescape(24)
+CALLCLOBBERED(26) = { STRING }
+callarg(27) = { STRING }
+callarg(28) = { STRING }
+callescape(29) = { ESCAPED NONLOCAL }
+CALLUSED(30) = { ESCAPED NONLOCAL } same as callescape(29)
+CALLCLOBBERED(31) = { ESCAPED NONLOCAL } same as callarg(32)
+callarg(32) = { ESCAPED NONLOCAL }
+iftmp.2_15 = { ESCAPED NONLOCAL } same as callescape(29)
+callescape(34) = { ESCAPED NONLOCAL }
+CALLUSED(35) = { ESCAPED NONLOCAL } same as callescape(34)
+CALLCLOBBERED(36) = { ESCAPED NONLOCAL } same as callarg(37)
+callarg(37) = { ESCAPED NONLOCAL }
+iftmp.2_13 = { ESCAPED NONLOCAL } same as callescape(34)
+iftmp.2_3 = { ESCAPED NONLOCAL }
+callescape(40) = { STRING ESCAPED NONLOCAL }
+CALLUSED(41) = { STRING ESCAPED NONLOCAL } same as callescape(40)
+CALLCLOBBERED(42) = { STRING ESCAPED NONLOCAL } same as callescape(40)
+callarg(43) = { STRING }
+callarg(44) = { ESCAPED NONLOCAL }
+iftmp.3_4 = { STRING buf }
+callescape(47) = { STRING ESCAPED NONLOCAL buf }
+CALLUSED(48) = { STRING ESCAPED NONLOCAL buf } same as callescape(47)
+CALLCLOBBERED(49) = { STRING ESCAPED NONLOCAL buf }
+callarg(50) = { STRING }
+callarg(51) = { STRING ESCAPED NONLOCAL buf }
+
+
+Alias information for f_phi
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.4054 } (nonlocal, escaped, interposable)
+
+Flow-insensitive points-to information
+
+iftmp.0_1, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+iftmp.1_2, points-to NULL, points-to vars: { }
+iftmp.2_3, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+iftmp.3_4, points-to NULL, points-to vars: { D.4054 } (nonlocal, escaped, interposable)
+p_9, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+iftmp.2_13, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+iftmp.2_15, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+void f_phi (int k, int j)
+{
+  const char * p;
+  const char * iftmp.0_1;
+  char * iftmp.1_2;
+  const char * iftmp.2_3;
+  char * iftmp.3_4;
+  const char * iftmp.2_13;
+  const char * iftmp.2_15;
+
+  <bb 2> [local count: 1073741824]:
+  p_9 = name (k_7(D));
+  if (p_9 != 0B)
+    goto <bb 4>; [70.00%]
+  else
+    goto <bb 3>; [30.00%]
+
+  <bb 3> [local count: 322122544]:
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.0_1 = PHI <p_9(2), "?"(3)>
+  printf ("x=(%s)\n", iftmp.0_1);
+  if (k_7(D) != 0)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 536870913]:
+
+  <bb 6> [local count: 1073741824]:
+  # iftmp.1_2 = PHI <"ab"(4), "cdef"(5)>
+  printf ("y=(%s)\n", iftmp.1_2);
+  if (k_7(D) > 3)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 7> [local count: 536870913]:
+  iftmp.2_15 = name (1);
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 536870913]:
+  iftmp.2_13 = name (2);
+
+  <bb 9> [local count: 1073741824]:
+  # iftmp.2_3 = PHI <iftmp.2_15(7), iftmp.2_13(8)>
+  printf ("z=%s\n", iftmp.2_3);
+  if (j_17(D) > 5)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 10> [local count: 536870913]:
+
+  <bb 11> [local count: 1073741824]:
+  # iftmp.3_4 = PHI <&buf(9), "longer one"(10)>
+  printf ("w=%s\n", iftmp.3_4);
+  return;
+
+}
+
+

@@ -1,0 +1,33 @@
+
+;; Function __sputc (null)
+;; enabled by -tree-original
+
+
+{
+  if ( --_p->_w >= 0 || _p->_w >= _p->_lbfsize && (signed char) _c != 10)
+    {
+      return (int) (*_p->_p++  = (unsigned char) _c);
+    }
+  else
+    {
+      return __swbuf (_c, _p);
+    }
+}
+
+
+;; Function f_phi (null)
+;; enabled by -tree-original
+
+
+{
+  const char * p = name (k);
+  const char * q = k > 3 ? name (1) : name (2);
+
+    const char * p = name (k);
+  printf ((const char * restrict) "x=(%s)\n", p != 0B ? p : (const char *) "?");
+  printf ((const char * restrict) "y=(%s)\n", k != 0 ? (char *) "ab" : (char *) "cdef");
+    const char * q = k > 3 ? name (1) : name (2);
+  printf ((const char * restrict) "z=%s\n", q);
+  printf ((const char * restrict) "w=%s\n", j > 5 ? (char *) &buf : (char *) "longer one");
+}
+

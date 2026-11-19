@@ -1,0 +1,65 @@
+
+;; Function f_phi (f_phi, funcdef_no=1, decl_uid=4057, cgraph_uid=2, symbol_order=1)
+
+void f_phi (int k, int j)
+{
+  const char * p;
+  const char * iftmp.0_1;
+  const char * iftmp.2_3;
+  char * iftmp.3_4;
+  const char * iftmp.2_13;
+  const char * iftmp.2_15;
+
+  <bb 2> [local count: 1073741824]:
+  p_9 = name (k_7(D));
+  if (p_9 != 0B)
+    goto <bb 4>; [70.00%]
+  else
+    goto <bb 3>; [30.00%]
+
+  <bb 3> [local count: 322122544]:
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.0_1 = PHI <p_9(2), "?"(3)>
+  printf ("x=(%s)\n", iftmp.0_1);
+  if (k_7(D) != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 11>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  printf ("y=(%s)\n", "ab");
+  if (k_7(D) > 3)
+    goto <bb 6>; [100.00%]
+  else
+    goto <bb 7>; [0.00%]
+
+  <bb 6> [local count: 536870913]:
+  iftmp.2_15 = name (1);
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 536870913]:
+  iftmp.2_13 = name (2);
+
+  <bb 8> [local count: 1073741824]:
+  # iftmp.2_3 = PHI <iftmp.2_15(6), iftmp.2_13(7)>
+  printf ("z=%s\n", iftmp.2_3);
+  if (j_17(D) > 5)
+    goto <bb 10>; [50.00%]
+  else
+    goto <bb 9>; [50.00%]
+
+  <bb 9> [local count: 536870913]:
+
+  <bb 10> [local count: 1073741824]:
+  # iftmp.3_4 = PHI <&buf(8), "longer one"(9)>
+  printf ("w=%s\n", iftmp.3_4);
+  return;
+
+  <bb 11> [local count: 536870912]:
+  printf ("y=(%s)\n", "cdef");
+  goto <bb 7>; [100.00%]
+
+}
+
+
