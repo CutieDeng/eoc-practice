@@ -300,6 +300,64 @@
   (define plan (make-hasheqv))                ; caller uid -> hash callee uid -> rec
   (define inlined (make-hasheqv))             ; callee uid -> #t (all callers took it)
   (define decisions '())                      ; (caller-uid . callee decl), newest first
+  ;; ---- inline_small_functions at -O1: callees declared inline
+  ;; (flag_inline_small_functions is off).  want_inline_small_function_p
+  ;; with param_max_inline_insns_single 70 and param_max_inline_insns_size
+  ;; 0: min growth > 70 or growth >= 70 refuses, growth <= 0 takes, a
+  ;; cold call that grows the body refuses (growth_positive_p is taken as
+  ;; growth > 0).  The edge heap's badness order is approximated by
+  ;; visiting callees before their callers, so a callee's growth counts
+  ;; what was inlined into it (the "which now has size" of the dump); the
+  ;; unit / large-function / stack growth limits do not bind on these
+  ;; units and are not ported, nor are hints and big_speedup_p (they only
+  ;; matter at growth >= 70) or recursive inlining
+  (define extra (make-hasheqv))               ; uid -> size the decisions added
+  (define (declared-inline? d) (or (tree-attr d 'declared-inline #f) (tree-attr d 'disregard-inline-limits #f)))
+  (define (inlinable? d)
+    (define a (let ([a (tree-attr d 'attributes #f)]) (if (list? a) a '())))
+    (not (or (member "noinline" a) (member "target_clones" a) (tree-attr d 'uninlinable #f) (decl-flag st d 'uninlinable #f))))
+  (define callee-first
+    (let ([seen (make-hasheqv)] [out '()])
+      (define (dfs! u)
+        (unless (hash-ref seen u #f)
+          (hash-set! seen u #t)
+          (define f (hash-ref by-uid u #f))
+          (when f
+            (for ([c (in-list (fsum-calls (hash-ref sums u)))])
+              (when (vector-ref c 0) (dfs! (decl-uid (vector-ref c 0)))))
+            (set! out (cons f out)))))
+      (for ([f (in-list fns)]) (dfs! (decl-uid (vector-ref f 0))))
+      (reverse out)))
+  (for ([f (in-list callee-first)])
+    (define d (vector-ref f 0))
+    (define uid (decl-uid d))
+    (define cs (hash-ref callers uid '()))
+    (when (and (pair? cs) (declared-inline? d) (inlinable? d))
+      (define s (hash-ref sums uid))
+      (define taken
+        (for/list ([c (in-list cs)]
+                   #:when
+                   (let* ([caller (hash-ref by-uid (vector-ref c 0) #f)]
+                          [call-size (vector-ref c 1)]
+                          [add (hash-ref extra uid 0)]
+                          [min-growth (- (+ (fsum-min-size s) add) call-size)]
+                          [growth (- (+ (fsum-inlined-size s) add) call-size)])
+                     (and caller (not (= (vector-ref c 0) uid))
+                          (cond
+                            [(tree-attr d 'disregard-inline-limits #f) #t]
+                            [(> min-growth 70) #f]
+                            [(<= growth 0) #t]
+                            [(>= growth 70) #f]
+                            [(not (hot-edge? caller (vector-ref c 2))) #f]
+                            [else #t])
+                          (begin
+                            (hash-update! extra (vector-ref c 0) (lambda (x) (+ x growth)) 0)
+                            #t))))
+          c))
+      (for ([c (in-list taken)])
+        (set! decisions (cons (cons (vector-ref c 0) d) decisions))
+        (hash-update! plan (vector-ref c 0) (lambda (h) (hash-set h uid f)) (hasheqv)))
+      (when (= (length taken) (length cs)) (hash-set! inlined uid #t))))
   (for* ([cold (in-list '(#f #t))] [f (in-list (reverse fns))])
     (define d (vector-ref f 0))
     (when (and (not (hash-ref inlined (decl-uid d) #f)) (want-all-callers? d cold))
@@ -308,9 +366,17 @@
         (set! decisions (cons (cons (vector-ref c 0) d) decisions))
         (hash-update! plan (vector-ref c 0) (lambda (h) (hash-set h (decl-uid d) f)) (hasheqv)))))
   ;; inline_call's modref summary hook, in decision order
+  ;; a decision whose caller is itself inlined into all its callers acts on
+  ;; the inline clones: the summary merged is the one of the function the
+  ;; clone ended up in (edge->caller->inlined_to)
+  (define (inlined-to uid [seen '()])
+    (cond
+      [(or (memv uid seen) (not (hash-ref inlined uid #f))) (list uid)]
+      [else (remove-duplicates
+             (append* (for/list ([c (in-list (hash-ref callers uid '()))]) (inlined-to (vector-ref c 0) (cons uid seen)))))]))
   (define st-m
-    (for/fold ([st st]) ([dc (in-list (reverse decisions))])
-      (define caller (hash-ref by-uid (car dc) #f))
+    (for*/fold ([st st]) ([dc (in-list (reverse decisions))] [target (in-list (inlined-to (car dc)))])
+      (define caller (hash-ref by-uid target #f))
       (if caller (modref-merge-after-inlining st (vector-ref caller 0) (cdr dc)) st)))
   ;; remove_unreachable_nodes: inlined static functions leave the unit
   (define remaining (for/list ([f (in-list fns)] #:unless (and (hash-ref inlined (decl-uid (vector-ref f 0)) #f) (removable? (vector-ref f 0)))) f))

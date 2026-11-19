@@ -41,7 +41,7 @@
          "tree.rkt"
          "gimple.rkt")
 
-(provide fold-builtin-call)
+(provide fold-builtin-call fold-snprintf-chk)
 
 (define (builtin-code d)
   (define b (and d (tree-attr d 'built-in #f)))
@@ -93,7 +93,9 @@
         "BUILT_IN_FPUTS"   '("fputs" int (ptr ptr) ("nonnull"))
         "BUILT_IN_FWRITE"  '("fwrite" size (ptr size size ptr) ("nonnull"))
         "BUILT_IN_PUTCHAR" '("putchar" int (int) ())
-        "BUILT_IN_PUTS"    '("puts" int (ptr) ("nonnull"))))
+        "BUILT_IN_PUTS"    '("puts" int (ptr) ("nonnull"))
+        ;; variadic: the named arguments only
+        "BUILT_IN_SNPRINTF" '("snprintf" int (ptr size ptr) ("nothrow" "format") variadic)))
 (define (builtin-decl st code)
   (define key (string->symbol code))
   (cond
@@ -101,7 +103,8 @@
     [else
      (define proto (hash-ref builtin-protos code))
      (define (ty k) (case k [(int) (integer-type st)] [(size) (size-type st)] [(ptr) (ptr-type st)]))
-     (let*-values ([(fnty st) (function-type st (ty (second proto)) (map ty (third proto)))]
+     (let*-values ([(fnty st) (function-type st (ty (second proto)) (map ty (third proto))
+                                             #:variadic? (and (> (length proto) 4) (eq? (fifth proto) 'variadic)))]
                    [(uid st) (fresh-uid st)])
        (define d (make-tree 'function_decl #:type fnty
                             #:attrs (list (cons 'uid uid) (cons 'name (string-append "__builtin_" (first proto)))
@@ -216,6 +219,9 @@
        [(equal? s #"%s\n") (if (ptr-arg? arg) (repl st "BUILT_IN_PUTS" (list arg)) (no))]
        [(equal? s #"%c") (if (int-arg? arg) (repl st "BUILT_IN_PUTCHAR" (list arg)) (no))]
        [else (no)])]
+    [(equal? code "BUILT_IN_SNPRINTF_CHK")
+     (define-values (r st1) (fold-snprintf-chk st g))
+     (if r (values (list r) st1) (no))]
     [(and (equal? code "BUILT_IN_FPUTS") (= n 2))
      (define s (c-getstr (first args)))
      (cond
@@ -230,3 +236,36 @@
         (repl st1 "BUILT_IN_FWRITE" (list (first args) (build-int-cst st1 (sizetype st1) 1)
                                           (build-int-cst st1 len-t (bytes-length s)) (second args)))])]
     [else (no)]))
+
+;; gimple_fold_builtin_snprintf_chk (fold_stmt, 12.5 and 15.2):
+;; __builtin___snprintf_chk (dest, len, flag, size, fmt, ...) becomes
+;; __builtin_snprintf (dest, len, fmt, ...) when size is -1 or len <= size
+;; (constants; get_maxval_strlen's ranges are not ported) and flag is 0
+;; or the format has no `%' other than "%s".  The statement keeps its lhs,
+;; location and virtual operands.  -> (values (or #f gcall) st)
+(define (fold-snprintf-chk st g)
+  (define d (and (gcall? g) (gcall-fndecl g)))
+  (define args (and d (pvector->list (gcall-args g))))
+  (define (icst-v t) (and t (eq? (tree-code t) 'integer_cst) (tree-attr t 'value)))
+  (cond
+    [(and d (equal? (builtin-code d) "BUILT_IN_SNPRINTF_CHK") (>= (length args) 5))
+     (define dest (first args)) (define len (second args)) (define flag (third args))
+     (define size (fourth args)) (define fmt (fifth args))
+     (define lv (icst-v len)) (define sv (icst-v size))
+     (define size-ok? (or (eqv? sv -1) (and sv (type-unsigned? st size) (= sv (sub1 (expt 2 64))))
+                          (and lv sv (<= lv sv))))
+     (define flag-ok?
+       (or (eqv? (icst-v flag) 0)
+           (let ([s (c-getstr fmt)]) (and s (or (not (has-percent? s)) (equal? s #"%s"))))))
+     (cond
+       [(and size-ok? flag-ok?)
+        (let*-values ([(fd st) (builtin-decl st "BUILT_IN_SNPRINTF")]
+                      [(fnptr st) (pointer-to st (tree-type fd))])
+          (values (gcall (gcall-loc g) (gcall-flags g) (gcall-lhs g)
+                         (make-tree 'addr_expr #:type fnptr #:ops (list fd) #:attrs (list (cons 'constant #t)))
+                         (list->pvector (append (list dest len fmt) (list-tail args 5)))
+                         (tree-type fd) #f (gcall-ecf g))
+                  st))]
+       [else (values #f st)])]
+    [else (values #f st)]))
+(define (type-unsigned? st t) (and (tree-type t) (type-attr st (tree-type t) 'unsigned #f)))

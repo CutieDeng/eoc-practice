@@ -1,0 +1,62 @@
+
+;; Function fmt (null)
+;; enabled by -tree-original
+
+
+{
+  if (v == -1)
+    {
+      __builtin___snprintf_chk (buf, 32, 0, __builtin_object_size ((const void *) buf, 1), (const char *) "NONE");
+    }
+  else
+    {
+      __builtin___snprintf_chk (buf, 32, 0, __builtin_object_size ((const void *) buf, 1), (const char *) "%ld", v);
+    }
+  return buf;
+}
+
+
+;; Function f1 (null)
+;; enabled by -tree-original
+
+
+{
+  char b[32];
+
+    char b[32];
+  use (fmt ((char *) &b, a));
+}
+
+
+;; Function f2 (null)
+;; enabled by -tree-original
+
+
+{
+  char b[32];
+  char d[32];
+
+    char b[32];
+    char d[32];
+  use (fmt ((char *) &b, a));
+  use (fmt ((char *) &d, c));
+}
+
+
+;; Function f3 (null)
+;; enabled by -tree-original
+
+
+{
+  __builtin___snprintf_chk (p, 8, 0, 16, (const char *) "x");
+}
+
+
+;; Function f4 (null)
+;; enabled by -tree-original
+
+
+{
+  __builtin___snprintf_chk (p, 16, 1, 8, (const char *) "%d", n);
+}
+

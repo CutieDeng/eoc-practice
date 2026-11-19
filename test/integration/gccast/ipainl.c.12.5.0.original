@@ -1,0 +1,117 @@
+
+;; Function mk_ts (null)
+;; enabled by -tree-original
+
+
+{
+  if (ts == -1)
+    {
+      sn (buf, 32, (const char *) "NOPTS");
+    }
+  else
+    {
+      sn (buf, 32, (const char *) "%ld", ts);
+    }
+  return buf;
+}
+
+
+;; Function huge (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3628>;
+    <D.3627>:;
+    s = ((((((((((((((*(p + (sizetype) ((long unsigned int) i * 4)) * 3 + *(p + ((sizetype) i + 1) * 4) * 5) + *(p + ((sizetype) i + 2) * 4) * 7) + *(p + ((sizetype) i + 3) * 4) * 11) + *(p + ((sizetype) i + 4) * 4) * 13) + *(p + ((sizetype) i + 5) * 4) * 17) + *(p + ((sizetype) i + 6) * 4) * 19) + *(p + ((sizetype) i + 7) * 4) * 23) + *(p + ((sizetype) i + 8) * 4) * 29) + *(p + ((sizetype) i + 9) * 4) * 31) + *(p + ((sizetype) i + 10) * 4) * 37) + *(p + ((sizetype) i + 11) * 4) * 41) + *(p + ((sizetype) i + 12) * 4) * 43) + *(p + ((sizetype) i + 13) * 4) * 47) + *(p + ((sizetype) i + 14) * 4) * 53) + s;
+    i++ ;
+    <D.3628>:;
+    if (i < n) goto <D.3627>; else goto <D.3625>;
+    <D.3625>:;
+  }
+  return s;
+}
+
+
+;; Function twocall (null)
+;; enabled by -tree-original
+
+
+{
+  sink (x);
+  sink (x + 1);
+  sink (x + 2);
+  return x * 7;
+}
+
+
+;; Function leaf (null)
+;; enabled by -tree-original
+
+
+{
+  sink (x);
+  sink (x * 2);
+  return x ^ 9;
+}
+
+
+;; Function mid (null)
+;; enabled by -tree-original
+
+
+{
+  sink (x);
+  return leaf (x + 1) + leaf (x + 2);
+}
+
+
+;; Function f_ts (null)
+;; enabled by -tree-original
+
+
+{
+  char x[32];
+  char y[32];
+  char z[32];
+
+    char x[32];
+    char y[32];
+    char z[32];
+  return use (mk_ts ((char *) &x, a), mk_ts ((char *) &y, b), mk_ts ((char *) &z, c));
+}
+
+
+;; Function f_huge (null)
+;; enabled by -tree-original
+
+
+{
+  return huge (p, n) + huge (p + 4, n);
+}
+
+
+;; Function f_two (null)
+;; enabled by -tree-original
+
+
+{
+  return twocall (x) + twocall (x + 1);
+}
+
+
+;; Function f_mid (null)
+;; enabled by -tree-original
+
+
+{
+  return mid (x) + mid (gx);
+}
+

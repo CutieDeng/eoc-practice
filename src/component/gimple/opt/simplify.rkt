@@ -48,6 +48,7 @@
 ;; ============================================================
 
 (require racket/list
+         (only-in "../builtin-fold.rkt" fold-snprintf-chk)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
@@ -1384,6 +1385,12 @@
   ;; 3: gimple_simplify
   (define g2
     (cond
+      ;; gimple_fold_call -> gimple_fold_builtin (only the snprintf_chk case)
+      [(and (gcall? g1) (simplify-state-box))
+       (define-values (r st1) (fold-snprintf-chk (unbox (simplify-state-box)) g1))
+       (cond
+         [r (when (simplify-state-box) (set-box! (simplify-state-box) st1)) (note! r)]
+         [else g1])]
       [(gassign? g1)
        (define lhs (gassign-lhs g1))
        (define r (if (eq? (gassign-code g1) 'bit_field_ref)

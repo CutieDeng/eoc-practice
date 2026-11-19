@@ -146,20 +146,24 @@
 
 ;; a function type: RET (ARGS...), prototyped, the arg-types chain ending
 ;; in void
-(define (function-type st ret args)
+(define (function-type st ret args #:variadic? [variadic? #f])
   (define void-t (void-type st))
+  ;; the TYPE_ARG_TYPES chain: a prototype ends in void, a variadic one
+  ;; just stops after its last named argument
   (define (chain ts)
-    (make-tree 'tree_list #:attrs (list (cons 'purpose #f) (cons 'value (if (null? ts) void-t (car ts)))
-                                        (cons 'chain (if (null? ts) #f (chain (cdr ts)))))))
+    (cond
+      [(and variadic? (null? (cdr ts)))
+       (make-tree 'tree_list #:attrs (list (cons 'purpose #f) (cons 'value (car ts)) (cons 'chain #f)))]
+      [else
+       (make-tree 'tree_list #:attrs (list (cons 'purpose #f) (cons 'value (if (null? ts) void-t (car ts)))
+                                           (cons 'chain (if (null? ts) #f (chain (cdr ts))))))]))
+  (define (chain-values l) (if l (cons (tree-attr l 'value) (chain-values (tree-attr l 'chain #f))) '()))
+  (define want (if variadic? args (append args (list void-t))))
   (define found
     (for/first ([u (in-range 1 (let-values ([(n _s) (fresh-type-uid st)]) n))]
                 #:when (let ([t (with-handlers ([exn:fail? (lambda (e) #f)]) (type-ref st u))])
                          (and t (eq? (tree-code t) 'function_type) (eqv? (tree-type t) ret)
-                              (equal? (let loop ([l (tree-attr t 'arg-types #f)])
-                                        (if (and l (tree-attr l 'chain #f)) (cons (tree-attr l 'value) (loop (tree-attr l 'chain))) '()))
-                                      args)
-                              (let ([last (let loop ([l (tree-attr t 'arg-types #f)]) (if (and l (tree-attr l 'chain #f)) (loop (tree-attr l 'chain)) l))])
-                                (and last (eqv? (tree-attr last 'value) void-t))))))
+                              (equal? (chain-values (tree-attr t 'arg-types #f)) want))))
       u))
   (cond
     [found (values found st)]

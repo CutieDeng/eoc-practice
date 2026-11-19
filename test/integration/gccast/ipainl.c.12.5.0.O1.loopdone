@@ -1,0 +1,164 @@
+
+;; Function huge (huge, funcdef_no=1, decl_uid=3621, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+int huge (int * p, int n)
+{
+  unsigned long ivtmp.15;
+  int i;
+  int s;
+  int _4;
+  int _5;
+  int _9;
+  int _10;
+  int _11;
+  int _15;
+  int _16;
+  int _17;
+  int _21;
+  int _22;
+  int _23;
+  int _27;
+  int _28;
+  int _29;
+  int _33;
+  int _34;
+  int _35;
+  int _39;
+  int _40;
+  int _41;
+  int _45;
+  int _46;
+  int _47;
+  int _51;
+  int _52;
+  int _53;
+  int _57;
+  int _58;
+  int _59;
+  int _63;
+  int _64;
+  int _65;
+  int _69;
+  int _70;
+  int _71;
+  int _75;
+  int _76;
+  int _77;
+  int _81;
+  int _82;
+  int _83;
+  int _87;
+  int _88;
+  int _89;
+  void * _102;
+  void * _103;
+  void * _104;
+  void * _105;
+  void * _106;
+  void * _107;
+  void * _108;
+  void * _109;
+  void * _110;
+  void * _111;
+  void * _112;
+  void * _113;
+  void * _114;
+  void * _115;
+  void * _116;
+  unsigned long _117;
+  unsigned long _118;
+  unsigned long _119;
+  unsigned long _120;
+
+  <bb 2> [local count: 118111600]:
+  if (n_92(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  ivtmp.15_98 = (unsigned long) p_94(D);
+  _117 = (unsigned long) n_92(D);
+  _118 = _117 * 4;
+  _119 = (unsigned long) p_94(D);
+  _120 = _118 + _119;
+
+  <bb 4> [local count: 955630225]:
+  # s_99 = PHI <s_95(4), 0(3)>
+  # ivtmp.15_90 = PHI <ivtmp.15_97(4), ivtmp.15_98(3)>
+  _102 = (void *) ivtmp.15_90;
+  _4 = MEM[(int *)_102];
+  _5 = _4 * 3;
+  _103 = (void *) ivtmp.15_90;
+  _9 = MEM[(int *)_103 + 4B];
+  _10 = _9 * 5;
+  _11 = _5 + _10;
+  _104 = (void *) ivtmp.15_90;
+  _15 = MEM[(int *)_104 + 8B];
+  _16 = _15 * 7;
+  _17 = _11 + _16;
+  _105 = (void *) ivtmp.15_90;
+  _21 = MEM[(int *)_105 + 12B];
+  _22 = _21 * 11;
+  _23 = _17 + _22;
+  _106 = (void *) ivtmp.15_90;
+  _27 = MEM[(int *)_106 + 16B];
+  _28 = _27 * 13;
+  _29 = _23 + _28;
+  _107 = (void *) ivtmp.15_90;
+  _33 = MEM[(int *)_107 + 20B];
+  _34 = _33 * 17;
+  _35 = _29 + _34;
+  _108 = (void *) ivtmp.15_90;
+  _39 = MEM[(int *)_108 + 24B];
+  _40 = _39 * 19;
+  _41 = _35 + _40;
+  _109 = (void *) ivtmp.15_90;
+  _45 = MEM[(int *)_109 + 28B];
+  _46 = _45 * 23;
+  _47 = _41 + _46;
+  _110 = (void *) ivtmp.15_90;
+  _51 = MEM[(int *)_110 + 32B];
+  _52 = _51 * 29;
+  _53 = _47 + _52;
+  _111 = (void *) ivtmp.15_90;
+  _57 = MEM[(int *)_111 + 36B];
+  _58 = _57 * 31;
+  _59 = _53 + _58;
+  _112 = (void *) ivtmp.15_90;
+  _63 = MEM[(int *)_112 + 40B];
+  _64 = _63 * 37;
+  _65 = _59 + _64;
+  _113 = (void *) ivtmp.15_90;
+  _69 = MEM[(int *)_113 + 44B];
+  _70 = _69 * 41;
+  _71 = _65 + _70;
+  _114 = (void *) ivtmp.15_90;
+  _75 = MEM[(int *)_114 + 48B];
+  _76 = _75 * 43;
+  _77 = _71 + _76;
+  _115 = (void *) ivtmp.15_90;
+  _81 = MEM[(int *)_115 + 52B];
+  _82 = _81 * 47;
+  _83 = _77 + _82;
+  _116 = (void *) ivtmp.15_90;
+  _87 = MEM[(int *)_116 + 56B];
+  _88 = _87 * 53;
+  _89 = _83 + _88;
+  s_95 = _89 + s_99;
+  ivtmp.15_97 = ivtmp.15_90 + 4;
+  if (ivtmp.15_97 != _120)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  # s_100 = PHI <s_95(4), 0(2)>
+  return s_100;
+
+}
+
+

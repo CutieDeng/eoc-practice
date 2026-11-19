@@ -377,7 +377,7 @@
              (when (hash-ref copied-blocks dest #f)
                (define stmts*
                  (for/pvector ([g (in-pvector (GBlock-stmts b))])
-                   (define g1 (fold-stmt-no-follow st g))
+                   (define g1 (fold-object-size st (fold-stmt-no-follow st g)))
                    (if (equal? g1 g) g (stamped g1))))
                (set! cfg (set-block cfg (block-set-stmts b stmts*)))))
            (loop (append (reverse (for/list ([e (in-pvector (cfg-succs cfg dest))]) (GEdge-dest e))) (cdr stack)))]))))
@@ -450,3 +450,23 @@
                       (format "Number of blocks to update: ~a (~a~a%)" c (make-string (max 0 (- 3 (string-length pct))) #\space) pct)
                       "" "")])
     (cfg-add-message cfg l)))
+
+;; gimple_fold_builtin_object_size for the address of a whole variable
+;; (compute_builtin_object_size: its size, any object size type): the
+;; call becomes `lhs = size'.  Other addresses and SSA pointers stay for
+;; the objsz pass
+(define (fold-object-size st g)
+  (define d (and (gcall? g) (gcall-fndecl g)))
+  (define args (and d (gcall-args g)))
+  (cond
+    [(and d (equal? (tree-attr d 'built-in #f) "BUILT_IN_OBJECT_SIZE")
+          (gcall-lhs g) (= (pvector-length args) 2)
+          (eq? (tree-code (pvector-ref args 1)) 'integer_cst)
+          (let ([p (pvector-ref args 0)])
+            (and (eq? (tree-code p) 'addr_expr) (eq? (tree-code (tree-operand p 0)) 'var_decl)
+                 (let ([sz (tree-attr (tree-operand p 0) 'size-unit #f)]) (and sz (eq? (tree-code sz) 'integer_cst) sz)))))
+     => (lambda (sz)
+          (define lhs (gcall-lhs g))
+          (gassign (gcall-loc g) (gcall-flags g) lhs 'integer_cst
+                   (build-int-cst st (tree-type lhs) (tree-attr sz 'value)) #f #f))]
+    [else g]))

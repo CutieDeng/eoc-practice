@@ -42,6 +42,7 @@
 ;; ============================================================
 
 (require racket/list
+         (only-in "../builtin-fold.rkt" fold-snprintf-chk)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../../../driver/dominance/dom.rkt"
@@ -660,6 +661,11 @@
        [(gcond? g) (replace! (gimple-cond-make c g (not (integer-zerop r))))]
        [(gassign? g) (replace! (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (tree-code r) r #f #f))]
        [else #f])]
+    ;; gimple_fold_call -> gimple_fold_builtin (only the snprintf_chk case)
+    [(and (gcall? g) (simplify-state-box)
+          (let-values ([(r1 st1) (fold-snprintf-chk (unbox (simplify-state-box)) g)])
+            (and r1 (begin (when (simplify-state-box) (set-box! (simplify-state-box) st1)) r1))))
+     => replace!]
     [(and (gassign? g) (not (eq? (gimple-rhs-class st (gassign-code g)) 'single))
           (let ([lhs (gassign-lhs g)])
             (parameterize ([follow-ssa-edges? 'single-use])
@@ -688,7 +694,9 @@
 
 ;; ccp_folder::fold_stmt: (values g changed?)
 (define (ccp-folder-fold-stmt c g)
-  (define st (C-st c))
+  ;; during substitute_and_fold the current state is the box's (folding
+  ;; can add types and declarations)
+  (define st (if (simplify-state-box) (unbox (simplify-state-box)) (C-st c)))
   (cond
     [(gcond? g)
      (define val (evaluate-stmt c g))

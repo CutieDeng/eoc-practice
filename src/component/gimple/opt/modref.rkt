@@ -718,8 +718,41 @@
        (when (and (not ignore-nondet?)
                   (or (>= major 15) (not callee-info) (msum-nondeterministic callee-info)))
          (set-msum-nondeterministic! to #t)))
+     ;; useful_p runs on the IPA summaries, whose calls propagation adds
+     ;; later: the caller's and callee's IPA-mode summaries merged (an
+     ;; every-base side stays every base; no callee summary collapses)
+     (define raw-to (decl-flag st caller 'modref-raw #f))
+     (define raw-callee (decl-flag st callee 'modref-raw #f))
+     ;; exact only when the callee's own IPA summary has no accesses (its
+     ;; accesses would map through the call's arguments, not modelled):
+     ;; then the merge adds nothing to the caller's IPA summary
+     (define (no-accesses? t) (and t (not (mtree-every-base? t))
+                                   (let ([b (mtree-bases t)]) (or (not b) (zero? (dyn-length b))))))
+     (define raw
+       (and raw-to raw-callee
+            (no-accesses? (msum-loads raw-callee)) (no-accesses? (msum-stores raw-callee))
+            (let ([r (struct-copy msum raw-to)])
+              (define (every? t) (or (not t) (mtree-every-base? t)))
+              (cond
+                [(not callee-info)
+                 (unless (f? flags (bitwise-ior ECF-CONST ECF-PURE ECF-NOVOPS)) (set-msum-loads! r (collapsed)))
+                 (unless ignore-stores? (set-msum-stores! r (collapsed)))]
+                [raw-callee
+                 (when (every? (msum-loads raw-callee)) (set-msum-loads! r (collapsed)))
+                 (unless ignore-stores? (when (every? (msum-stores raw-callee)) (set-msum-stores! r (collapsed))))])
+              (when (msum-side-effects to) (set-msum-side-effects! r #t))
+              (when (msum-nondeterministic to) (set-msum-nondeterministic! r #t))
+              ;; the IPA analysis computes the parameter flags and kills as
+              ;; the early one does: only the loads / stores differ
+              (set-msum-arg-flags! r (msum-arg-flags to))
+              (set-msum-retslot-flags! r (msum-retslot-flags to))
+              (set-msum-static-chain-flags! r (msum-static-chain-flags to))
+              (set-msum-kills! r (msum-kills to))
+              r)))
+     (define useful? (sum-useful? (struct-copy msum (or raw to)) flags #t major))
      (cond
-       [(sum-useful? to flags #t major) (sum-finalize! to) (set-decl-flag st caller slot to)]
+       [useful? (sum-finalize! to)
+                (let ([st1 (set-decl-flag st caller slot to)]) (if raw (set-decl-flag st1 caller 'modref-raw raw) st1))]
        [else (set-decl-flag (set-decl-flag st caller 'modref #f) caller 'modref-ipa #f)])]))
 
 ;; the callee's summary (get_modref_function_summary)
@@ -1451,6 +1484,9 @@
   ;; the state the IPA analysis's finiteness check leaves (the loop
   ;; bounds estimate_numbers_of_iterations records, GCC 15's finite_p)
   (define ipa-st #f)
+  ;; the IPA-mode summary itself (calls not merged: modref_generate leaves
+  ;; them to propagation); the merge after inlining tests usefulness on it
+  (define ipa-raw #f)
   (define (ipa-summary-exists? ecf)
     (define saved (list summary msgs pending recursive-calls always-executed))
     (set! summary (make-msum)) (set! ipa-mode? #t)
@@ -1460,6 +1496,7 @@
       (define-values (finite? st-f) (finite-function? st0 m cfg fndecl (lambda _ (void))))
       (set! ipa-st st-f)
       (unless finite? (set-msum-side-effects! summary #t)))
+    (set! ipa-raw (struct-copy msum summary))
     (define useful (sum-useful? summary ecf #t major))
     (set! summary (list-ref saved 0)) (set! msgs (list-ref saved 1)) (set! pending (list-ref saved 2))
     (set! recursive-calls (list-ref saved 3)) (set! always-executed (list-ref saved 4)) (set! ipa-mode? #f)
@@ -1531,16 +1568,17 @@
         [(and (not past) (not (decl-flag st2 fndecl 'modref-ipa #f)) ipa-useful)
          (set-decl-flag st2 fndecl 'modref-ipa summary)]
         [else st2]))
+    (define st3b (if (and ipa-raw (not (decl-flag st3a fndecl 'modref-raw #f))) (set-decl-flag st3a fndecl 'modref-raw ipa-raw) st3a))
     (define st3
       (cond
-        [(not ipa-st) st3a]
+        [(not ipa-st) st3b]
         [else
          (define (merged key)
            (define a (decl-flag st3a fndecl key #f)) (define b (decl-flag ipa-st fndecl key #f))
            (cond [(not b) a] [(not a) b]
                  [(hash? a) (for/fold ([h a]) ([(k v) (in-hash b)]) (hash-set h k v))]
                  [else (remove-duplicates (append a b))]))
-         (for/fold ([st st3a]) ([key (in-list '(loop-bounds finite-loops))])
+         (for/fold ([st st3b]) ([key (in-list '(loop-bounds finite-loops))])
            (define v (merged key))
            (if v (set-decl-flag st fndecl key v) st))]))
     (define cfg1 (for/fold ([c cfg]) ([mm (in-list (reverse msgs))]) (cfg-add-message c mm)))

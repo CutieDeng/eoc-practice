@@ -1,0 +1,66 @@
+void f1 (long int a)
+{
+  char b[32];
+
+  try
+    {
+      _1 = fmt (&b, a);
+      use (_1);
+    }
+  finally
+    {
+      b = {CLOBBER(eol)};
+    }
+}
+
+
+char * fmt (char * buf, long int v)
+{
+  char * D.3631;
+
+  if (v == -1) goto <D.3628>; else goto <D.3629>;
+  <D.3628>:
+  _1 = __builtin_object_size (buf, 1);
+  __builtin___snprintf_chk (buf, 32, 0, _1, "NONE");
+  goto <D.3630>;
+  <D.3629>:
+  _2 = __builtin_object_size (buf, 1);
+  __builtin___snprintf_chk (buf, 32, 0, _2, "%ld", v);
+  <D.3630>:
+  D.3631 = buf;
+  return D.3631;
+}
+
+
+void f2 (long int a, long int c)
+{
+  char b[32];
+  char d[32];
+
+  try
+    {
+      _1 = fmt (&b, a);
+      use (_1);
+      _2 = fmt (&d, c);
+      use (_2);
+    }
+  finally
+    {
+      b = {CLOBBER(eol)};
+      d = {CLOBBER(eol)};
+    }
+}
+
+
+void f3 (char * p)
+{
+  __builtin___snprintf_chk (p, 8, 0, 16, "x");
+}
+
+
+void f4 (char * p, int n)
+{
+  __builtin___snprintf_chk (p, 16, 1, 8, "%d", n);
+}
+
+
