@@ -1,0 +1,108 @@
+
+;; Function f_rest (f_rest, funcdef_no=3, decl_uid=5485, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+long unsigned int f_rest (long unsigned int a, long unsigned int b)
+{
+  long unsigned int d;
+  long unsigned int _6;
+  long unsigned int _9;
+
+  <bb 2> [local count: 1073741824]:
+  d_3 = a_1(D) - b_2(D);
+  use (d_3);
+  _9 = b_2(D) + 4096;
+  _6 = _9 - a_1(D);
+  return _6;
+
+}
+
+
+
+;; Function main (main, funcdef_no=5, decl_uid=5499, cgraph_uid=6, symbol_order=5) (executed once)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 10 6 7 8 11 9
+;;
+;; Loop 1
+;;  header 6, latch 11
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 3
+;;  likely_upper_bound 3
+;;  iterations by profile: 2.278688 (unreliable) entry count:799617681 (estimated locally, freq 0.7447)
+;;  nodes: 6 11 8
+;; 2 succs { 3 4 }
+;; 3 succs { }
+;; 4 succs { 5 10 }
+;; 5 succs { }
+;; 10 succs { 6 }
+;; 6 succs { 7 8 }
+;; 7 succs { 9 }
+;; 8 succs { 11 9 }
+;; 11 succs { 6 }
+;; 9 succs { 1 }
+Removing basic block 10
+Removing basic block 11
+Removing basic block 12
+int main (int argc, char * * argv)
+{
+  int i;
+  int _3;
+  int _12;
+  const char * _14;
+
+  <bb 2> [local count: 1073741824]:
+  if (argc_5(D) <= 1)
+    goto <bb 3>; [25.50%]
+  else
+    goto <bb 4>; [74.50%]
+
+  <bb 3> [local count: 273804168]:
+  exit (0);
+
+  <bb 4> [local count: 799937656]:
+  if (argc_5(D) > 5)
+    goto <bb 5>; [0.04%]
+  else
+    goto <bb 6>; [99.96%]
+
+  <bb 5> [local count: 319975]:
+  exit (1);
+
+  <bb 6> [local count: 2621697276]:
+  # i_2 = PHI <i_15(8), 0(4)>
+  _12 = next ();
+  if (argc_5(D) == _12)
+    goto <bb 7>; [5.50%]
+  else
+    goto <bb 8>; [94.50%]
+
+  <bb 7> [local count: 463058598]:
+  _14 = names[i_2];
+  uses (_14);
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 2477503926]:
+  i_15 = i_2 + 1;
+  if (i_15 != 4)
+    goto <bb 6>; [73.54%]
+  else
+    goto <bb 9>; [26.46%]
+
+  <bb 9> [local count: 799617681]:
+  # _3 = PHI <1(8), 0(7)>
+  return _3;
+
+}
+
+

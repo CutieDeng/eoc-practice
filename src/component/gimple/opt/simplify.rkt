@@ -296,10 +296,20 @@
        [(and (memq code '(plus_expr minus_expr)) (icst? b) (assoc-constants st type code a b defr))]
        ;; -1 - A -> ~A
        [(and (eq? code 'minus_expr) (all-ones? st a) integral?) (un 'bit_not_expr b)]
-       ;; A - CST -> A + -CST (negate_expr_p)
+       ;; A - B -> A + (-B) if B is easily negatable (negate_expr_p)
        [(and (eq? code 'minus_expr) (icst? b) (negate-expr-p st b) integral?)
         (define nb (fold-const-unop st 'negate_expr type b))
         (and nb (bin 'plus_expr a nb))]
+       ;; the same for an SSA B defined by a NEGATE_EXPR or by a MINUS_EXPR
+       ;; in a wrapping type (12.5 and 15.2): the negation is a nested
+       ;; result (-(X - Y) -> Y - X), the sum canonicalized and resimplified
+       [(and (eq? code 'minus_expr) integral? (ssa-name? b)
+             (or (eq? bc 'negate_expr)
+                 (and (eq? bc 'minus_expr) (type-unsigned?* st (tree-type b))))
+             (build-operand st m valueize #t type 'negate_expr b #f))
+        => (lambda (nb)
+             (define-values (c x y _sw) (canonicalize-binary st 'plus_expr a nb))
+             (or (simplify-assign-rhs st m valueize type c x y #f) (bin c x y)))]
        ;; (ne (cmp@2 @0 @1) integer_zerop) -> (cmp @0 @1), (eq .. integer_truep)
        ;; likewise; (ne .. integer_truep) / (eq .. integer_zerop) -> the
        ;; inverted comparison (invert_tree_comparison (cmp, HONOR_NANS (@0)):

@@ -1,0 +1,364 @@
+
+;; Function pick (pick, funcdef_no=4, decl_uid=4633, cgraph_uid=5, symbol_order=4)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+out = &NONLOCAL
+k = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+_1 = NONLOCAL
+names = NONLOCAL
+_2 = names
+*out = _2
+i_12 = i_3
+i_12 = &NONLOCAL
+i_3 = &NULL
+i_3 = i_12
+_4 = &NULL
+_4 = &NONLOCAL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(11)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+out = { NONLOCAL }
+k = { NONLOCAL } same as out
+next = { }
+callescape(11) = { ESCAPED NONLOCAL }
+CALLUSED(12) = { ESCAPED NONLOCAL } same as callescape(11)
+CALLCLOBBERED(13) = { }
+_1 = { ESCAPED NONLOCAL } same as callescape(11)
+_2 = { ESCAPED NONLOCAL } same as callescape(11)
+names = { ESCAPED NONLOCAL } same as callescape(11)
+i_12 = { NULL NONLOCAL }
+i_3 = { NULL NONLOCAL } same as i_12
+_4 = { NULL NONLOCAL } same as i_12
+pick = { }
+
+
+Alias information for pick
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_2, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+out_13(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int pick (const char * * out, int k)
+{
+  int i;
+  int _1;
+  const char * _2;
+  int _4;
+
+  <bb 2> :
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  _1 = next ();
+  if (_1 == k_11(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  _2 = names[i_3];
+  *out_13(D) = _2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 5> :
+  i_12 = i_3 + 1;
+
+  <bb 6> :
+  # i_3 = PHI <0(2), i_12(5)>
+  if (i_3 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  # _4 = PHI <0(4), -1(6)>
+  return _4;
+
+}
+
+
+
+;; Function f_rest (f_rest, funcdef_no=3, decl_uid=4628, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+b = &NONLOCAL
+d_3 = a
+d_3 = b
+callescape(12) = NONLOCAL
+CALLUSED(13) = callescape(12)
+callarg(15) = d_3
+callarg(15) = callarg(15) + UNKNOWN
+callarg(15) = *callarg(15) + UNKNOWN
+CALLUSED(13) = callarg(15)
+*callarg(15) = callescape(12)
+CALLCLOBBERED(14) = callarg(15)
+callescape(12) = callarg(15)
+ESCAPED = d_3
+_7 = b
+_7 = a
+_6 = _7
+_6 = &NONLOCAL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+b = { NONLOCAL } same as a
+d_3 = { NONLOCAL } same as a
+use = { }
+callescape(12) = { ESCAPED NONLOCAL }
+CALLUSED(13) = { ESCAPED NONLOCAL } same as callescape(12)
+CALLCLOBBERED(14) = { ESCAPED NONLOCAL } same as callarg(15)
+callarg(15) = { ESCAPED NONLOCAL }
+_7 = { NONLOCAL } same as a
+_6 = { NONLOCAL } same as a
+f_rest = { }
+
+
+Alias information for f_rest
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+long unsigned int f_rest (long unsigned int a, long unsigned int b)
+{
+  long unsigned int d;
+  long unsigned int _6;
+  long unsigned int _7;
+
+  <bb 2> :
+  d_3 = a_1(D) - b_2(D);
+  use (d_3);
+  _7 = b_2(D) - a_1(D);
+  _6 = _7 + 4096;
+  return _6;
+
+}
+
+
+
+;; Function main (main, funcdef_no=5, decl_uid=4642, cgraph_uid=6, symbol_order=5)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+argc = &NONLOCAL
+argv = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = &NULL
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+ESCAPED = &NULL
+callescape(15) = NONLOCAL
+CALLUSED(16) = callescape(15)
+callarg(18) = &NONLOCAL
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(16) = callarg(18)
+*callarg(18) = callescape(15)
+CALLCLOBBERED(17) = callarg(18)
+callescape(15) = callarg(18)
+ESCAPED = &NONLOCAL
+callescape(20) = NONLOCAL
+CALLUSED(21) = callescape(20)
+callarg(23) = &name
+callarg(23) = callarg(23) + UNKNOWN
+*callarg(23) = callescape(20)
+CALLCLOBBERED(22) = callarg(23)
+_1 = NONLOCAL
+name.0_2 = name
+callescape(28) = NONLOCAL
+CALLUSED(29) = callescape(28)
+callarg(31) = name.0_2
+callarg(31) = callarg(31) + UNKNOWN
+callarg(31) = *callarg(31) + UNKNOWN
+CALLUSED(29) = callarg(31)
+*callarg(31) = callescape(28)
+CALLCLOBBERED(30) = callarg(31)
+callescape(28) = callarg(31)
+ESCAPED = name.0_2
+_3 = &NONLOCAL
+_3 = &NULL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(20)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+name = { ESCAPED NONLOCAL } same as name.0_2
+argc = { NONLOCAL }
+argv = { NONLOCAL } same as argc
+exit = { }
+callescape(11) = { NULL ESCAPED NONLOCAL }
+CALLUSED(12) = { NULL ESCAPED NONLOCAL } same as callescape(11)
+CALLCLOBBERED(13) = { NULL } same as callarg(14)
+callarg(14) = { NULL }
+callescape(15) = { ESCAPED NONLOCAL }
+CALLUSED(16) = { ESCAPED NONLOCAL } same as callescape(15)
+CALLCLOBBERED(17) = { ESCAPED NONLOCAL } same as callarg(18)
+callarg(18) = { ESCAPED NONLOCAL }
+pick = { }
+callescape(20) = { ESCAPED NONLOCAL }
+CALLUSED(21) = { ESCAPED NONLOCAL } same as callescape(20)
+CALLCLOBBERED(22) = { name } same as callarg(23)
+callarg(23) = { name }
+_1 = { ESCAPED NONLOCAL } same as callescape(20)
+name.0_2 = { ESCAPED NONLOCAL }
+uses = { }
+callescape(28) = { ESCAPED NONLOCAL }
+CALLUSED(29) = { ESCAPED NONLOCAL } same as callescape(28)
+CALLCLOBBERED(30) = { ESCAPED NONLOCAL } same as callarg(31)
+callarg(31) = { ESCAPED NONLOCAL }
+_3 = { NULL NONLOCAL }
+main = { }
+
+
+Alias information for main
+
+Aliased symbols
+
+name, UID D.4644, const char *, is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+name.0_2, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+int main (int argc, char * * argv)
+{
+  const char * name;
+  int _1;
+  const char * name.0_2;
+  int _3;
+
+  <bb 2> :
+  if (argc_5(D) <= 1)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  exit (0);
+
+  <bb 4> :
+  if (argc_5(D) > 5)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  exit (1);
+
+  <bb 6> :
+  _1 = pick (&name, argc_5(D));
+  if (_1 < 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 8> :
+  name.0_2 = name;
+  uses (name.0_2);
+
+  <bb 9> :
+  # _3 = PHI <1(7), 0(8)>
+  name ={v} {CLOBBER(eol)};
+  return _3;
+
+}
+
+

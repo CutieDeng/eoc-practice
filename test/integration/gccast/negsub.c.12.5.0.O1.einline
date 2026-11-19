@@ -1,0 +1,125 @@
+
+;; Function pick (pick, funcdef_no=4, decl_uid=4633, cgraph_uid=5, symbol_order=4)
+
+Iterations: 0
+int pick (const char * * out, int k)
+{
+  int i;
+  int _1;
+  const char * _2;
+  int _4;
+  int _9;
+  int _15;
+
+  <bb 2> :
+  i_7 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  _1 = next ();
+  if (k_11(D) == _1)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  _2 = names[i_3];
+  *out_13(D) = _2;
+  _15 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+  i_12 = i_3 + 1;
+
+  <bb 6> :
+  # i_3 = PHI <i_7(2), i_12(5)>
+  if (i_3 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  _9 = -1;
+
+  <bb 8> :
+  # _4 = PHI <_15(4), _9(7)>
+  return _4;
+
+}
+
+
+
+;; Function f_rest (f_rest, funcdef_no=3, decl_uid=4628, cgraph_uid=4, symbol_order=3)
+
+Iterations: 0
+long unsigned int f_rest (long unsigned int a, long unsigned int b)
+{
+  long unsigned int d;
+  long unsigned int _6;
+
+  <bb 2> :
+  d_3 = a_1(D) - b_2(D);
+  use (d_3);
+  _6 = 4096 - d_3;
+  return _6;
+
+}
+
+
+
+;; Function main (main, funcdef_no=5, decl_uid=4642, cgraph_uid=6, symbol_order=5)
+
+Iterations: 0
+int main (int argc, char * * argv)
+{
+  const char * name;
+  int _1;
+  const char * name.0_2;
+  int _3;
+  int _9;
+  int _10;
+
+  <bb 2> :
+  if (argc_5(D) <= 1)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  exit (0);
+
+  <bb 4> :
+  if (argc_5(D) > 5)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  exit (1);
+
+  <bb 6> :
+  _1 = pick (&name, argc_5(D));
+  if (_1 < 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  _10 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 8> :
+  name.0_2 = name;
+  uses (name.0_2);
+  _9 = 0;
+
+  <bb 9> :
+  # _3 = PHI <_10(7), _9(8)>
+  name ={v} {CLOBBER(eol)};
+  return _3;
+
+}
+
+

@@ -1,0 +1,148 @@
+
+;; Function f_rest (f_rest, funcdef_no=3, decl_uid=4628, cgraph_uid=4, symbol_order=3)
+
+long unsigned int f_rest (long unsigned int a, long unsigned int b)
+{
+  long unsigned int d;
+  long unsigned int D.4646;
+  long unsigned int _6;
+
+  <bb 2> :
+  d_3 = a_1(D) - b_2(D);
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  use (d_3);
+  _6 = 4096 - d_3;
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_5>
+  return _6;
+
+}
+
+
+
+;; Function pick (pick, funcdef_no=4, decl_uid=4633, cgraph_uid=5, symbol_order=4)
+
+int pick (const char * * out, int k)
+{
+  int i;
+  int D.4650;
+  int _1;
+  const char * _2;
+  int _4;
+  int _9;
+  int _15;
+
+  <bb 2> :
+  i_7 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  # .MEM_10 = VDEF <.MEM_5>
+  _1 = next ();
+  if (k_11(D) == _1)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  # VUSE <.MEM_10>
+  _2 = names[i_3];
+  # .MEM_14 = VDEF <.MEM_10>
+  *out_13(D) = _2;
+  _15 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+  i_12 = i_3 + 1;
+
+  <bb 6> :
+  # i_3 = PHI <i_7(2), i_12(5)>
+  # .MEM_5 = PHI <.MEM_8(D)(2), .MEM_10(5)>
+  if (i_3 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  _9 = -1;
+
+  <bb 8> :
+  # _4 = PHI <_15(4), _9(7)>
+  # .MEM_6 = PHI <.MEM_14(4), .MEM_5(7)>
+<L5>:
+  # VUSE <.MEM_6>
+  return _4;
+
+}
+
+
+
+;; Function main (main, funcdef_no=5, decl_uid=4642, cgraph_uid=6, symbol_order=5)
+
+int main (int argc, char * * argv)
+{
+  const char * name;
+  int D.4658;
+  int _1;
+  const char * name.0_2;
+  int _3;
+  int _9;
+  int _10;
+
+  <bb 2> :
+  if (argc_5(D) <= 1)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_13 = VDEF <.MEM_6(D)>
+  exit (0);
+
+  <bb 4> :
+  if (argc_5(D) > 5)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  # .MEM_12 = VDEF <.MEM_6(D)>
+  exit (1);
+
+  <bb 6> :
+  # .MEM_7 = VDEF <.MEM_6(D)>
+  _1 = pick (&name, argc_5(D));
+  if (_1 < 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  _10 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 8> :
+  # VUSE <.MEM_7>
+  name.0_2 = name;
+  # .MEM_8 = VDEF <.MEM_7>
+  uses (name.0_2);
+  _9 = 0;
+
+  <bb 9> :
+  # _3 = PHI <_10(7), _9(8)>
+  # .MEM_4 = PHI <.MEM_7(7), .MEM_8(8)>
+  # .MEM_11 = VDEF <.MEM_4>
+  name ={v} {CLOBBER(eol)};
+
+  <bb 10> :
+<L7>:
+  # VUSE <.MEM_11>
+  return _3;
+
+}
+
+

@@ -1,0 +1,201 @@
+
+;; Function pick (pick, funcdef_no=4, decl_uid=4633, cgraph_uid=5, symbol_order=4)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7
+;;
+;; Loop 1
+;;  header 6, latch 5
+;;  depth 1, outer 0
+;;  nodes: 6 5 3
+;; 2 succs { 6 }
+;; 3 succs { 4 5 }
+;; 4 succs { 7 }
+;; 5 succs { 6 }
+;; 6 succs { 3 7 }
+;; 7 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+  first match heuristics: 5.50%
+  combined heuristics: 5.50%
+  opcode values nonequal (on trees) heuristics of edge 3->4 (ignored): 34.00%
+  loop exit heuristics of edge 3->4: 5.50%
+  early return (on trees) heuristics of edge 3->4 (ignored): 34.00%
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+Predictions for bb 6
+  first match heuristics: 80.00%
+  combined heuristics: 80.00%
+  call heuristics of edge 6->3 (ignored): 33.00%
+  loop iterations heuristics of edge 6->7: 20.00%
+  negative return heuristics of edge 6->7 (ignored): 2.00%
+Predictions for bb 7
+1 edges in bb 7 predicted to even probabilities
+cyclic probability of bb 6 is 0.756000; turning freq 1.000000 to 4.098361
+int pick (const char * * out, int k)
+{
+  int i;
+  int _1;
+  const char * _2;
+  int _4;
+
+  <bb 2> [local count: 261993008]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 858993457]:
+  _1 = next ();
+  if (_1 == k_11(D))
+    goto <bb 4>; [5.50%]
+  else
+    goto <bb 5>; [94.50%]
+
+  <bb 4> [local count: 47244640]:
+  _2 = names[i_3];
+  *out_13(D) = _2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [100.00%]
+
+  <bb 5> [local count: 811748817]:
+  i_12 = i_3 + 1;
+
+  <bb 6> [local count: 1073741824]:
+  # i_3 = PHI <0(2), i_12(5)>
+  if (i_3 <= 3)
+    goto <bb 3>; [80.00%]
+  else
+    goto <bb 7>; [20.00%]
+
+  <bb 7> [local count: 261993008]:
+  # _4 = PHI <0(4), -1(6)>
+  return _4;
+
+}
+
+
+
+;; Function f_rest (f_rest, funcdef_no=3, decl_uid=4628, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+long unsigned int f_rest (long unsigned int a, long unsigned int b)
+{
+  long unsigned int d;
+  long unsigned int _6;
+  long unsigned int _7;
+
+  <bb 2> [local count: 1073741824]:
+  d_3 = a_1(D) - b_2(D);
+  use (d_3);
+  _7 = b_2(D) - a_1(D);
+  _6 = _7 + 4096;
+  return _6;
+
+}
+
+
+
+;; Function main (main, funcdef_no=5, decl_uid=4642, cgraph_uid=6, symbol_order=5)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9
+;; 2 succs { 3 4 }
+;; 3 succs { }
+;; 4 succs { 5 6 }
+;; 5 succs { }
+;; 6 succs { 7 8 }
+;; 7 succs { 9 }
+;; 8 succs { 9 }
+;; 9 succs { 1 }
+Predictions for bb 2
+  DS theory heuristics: 25.50%
+  combined heuristics: 25.50%
+  opcode values positive (on trees) heuristics of edge 2->3: 41.00%
+  call heuristics of edge 2->3: 33.00%
+Predictions for bb 3
+0 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  call heuristics of edge 4->6 (edge pair duplicate): 33.00%
+  call heuristics of edge 4->5 (edge pair duplicate): 33.00%
+  first match heuristics: 0.04%
+  combined heuristics: 0.04%
+  noreturn call heuristics of edge 4->5: 0.04%
+Predictions for bb 5
+0 edges in bb 5 predicted to even probabilities
+Predictions for bb 6
+  DS theory heuristics: 42.09%
+  combined heuristics: 42.09%
+  opcode values positive (on trees) heuristics of edge 6->7: 41.00%
+  call heuristics of edge 6->8: 33.00%
+  early return (on trees) heuristics of edge 6->7: 34.00%
+Predictions for bb 7
+1 edges in bb 7 predicted to even probabilities
+Predictions for bb 8
+1 edges in bb 8 predicted to even probabilities
+Predictions for bb 9
+1 edges in bb 9 predicted to even probabilities
+int main (int argc, char * * argv)
+{
+  const char * name;
+  int _1;
+  const char * name.0_2;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  if (argc_5(D) <= 1)
+    goto <bb 3>; [25.50%]
+  else
+    goto <bb 4>; [74.50%]
+
+  <bb 3> [local count: 273804168]:
+  exit (0);
+
+  <bb 4> [local count: 799937657]:
+  if (argc_5(D) > 5)
+    goto <bb 5>; [0.04%]
+  else
+    goto <bb 6>; [99.96%]
+
+  <bb 5> [local count: 319975]:
+  exit (1);
+
+  <bb 6> [local count: 799617682]:
+  _1 = pick (&name, argc_5(D));
+  if (_1 < 0)
+    goto <bb 7>; [42.09%]
+  else
+    goto <bb 8>; [57.91%]
+
+  <bb 7> [local count: 336559084]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 463058598]:
+  name.0_2 = name;
+  uses (name.0_2);
+
+  <bb 9> [local count: 799617682]:
+  # _3 = PHI <1(7), 0(8)>
+  name ={v} {CLOBBER(eol)};
+  return _3;
+
+}
+
+

@@ -1,0 +1,80 @@
+long unsigned int f_rest (long unsigned int a, long unsigned int b)
+{
+  long unsigned int D.4646;
+  long unsigned int d;
+
+  d = a - b;
+  use (d);
+  D.4646 = 4096 - d;
+  return D.4646;
+}
+
+
+int pick (const char * * out, int k)
+{
+  int D.4650;
+
+  {
+    int i;
+
+    i = 0;
+    goto <D.4639>;
+    <D.4638>:
+    _1 = next ();
+    if (k == _1) goto <D.4648>; else goto <D.4649>;
+    <D.4648>:
+    _2 = names[i];
+    *out = _2;
+    D.4650 = 0;
+    // predicted unlikely by early return (on trees) predictor.
+    return D.4650;
+    <D.4649>:
+    i = i + 1;
+    <D.4639>:
+    if (i <= 3) goto <D.4638>; else goto <D.4636>;
+    <D.4636>:
+  }
+  D.4650 = -1;
+  return D.4650;
+}
+
+
+int main (int argc, char * * argv)
+{
+  int D.4658;
+
+  {
+    const char * name;
+
+    try
+      {
+        if (argc <= 1) goto <D.4652>; else goto <D.4653>;
+        <D.4652>:
+        exit (0);
+        <D.4653>:
+        if (argc > 5) goto <D.4654>; else goto <D.4655>;
+        <D.4654>:
+        exit (1);
+        <D.4655>:
+        _1 = pick (&name, argc);
+        if (_1 < 0) goto <D.4656>; else goto <D.4657>;
+        <D.4656>:
+        D.4658 = 1;
+        // predicted unlikely by early return (on trees) predictor.
+        return D.4658;
+        <D.4657>:
+        name.0_2 = name;
+        uses (name.0_2);
+        D.4658 = 0;
+        return D.4658;
+      }
+    finally
+      {
+        name = {CLOBBER(eol)};
+      }
+  }
+  D.4658 = 0;
+  return D.4658;
+}
+
+

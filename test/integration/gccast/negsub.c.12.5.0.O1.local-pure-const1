@@ -1,0 +1,152 @@
+
+;; Function pick (pick, funcdef_no=4, decl_uid=4633, cgraph_uid=5, symbol_order=4)
+
+
+
+ local analysis of pick/4
+   scanning: _1 = next ();
+  scanning: if (_1 == k_11(D))
+  scanning: _2 = names[i_3];
+    global memory read is not const
+  scanning: *out_13(D) = _2;
+    Indirect ref write is not const/pure
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: i_12 = i_3 + 1;
+  scanning: if (i_3 <= 3)
+  scanning: return _4;
+Function is locally looping.
+int pick (const char * * out, int k)
+{
+  int i;
+  int _1;
+  const char * _2;
+  int _4;
+
+  <bb 2> [local count: 261993008]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 858993457]:
+  _1 = next ();
+  if (_1 == k_11(D))
+    goto <bb 4>; [5.50%]
+  else
+    goto <bb 5>; [94.50%]
+
+  <bb 4> [local count: 47244640]:
+  _2 = names[i_3];
+  *out_13(D) = _2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [100.00%]
+
+  <bb 5> [local count: 811748817]:
+  i_12 = i_3 + 1;
+
+  <bb 6> [local count: 1073741824]:
+  # i_3 = PHI <0(2), i_12(5)>
+  if (i_3 <= 3)
+    goto <bb 3>; [80.00%]
+  else
+    goto <bb 7>; [20.00%]
+
+  <bb 7> [local count: 261993008]:
+  # _4 = PHI <0(4), -1(6)>
+  return _4;
+
+}
+
+
+
+;; Function f_rest (f_rest, funcdef_no=3, decl_uid=4628, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of f_rest/3
+   scanning: d_3 = a_1(D) - b_2(D);
+  scanning: use (d_3);
+  scanning: _7 = b_2(D) - a_1(D);
+  scanning: _6 = _7 + 4096;
+  scanning: return _6;
+Function is locally looping.
+long unsigned int f_rest (long unsigned int a, long unsigned int b)
+{
+  long unsigned int d;
+  long unsigned int _6;
+  long unsigned int _7;
+
+  <bb 2> [local count: 1073741824]:
+  d_3 = a_1(D) - b_2(D);
+  use (d_3);
+  _7 = b_2(D) - a_1(D);
+  _6 = _7 + 4096;
+  return _6;
+
+}
+
+
+
+;; Function main (main, funcdef_no=5, decl_uid=4642, cgraph_uid=6, symbol_order=5) (executed once)
+
+
+
+ local analysis of main/5
+   scanning: if (argc_5(D) <= 1)
+  scanning: exit (0);
+  scanning: if (argc_5(D) > 5)
+  scanning: exit (1);
+  scanning: _1 = pick (&name, argc_5(D));
+  scanning: if (_1 < 0)
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: name.0_2 = name;
+  scanning: uses (name.0_2);
+  scanning: name ={v} {CLOBBER(eol)};
+  scanning: return _3;
+Function is locally looping.
+Function can locally free.
+int main (int argc, char * * argv)
+{
+  const char * name;
+  int _1;
+  const char * name.0_2;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  if (argc_5(D) <= 1)
+    goto <bb 3>; [25.50%]
+  else
+    goto <bb 4>; [74.50%]
+
+  <bb 3> [local count: 273804168]:
+  exit (0);
+
+  <bb 4> [local count: 799937657]:
+  if (argc_5(D) > 5)
+    goto <bb 5>; [0.04%]
+  else
+    goto <bb 6>; [99.96%]
+
+  <bb 5> [local count: 319975]:
+  exit (1);
+
+  <bb 6> [local count: 799617682]:
+  _1 = pick (&name, argc_5(D));
+  if (_1 < 0)
+    goto <bb 7>; [42.09%]
+  else
+    goto <bb 8>; [57.91%]
+
+  <bb 7> [local count: 336559084]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 463058598]:
+  name.0_2 = name;
+  uses (name.0_2);
+
+  <bb 9> [local count: 799617682]:
+  # _3 = PHI <1(7), 0(8)>
+  name ={v} {CLOBBER(eol)};
+  return _3;
+
+}
+
+

@@ -1,0 +1,277 @@
+
+;; Function f_rest (f_rest, funcdef_no=3, decl_uid=4628, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+b = &NONLOCAL
+d_3 = a
+d_3 = b
+callescape(12) = NONLOCAL
+CALLUSED(13) = callescape(12)
+callarg(15) = d_3
+callarg(15) = callarg(15) + UNKNOWN
+callarg(15) = *callarg(15) + UNKNOWN
+CALLUSED(13) = callarg(15)
+*callarg(15) = callescape(12)
+CALLCLOBBERED(14) = callarg(15)
+callescape(12) = callarg(15)
+ESCAPED = d_3
+_7 = b
+_7 = a
+_6 = _7
+_6 = &NONLOCAL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+b = { NONLOCAL } same as a
+d_3 = { NONLOCAL } same as a
+use = { }
+callescape(12) = { ESCAPED NONLOCAL }
+CALLUSED(13) = { ESCAPED NONLOCAL } same as callescape(12)
+CALLCLOBBERED(14) = { ESCAPED NONLOCAL } same as callarg(15)
+callarg(15) = { ESCAPED NONLOCAL }
+_7 = { NONLOCAL } same as a
+_6 = { NONLOCAL } same as a
+f_rest = { }
+
+
+Alias information for f_rest
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+long unsigned int f_rest (long unsigned int a, long unsigned int b)
+{
+  long unsigned int d;
+  long unsigned int _6;
+  long unsigned int _7;
+
+  <bb 2> [local count: 1073741824]:
+  d_3 = a_1(D) - b_2(D);
+  use (d_3);
+  _7 = b_2(D) - a_1(D);
+  _6 = _7 + 4096;
+  return _6;
+
+}
+
+
+
+;; Function main (main, funcdef_no=5, decl_uid=4642, cgraph_uid=6, symbol_order=5) (executed once)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+argc = &NONLOCAL
+argv = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = &NULL
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+ESCAPED = &NULL
+callescape(15) = NONLOCAL
+CALLUSED(16) = callescape(15)
+callarg(18) = &NONLOCAL
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(16) = callarg(18)
+*callarg(18) = callescape(15)
+CALLCLOBBERED(17) = callarg(18)
+callescape(15) = callarg(18)
+ESCAPED = &NONLOCAL
+callescape(20) = NONLOCAL
+CALLUSED(21) = callescape(20)
+_12 = NONLOCAL
+names = NONLOCAL
+_14 = names
+i_15 = i_13
+i_15 = &NONLOCAL
+i_13 = &NULL
+i_13 = i_15
+_16 = &NULL
+_16 = &NONLOCAL
+name_22 = _14
+callescape(31) = NONLOCAL
+CALLUSED(32) = callescape(31)
+callarg(34) = name_22
+callarg(34) = callarg(34) + UNKNOWN
+callarg(34) = *callarg(34) + UNKNOWN
+CALLUSED(32) = callarg(34)
+*callarg(34) = callescape(31)
+CALLCLOBBERED(33) = callarg(34)
+callescape(31) = callarg(34)
+ESCAPED = name_22
+_3 = &NONLOCAL
+_3 = &NULL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(20)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+argc = { NONLOCAL }
+argv = { NONLOCAL } same as argc
+exit = { }
+callescape(11) = { NULL ESCAPED NONLOCAL }
+CALLUSED(12) = { NULL ESCAPED NONLOCAL } same as callescape(11)
+CALLCLOBBERED(13) = { NULL } same as callarg(14)
+callarg(14) = { NULL }
+callescape(15) = { ESCAPED NONLOCAL }
+CALLUSED(16) = { ESCAPED NONLOCAL } same as callescape(15)
+CALLCLOBBERED(17) = { ESCAPED NONLOCAL } same as callarg(18)
+callarg(18) = { ESCAPED NONLOCAL }
+next = { }
+callescape(20) = { ESCAPED NONLOCAL }
+CALLUSED(21) = { ESCAPED NONLOCAL } same as callescape(20)
+CALLCLOBBERED(22) = { }
+_12 = { ESCAPED NONLOCAL } same as callescape(20)
+_14 = { ESCAPED NONLOCAL } same as callescape(20)
+names = { ESCAPED NONLOCAL } same as callescape(20)
+i_15 = { NULL NONLOCAL }
+i_13 = { NULL NONLOCAL } same as i_15
+_16 = { NULL NONLOCAL } same as i_15
+name_22 = { ESCAPED NONLOCAL } same as callescape(20)
+uses = { }
+callescape(31) = { ESCAPED NONLOCAL }
+CALLUSED(32) = { ESCAPED NONLOCAL } same as callescape(31)
+CALLCLOBBERED(33) = { ESCAPED NONLOCAL } same as callescape(31)
+callarg(34) = { ESCAPED NONLOCAL } same as callescape(31)
+_3 = { NULL NONLOCAL } same as i_15
+main = { }
+
+
+Alias information for main
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_14, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+name_22, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+int main (int argc, char * * argv)
+{
+  int i;
+  int D.4671;
+  const char * name;
+  int _3;
+  int _12;
+  const char * _14;
+  int _16;
+
+  <bb 2> [local count: 1073741824]:
+  if (argc_5(D) <= 1)
+    goto <bb 3>; [25.50%]
+  else
+    goto <bb 4>; [74.50%]
+
+  <bb 3> [local count: 273804168]:
+  exit (0);
+
+  <bb 4> [local count: 799937656]:
+  if (argc_5(D) > 5)
+    goto <bb 5>; [0.04%]
+  else
+    goto <bb 9>; [99.96%]
+
+  <bb 5> [local count: 319975]:
+  exit (1);
+
+  <bb 6> [local count: 2621697279]:
+  _12 = next ();
+  if (argc_5(D) == _12)
+    goto <bb 7>; [5.50%]
+  else
+    goto <bb 8>; [94.50%]
+
+  <bb 7> [local count: 144193350]:
+  _14 = names[i_13];
+  goto <bb 10>; [100.00%]
+
+  <bb 8> [local count: 2477503932]:
+  i_15 = i_13 + 1;
+
+  <bb 9> [local count: 3277121607]:
+  # i_13 = PHI <0(4), i_15(8)>
+  if (i_13 <= 3)
+    goto <bb 6>; [80.00%]
+  else
+    goto <bb 10>; [20.00%]
+
+  <bb 10> [local count: 799617681]:
+  # _16 = PHI <0(7), -1(9)>
+  # name_22 = PHI <_14(7), name_23(D)(9)>
+  if (_16 < 0)
+    goto <bb 12>; [42.09%]
+  else
+    goto <bb 11>; [57.91%]
+
+  <bb 11> [local count: 463058599]:
+  uses (name_22);
+
+  <bb 12> [local count: 799617681]:
+  # _3 = PHI <1(10), 0(11)>
+  return _3;
+
+}
+
+

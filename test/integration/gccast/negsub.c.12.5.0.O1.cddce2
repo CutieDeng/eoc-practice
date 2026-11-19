@@ -1,0 +1,64 @@
+
+;; Function main (main, funcdef_no=5, decl_uid=4642, cgraph_uid=6, symbol_order=5) (executed once)
+
+int main (int argc, char * * argv)
+{
+  int i;
+  const char * name;
+  int _3;
+  int _12;
+  const char * _14;
+
+  <bb 2> [local count: 1073741824]:
+  if (argc_5(D) <= 1)
+    goto <bb 3>; [25.50%]
+  else
+    goto <bb 4>; [74.50%]
+
+  <bb 3> [local count: 273804168]:
+  exit (0);
+
+  <bb 4> [local count: 799937656]:
+  if (argc_5(D) > 5)
+    goto <bb 5>; [0.04%]
+  else
+    goto <bb 10>; [99.96%]
+
+  <bb 5> [local count: 319975]:
+  exit (1);
+
+  <bb 10> [local count: 799617681]:
+
+  <bb 6> [local count: 2621697279]:
+  # i_24 = PHI <i_15(11), 0(10)>
+  _12 = next ();
+  if (argc_5(D) == _12)
+    goto <bb 7>; [5.50%]
+  else
+    goto <bb 8>; [94.50%]
+
+  <bb 7> [local count: 463058599]:
+  # i_16 = PHI <i_24(6)>
+  _14 = names[i_16];
+  uses (_14);
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 2477503932]:
+  i_15 = i_24 + 1;
+  if (i_15 <= 3)
+    goto <bb 11>; [80.00%]
+  else
+    goto <bb 12>; [20.00%]
+
+  <bb 11> [local count: 1982003138]:
+  goto <bb 6>; [100.00%]
+
+  <bb 12> [local count: 495500794]:
+
+  <bb 9> [local count: 799617681]:
+  # _3 = PHI <1(12), 0(7)>
+  return _3;
+
+}
+
+

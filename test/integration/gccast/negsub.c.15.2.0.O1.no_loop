@@ -1,0 +1,19 @@
+
+;; Function f_rest (f_rest, funcdef_no=3, decl_uid=5485, cgraph_uid=4, symbol_order=3)
+
+long unsigned int f_rest (long unsigned int a, long unsigned int b)
+{
+  long unsigned int d;
+  long unsigned int _6;
+  long unsigned int _9;
+
+  <bb 2> [local count: 1073741824]:
+  d_3 = a_1(D) - b_2(D);
+  use (d_3);
+  _9 = b_2(D) + 4096;
+  _6 = _9 - a_1(D);
+  return _6;
+
+}
+
+

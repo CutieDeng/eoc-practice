@@ -221,6 +221,13 @@
 ;; block-level predictions
 ;; ------------------------------------------------------------
 
+;; is_exit_with_zero_arg (12.5 and 15.2): exit / _exit / _Exit (0) gets no
+;; noreturn prediction
+(define (exit-with-zero-arg? g)
+  (define d (and (gcall? g) (gcall-fndecl g)))
+  (and d (member (tree-attr d 'built-in #f) '("BUILT_IN_EXIT" "BUILT_IN__EXIT" "BUILT_IN__EXIT2"))
+       (> (pvector-length (gcall-args g)) 0)
+       (let ([a (pvector-ref (gcall-args g) 0)]) (and (eq? (tree-code a) 'integer_cst) (zero? (integer-cst-value a))))))
 (define (call-noreturn? p g) (and (gcall? g) (not (zero? (bitwise-and (call-ecf (P-st p) g) ECF-NORETURN)))))
 
 ;; ------------------------------------------------------------
@@ -335,7 +342,7 @@
     (define g (mfn-stmt m id))
     (cond
       [(gcall? g)
-       (when (and (call-noreturn? p g) has-return-edges) (predict-paths-leading-to! p bb 'noreturn #f))
+       (when (and (call-noreturn? p g) has-return-edges (not (exit-with-zero-arg? g))) (predict-paths-leading-to! p bb 'noreturn #f))
        (define d (call-fndecl g))
        (when (and d (decl-eq? d (GS-fndecl st))) (predict-paths-leading-to! p bb 'recursive-call #f))]
       [(gpredict? g)

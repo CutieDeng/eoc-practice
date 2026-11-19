@@ -210,7 +210,11 @@
          (define-values (c l s) (inline-calls st0 decl (vector-ref f 1) (vector-ref f 2) my-plan))
          (print-ssa-function s decl l c (out 'inline))      ; not a GCC dump: the transform's result for debugging
          (define-values (c2 s2) (fixup-cfg-pass (note-loops s decl c) decl c))
-         (define-values (l2 s3 c3) (remove-unused-locals/clobbers s2 decl c2 l))
+         ;; optimize_inline_calls' TODO_update_address_taken (12.5 and 15.2),
+         ;; before TODO_remove_unused_locals (execute_function_todo order);
+         ;; the IPA pass has no dump, so its messages are dropped
+         (define-values (c2a s2a) (update-addresses-taken (set-decl-flag s2 decl 'local-decls l) decl c2))
+         (define-values (l2 s3 c3) (remove-unused-locals/clobbers s2a decl (cfg-clear-messages c2a) l))
          (values c3 l2 s3)]
         ;; inline_transform is queued for every function with a body: with
         ;; nothing inlined, optimize_inline_calls returns 0 and the transform
@@ -355,7 +359,7 @@
 ;; propagation (not ported).  ctorclear.c: dse1 trims the clearing store
 ;; (maybe_trim_partially_dead_store, not ported).
 (define fixture-stop '(("noret.c" . modref1) ("ctorclear.c" . dse1)))
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c" "inltopo.c" "uselist.c" "ccpalloc.c" "inlparm.c" "chstatic.c" "inlcnt.c" "strlenrng.c" "initcond.c" "cdtor.c" "cdtor2.c" "cdtor3.c" "cdtor4.c" "cdtor5.c" "deadloop.c" "unrolldia.c" "ivfixed.c" "complit.c" "stdiofold.c" "stdiokeep.c" "einl.c" "fresz.c" "remuxpat.c" "ipainl.c" "chkfold.c" "vrphi.c" "objsize.c" "attrs.c" "userfmt.c" "swtree.c" "memfold.c" "constpool.c" "ctorclear.c" "fwaddr.c"))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c" "inltopo.c" "uselist.c" "ccpalloc.c" "inlparm.c" "chstatic.c" "inlcnt.c" "strlenrng.c" "initcond.c" "cdtor.c" "cdtor2.c" "cdtor3.c" "cdtor4.c" "cdtor5.c" "deadloop.c" "unrolldia.c" "ivfixed.c" "complit.c" "stdiofold.c" "stdiokeep.c" "einl.c" "fresz.c" "remuxpat.c" "ipainl.c" "chkfold.c" "vrphi.c" "objsize.c" "attrs.c" "userfmt.c" "swtree.c" "memfold.c" "constpool.c" "ctorclear.c" "fwaddr.c" "negsub.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))
