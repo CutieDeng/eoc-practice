@@ -1,0 +1,77 @@
+void logp (const struct tb * t, long int a, long int b, long int c)
+{
+  char x[32];
+  char y[32];
+  char z[32];
+
+  try
+    {
+      _1 = fmt1 (&x, a, t);
+      _2 = fmt1 (&y, b, t);
+      _3 = fmt1 (&z, c, t);
+      out ("x", _1, _2, _3);
+    }
+  finally
+    {
+      x = {CLOBBER(eos)};
+      y = {CLOBBER(eos)};
+      z = {CLOBBER(eos)};
+    }
+}
+
+
+char * fmt1 (char * buf, long int ts, const struct tb * tb)
+{
+  char * D.4512;
+
+  D.4512 = fmt2 (buf, ts, *tb);
+  return D.4512;
+}
+
+
+int loop_nb (struct ctx * c, int * m)
+{
+  int D.4514;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4505>;
+    <D.4504>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 4;
+    _3 = m + _2;
+    _4 = *_3;
+    s = s + _4;
+    i = i + 1;
+    <D.4505>:
+    _5 = c->nb;
+    i.0_6 = (unsigned int) i;
+    if (_5 > i.0_6) goto <D.4504>; else goto <D.4502>;
+    <D.4502>:
+  }
+  D.4514 = s;
+  return D.4514;
+}
+
+
+int open_pb (int flag)
+{
+  int D.4518;
+  struct ctx * c;
+  void * * p;
+
+  c = gctx;
+  p = &c->pb;
+  if (flag != 0) goto <D.4516>; else goto <D.4517>;
+  <D.4516>:
+  sink (p);
+  <D.4517>:
+  D.4518 = open_io (p);
+  return D.4518;
+}
+
+

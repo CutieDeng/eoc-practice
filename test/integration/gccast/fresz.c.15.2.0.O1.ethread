@@ -1,0 +1,115 @@
+
+;; Function reuse (reuse, funcdef_no=0, decl_uid=4476, cgraph_uid=1, symbol_order=0)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+int reuse (int v)
+{
+  struct pk * p;
+  struct pk * _1;
+  struct pk * p.0_2;
+  struct pk * p.1_3;
+  struct pk * p.2_4;
+  int _5;
+
+  <bb 2> :
+  _1 = pk_alloc ();
+  p = _1;
+  p.0_2 = p;
+  p.0_2->idx = v_9(D);
+  p.1_3 = p;
+  p.2_4 = p;
+  _5 = p.2_4->idx;
+  pk_use (p.1_3, _5);
+  pk_free (&p);
+  p ={v} {CLOBBER(eos)};
+  return 0;
+
+}
+
+
+
+;; Function reuse_mapped (reuse_mapped, funcdef_no=1, decl_uid=4481, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;; 2 succs { 4 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+int reuse_mapped (int * map, int n)
+{
+  int k;
+  struct pk * p;
+  struct pk * _1;
+  struct pk * p.3_2;
+  long unsigned int _3;
+  long unsigned int _4;
+  int * _5;
+  int _6;
+  long unsigned int _7;
+  long unsigned int _8;
+  int * _9;
+  struct pk * p.4_10;
+  int _11;
+  struct pk * p.5_12;
+  struct pk * p.6_13;
+  int _14;
+  int _15;
+
+  <bb 2> :
+  _1 = pk_alloc ();
+  p = _1;
+  p.3_2 = p;
+  k_20 = p.3_2->idx;
+  if (k_20 >= n_21(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  _3 = (long unsigned int) k_20;
+  _4 = _3 * 4;
+  _5 = map_22(D) + _4;
+  _6 = *_5;
+  if (_6 < 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  pk_free (&p);
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  _7 = (long unsigned int) k_20;
+  _8 = _7 * 4;
+  _9 = map_22(D) + _8;
+  p.4_10 = p;
+  _11 = *_9;
+  p.4_10->idx = _11;
+  p.5_12 = p;
+  p.6_13 = p;
+  _14 = p.6_13->idx;
+  pk_use (p.5_12, _14);
+  pk_free (&p);
+
+  <bb 6> :
+  # _15 = PHI <-1(4), 0(5)>
+  p ={v} {CLOBBER(eos)};
+  return _15;
+
+}
+
+

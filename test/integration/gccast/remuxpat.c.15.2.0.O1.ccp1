@@ -1,0 +1,110 @@
+
+;; Function fmt1 (fmt1, funcdef_no=0, decl_uid=4485, cgraph_uid=1, symbol_order=0)
+
+char * fmt1 (char * buf, long int ts, const struct tb * tb)
+{
+  char * _6;
+
+  <bb 2> :
+  _6 = fmt2 (buf_2(D), ts_3(D), *tb_4(D));
+  return _6;
+
+}
+
+
+
+;; Function logp (logp, funcdef_no=1, decl_uid=4491, cgraph_uid=2, symbol_order=1)
+
+void logp (const struct tb * t, long int a, long int b, long int c)
+{
+  char * D.4536;
+  char * D.4532;
+  char * D.4528;
+  char z[32];
+  char y[32];
+  char x[32];
+  char * _16;
+  char * _17;
+  char * _18;
+
+  <bb 2> :
+  _18 = fmt2 (&x, a_5(D), *t_6(D));
+  _17 = fmt2 (&y, b_8(D), *t_6(D));
+  _16 = fmt2 (&z, c_10(D), *t_6(D));
+  out ("x", _18, _17, _16);
+  x ={v} {CLOBBER(eos)};
+  y ={v} {CLOBBER(eos)};
+  z ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+
+
+;; Function loop_nb (loop_nb, funcdef_no=2, decl_uid=4498, cgraph_uid=3, symbol_order=2)
+
+int loop_nb (struct ctx * c, int * m)
+{
+  int i;
+  int s;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+  unsigned int _5;
+  unsigned int i.0_6;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = (long unsigned int) i_8;
+  _2 = _1 * 4;
+  _3 = m_14(D) + _2;
+  _4 = *_3;
+  s_15 = s_7 + _4;
+  i_16 = i_8 + 1;
+
+  <bb 4> :
+  # s_7 = PHI <0(2), s_15(3)>
+  # i_8 = PHI <0(2), i_16(3)>
+  _5 = c_12(D)->nb;
+  i.0_6 = (unsigned int) i_8;
+  if (_5 > i.0_6)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return s_7;
+
+}
+
+
+
+;; Function open_pb (open_pb, funcdef_no=3, decl_uid=4507, cgraph_uid=4, symbol_order=3)
+
+int open_pb (int flag)
+{
+  void * * p;
+  struct ctx * c;
+  int _8;
+
+  <bb 2> :
+  c_3 = gctx;
+  p_4 = &c_3->pb;
+  if (flag_5(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  sink (p_4);
+
+  <bb 4> :
+  _8 = open_io (p_4);
+  return _8;
+
+}
+
+

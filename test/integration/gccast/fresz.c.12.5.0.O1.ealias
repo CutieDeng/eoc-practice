@@ -1,0 +1,356 @@
+
+;; Function reuse (reuse, funcdef_no=0, decl_uid=3619, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+v = &NONLOCAL
+callescape(10) = NONLOCAL
+CALLUSED(11) = callescape(10)
+_1 = NONLOCAL
+p = _1
+p.0_2 = p
+*p.0_2 + 288 = v
+p.1_3 = p
+p.2_4 = p
+_5 = *p.2_4 + 288
+callescape(20) = NONLOCAL
+CALLUSED(21) = callescape(20)
+callarg(23) = p.1_3
+callarg(23) = callarg(23) + UNKNOWN
+callarg(23) = *callarg(23) + UNKNOWN
+CALLUSED(21) = callarg(23)
+*callarg(23) = callescape(20)
+CALLCLOBBERED(22) = callarg(23)
+callescape(20) = callarg(23)
+ESCAPED = p.1_3
+callarg(24) = _5
+callarg(24) = callarg(24) + UNKNOWN
+callarg(24) = *callarg(24) + UNKNOWN
+CALLUSED(21) = callarg(24)
+*callarg(24) = callescape(20)
+CALLCLOBBERED(22) = callarg(24)
+callescape(20) = callarg(24)
+ESCAPED = _5
+callescape(26) = NONLOCAL
+CALLUSED(27) = callescape(26)
+callarg(29) = &p
+callarg(29) = callarg(29) + UNKNOWN
+callarg(29) = *callarg(29) + UNKNOWN
+CALLUSED(27) = callarg(29)
+*callarg(29) = callescape(26)
+CALLCLOBBERED(28) = callarg(29)
+callescape(26) = callarg(29)
+ESCAPED = &p
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL p }
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(10)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+p = { ESCAPED NONLOCAL p } same as p.0_2
+v = { NONLOCAL }
+pk_alloc = { }
+callescape(10) = { ESCAPED NONLOCAL }
+CALLUSED(11) = { ESCAPED NONLOCAL } same as callescape(10)
+CALLCLOBBERED(12) = { }
+_1 = { ESCAPED NONLOCAL } same as callescape(10)
+p.0_2 = { ESCAPED NONLOCAL p }
+p.1_3 = { ESCAPED NONLOCAL p } same as p.0_2
+p.2_4 = { ESCAPED NONLOCAL p } same as p.0_2
+_5 = { ESCAPED NONLOCAL }
+pk_use = { }
+callescape(20) = { ESCAPED NONLOCAL p }
+CALLUSED(21) = { ESCAPED NONLOCAL p } same as callescape(20)
+CALLCLOBBERED(22) = { ESCAPED NONLOCAL p } same as callescape(20)
+callarg(23) = { ESCAPED NONLOCAL p }
+callarg(24) = { ESCAPED NONLOCAL }
+pk_free = { }
+callescape(26) = { ESCAPED NONLOCAL p }
+CALLUSED(27) = { ESCAPED NONLOCAL p } same as callescape(26)
+CALLCLOBBERED(28) = { ESCAPED NONLOCAL p } same as callarg(29)
+callarg(29) = { ESCAPED NONLOCAL p }
+reuse = { }
+
+
+Alias information for reuse
+
+Aliased symbols
+
+p, UID D.3621, struct pk *, is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.3621 } (escaped)
+
+Flow-insensitive points-to information
+
+_1, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+p.0_2, points-to non-local, points-to escaped, points-to NULL, points-to vars: { D.3621 } (escaped)
+p.1_3, points-to non-local, points-to escaped, points-to NULL, points-to vars: { D.3621 } (escaped)
+p.2_4, points-to non-local, points-to escaped, points-to NULL, points-to vars: { D.3621 } (escaped)
+
+int reuse (int v)
+{
+  struct pk * p;
+  struct pk * _1;
+  struct pk * p.0_2;
+  struct pk * p.1_3;
+  struct pk * p.2_4;
+  int _5;
+
+  <bb 2> :
+  _1 = pk_alloc ();
+  p = _1;
+  p.0_2 = p;
+  p.0_2->idx = v_9(D);
+  p.1_3 = p;
+  p.2_4 = p;
+  _5 = p.2_4->idx;
+  pk_use (p.1_3, _5);
+  pk_free (&p);
+  p ={v} {CLOBBER(eol)};
+  return 0;
+
+}
+
+
+
+;; Function reuse_mapped (reuse_mapped, funcdef_no=1, decl_uid=3624, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+map = &NONLOCAL
+n = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+_1 = NONLOCAL
+p = _1
+p.3_2 = p
+k_20 = *p.3_2 + 288
+_3 = k_20
+_4 = _3
+_4 = &NONLOCAL
+_5 = map
+_6 = *_5
+callescape(23) = NONLOCAL
+CALLUSED(24) = callescape(23)
+callarg(26) = &p
+callarg(26) = callarg(26) + UNKNOWN
+callarg(26) = *callarg(26) + UNKNOWN
+CALLUSED(24) = callarg(26)
+*callarg(26) = callescape(23)
+CALLCLOBBERED(25) = callarg(26)
+callescape(23) = callarg(26)
+ESCAPED = &p
+_7 = k_20
+_8 = _7
+_8 = &NONLOCAL
+_9 = map
+p.4_10 = p
+_11 = *_9
+*p.4_10 + 288 = _11
+p.5_12 = p
+p.6_13 = p
+_14 = *p.6_13 + 288
+callescape(36) = NONLOCAL
+CALLUSED(37) = callescape(36)
+callarg(39) = p.5_12
+callarg(39) = callarg(39) + UNKNOWN
+callarg(39) = *callarg(39) + UNKNOWN
+CALLUSED(37) = callarg(39)
+*callarg(39) = callescape(36)
+CALLCLOBBERED(38) = callarg(39)
+callescape(36) = callarg(39)
+ESCAPED = p.5_12
+callarg(40) = _14
+callarg(40) = callarg(40) + UNKNOWN
+callarg(40) = *callarg(40) + UNKNOWN
+CALLUSED(37) = callarg(40)
+*callarg(40) = callescape(36)
+CALLCLOBBERED(38) = callarg(40)
+callescape(36) = callarg(40)
+ESCAPED = _14
+callescape(41) = NONLOCAL
+CALLUSED(42) = callescape(41)
+callarg(44) = &p
+callarg(44) = callarg(44) + UNKNOWN
+callarg(44) = *callarg(44) + UNKNOWN
+CALLUSED(42) = callarg(44)
+*callarg(44) = callescape(41)
+CALLCLOBBERED(43) = callarg(44)
+callescape(41) = callarg(44)
+ESCAPED = &p
+_15 = &NONLOCAL
+_15 = &NULL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL p }
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(11)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+p = { ESCAPED NONLOCAL p } same as p.3_2
+map = { NONLOCAL }
+n = { NONLOCAL } same as map
+pk_alloc = { }
+callescape(11) = { ESCAPED NONLOCAL }
+CALLUSED(12) = { ESCAPED NONLOCAL } same as callescape(11)
+CALLCLOBBERED(13) = { }
+_1 = { ESCAPED NONLOCAL } same as callescape(11)
+p.3_2 = { ESCAPED NONLOCAL p }
+k_20 = { ESCAPED NONLOCAL }
+_3 = { ESCAPED NONLOCAL } same as k_20
+_4 = { ESCAPED NONLOCAL }
+_5 = { NONLOCAL } same as map
+_6 = { ESCAPED NONLOCAL }
+pk_free = { }
+callescape(23) = { ESCAPED NONLOCAL p }
+CALLUSED(24) = { ESCAPED NONLOCAL p } same as callescape(23)
+CALLCLOBBERED(25) = { ESCAPED NONLOCAL p } same as callarg(26)
+callarg(26) = { ESCAPED NONLOCAL p }
+_7 = { ESCAPED NONLOCAL } same as k_20
+_8 = { ESCAPED NONLOCAL } same as _4
+_9 = { NONLOCAL } same as map
+p.4_10 = { ESCAPED NONLOCAL p } same as p.3_2
+_11 = { ESCAPED NONLOCAL }
+p.5_12 = { ESCAPED NONLOCAL p } same as p.3_2
+p.6_13 = { ESCAPED NONLOCAL p } same as p.3_2
+_14 = { ESCAPED NONLOCAL }
+pk_use = { }
+callescape(36) = { ESCAPED NONLOCAL p }
+CALLUSED(37) = { ESCAPED NONLOCAL p } same as callescape(36)
+CALLCLOBBERED(38) = { ESCAPED NONLOCAL p } same as callescape(36)
+callarg(39) = { ESCAPED NONLOCAL p }
+callarg(40) = { ESCAPED NONLOCAL }
+callescape(41) = { ESCAPED NONLOCAL p }
+CALLUSED(42) = { ESCAPED NONLOCAL p } same as callescape(41)
+CALLCLOBBERED(43) = { ESCAPED NONLOCAL p } same as callarg(44)
+callarg(44) = { ESCAPED NONLOCAL p }
+_15 = { NULL NONLOCAL }
+reuse_mapped = { }
+
+
+Alias information for reuse_mapped
+
+Aliased symbols
+
+p, UID D.3626, struct pk *, is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.3626 } (escaped)
+
+Flow-insensitive points-to information
+
+_1, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+p.3_2, points-to non-local, points-to escaped, points-to NULL, points-to vars: { D.3626 } (escaped)
+_5, points-to non-local, points-to NULL, points-to vars: { }
+_9, points-to non-local, points-to NULL, points-to vars: { }
+p.4_10, points-to non-local, points-to escaped, points-to NULL, points-to vars: { D.3626 } (escaped)
+p.5_12, points-to non-local, points-to escaped, points-to NULL, points-to vars: { D.3626 } (escaped)
+p.6_13, points-to non-local, points-to escaped, points-to NULL, points-to vars: { D.3626 } (escaped)
+map_22(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int reuse_mapped (int * map, int n)
+{
+  int k;
+  struct pk * p;
+  struct pk * _1;
+  struct pk * p.3_2;
+  long unsigned int _3;
+  long unsigned int _4;
+  int * _5;
+  int _6;
+  long unsigned int _7;
+  long unsigned int _8;
+  int * _9;
+  struct pk * p.4_10;
+  int _11;
+  struct pk * p.5_12;
+  struct pk * p.6_13;
+  int _14;
+  int _15;
+
+  <bb 2> :
+  _1 = pk_alloc ();
+  p = _1;
+  p.3_2 = p;
+  k_20 = p.3_2->idx;
+  if (k_20 >= n_21(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  _3 = (long unsigned int) k_20;
+  _4 = _3 * 4;
+  _5 = map_22(D) + _4;
+  _6 = *_5;
+  if (_6 < 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  pk_free (&p);
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  _7 = (long unsigned int) k_20;
+  _8 = _7 * 4;
+  _9 = map_22(D) + _8;
+  p.4_10 = p;
+  _11 = *_9;
+  p.4_10->idx = _11;
+  p.5_12 = p;
+  p.6_13 = p;
+  _14 = p.6_13->idx;
+  pk_use (p.5_12, _14);
+  pk_free (&p);
+
+  <bb 6> :
+  # _15 = PHI <-1(4), 0(5)>
+  p ={v} {CLOBBER(eol)};
+  return _15;
+
+}
+
+

@@ -1,0 +1,172 @@
+
+;; Function logp (logp, funcdef_no=1, decl_uid=4491, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of logp/2
+   scanning: _12 = fmt2 (&x, a_2(D), *t_3(D));
+    Indirect ref read is not const
+  scanning: _11 = fmt2 (&y, b_4(D), *t_3(D));
+    Indirect ref read is not const
+  scanning: _10 = fmt2 (&z, c_5(D), *t_3(D));
+    Indirect ref read is not const
+  scanning: out ("x", _12, _11, _10);
+  scanning: return;
+Function is locally looping.
+void logp (const struct tb * t, long int a, long int b, long int c)
+{
+  char z[32];
+  char y[32];
+  char x[32];
+  char * _10;
+  char * _11;
+  char * _12;
+
+  <bb 2> [local count: 1073741824]:
+  _12 = fmt2 (&x, a_2(D), *t_3(D));
+  _11 = fmt2 (&y, b_4(D), *t_3(D));
+  _10 = fmt2 (&z, c_5(D), *t_3(D));
+  out ("x", _12, _11, _10);
+  x ={v} {CLOBBER(eos)};
+  y ={v} {CLOBBER(eos)};
+  z ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+
+
+;; Function loop_nb (loop_nb, funcdef_no=2, decl_uid=4498, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of loop_nb/3
+   scanning: _16 = c_10(D)->nb;
+    Indirect ref read is not const
+  scanning: if (_16 != 0)
+  scanning: ivtmp.11_14 = (unsigned long) m_11(D);
+  scanning: _17 = (unsigned long) _16;
+  scanning: _21 = _17 * 4;
+  scanning: _23 = ivtmp.11_14 + _21;
+  scanning: _15 = (void *) ivtmp.11_8;
+  scanning: _4 = MEM[(int *)_15];
+    Indirect ref read is not const
+  scanning: s_12 = _4 + s_18;
+  scanning: ivtmp.11_7 = ivtmp.11_8 + 4;
+  scanning: if (ivtmp.11_7 != _23)
+  scanning: return s_19;
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 6 3 4 7 8 5
+;;
+;; Loop 1
+;;  header 4, latch 7
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 4 7
+;; 2 succs { 3 6 }
+;; 6 succs { 5 }
+;; 3 succs { 4 }
+;; 4 succs { 7 8 }
+;; 7 succs { 4 }
+;; 8 succs { 5 }
+;; 5 succs { 1 }
+Assume loop 1 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+Function is locally pure.
+int loop_nb (struct ctx * c, int * m)
+{
+  unsigned long ivtmp.11;
+  int s;
+  int _4;
+  void * _15;
+  unsigned int _16;
+  unsigned long _17;
+  unsigned long _21;
+  unsigned long _23;
+
+  <bb 2> [local count: 118111600]:
+  _16 = c_10(D)->nb;
+  if (_16 != 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  ivtmp.11_14 = (unsigned long) m_11(D);
+  _17 = (unsigned long) _16;
+  _21 = _17 * 4;
+  _23 = ivtmp.11_14 + _21;
+
+  <bb 4> [local count: 955630224]:
+  # s_18 = PHI <s_12(7), 0(3)>
+  # ivtmp.11_8 = PHI <ivtmp.11_7(7), ivtmp.11_14(3)>
+  _15 = (void *) ivtmp.11_8;
+  _4 = MEM[(int *)_15];
+  s_12 = _4 + s_18;
+  ivtmp.11_7 = ivtmp.11_8 + 4;
+  if (ivtmp.11_7 != _23)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510900]:
+  goto <bb 4>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 5> [local count: 118111600]:
+  # s_19 = PHI <s_12(8), 0(6)>
+  return s_19;
+
+}
+
+
+
+;; Function open_pb (open_pb, funcdef_no=3, decl_uid=4507, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of open_pb/4
+   scanning: c_3 = gctx;
+    global memory read is not const
+  scanning: p_4 = &c_3->pb;
+  scanning: if (flag_5(D) != 0)
+  scanning: sink (p_4);
+  scanning: _8 = open_io (p_4);
+  scanning: return _8;
+Function is locally looping.
+int open_pb (int flag)
+{
+  void * * p;
+  struct ctx * c;
+  int _8;
+
+  <bb 2> [local count: 1073741824]:
+  c_3 = gctx;
+  p_4 = &c_3->pb;
+  if (flag_5(D) != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  sink (p_4);
+
+  <bb 4> [local count: 1073741824]:
+  _8 = open_io (p_4);
+  return _8;
+
+}
+
+

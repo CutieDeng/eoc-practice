@@ -63,7 +63,7 @@
          (only-in "loop-bounds.rkt" loop-bound lbnd-upper adjust-loop-info-after-peeling)
          (only-in "mfn.rkt" gcfg->mfn)
          (only-in "ranger.rkt" make-ranger rg-path-range-of-cond)
-         (only-in "simplify.rkt" simplify-cond use-count-oracle))
+         (only-in "simplify.rkt" simplify-cond use-count-oracle gimple-fold-stmt-to-constant follow-ssa-edges?))
 
 (provide ch-pass)
 
@@ -667,7 +667,20 @@
       (for ([ph (in-pvector (block-phis bb))] #:when (hash-ref subst (ssa-name-version (gphi-result ph)) #f))
         (set! vn-removed (cons (ssa-name-version (gphi-result ph)) vn-removed)))
       (set-phis! bb (for/pvector ([ph (in-pvector (block-phis bb))] #:unless (hash-ref subst (ssa-name-version (gphi-result ph)) #f)) ph))
-      (set-stmts! bb (for/pvector ([g (in-pvector (block-stmts bb))])
+      ;; visit_stmt / eliminate: an assignment whose value is a constant
+      ;; (its operands valueized) leaves the region, its uses take the
+      ;; constant (to_remove, after the block's PHIs).  Not ported: values
+      ;; that are SSA names or expressions (the hash table part of VN)
+      (set-stmts! bb (for/pvector ([g (in-pvector (block-stmts bb))]
+                                   #:unless
+                                   (let ([lhs (and (gassign? g) (stmt-ssa-lhs g))])
+                                     (and lhs (not (ssa-virtual? lhs)) (not (stmt-vdef g)) (not (stmt-vuse g))
+                                          (let ([c (parameterize ([follow-ssa-edges? #f])
+                                                     (gimple-fold-stmt-to-constant st (lambda (t) #f) (map-uses g value) value))])
+                                            (and c (not (ssa-name? c)) (is-gimple-min-invariant st c)
+                                                 (begin (hash-set! subst (ssa-name-version lhs) c)
+                                                        (set! vn-removed (cons (ssa-name-version lhs) vn-removed))
+                                                        #t))))))
                        (define changed #f)
                        (define g1 (map-uses g (lambda (t) (define v (value t)) (unless (eq? v t) (set! changed #t)) v)))
                        (define g2 (cond [(not (gcond? g1)) g1]

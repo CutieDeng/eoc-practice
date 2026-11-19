@@ -320,10 +320,15 @@
          ;; update_ssa leaves untouched statements alone
          (values (pvector-cons-right out g) a4 acc4)]
         [else
-         ;; rewrite_stmt relinks every use operand: the statement takes a fresh stamp
+         ;; rewrite_stmt relinks every use operand: the statement takes a
+         ;; fresh stamp.  update_ssa's rewrite_update_stmt does SET_USE on
+         ;; the replaced operands only: when just the virtual operands change,
+         ;; the real uses keep their positions
          (define g0 (rewrite-stmt st g (lambda (t) (if (intmap-has-key? map1 (decl-uid t)) (intmap-ref map1 (decl-uid t)) t)) dn
                                   (or vuse (and (ga-only a) (stmt-vuse g))) (or vdef (and (ga-only a) (stmt-vdef g)))))
-         (define g* (stmt-set-flag g0 'stamp (ga-stamp a4)))
+         (define g* (if (and (ga-only a) (not d) (intmap-empty? map1))
+                        (keep-real-use-positions g g0 (ga-stamp a4))
+                        (stmt-set-flag g0 'stamp (ga-stamp a4))))
          (values (pvector-cons-right out g*) (ga-set-stamp a4 (add1 (ga-stamp a4))) acc4)])))
   (values (update-block a* i (lambda (b) (block-set-stmts b stmts*))) acc*))
 
@@ -571,3 +576,27 @@
                         (for/fold ([acc (mark (gphi-result ph) acc)]) ([arg (in-pvector (gphi-args ph))]) (mark (cdr arg) acc))))
          (for/fold ([acc acc1]) ([g (in-pvector (GBlock-stmts b))]) (mark-stmt g acc))))
      (for/pvector ([d (in-pvector locals)] #:when (intbits-ref used (decl-uid d))) d)]))
+
+;; NEW (OLD with only its virtual operands replaced) relinked at STAMP:
+;; the real SSA uses keep their immediate-use positions (the 'use-stamps
+;; table of opt/ssa-ops.rkt: version -> stamp, valid while 'stamp is STAMP)
+(define (keep-real-use-positions old new stamp)
+  (define old-stamp (stmt-flag old 'stamp #f))
+  (define us (stmt-flag old 'use-stamps #f))
+  (define (pos v) (or (and us (eqv? (car us) old-stamp) (hash-ref (cdr us) v #f)) old-stamp))
+  (define versions '())
+  (define (walk! x)
+    (cond
+      [(Tree? x)
+       (if (eq? (tree-code x) 'ssa_name)
+           (set! versions (cons (ssa-name-version x) versions))
+           (for ([o (in-pvector (Tree-ops x))]) (walk! o)))]
+      [(pvector? x) (for ([o (in-pvector x)]) (walk! o))]
+      [(pair? x) (walk! (car x)) (walk! (cdr x))]
+      [else (void)]))
+  ;; the operand fields (the location and the flags, which hold the
+  ;; virtual operands, are the first two)
+  (for ([f (in-vector (struct->vector old) 3)]) (walk! f))
+  (define kept (for/fold ([h (hasheqv)]) ([v (in-list versions)]) (let ([p (pos v)]) (if p (hash-set h v p) h))))
+  (define g (stmt-set-flag new 'stamp stamp))
+  (if (hash-empty? kept) g (stmt-set-flag g 'use-stamps (cons stamp kept))))

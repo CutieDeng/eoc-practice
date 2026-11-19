@@ -1,0 +1,106 @@
+
+;; Function reuse (reuse, funcdef_no=0, decl_uid=3619, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of reuse/0
+   scanning: _1 = pk_alloc ();
+  scanning: p = _1;
+  scanning: _1->idx = v_9(D);
+    Indirect ref write is not const/pure
+  scanning: pk_use (_1, v_9(D));
+  scanning: pk_free (&p);
+  scanning: p ={v} {CLOBBER(eol)};
+  scanning: return 0;
+Function is locally looping.
+int reuse (int v)
+{
+  struct pk * p;
+  struct pk * _1;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = pk_alloc ();
+  p = _1;
+  _1->idx = v_9(D);
+  pk_use (_1, v_9(D));
+  pk_free (&p);
+  p ={v} {CLOBBER(eol)};
+  return 0;
+
+}
+
+
+
+;; Function reuse_mapped (reuse_mapped, funcdef_no=1, decl_uid=3624, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of reuse_mapped/1
+   scanning: _1 = pk_alloc ();
+  scanning: p = _1;
+  scanning: k_20 = _1->idx;
+    Indirect ref read is not const
+  scanning: if (k_20 >= n_21(D))
+  scanning: _3 = (long unsigned int) k_20;
+  scanning: _4 = _3 * 4;
+  scanning: _5 = map_22(D) + _4;
+  scanning: _6 = *_5;
+    Indirect ref read is not const
+  scanning: if (_6 < 0)
+  scanning: pk_free (&p);
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: _1->idx = _6;
+    Indirect ref write is not const/pure
+  scanning: pk_use (_1, _6);
+  scanning: pk_free (&p);
+  scanning: p ={v} {CLOBBER(eol)};
+  scanning: return _15;
+Function is locally looping.
+int reuse_mapped (int * map, int n)
+{
+  int k;
+  struct pk * p;
+  struct pk * _1;
+  long unsigned int _3;
+  long unsigned int _4;
+  int * _5;
+  int _6;
+  int _15;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = pk_alloc ();
+  p = _1;
+  k_20 = _1->idx;
+  if (k_20 >= n_21(D))
+    goto <bb 4>; [0.52%]
+  else
+    goto <bb 3>; [99.48%]
+
+  <bb 3> [local count: 1068158369]:
+  _3 = (long unsigned int) k_20;
+  _4 = _3 * 4;
+  _5 = map_22(D) + _4;
+  _6 = *_5;
+  if (_6 < 0)
+    goto <bb 4>; [1.46%]
+  else
+    goto <bb 5>; [98.54%]
+
+  <bb 4> [local count: 21178570]:
+  pk_free (&p);
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 1052563255]:
+  _1->idx = _6;
+  pk_use (_1, _6);
+  pk_free (&p);
+
+  <bb 6> [local count: 1073741824]:
+  # _15 = PHI <-1(4), 0(5)>
+  p ={v} {CLOBBER(eol)};
+  return _15;
+
+}
+
+

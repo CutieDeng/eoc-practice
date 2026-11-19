@@ -1,0 +1,37 @@
+
+;; Function reuse (null)
+;; enabled by -tree-original
+
+
+{
+  struct pk * p = pk_alloc ();
+
+    struct pk * p = pk_alloc ();
+  p->idx = v;
+  pk_use (p, p->idx);
+  pk_free (&p);
+  return 0;
+}
+
+
+;; Function reuse_mapped (null)
+;; enabled by -tree-original
+
+
+{
+  struct pk * p = pk_alloc ();
+  int k = p->idx;
+
+    struct pk * p = pk_alloc ();
+    int k = p->idx;
+  if (k >= n || *(map + (sizetype) ((long unsigned int) k * 4)) < 0)
+    {
+      pk_free (&p);
+      return -1;
+    }
+  p->idx = *(map + (sizetype) ((long unsigned int) k * 4));
+  pk_use (p, p->idx);
+  pk_free (&p);
+  return 0;
+}
+

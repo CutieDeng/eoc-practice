@@ -1,0 +1,52 @@
+
+;; Function loop_nb (loop_nb, funcdef_no=2, decl_uid=3641, cgraph_uid=3, symbol_order=2)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+int loop_nb (struct ctx * c, int * m)
+{
+  unsigned long ivtmp.11;
+  int i;
+  int s;
+  int _4;
+  void * _15;
+  unsigned int _16;
+  unsigned long _17;
+  unsigned long _21;
+  unsigned long _22;
+  unsigned long _23;
+
+  <bb 2> [local count: 118111600]:
+  _16 = c_10(D)->nb;
+  if (_16 != 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  ivtmp.11_14 = (unsigned long) m_11(D);
+  _17 = (unsigned long) _16;
+  _21 = _17 * 4;
+  _22 = (unsigned long) m_11(D);
+  _23 = _21 + _22;
+
+  <bb 4> [local count: 955630225]:
+  # s_18 = PHI <s_12(4), 0(3)>
+  # ivtmp.11_8 = PHI <ivtmp.11_7(4), ivtmp.11_14(3)>
+  _15 = (void *) ivtmp.11_8;
+  _4 = MEM[(int *)_15];
+  s_12 = _4 + s_18;
+  ivtmp.11_7 = ivtmp.11_8 + 4;
+  if (ivtmp.11_7 != _23)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  # s_19 = PHI <s_12(4), 0(2)>
+  return s_19;
+
+}
+
+

@@ -1,0 +1,67 @@
+
+;; Function fmt1 (null)
+;; enabled by -tree-original
+
+
+{
+  return fmt2 (buf, ts, (struct tb) *tb);
+}
+
+
+;; Function logp (null)
+;; enabled by -tree-original
+
+
+{
+  char x[32];
+  char y[32];
+  char z[32];
+
+    char x[32];
+    char y[32];
+    char z[32];
+  out ((const char *) "x", fmt1 ((char *) &x, a, t), fmt1 ((char *) &y, b, t), fmt1 ((char *) &z, c, t));
+}
+
+
+;; Function loop_nb (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3648>;
+    <D.3647>:;
+    s = *(m + (sizetype) ((long unsigned int) i * 4)) + s;
+    i++ ;
+    <D.3648>:;
+    if (c->nb > (unsigned int) i) goto <D.3647>; else goto <D.3645>;
+    <D.3645>:;
+  }
+  return s;
+}
+
+
+;; Function open_pb (null)
+;; enabled by -tree-original
+
+
+{
+  struct ctx * c = gctx;
+  void * * p = &c->pb;
+
+    struct ctx * c = gctx;
+    void * * p = &c->pb;
+  if (flag != 0)
+    {
+      sink ((void *) p);
+    }
+  return open_io (p);
+}
+

@@ -1,0 +1,132 @@
+
+;; Function logp (logp, funcdef_no=1, decl_uid=3634, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void logp (const struct tb * t, long int a, long int b, long int c)
+{
+  char z[32];
+  char y[32];
+  char x[32];
+  char * _10;
+  char * _11;
+  char * _12;
+
+  <bb 2> [local count: 1073741824]:
+  _12 = fmt2 (&x, a_2(D), *t_3(D));
+  _11 = fmt2 (&y, b_4(D), *t_3(D));
+  _10 = fmt2 (&z, c_5(D), *t_3(D));
+  out ("x", _12, _11, _10);
+  x ={v} {CLOBBER(eol)};
+  y ={v} {CLOBBER(eol)};
+  z ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+
+
+;; Function loop_nb (loop_nb, funcdef_no=2, decl_uid=3641, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 4
+;;  depth 1, outer 0
+;;  nodes: 4
+;; 2 succs { 3 5 }
+;; 3 succs { 4 }
+;; 4 succs { 4 5 }
+;; 5 succs { 1 }
+int loop_nb (struct ctx * c, int * m)
+{
+  unsigned long ivtmp.11;
+  int i;
+  int s;
+  int _4;
+  void * _15;
+  unsigned int _16;
+  unsigned long _17;
+  unsigned long _21;
+  unsigned long _22;
+  unsigned long _23;
+
+  <bb 2> [local count: 118111600]:
+  _16 = c_10(D)->nb;
+  if (_16 != 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  ivtmp.11_14 = (unsigned long) m_11(D);
+  _17 = (unsigned long) _16;
+  _21 = _17 * 4;
+  _22 = (unsigned long) m_11(D);
+  _23 = _21 + _22;
+
+  <bb 4> [local count: 955630225]:
+  # s_18 = PHI <s_12(4), 0(3)>
+  # ivtmp.11_8 = PHI <ivtmp.11_7(4), ivtmp.11_14(3)>
+  _15 = (void *) ivtmp.11_8;
+  _4 = MEM[(int *)_15];
+  s_12 = _4 + s_18;
+  ivtmp.11_7 = ivtmp.11_8 + 4;
+  if (ivtmp.11_7 != _23)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  # s_19 = PHI <s_12(4), 0(2)>
+  return s_19;
+
+}
+
+
+
+;; Function open_pb (open_pb, funcdef_no=3, decl_uid=3650, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+int open_pb (int flag)
+{
+  void * * p;
+  struct ctx * c;
+  int _8;
+
+  <bb 2> [local count: 1073741824]:
+  c_3 = gctx;
+  p_4 = &c_3->pb;
+  if (flag_5(D) != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  sink (p_4);
+
+  <bb 4> [local count: 1073741824]:
+  _8 = open_io (p_4);
+  return _8;
+
+}
+
+

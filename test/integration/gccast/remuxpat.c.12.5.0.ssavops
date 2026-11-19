@@ -1,0 +1,141 @@
+
+;; Function fmt1 (fmt1, funcdef_no=0, decl_uid=3628, cgraph_uid=1, symbol_order=0)
+
+char * fmt1 (char * buf, long int ts, const struct tb * tb)
+{
+  char * D.3655;
+  char * _6;
+
+  <bb 2> :
+  # .MEM_5 = VDEF <.MEM_1(D)>
+  _6 = fmt2 (buf_2(D), ts_3(D), *tb_4(D));
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_5>
+  return _6;
+
+}
+
+
+
+;; Function logp (logp, funcdef_no=1, decl_uid=3634, cgraph_uid=2, symbol_order=1)
+
+void logp (const struct tb * t, long int a, long int b, long int c)
+{
+  char z[32];
+  char y[32];
+  char x[32];
+  char * _1;
+  char * _2;
+  char * _3;
+
+  <bb 2> :
+  # .MEM_7 = VDEF <.MEM_4(D)>
+  _1 = fmt1 (&x, a_5(D), t_6(D));
+  # .MEM_9 = VDEF <.MEM_7>
+  _2 = fmt1 (&y, b_8(D), t_6(D));
+  # .MEM_11 = VDEF <.MEM_9>
+  _3 = fmt1 (&z, c_10(D), t_6(D));
+  # .MEM_12 = VDEF <.MEM_11>
+  out ("x", _1, _2, _3);
+  # .MEM_13 = VDEF <.MEM_12>
+  x ={v} {CLOBBER(eol)};
+  # .MEM_14 = VDEF <.MEM_13>
+  y ={v} {CLOBBER(eol)};
+  # .MEM_15 = VDEF <.MEM_14>
+  z ={v} {CLOBBER(eol)};
+  # VUSE <.MEM_15>
+  return;
+
+}
+
+
+
+;; Function loop_nb (loop_nb, funcdef_no=2, decl_uid=3641, cgraph_uid=3, symbol_order=2)
+
+int loop_nb (struct ctx * c, int * m)
+{
+  int i;
+  int s;
+  int D.3657;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+  unsigned int _5;
+  unsigned int i.0_6;
+  int _13;
+
+  <bb 2> :
+  s_9 = 0;
+  i_10 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = (long unsigned int) i_8;
+  _2 = _1 * 4;
+  _3 = m_14(D) + _2;
+  # VUSE <.MEM_11(D)>
+  _4 = *_3;
+  s_15 = s_7 + _4;
+  i_16 = i_8 + 1;
+
+  <bb 4> :
+  # s_7 = PHI <s_9(2), s_15(3)>
+  # i_8 = PHI <i_10(2), i_16(3)>
+  # VUSE <.MEM_11(D)>
+  _5 = c_12(D)->nb;
+  i.0_6 = (unsigned int) i_8;
+  if (_5 > i.0_6)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _13 = s_7;
+
+  <bb 6> :
+<L3>:
+  # VUSE <.MEM_11(D)>
+  return _13;
+
+}
+
+
+
+;; Function open_pb (open_pb, funcdef_no=3, decl_uid=3650, cgraph_uid=4, symbol_order=3)
+
+int open_pb (int flag)
+{
+  void * * p;
+  struct ctx * c;
+  int D.3661;
+  int _8;
+
+  <bb 2> :
+  # VUSE <.MEM_2(D)>
+  c_3 = gctx;
+  p_4 = &c_3->pb;
+  if (flag_5(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_2(D)>
+  sink (p_4);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_2(D)(2), .MEM_6(3)>
+  # .MEM_7 = VDEF <.MEM_1>
+  _8 = open_io (p_4);
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_7>
+  return _8;
+
+}
+
+

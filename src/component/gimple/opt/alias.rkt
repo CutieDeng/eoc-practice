@@ -56,15 +56,15 @@
 ;; ranges (bits); size -1 = unknown
 ;; ------------------------------------------------------------
 
+;; ranges_maybe_overlap_p (poly-int.h): a size of -1 is unknown, the
+;; range [POS, +inf); maybe_in_range_p (VAL, POS, SIZE)
+(define (maybe-in-range? val pos size)
+  (and (>= val pos) (or (= size -1) (< (- val pos) size))))
 (define (ranges-maybe-overlap? pos1 size1 pos2 size2)
   (cond
-    [(and (= size1 -1) (= size2 -1)) #t]
-    [(= size1 -1) (< pos2 (+ pos1 1)) #t]      ; unknown size: everything from pos1 on
-    [else
-     (cond
-       [(= size1 -1) (<= pos1 (+ pos2 (max size2 0)))]
-       [(= size2 -1) (<= pos2 (+ pos1 size1))]
-       [else (and (< pos1 (+ pos2 size2)) (< pos2 (+ pos1 size1)))])]))
+    [(maybe-in-range? pos2 pos1 size1) (not (= size2 0))]
+    [(maybe-in-range? pos1 pos2 size2) (not (= size1 0))]
+    [else #f]))
 (define (ranges-known-overlap? pos1 size1 pos2 size2)
   (and (>= size1 0) (>= size2 0) (> size1 0) (> size2 0)
        (< pos1 (+ pos2 size2)) (< pos2 (+ pos1 size1))))

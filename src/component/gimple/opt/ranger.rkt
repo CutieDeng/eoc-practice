@@ -69,7 +69,8 @@
          "irange.rkt"
          "range-op.rkt"
          "range-info.rkt"
-         (only-in "fold.rkt" type-precision* type-unsigned?*))
+         (only-in "fold.rkt" type-precision* type-unsigned?*)
+         (only-in "../gimple-fold.rkt" get-ref-base-and-extent))
 
 (provide make-ranger rg-range-of-expr rg-range-of-stmt rg-range-on-edge rg-range-on-entry
          rg-export-global-ranges range-ssa? stmt-range-type rg-gori-exports rg-gori-imports
@@ -637,9 +638,18 @@
   (cond
     [(and (eq? (tree-code base) 'mem_ref) (ssa-name? (tree-operand base 0)))
      (define p ((src-q-operand src) (tree-operand base 0)))
-     (if (and (eq? (tree-code (tree-operand e 0)) 'mem_ref) (integer-zerop (tree-operand base 1)))
-         (ir-cast-type p t)
-         (if (ir-contains? p 0) (ir-varying t) (ir-nonzero t)))]
+     ;; get_inner_reference: a constant offset when no variable index or
+     ;; size is involved (the extent's max size is its size)
+     (define-values (_b bitpos size max-size) (get-ref-base-and-extent st (tree-operand e 0)))
+     (define off (and bitpos (eqv? size max-size) (+ (* 8 (integer-cst-value (tree-operand base 1))) bitpos)))
+     (cond
+       ;; &X->a is X
+       [(and off (= off 0)) (ir-cast-type p t)]
+       ;; -fdelete-null-pointer-checks, pointers do not wrap: a non-NULL
+       ;; pointer stays non-NULL, and so does a non-zero constant offset
+       [(or (ir-undefined? p) (not (ir-contains? p 0))) (ir-nonzero t)]
+       [off (ir-nonzero t)]
+       [else (ir-varying t)])]
     [(decl-p st base) (ir-nonzero t)]
     [else (ir-varying t)]))
 

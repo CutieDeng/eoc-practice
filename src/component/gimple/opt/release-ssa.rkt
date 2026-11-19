@@ -90,6 +90,14 @@
       [(eq? (tree-code t) 'ssa_name) (tree-set-attr t 'version (intmap-ref remap (ssa-name-version t)))]
       [(pvector-empty? (tree-ops t)) t]
       [else (tree-set-ops t (for/pvector ([o (in-pvector (tree-ops t))]) (rename-tree o)))]))
+  ;; the kept immediate-use positions ('use-stamps) are keyed by version
+  (define (remap-use-stamps g)
+    (define us (stmt-flag g 'use-stamps #f))
+    (if us
+        (stmt-set-flag g 'use-stamps
+                       (cons (car us) (for*/hasheqv ([(v p) (in-hash (cdr us))] [j (in-value (intmap-ref remap v #f))] #:when j)
+                                        (values j p))))
+        g))
   (define cfg2
     (for/fold ([c cfg]) ([bb (in-pvector (cfg-bbs cfg))])
       (define b (cfg-block c bb))
@@ -97,7 +105,7 @@
                     (block-set-phis b (for/pvector ([ph (in-pvector (GBlock-phis b))])
                                         (gphi (gphi-loc ph) (gphi-flags ph) (gphi-var ph) (rename-tree (gphi-result ph))
                                               (for/pvector ([a (in-pvector (gphi-args ph))]) (cons (car a) (rename-tree (cdr a)))))))
-                    (for/pvector ([g (in-pvector (GBlock-stmts b))]) (map-stmt-trees g rename-tree))))))
+                    (for/pvector ([g (in-pvector (GBlock-stmts b))]) (remap-use-stamps (map-stmt-trees g rename-tree)))))))
   (define dd (for/list ([p (in-list (decl-flag st1 fndecl 'default-defs '()))])
                (cons (car p) (rename-tree (cdr p)))))
   ;; range and non-null information stays with the names (SSA_NAME_RANGE_INFO
