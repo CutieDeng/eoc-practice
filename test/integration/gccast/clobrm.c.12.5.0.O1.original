@@ -1,0 +1,18 @@
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  struct C * c = mk ();
+  struct R D.3620 = {.num=1, .den=25};
+  struct R D.3621 = {.num=25, .den=1};
+
+    struct C * c = mk ();
+  c->tb = <<< Unknown tree: compound_literal_expr
+        struct R D.3620 = {.num=1, .den=25}; >>>;
+  c->fr = <<< Unknown tree: compound_literal_expr
+        struct R D.3621 = {.num=25, .den=1}; >>>;
+  use (c);
+}
+

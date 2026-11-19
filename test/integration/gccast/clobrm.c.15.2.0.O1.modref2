@@ -1,0 +1,45 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4474, cgraph_uid=1, symbol_order=0)
+
+
+
+modref analyzing 'f/1' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:c_3 = mk ();
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing store: c_3->tb.num
+   - Recording base_set=0 ref_set=0 
+ - Analyzing store: c_3->tb.den
+   - Recording base_set=0 ref_set=0 
+ - Analyzing store: c_3->fr.num
+   - Recording base_set=0 ref_set=0 
+ - Analyzing store: c_3->fr.den
+   - Recording base_set=0 ref_set=0 
+ - Analyzing call:use (c_3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f ()
+{
+  struct C * c;
+
+  <bb 2> [local count: 1073741824]:
+  c_3 = mk ();
+  c_3->tb.num = 1;
+  c_3->tb.den = 25;
+  c_3->fr.num = 25;
+  c_3->fr.den = 1;
+  use (c_3);
+  return;
+
+}
+
+

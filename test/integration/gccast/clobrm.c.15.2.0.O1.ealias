@@ -1,0 +1,27 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4474, cgraph_uid=1, symbol_order=0)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void f ()
+{
+  struct C * c;
+
+  <bb 2> :
+  c_3 = mk ();
+  c_3->tb.num = 1;
+  c_3->tb.den = 25;
+  c_3->fr.num = 25;
+  c_3->fr.den = 1;
+  use (c_3);
+  return;
+
+}
+
+

@@ -511,21 +511,27 @@
         [else #f])))
   (define (clobber? g) (and (gassign? g) (gassign-rhs1 g) (tree-clobber-p (gassign-rhs1 g))))
   (define used (used-decls st cfg #:skip clobber?))
-  (define dead
-    (for*/list ([i (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg i)))]
-                #:when (and (optimize? st) (clobber? g)
-                            (let ([b (base-var (gassign-lhs g))]) (and b (not (intbits-ref used (decl-uid b)))))))
-      (cons i g)))
+  (define (dead? g)
+    (and (optimize? st) (clobber? g)
+         (let ([b (base-var (gassign-lhs g))]) (and b (not (intbits-ref used (decl-uid b)))))))
+  ;; the second walk, blocks and statements in order: a removed clobber's
+  ;; VDEF is replaced by its VUSE in the statements still to come (a
+  ;; following clobber included), so each statement is tested as it now is
   (define-values (cfg1 st1)
-    (for/fold ([c cfg] [st st]) ([d (in-list dead)])
-      (define i (car d)) (define g (cdr d))
-      (define b (cfg-block c i))
-      (define c1 (set-block c (block-set-stmts b (for/pvector ([x (in-pvector (GBlock-stmts b))] #:unless (eq? x g)) x))))
-      (define vdef (stmt-vdef g)) (define vuse (stmt-vuse g))
-      (cond
-        [(and vdef vuse (ssa-name? vdef))
-         (values (replace-uses-by st c1 vdef vuse) (ssa-queue-release st (ssa-name-version vdef)))]
-        [else (values c1 st)])))
+    (for/fold ([c cfg] [st st]) ([i (in-pvector (cfg-bbs cfg))])
+      (let loop ([c c] [st st] [k 0])
+        (define stmts (GBlock-stmts (cfg-block c i)))
+        (cond
+          [(>= k (pvector-length stmts)) (values c st)]
+          [(dead? (pvector-ref stmts k))
+           (define g (pvector-ref stmts k))
+           (define b (cfg-block c i))
+           (define c1 (set-block c (block-set-stmts b (for/pvector ([x (in-pvector stmts)] [j (in-naturals)] #:unless (= j k)) x))))
+           (define vdef (stmt-vdef g)) (define vuse (stmt-vuse g))
+           (if (and vdef vuse (ssa-name? vdef))
+               (loop (replace-uses-by st c1 vdef vuse) (ssa-queue-release st (ssa-name-version vdef)) k)
+               (loop c1 st k))]
+          [else (loop c st (add1 k))]))))
   (define-values (kept st2) (remove-unused-locals/release st1 fndecl cfg1 locals))
   (values kept st2 cfg1))
 
