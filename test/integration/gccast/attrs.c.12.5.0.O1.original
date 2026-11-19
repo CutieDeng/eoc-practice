@@ -1,0 +1,60 @@
+
+;; Function f_arr (null)
+;; enabled by -tree-original
+
+
+{
+  use (argc);
+  return *argv != 0B;
+}
+
+
+;; Function f_bound (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) *(a + (sizetype) (((long unsigned int) (unsigned int) i & 3) * 4));
+}
+
+
+;; Function f_vla (null)
+;; enabled by -tree-original
+
+
+SAVE_EXPR <n>;
+{
+  return *(a + ((sizetype) ((long unsigned int) n * 4) + 18446744073709551612));
+}
+
+
+;; Function f_fmt (null)
+;; enabled by -tree-original
+
+
+{
+  use ((int) *fmt);
+}
+
+
+;; Function f_nn (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) *p + 1;
+}
+
+
+;; Function main (null)
+;; enabled by -tree-original
+
+
+{
+  int x = 3;
+
+    int x = 3;
+  return f_nn ((const int *) &x) + f_arr (argc, argv);
+}
+return 0;
+

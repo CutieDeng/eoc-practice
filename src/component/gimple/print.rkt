@@ -569,15 +569,22 @@
 
 ;; dump_function_to_file (tree-cfg.cc, 12.5 and 15.2): one line
 ;; "__attribute__((a, b))" for DECL_ATTRIBUTES, then one for the function
-;; type's TYPE_ATTRIBUTES, each printed when the list is not empty.  The
-;; import has the attribute names only: an attribute's arguments (" (...)"
-;; after its name) are not printed.
+;; type's TYPE_ATTRIBUTES, each printed when the list is not empty; an
+;; attribute with a TREE_VALUE is followed by " (VALUE)", the plugin's
+;; print_generic_expr text ('attribute-values, #f for none).  Not ported:
+;; print_no_sanitize_attr_value and "omp declare variant base" (printed as
+;; the generic text)
 (define (print-header st fndecl out)
   (define ftype (tree-type fndecl))
   (define params (decl-arguments fndecl))
   (for ([attrs (list (tree-attr fndecl 'attributes #f) (type-attr st ftype 'attributes #f))]
+        [vals (list (tree-attr fndecl 'attribute-values #f) (type-attr st ftype 'attribute-values #f))]
         #:when (and (pair? attrs) (andmap string? attrs)))
-    (fprintf out "__attribute__((~a))\n" (string-join attrs ", ")))
+    (define vs (if (and (list? vals) (= (length vals) (length attrs))) vals (map (lambda (_) #f) attrs)))
+    (fprintf out "__attribute__((~a))\n"
+             (string-join (for/list ([a (in-list attrs)] [v (in-list vs)])
+                            (if (string? v) (format "~a (~a)" a v) a))
+                          ", ")))
   (fprintf out "~a ~a (~a)\n" (print-type st (type-type st ftype)) (decl-name fndecl)
            (string-join (for/list ([p (in-pvector params)]) (print-declarator st (tree-type p) (decl-print-name st p))) ", ")))
 

@@ -322,7 +322,7 @@
       #s(Node integer_cst #s(TreeId 9) #f ((value . 9)))
       #s(Node addr_expr #s(TreeId 153) ("objsize.c" 24 3) ((ops #s(TreeId 162)) (constant . #t)))
       #s(Node pointer_type #s(TreeId 154) #f ((uid . 2031) (name . #f) (size . #s(TreeId 11)) (align . 64) (quals . 0) (addressable . #f) (mode . "DI") (canonical-uid . 2032) (size-unit . #s(TreeId 12))))
-      #s(Node function_type #s(TreeId 19) #f ((uid . 825) (name . #f) (size . #s(TreeId 4)) (align . 32) (quals . 0) (addressable . #f) (mode . "SI") (canonical-uid . 611) (prototype . #t) (size-unit . #s(TreeId 17)) (attributes . ("nonnull" "format")) (arg-types . #s(TreeId 155))))
+      #s(Node function_type #s(TreeId 19) #f ((uid . 825) (name . #f) (size . #s(TreeId 4)) (align . 32) (quals . 0) (addressable . #f) (mode . "SI") (canonical-uid . 611) (prototype . #t) (size-unit . #s(TreeId 17)) (attributes . ("nonnull" "format")) (attribute-values . ("5" "16 printf, 5, 6")) (arg-types . #s(TreeId 155))))
       #s(Node tree_list #f #f ( (purpose . #f) (value . #s(TreeId 97)) (chain . #s(TreeId 156))))
       #s(Node tree_list #f #f ( (purpose . #f) (value . #s(TreeId 70)) (chain . #s(TreeId 157))))
       #s(Node tree_list #f #f ( (purpose . #f) (value . #s(TreeId 19)) (chain . #s(TreeId 158))))

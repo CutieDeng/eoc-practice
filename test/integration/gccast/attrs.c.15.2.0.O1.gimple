@@ -1,0 +1,92 @@
+__attribute__((access ("^1[ ]", )))
+int f_arr (int argc, char * * argv)
+{
+  int D.4487;
+
+  use (argc);
+  _1 = *argv;
+  _2 = _1 != 0B;
+  D.4487 = (int) _2;
+  return D.4487;
+}
+
+
+__attribute__((access ("^0[4]", )))
+int f_bound (const int * a, int i)
+{
+  int D.4489;
+
+  i.0_1 = (unsigned int) i;
+  _2 = (long unsigned int) i.0_1;
+  _3 = _2 & 3;
+  _4 = _3 * 4;
+  _5 = a + _4;
+  D.4489 = *_5;
+  return D.4489;
+}
+
+
+__attribute__((access ("^1[$],$0", )))
+int f_vla (int n, int * a)
+{
+  int n.1;
+  int D.4492;
+
+  n.1 = n;
+  {
+    _1 = (long unsigned int) n;
+    _2 = _1 * 4;
+    _3 = _2 + 18446744073709551612;
+    _4 = a + _3;
+    D.4492 = *_4;
+    return D.4492;
+  }
+}
+
+
+__attribute__((format (0 printf, 1, 2)))
+void f_fmt (const char * fmt)
+{
+  _1 = *fmt;
+  _2 = (int) _1;
+  use (_2);
+}
+
+
+__attribute__((noinline))
+__attribute__((nonnull (1)))
+int f_nn (const int * p)
+{
+  int D.4494;
+
+  _1 = *p;
+  D.4494 = _1 + 1;
+  return D.4494;
+}
+
+
+int main (int argc, char * * argv)
+{
+  int D.4496;
+
+  {
+    int x;
+
+    try
+      {
+        x = 3;
+        _1 = f_nn (&x);
+        _2 = f_arr (argc, argv);
+        D.4496 = _1 + _2;
+        return D.4496;
+      }
+    finally
+      {
+        x = {CLOBBER(eos)};
+      }
+  }
+  D.4496 = 0;
+  return D.4496;
+}
+
+

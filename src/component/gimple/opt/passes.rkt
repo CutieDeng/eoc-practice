@@ -32,6 +32,7 @@
          "phiopt.rkt"
          "release-ssa.rkt"
          "addresses-taken.rkt"
+         "stdarg.rkt"
          "sccopy.rkt"
          "uncprop.rkt"
          "fixup-cfg.rkt"
@@ -194,7 +195,7 @@
          (p (if (>= major 13) 'phiprop2 'phiprop) identity-pass)
          (p 'forwprop2 forwprop) (p 'alias ealias) (p 'retslot identity-pass) (p 'fre3 fre) (p 'mergephi2 mergephi)
          (p 'dse2 dse) (p 'dce2 dce (>= major 15))
-         (p 'stdarg identity-pass 'start) (p 'cdce identity-pass)   ; stdarg: TODO_remove_unused_locals at start
+         (p 'stdarg stdarg-pass 'start) (p 'cdce identity-pass)   ; stdarg: TODO_remove_unused_locals at start
          ;; pass_cselim: loop_optimizer_init (LOOPS_NORMAL) re-creates the simple latches
          (p 'cselim loops-normal-pass) (p 'copyprop1 copyprop) (p 'ifcombine identity-pass) (p 'mergephi3 mergephi)
          (p 'phiopt2 (phiopt #f))

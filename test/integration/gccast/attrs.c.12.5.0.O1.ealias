@@ -1,0 +1,526 @@
+
+;; Function f_arr (f_arr, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+argc = &NONLOCAL
+argv = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = argc
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+ESCAPED = argc
+_1 = *argv
+_7 = _2
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+argc = { NONLOCAL }
+argv = { NONLOCAL } same as argc
+use = { }
+callescape(11) = { ESCAPED NONLOCAL }
+CALLUSED(12) = { ESCAPED NONLOCAL } same as callescape(11)
+CALLCLOBBERED(13) = { ESCAPED NONLOCAL } same as callarg(14)
+callarg(14) = { ESCAPED NONLOCAL }
+_1 = { ESCAPED NONLOCAL }
+_2 = { }
+_7 = { }
+f_arr = { }
+
+
+Alias information for f_arr
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_1, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+argv_6(D), points-to non-local, points-to NULL, points-to vars: { }
+
+__attribute__((access ("^1[ ]", )))
+int f_arr (int argc, char * * argv)
+{
+  char * _1;
+  _Bool _2;
+  int _7;
+
+  <bb 2> :
+  use (argc_4(D));
+  _1 = *argv_6(D);
+  _2 = _1 != 0B;
+  _7 = (int) _2;
+  return _7;
+
+}
+
+
+
+;; Function f_bound (f_bound, funcdef_no=1, decl_uid=3612, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+i = &NONLOCAL
+i.0_1 = i
+_2 = i.0_1
+_10 = i
+_11 = _10
+_3 = _11
+_4 = _3
+_4 = &NONLOCAL
+_5 = a
+_9 = *_5
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+i = { NONLOCAL } same as a
+i.0_1 = { NONLOCAL } same as a
+_2 = { NONLOCAL } same as a
+_10 = { NONLOCAL } same as a
+_11 = { NONLOCAL } same as a
+_3 = { NONLOCAL } same as a
+_4 = { NONLOCAL } same as a
+_5 = { NONLOCAL } same as a
+_9 = { ESCAPED NONLOCAL }
+f_bound = { }
+
+
+Alias information for f_bound
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_5, points-to non-local, points-to NULL, points-to vars: { }
+a_7(D), points-to non-local, points-to NULL, points-to vars: { }
+
+__attribute__((access ("^0[4]", )))
+int f_bound (const int * a, int i)
+{
+  unsigned int i.0_1;
+  long unsigned int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  const int * _5;
+  int _9;
+  int _10;
+  unsigned int _11;
+
+  <bb 2> :
+  i.0_1 = (unsigned int) i_6(D);
+  _2 = (long unsigned int) i.0_1;
+  _10 = i_6(D) & 3;
+  _11 = (unsigned int) _10;
+  _3 = (long unsigned int) _11;
+  _4 = _3 * 4;
+  _5 = a_7(D) + _4;
+  _9 = *_5;
+  return _9;
+
+}
+
+
+
+;; Function f_vla (f_vla, funcdef_no=2, decl_uid=3616, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+n = &NONLOCAL
+a = &NONLOCAL
+_1 = n
+_2 = _1
+_2 = &NONLOCAL
+_3 = _2
+_3 = &NONLOCAL
+_4 = a
+_9 = *_4
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+n = { NONLOCAL }
+a = { NONLOCAL } same as n
+_1 = { NONLOCAL } same as n
+_2 = { NONLOCAL } same as n
+_3 = { NONLOCAL } same as n
+_4 = { NONLOCAL } same as n
+_9 = { ESCAPED NONLOCAL }
+f_vla = { }
+
+
+Alias information for f_vla
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_4, points-to non-local, points-to NULL, points-to vars: { }
+a_7(D), points-to non-local, points-to NULL, points-to vars: { }
+
+__attribute__((access ("^1[$],$0", )))
+int f_vla (int n, int * a)
+{
+  long unsigned int _1;
+  long unsigned int _2;
+  sizetype _3;
+  int * _4;
+  int _9;
+
+  <bb 2> :
+  _1 = (long unsigned int) n_5(D);
+  _2 = _1 * 4;
+  _3 = _2 + 18446744073709551612;
+  _4 = a_7(D) + _3;
+  _9 = *_4;
+  return _9;
+
+}
+
+
+
+;; Function f_fmt (f_fmt, funcdef_no=3, decl_uid=3619, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+fmt = &NONLOCAL
+_1 = *fmt
+_2 = _1
+callescape(12) = NONLOCAL
+CALLUSED(13) = callescape(12)
+callarg(15) = _2
+callarg(15) = callarg(15) + UNKNOWN
+callarg(15) = *callarg(15) + UNKNOWN
+CALLUSED(13) = callarg(15)
+*callarg(15) = callescape(12)
+CALLCLOBBERED(14) = callarg(15)
+callescape(12) = callarg(15)
+ESCAPED = _2
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+fmt = { NONLOCAL }
+_1 = { ESCAPED NONLOCAL }
+_2 = { ESCAPED NONLOCAL } same as _1
+use = { }
+callescape(12) = { ESCAPED NONLOCAL }
+CALLUSED(13) = { ESCAPED NONLOCAL } same as callescape(12)
+CALLCLOBBERED(14) = { ESCAPED NONLOCAL } same as callarg(15)
+callarg(15) = { ESCAPED NONLOCAL }
+
+
+Alias information for f_fmt
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+fmt_4(D), points-to non-local, points-to NULL, points-to vars: { }
+
+__attribute__((format (printf, 1, 2)))
+void f_fmt (const char * fmt)
+{
+  char _1;
+  int _2;
+
+  <bb 2> :
+  _1 = *fmt_4(D);
+  _2 = (int) _1;
+  use (_2);
+  return;
+
+}
+
+
+
+;; Function f_nn (f_nn, funcdef_no=4, decl_uid=3622, cgraph_uid=5, symbol_order=4)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+p = &NONLOCAL
+_1 = *p
+_4 = _1
+_4 = &NONLOCAL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+p = { NONLOCAL }
+_1 = { ESCAPED NONLOCAL }
+_4 = { ESCAPED NONLOCAL }
+f_nn = { }
+
+
+Alias information for f_nn
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+p_3(D), points-to non-local, points-to vars: { }
+
+__attribute__((noinline))
+__attribute__((nonnull (1)))
+int f_nn (const int * p)
+{
+  int _1;
+  int _4;
+
+  <bb 2> :
+  _1 = *p_3(D);
+  _4 = _1 + 1;
+  return _4;
+
+}
+
+
+
+;; Function main (main, funcdef_no=5, decl_uid=3626, cgraph_uid=6, symbol_order=5)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+argc = &NONLOCAL
+argv = &NONLOCAL
+x = &NONLOCAL
+callescape(12) = &NONLOCAL
+CALLUSED(13) = callescape(12)
+callarg(15) = &x
+callarg(15) = callarg(15) + UNKNOWN
+indircallarg(16) = *callarg(15) + UNKNOWN
+indircallarg(16) = indircallarg(16) + UNKNOWN
+CALLUSED(13) = callarg(15)
+_1 = &NONLOCAL
+_1 = indircallarg(16)
+callescape(19) = NONLOCAL
+CALLUSED(20) = callescape(19)
+callarg(22) = argc
+callarg(22) = callarg(22) + UNKNOWN
+callarg(22) = *callarg(22) + UNKNOWN
+CALLUSED(20) = callarg(22)
+*callarg(22) = callescape(19)
+CALLCLOBBERED(21) = callarg(22)
+callescape(19) = callarg(22)
+ESCAPED = argc
+callarg(23) = argv
+callarg(23) = callarg(23) + UNKNOWN
+CALLUSED(20) = callarg(23)
+_2 = NONLOCAL
+_2 = callarg(22)
+_9 = _1
+_9 = _2
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+x = { NONLOCAL }
+argc = { NONLOCAL }
+argv = { NONLOCAL } same as argc
+f_nn = { }
+callescape(12) = { NONLOCAL } same as argc
+CALLUSED(13) = { NONLOCAL x }
+CALLCLOBBERED(14) = { }
+callarg(15) = { x }
+indircallarg(16) = { NONLOCAL }
+_1 = { NONLOCAL }
+f_arr = { }
+callescape(19) = { ESCAPED NONLOCAL }
+CALLUSED(20) = { ESCAPED NONLOCAL }
+CALLCLOBBERED(21) = { ESCAPED NONLOCAL } same as callarg(22)
+callarg(22) = { ESCAPED NONLOCAL }
+callarg(23) = { NONLOCAL }
+_2 = { ESCAPED NONLOCAL } same as callescape(19)
+_9 = { ESCAPED NONLOCAL }
+main = { }
+
+
+Alias information for main
+
+Aliased symbols
+
+x, UID D.3628, int, is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+argv_7(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int main (int argc, char * * argv)
+{
+  int x;
+  int _1;
+  int _2;
+  int _9;
+
+  <bb 2> :
+  x = 3;
+  _1 = f_nn (&x);
+  _2 = f_arr (argc_6(D), argv_7(D));
+  _9 = _1 + _2;
+  x ={v} {CLOBBER(eol)};
+  return _9;
+
+}
+
+

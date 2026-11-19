@@ -31,7 +31,9 @@
 //             chains are materialized only where a construct owns them
 //             (BIND_EXPR vars, TYPE_FIELDS, DECL_ARGUMENTS, BLOCK vars).
 //             Decls and types with attributes carry
-//             (attributes "name" ...) (DECL_ATTRIBUTES / TYPE_ATTRIBUTES).
+//             (attributes "name" ...) (DECL_ATTRIBUTES / TYPE_ATTRIBUTES),
+//             and (attribute-values "text" | #f ...) when some attribute
+//             has arguments (print_generic_expr of TREE_VALUE).
 
 #include <map>
 #include <string>
@@ -45,6 +47,7 @@
 #include "cgraph.h"
 #include "stringpool.h"
 #include "attribs.h"
+#include "tree-pretty-print.h"
 
 #include <cstdio>
 #include <cstring>
@@ -127,6 +130,23 @@ struct Serializer {
   void field_bool(std::string &o, const char *key, bool b) { field(o, key); put_bool(o, b); o += ')'; }
   void field_str(std::string &o, const char *key, const char *s) { field(o, key); put_string(o, s ? s : ""); o += ')'; }
   void field_chain(std::string &o, const char *key, tree t) { field(o, key); refs_chain(o, t); o += ')'; }
+  // The value an attribute has when the middle end dumps it: the C front
+  // end's c_parse_final_cleanups (free_attr_access_data ->
+  // attr_access::free_lang_data) runs after PLUGIN_PRE_GENERICIZE and
+  // before gimplification; it resets the VLA bounds of "access" that are
+  // not DECLs and the value of "arg spec".  Applied to a copy, GCC's trees
+  // stay as they are.
+  static tree printable_attr_value(tree name, tree val) {
+    if (!val) return val;
+    if (!strcmp(IDENTIFIER_POINTER(name), "arg spec")) return NULL_TREE;
+    if (strcmp(IDENTIFIER_POINTER(name), "access") || TREE_CODE(val) != TREE_LIST) return val;
+    tree vb = TREE_CHAIN(val);
+    if (!vb || TREE_CODE(vb) != TREE_LIST) return val;
+    tree inner = copy_list(TREE_VALUE(vb));
+    for (tree e = inner; e; e = TREE_CHAIN(e))
+      if (TREE_VALUE(e) && !DECL_P(TREE_VALUE(e))) TREE_VALUE(e) = NULL_TREE;
+    return tree_cons(TREE_PURPOSE(val), TREE_VALUE(val), tree_cons(TREE_PURPOSE(vb), inner, TREE_CHAIN(vb)));
+  }
   // DECL_ATTRIBUTES / TYPE_ATTRIBUTES: the attribute names, in list order
   // (the arguments are not emitted); nothing when the list is empty
   void field_attrs(std::string &o, const char *key, tree attrs) {
@@ -139,6 +159,29 @@ struct Serializer {
       if (!first) o += ' ';
       put_string(o, IDENTIFIER_POINTER(n));
       first = false;
+    }
+    o += "))";
+    // (attribute-values v ...): per name above, its TREE_VALUE as
+    // dump_function_to_file prints it (print_generic_expr), #f when it has
+    // none; only when some attribute has a value
+    bool any = false;
+    for (tree a = attrs; a; a = TREE_CHAIN(a)) {
+      tree n = get_attribute_name(a);
+      if (n && TREE_CODE(n) == IDENTIFIER_NODE && TREE_VALUE(a)) any = true;
+    }
+    if (!any) return;
+    field(o, "attribute-values"); o += '(';
+    first = true;
+    for (tree a = attrs; a; a = TREE_CHAIN(a)) {
+      tree n = get_attribute_name(a);
+      if (!n || TREE_CODE(n) != IDENTIFIER_NODE) continue;
+      if (!first) o += ' ';
+      first = false;
+      tree v = printable_attr_value(n, TREE_VALUE(a));
+      if (!v) { o += "#f"; continue; }
+      char *s = print_generic_expr_to_str(v);
+      put_string(o, s);
+      free(s);
     }
     o += "))";
   }
