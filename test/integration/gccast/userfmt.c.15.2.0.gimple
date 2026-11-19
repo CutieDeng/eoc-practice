@@ -1,0 +1,34 @@
+void f_log (int x, const char * s, const char * fmt)
+{
+  mylog (0B, 16, "plain text\n");
+  mylog (0B, 16, "x=%d s=%s\n", x, s);
+  mylog (0B, 16, "%c%%\n", x);
+  mylog (0B, 16, fmt, x);
+}
+
+
+int f_count (int x, unsigned char c)
+{
+  int D.4494;
+  int a;
+  int b;
+  int d;
+
+  a = mycount ("abc");
+  b = mycount ("%d", x);
+  _1 = (int) c;
+  d = mycount ("%u", _1);
+  use (a);
+  use (b);
+  D.4494 = d;
+  return D.4494;
+}
+
+
+void f_skip (const char * fmt, char * ap, int * p)
+{
+  myvlog ("%d\n", ap);
+  myscan ("%d", p);
+}
+
+

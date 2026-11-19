@@ -406,6 +406,40 @@
         "BUILT_IN_SPRINTF" '(1 2 #t #f #f #f) "BUILT_IN_SPRINTF_CHK" '(3 4 #t #f 2 #f)
         "BUILT_IN_SNPRINTF" '(2 3 #t 1 #f #t) "BUILT_IN_SNPRINTF_CHK" '(4 5 #t 1 3 #t)))
 
+;; get_user_idx_format for a call that is not to a normal builtin: the
+;; "format" attribute of the callee (DECL_ATTRIBUTES, else its type's
+;; TYPE_ATTRIBUTES) with archetype printf; its value is the plugin's
+;; print_generic_expr text "[PURPOSE ]printf, FMTARG, FIRSTARG".  The call
+;; is handled when the 0-based format index is an argument of pointer
+;; type and the first variadic index is at most the argument count (so a
+;; va_list style FIRSTARG 0 is not).  -> spec (as printf-codes) or #f
+(define (user-format-spec st g)
+  (define d (gcall-fndecl g))
+  (define (lookup names vals)
+    (and (list? names) (member "format" names)
+         (let ([i (- (length names) (length (member "format" names)))])
+           (if (and (list? vals) (= (length vals) (length names))) (list-ref vals i) 'none))))
+  (define text
+    (and d (not (call-builtin-code st g))
+         (or (lookup (tree-attr d 'attributes #f) (tree-attr d 'attribute-values #f))
+             (lookup (type-attr st (tree-type d) 'attributes #f) (type-attr st (tree-type d) 'attribute-values #f)))))
+  (define parts (and (string? text) (string-split text ", ")))
+  (and parts (= (length parts) 3)
+       (equal? (last (string-split (first parts))) "printf")
+       (let ([fi (string->number (second parts))] [ai (string->number (third parts))]
+             [n (pvector-length (gcall-args g))])
+         (and (exact-positive-integer? fi) (exact-nonnegative-integer? ai)
+              (let ([fi (sub1 fi)] [ai (if (zero? ai) +inf.0 (sub1 ai))])
+                (and (< fi n) (<= ai n)
+                     (pointer-type-p st (tree-type (pvector-ref (gcall-args g) fi)))
+                     (list fi ai #f #f #f #f)))))))
+
+;; the spec of a call the pass handles, or #f
+(define (call-spec st g)
+  (and (gcall? g)
+       (or (hash-ref printf-codes (or (call-builtin-code st g) "") #f)
+           (user-format-spec st g))))
+
 ;; the R record the formatters use: the ranger and the working copy
 (struct R (rg m))
 (define (rg-range-of-expr* Rr arg id) (rg-range-of-expr (R-rg Rr) arg id))
@@ -415,7 +449,7 @@
     (define-values (cfg st0) (loops-normal st fndecl cfg0))
     (define calls
       (for*/list ([bb (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg bb)))]
-                  #:when (and (gcall? g) (hash-ref printf-codes (or (call-builtin-code st0 g) "") #f)))
+                  #:when (call-spec st0 g))
         g))
     (cond
       [(null? calls) (values cfg st0)]
@@ -552,7 +586,7 @@
         (when id
           (define nxt (mfn-next m id))
           (define g (mfn-stmt m id))
-          (define spec (and (gcall? g) (hash-ref printf-codes (or (call-builtin-code stv g) "") #f)))
+          (define spec (call-spec stv g))
           (when spec (handle-call! id g spec))
           (loop nxt))))
     (for ([k (in-list (kids bb))]) (walk k)))

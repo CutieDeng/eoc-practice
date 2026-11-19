@@ -1,0 +1,40 @@
+
+;; Function f_log (null)
+;; enabled by -tree-original
+
+
+{
+  mylog (0B, 16, (const char *) "plain text\n");
+  mylog (0B, 16, (const char *) "x=%d s=%s\n", x, s);
+  mylog (0B, 16, (const char *) "%c%%\n", x);
+  mylog (0B, 16, fmt, x);
+}
+
+
+;; Function f_count (null)
+;; enabled by -tree-original
+
+
+{
+  int a = mycount ((const char *) "abc");
+  int b = mycount ((const char *) "%d", x);
+  int d = mycount ((const char *) "%u", (int) c);
+
+    int a = mycount ((const char *) "abc");
+    int b = mycount ((const char *) "%d", x);
+    int d = mycount ((const char *) "%u", (int) c);
+  use (a);
+  use (b);
+  return d;
+}
+
+
+;; Function f_skip (null)
+;; enabled by -tree-original
+
+
+{
+  myvlog ((const char *) "%d\n", ap);
+  myscan ((const char *) "%d", p);
+}
+
