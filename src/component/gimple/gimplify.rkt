@@ -31,7 +31,8 @@
          "state.rkt"
          "tree.rkt"
          "gimple.rkt"
-         "gimple-fold.rkt")
+         "gimple-fold.rkt"
+         (only-in "builtin-fold.rkt" addr-object-size))
 
 (provide gimplify-function
          (struct-out gctx)
@@ -702,8 +703,31 @@
   (values a* ret pre1 st1))
 
 ;; ------------------------------------------------------------
-;; gimplify_call_expr (no builtin folding): (values e* ret pre st)
+;; gimplify_call_expr: (values e* ret pre st)
 ;; ------------------------------------------------------------
+;; fold_call_expr after the arguments are gimplified ("Try this again in
+;; case gimplification exposed something"; the result is gimplified
+;; again).  Of fold_builtin_n only fold_builtin_object_size is ported:
+;; __builtin_object_size / __builtin_dynamic_object_size of an
+;; ADDR_EXPR with a constant type 0..3 becomes its size (unknown sizes
+;; fold too).  Front-end conversions hide the address until the argument
+;; is gimplified, and a non-invariant address reaches the call as an SSA
+;; temporary, which is left for the objsz pass.  Not ported: the fold
+;; before the arguments are gimplified and the other builtins of
+;; fold_builtin_n.  -> integer_cst or #f
+(define (fold-call-after-args st e)
+  (define fn (call-expr-fn e))
+  (define d (and fn (eq? (tree-code fn) 'addr_expr) (eq? (tree-code (tree-operand fn 0)) 'function_decl)
+                 (tree-operand fn 0)))
+  (define code (and d (tree-attr d 'built-in #f)))
+  (and (member code '("BUILT_IN_OBJECT_SIZE" "BUILT_IN_DYNAMIC_OBJECT_SIZE"))
+       (= (call-expr-nargs e) 2)
+       (let ([p (call-expr-arg e 0)] [o (call-expr-arg e 1)])
+         (and (eq? (tree-code p) 'addr_expr) (pointer-type-p st (tree-type p))
+              (eq? (tree-code o) 'integer_cst) (integral-type-p st (tree-type o))
+              (<= 0 (integer-cst-value o) 3)
+              (build-int-cst st (tree-type e) (addr-object-size st p (integer-cst-value o)))))))
+
 ;; call_expr_flags: the front end's bits, plus what later analysis
 ;; recorded on the callee
 (define (call-expr-flags c [st #f])
@@ -741,6 +765,8 @@
           (let/st st ([(e2 ret2 pre) (gimplify-call-args st e1 pre)])
             (cond
               [(= ret2 GS-ERROR) (values #f GS-ERROR pre st)]
+              [(fold-call-after-args st e2)
+               => (lambda (c) (if want-value (values c GS-OK pre st) (values #f GS-ALL-DONE pre st)))]
               [else
                (define flags (call-expr-flags e2 st))
                (define e2* (if (= flags (tree-attr e2 'flags 0)) e2 (tree-set-attr e2 'flags flags)))

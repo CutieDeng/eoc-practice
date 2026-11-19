@@ -42,6 +42,7 @@
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
+         (only-in "../builtin-fold.rkt" fold-object-size-call)
          "../tree.rkt"
          "../gimple.rkt"
          "../gimplify.rkt"
@@ -451,22 +452,7 @@
                       "" "")])
     (cfg-add-message cfg l)))
 
-;; gimple_fold_builtin_object_size for the address of a whole variable
-;; (compute_builtin_object_size: its size, any object size type): the
-;; call becomes `lhs = size'.  Other addresses and SSA pointers stay for
-;; the objsz pass
-(define (fold-object-size st g)
-  (define d (and (gcall? g) (gcall-fndecl g)))
-  (define args (and d (gcall-args g)))
-  (cond
-    [(and d (equal? (tree-attr d 'built-in #f) "BUILT_IN_OBJECT_SIZE")
-          (gcall-lhs g) (= (pvector-length args) 2)
-          (eq? (tree-code (pvector-ref args 1)) 'integer_cst)
-          (let ([p (pvector-ref args 0)])
-            (and (eq? (tree-code p) 'addr_expr) (eq? (tree-code (tree-operand p 0)) 'var_decl)
-                 (let ([sz (tree-attr (tree-operand p 0) 'size-unit #f)]) (and sz (eq? (tree-code sz) 'integer_cst) sz)))))
-     => (lambda (sz)
-          (define lhs (gcall-lhs g))
-          (gassign (gcall-loc g) (gcall-flags g) lhs 'integer_cst
-                   (build-int-cst st (tree-type lhs) (tree-attr sz 'value)) #f #f))]
-    [else g]))
+;; fold_stmt of an inlined __builtin_object_size call with an ADDR_EXPR
+;; argument (builtin-fold.rkt fold-object-size-call); SSA pointers stay
+;; for the objsz pass
+(define (fold-object-size st g) (or (fold-object-size-call st g) g))

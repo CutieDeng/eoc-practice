@@ -18,6 +18,7 @@
          "opt/ipa.rkt"
          "opt/inline.rkt"
          (only-in "opt/einline.rkt" early-bodies)
+         (only-in "opt/addresses-taken.rkt" update-addresses-taken)
          "opt/fixup-cfg.rkt"
          "opt/cdtor.rkt")
 
@@ -99,13 +100,17 @@
     (define-values (bind st3) (gimplify-function st decl body*))
     (print-function st3 decl bind (out 'gimple))
     (define-values (lowered locals st4a) (lower-function st3 decl bind))
+    (for ([m (in-list (decl-flag st4a decl 'lower-messages '()))]) (fprintf (out 'lower) "~a\n" m))
     (print-lowered-function st4a decl locals lowered (out 'lower))
     (define-values (eh st4) (lower-eh st4a decl lowered))
     (print-lowered-function st4 decl locals eh (out 'eh))
     (define-values (cfg st5a) (build-cfg st4 decl eh #:cond->string print-cond-rhs))
     (define st5 (note-loops st5a decl cfg))
     (print-cfg-function st5 decl locals cfg (out 'cfg))
-    (define-values (cfg* st6a) (build-ssa st5 decl cfg))
+    ;; pass_build_ssa starts with execute_update_addresses_taken
+    (define-values (cfg-at st5b)
+      (update-addresses-taken (set-decl-flag st5 decl 'local-decls locals) decl (cfg-clear-messages cfg) #:into-ssa? #t))
+    (define-values (cfg* st6a) (build-ssa st5b decl cfg-at #:clear-messages? #f))
     (define-values (locals-ssa st6 cfg**) (remove-unused-locals/clobbers st6a decl cfg* locals))
     (print-ssa-function st6 decl locals-ssa cfg** (out 'ssa))
     (values st6 cfg (vector decl cfg** locals-ssa (GS-ssa-version st6))))
@@ -349,7 +354,7 @@
 ;; bbbs" differently and local-pure-const2 needs the IPA pure-const
 ;; propagation (not ported).
 (define fixture-stop '(("noret.c" . modref1)))
-(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c" "inltopo.c" "uselist.c" "ccpalloc.c" "inlparm.c" "chstatic.c" "inlcnt.c" "strlenrng.c" "initcond.c" "cdtor.c" "cdtor2.c" "cdtor3.c" "cdtor4.c" "cdtor5.c" "deadloop.c" "unrolldia.c" "ivfixed.c" "complit.c" "stdiofold.c" "stdiokeep.c" "einl.c" "fresz.c" "remuxpat.c" "ipainl.c" "chkfold.c" "vrphi.c"))
+(define fixtures-o1 '("basic.c" "calls.c" "struct.c" "ccp.c" "thread.c" "sink.c" "audit.c" "nonnull.c" "slsr.c" "factor.c" "vnneg.c" "ethread.c" "lim.c" "reassoc.c" "subtract.c" "vnconv.c" "rpar.c" "rauid.c" "prange.c" "mneg.c" "vnshl.c" "xplusx.c" "mulrule.c" "cpsu.c" "ccpsu.c" "ccpcond.c" "ccpfga.c" "constagg.c" "ehlower.c" "noret.c" "addrtk.c" "sccopy.c" "domord.c" "domord2.c" "aexec.c" "divmod.c" "divrng.c" "nullret.c" "boolnot.c" "shared.c" "analyze.c" "used.c" "ipaloop.c" "callheur.c" "fnspec.c" "ptrquery.c" "latches.c" "phiopt.c" "phiminmax.c" "phiabs.c" "phifactor.c" "inlvop.c" "inltopo.c" "uselist.c" "ccpalloc.c" "inlparm.c" "chstatic.c" "inlcnt.c" "strlenrng.c" "initcond.c" "cdtor.c" "cdtor2.c" "cdtor3.c" "cdtor4.c" "cdtor5.c" "deadloop.c" "unrolldia.c" "ivfixed.c" "complit.c" "stdiofold.c" "stdiokeep.c" "einl.c" "fresz.c" "remuxpat.c" "ipainl.c" "chkfold.c" "vrphi.c" "objsize.c"))
 (define (stop-of name) (let ([p (assoc name fixture-stop)]) (and p (cdr p))))
 (define (stage-texts-for name tu)
   (define stop (stop-of name))

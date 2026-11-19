@@ -41,7 +41,8 @@
          get-ref-base-and-extent type-size-bits get-addr-base-and-unit-offset
          ctor-for-folding get-symbol-constant-value fold-ctor-reference
          fold-const-aggregate-ref fold-const-aggregate-ref/valueized fold-build-mem-ref
-         maybe-fold-reference fold-gimple-assign-single bool-compare-identity)
+         maybe-fold-reference fold-gimple-assign-single bool-compare-identity
+         array-ref-low-bound array-ref-element-size)
 
 (define (icst? t) (and t (Tree? t) (eq? (tree-code t) 'integer_cst)))
 (define (ssa? t) (and t (Tree? t) (eq? (tree-code t) 'ssa_name)))

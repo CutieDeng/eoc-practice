@@ -309,12 +309,14 @@
             (and (or (not vu?) (and (ssa-name? (stmt-vuse g)) (= (ssa-name-version (stmt-vuse g)) (ssa-name-version vuse))))
                  (or (not vd?) old-vdef))))
       (define d (let ([d (stmt-def st g)]) (and d (ga-only? a d) d)))
-      ;; a clobber of a variable put into SSA form: the statement goes and
-      ;; the variable's default definition becomes current
-      ;; (rewrite_stmt / maybe_register_def)
+      ;; a clobber of a variable put into SSA form: the variable's default
+      ;; definition becomes current; into-SSA's rewrite_stmt replaces the
+      ;; statement by a GIMPLE_NOP, update_ssa's maybe_register_def
+      ;; deletes it
       (define clobber? (and d (gassign? g) (tree-clobber-p (gassign-rhs1 g))))
       (define-values (dn a4 acc4) (if d (def a3 acc3 d clobber?) (values #f a3 acc3)))
       (cond
+        [(and clobber? (not (ga-only a))) (values (pvector-cons-right out (gimple-build-nop)) a4 acc4)]
         [clobber? (values out a4 acc4)]
         [(and (ga-only a) (not d) (intmap-empty? map1) vops-same?)
          ;; update_ssa leaves untouched statements alone
@@ -408,10 +410,11 @@
                                      (cons 'virtual #t) (cons 'used #t)))
             st)))
 
-(define (build-ssa st fndecl cfg)
+(define (build-ssa st fndecl cfg #:clear-messages? [clear? #t])
   (let/st st ([vop (make-vop (gs-set-fndecl st fndecl))])
     ;; a new pass, a new dump_file: the cfg pass's messages are not repeated
-    (define a (ssa-construct gimple-port (ga st (cfg-clear-messages cfg) vop 1)))
+    ;; (#:clear-messages? #f: the caller cleared them and added the pass's own)
+    (define a (ssa-construct gimple-port (ga st (if clear? (cfg-clear-messages cfg) cfg) vop 1)))
     ;; ssa_default_def: the default definitions survive their last use
     (define dd
       (for/fold ([acc '()]) ([n (in-pvector (ssa-names-in-version-order (ga-cfg a)))])

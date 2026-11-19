@@ -1,0 +1,96 @@
+void f_arr (int i)
+{
+  char arr[4];
+  struct S s;
+
+  try
+    {
+      use (4);
+      use (3);
+      use (0);
+      use (8);
+      use (18);
+      use (4);
+      use (24);
+      use (8);
+      __builtin___snprintf_chk (&arr, 4, 0, 4, "%d", i);
+      __builtin___snprintf_chk (&s.buf, 8, 0, 8, "%d", i);
+    }
+  finally
+    {
+      arr = {CLOBBER(eol)};
+      s = {CLOBBER(eol)};
+    }
+}
+
+
+void f_glob ()
+{
+  _1 = &glob + 3;
+  _2 = __builtin_object_size (_1, 0);
+  use (_2);
+  use (18446744073709551615);
+  use (0);
+  use (7);
+  use (16);
+}
+
+
+int f_reg (int v)
+{
+  int D.4284;
+  int x;
+
+  try
+    {
+      x = v;
+      use (4);
+      x.0_1 = x;
+      D.4284 = x.0_1 + 1;
+      return D.4284;
+    }
+  finally
+    {
+      x = {CLOBBER(eol)};
+    }
+}
+
+
+long unsigned int f_len (const char * s, int k)
+{
+  long unsigned int D.4287;
+  long unsigned int D.4288;
+  long unsigned int n;
+
+  n = strlen (s);
+  _1 = name (k);
+  D.4287 = strlen (_1);
+  n = D.4287 + n;
+  D.4288 = n;
+  return D.4288;
+}
+
+
+int f_lenr (const char * s, int k)
+{
+  long unsigned int D.4290;
+  int D.4291;
+  int r;
+
+  r = k;
+  _1 = strlen (s);
+  _2 = (unsigned int) _1;
+  r.1_3 = (unsigned int) r;
+  _4 = _2 + r.1_3;
+  r = (int) _4;
+  _5 = name (r);
+  D.4290 = strlen (_5);
+  _6 = (unsigned int) D.4290;
+  r.2_7 = (unsigned int) r;
+  _8 = _6 + r.2_7;
+  r = (int) _8;
+  D.4291 = r;
+  return D.4291;
+}
+
+

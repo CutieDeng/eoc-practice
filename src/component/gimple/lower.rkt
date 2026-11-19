@@ -29,7 +29,9 @@
          "state.rkt"
          "tree.rkt"
          "gimple.rkt"
-         "builtin-fold.rkt")
+         "builtin-fold.rkt"
+         (only-in "opt/irange.rkt" tinfo ir-set)
+         (only-in "opt/range-info.rkt" set-range-info))
 
 (provide lower-function)
 
@@ -51,6 +53,39 @@
 
 (define (lower-function st fndecl outer-bind)
   (define st0 (gs-set-fndecl st fndecl))
+  ;; the gimplifier's SSA temporaries: version -> defining statement
+  (define (ssa-name? t) (and (Tree? t) (eq? (tree-code t) 'ssa_name)))
+  (define ssa-defs (make-hasheqv))
+  (define (note-def! g)
+    (define lhs (cond [(gassign? g) (gassign-lhs g)] [(gcall? g) (gcall-lhs g)] [else #f]))
+    (when (and lhs (ssa-name? lhs)) (hash-set! ssa-defs (ssa-name-version lhs) g)))
+  ;; gimple_fold_builtin_strlen when the call is not folded: the lhs (an
+  ;; SSA temporary) gets [0, max_object_size () - 2] when get_range_strlen
+  ;; finds no length; "Global Exported" from GCC 13 on, kept in the
+  ;; decl flag 'lower-messages.  Ported cases of the failure: a pointer
+  ;; variable or parameter that does not point to an array, a temporary
+  ;; set by a call.  Not ported: the other arguments (left without range)
+  (define (strlen-range st g)
+    (define lhs (gcall-lhs g))
+    (define d (gcall-fndecl g))
+    (define args (gcall-args g))
+    (define (unknown? a)
+      (cond
+        [(ssa-name? a) (gcall? (hash-ref ssa-defs (ssa-name-version a) #f))]
+        [(memq (tree-code a) '(var_decl parm_decl))
+         (define ty (tree-type a))
+         (and (pointer-type-p st ty) (not (eq? (type-code st (type-type st ty)) 'array_type)))]
+        [else #f]))
+    (cond
+      [(and lhs (ssa-name? lhs) (integral-type-p st (tree-type lhs))
+            d (equal? (tree-attr d 'built-in #f) "BUILT_IN_STRLEN")
+            (= (pvector-length args) 1) (unknown? (pvector-ref args 0)))
+       (define r (ir-set (tinfo st (tree-type lhs)) 0 (- (sub1 (expt 2 63)) 2)))
+       (define-values (st1 line) (set-range-info st fndecl lhs r))
+       (if (and line (>= (gcc-major-version st) 13))
+           (set-decl-flag st1 fndecl 'lower-messages (append (decl-flag st1 fndecl 'lower-messages '()) (list line)))
+           st1)]
+      [else st]))
   (define end-locus (make-loc (tree-attr fndecl 'end-locus #f)))
 
   ;; record_vars
@@ -116,10 +151,12 @@
          [(gimple-call-noreturn-p g) (values (pvector-cons-right out g) (ld-set-cannot d #t) st)]
          [else
           ;; "We delay folding of built calls from gimplification to here"
-          (define-values (r st1) (if (gcall-fndecl g) (fold-builtin-call st fndecl g) (values #f st)))
+          (define-values (r st0) (if (gcall-fndecl g) (fold-builtin-call st fndecl g) (values #f st)))
+          (define st1 (if r st0 (strlen-range st0 g)))
+          (note-def! g)
           (values (if r (for/fold ([o out]) ([x (in-list r)]) (pvector-cons-right o x)) (pvector-cons-right out g))
                   (ld-set-cannot d #f) st1)])]
-      [else (values (pvector-cons-right out g) (ld-set-cannot d #f) st)]))   ; nop/assign/predict/label
+      [else (note-def! g) (values (pvector-cons-right out g) (ld-set-cannot d #f) st)]))   ; nop/assign/predict/label
 
   ;; lower_function_body
   (define d0 (ld (pvector-empty) (pvector-empty) #f #f))

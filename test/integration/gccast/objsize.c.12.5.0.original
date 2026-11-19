@@ -1,0 +1,92 @@
+
+;; Function __sputc (null)
+;; enabled by -tree-original
+
+
+{
+  if ( --_p->_w >= 0 || _p->_w >= _p->_lbfsize && (signed char) _c != 10)
+    {
+      return (int) (*_p->_p++  = (unsigned char) _c);
+    }
+  else
+    {
+      return __swbuf (_c, _p);
+    }
+}
+
+
+;; Function f_arr (null)
+;; enabled by -tree-original
+
+
+{
+  char arr[4];
+  struct S s;
+
+    char arr[4];
+    struct S s;
+  use (__builtin_object_size ((const void *) &arr, 1));
+  use (__builtin_object_size ((const void *) &arr[1], 0));
+  use (__builtin_object_size ((const void *) &arr[7], 0));
+  use (__builtin_object_size ((const void *) &s.buf, 1));
+  use (__builtin_object_size ((const void *) &s.buf[2], 0));
+  use (__builtin_object_size ((const void *) &s.pair[1][1], 1));
+  use (__builtin_object_size ((const void *) &s, 2));
+  use (__builtin_object_size ((const void *) &s.buf, 3));
+  __builtin___snprintf_chk ((char *) &arr, 4, 0, __builtin_object_size ((const void *) &arr, 1), (const char *) "%d", i);
+  __builtin___snprintf_chk ((char *) &s.buf, 8, 0, __builtin_object_size ((const void *) &s.buf, 1), (const char *) "%d", i);
+}
+
+
+;; Function f_glob (null)
+;; enabled by -tree-original
+
+
+{
+  use (__builtin_object_size ((const void *) &glob + 3, 0));
+  use (__builtin_object_size ((const void *) &ext, 0));
+  use (__builtin_object_size ((const void *) &ext, 2));
+  use (__builtin_object_size ((const void *) "abcdef", 0));
+  use (__builtin_dynamic_object_size ((const void *) &glob, 1));
+}
+
+
+;; Function f_reg (null)
+;; enabled by -tree-original
+
+
+{
+  int x = v;
+
+    int x = v;
+  use (__builtin_object_size ((const void *) &x, 0));
+  return x + 1;
+}
+
+
+;; Function f_len (null)
+;; enabled by -tree-original
+
+
+{
+  long unsigned int n = strlen (s);
+
+    long unsigned int n = strlen (s);
+  SAVE_EXPR <strlen ((const char *) name (k))>;, n = (long unsigned int) SAVE_EXPR <strlen ((const char *) name (k))> + n;;
+  return n;
+}
+
+
+;; Function f_lenr (null)
+;; enabled by -tree-original
+
+
+{
+  int r = k;
+
+    int r = k;
+  r = (int) ((unsigned int) strlen (s) + (unsigned int) r);
+  SAVE_EXPR <strlen ((const char *) name (r))>;, r = (int) ((unsigned int) SAVE_EXPR <strlen ((const char *) name (r))> + (unsigned int) r);;
+  return r;
+}
+

@@ -84,10 +84,18 @@
      (string-append (print-type st (type-type st ty)) " (" (print-arg-types st ty) ")")]
     [else (format "<~a>" code)]))
 
+;; dump_array_domain: MAX + 1 for a zero-based constant domain, else
+;; "MIN:MAX" with either side left out when missing; "<unknown>" without
+;; a domain
 (define (array-dim st ty)
-  (define dom (type-attr st ty 'domain))
-  (define mx (and dom (type-attr st dom 'max)))
-  (if (and mx (eq? (tree-code mx) 'integer_cst)) (number->string (add1 (integer-cst-value mx))) ""))
+  (define dom (type-attr st ty 'domain #f))
+  (define mn (and dom (type-attr st dom 'min #f)))
+  (define mx (and dom (type-attr st dom 'max #f)))
+  (define (icst? t) (and t (eq? (tree-code t) 'integer_cst)))
+  (cond
+    [(not dom) "<unknown>"]
+    [(and (icst? mn) (zero? (integer-cst-value mn)) (icst? mx)) (number->string (add1 (integer-cst-value mx)))]
+    [else (string-append (if mn (print-expr st mn) "") ":" (if mx (print-expr st mx) ""))]))
 
 ;; print_declaration-style "type name": arrays use declarator syntax (int a[4][2])
 (define (print-declarator st ty name)

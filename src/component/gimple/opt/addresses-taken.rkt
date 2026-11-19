@@ -5,7 +5,13 @@
 ;; TODO_update_address_taken of execute_function_todo
 ;; ============================================================
 ;;
-;; (update-addresses-taken st fndecl cfg) -> (values cfg st)
+;; (update-addresses-taken st fndecl cfg [#:into-ssa? #f]) -> (values cfg st)
+;;
+;; #:into-ssa? #t is the call at the start of pass_build_ssa (before the
+;; function is in SSA form): steps 1 and 2 only, the variables that
+;; became gimple registers are renamed by into-SSA itself.  Not ported in
+;; that mode: step 3's MEM[&sym] rewrites (the gimplifier leaves none
+;; here).
 ;;
 ;; 12.5 and 15.2 alike except non_rewritable_mem_ref_base (GCC 12 strips
 ;; invariant references first; GCC 15 looks only at a top-level
@@ -68,7 +74,7 @@
        (tree-operand (tree-operand t 0) 0)]
       [else t])))
 
-(define (update-addresses-taken st0 fndecl cfg0)
+(define (update-addresses-taken st0 fndecl cfg0 #:into-ssa? [into-ssa? #f])
   (define st (gs-set-fndecl st0 fndecl))
   (define major (gcc-major-version st))
   (define (decl? t) (and t (Tree? t) (decl-p st t)))
@@ -244,7 +250,7 @@
   (define (with-msgs c) (for/fold ([c c]) ([m (in-list (reverse msgs))]) (cfg-add-message c m)))
 
   (cond
-    [(null? suitable) (values (with-msgs cfg0) st1)]
+    [(or (null? suitable) into-ssa?) (values (with-msgs cfg0) st1)]
     [else
      (define suitable-uids (for/hasheqv ([d (in-list suitable)]) (values (decl-uid d) #t)))
      (define (suitable? d) (and (decl? d) (hash-ref suitable-uids (decl-uid d) #f)))

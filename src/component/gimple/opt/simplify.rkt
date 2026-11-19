@@ -48,7 +48,7 @@
 ;; ============================================================
 
 (require racket/list
-         (only-in "../builtin-fold.rkt" fold-snprintf-chk)
+         (only-in "../builtin-fold.rkt" fold-snprintf-chk fold-object-size-call object-size-value)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
@@ -1385,7 +1385,9 @@
   ;; 3: gimple_simplify
   (define g2
     (cond
-      ;; gimple_fold_call -> gimple_fold_builtin (only the snprintf_chk case)
+      ;; gimple_fold_call -> gimple_fold_builtin (the object size and
+      ;; snprintf_chk cases)
+      [(fold-object-size-call st g1) => note!]
       [(and (gcall? g1) (simplify-state-box))
        (define-values (r st1) (fold-snprintf-chk (unbox (simplify-state-box)) g1))
        (cond
@@ -1557,6 +1559,9 @@
      (define r (simplify-cond st m valueize (gcond-code g) (gcond-lhs g) (gcond-rhs g)))
      (and r (icst? (cadr r)) (icst? (caddr r))
           (fold-const-compare st (car r) (boolean-type st) (cadr r) (caddr r)))]
+    ;; GIMPLE_CALL: fold_builtin_call_array on the valueized arguments
+    ;; (only __builtin_object_size)
+    [(gcall? g) (object-size-value st g valueize)]
     [else #f]))
 
 ;; fold_stmt with no_follow_ssa_edges (replace_uses_by, the gimplifier's
