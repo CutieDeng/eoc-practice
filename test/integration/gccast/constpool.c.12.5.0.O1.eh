@@ -1,0 +1,212 @@
+
+;; Function c_tab (c_tab, funcdef_no=0, decl_uid=3611, cgraph_uid=1, symbol_order=0)
+
+void c_tab ()
+{
+  struct E e[3];
+
+  e = *lC4;
+  use (&e);
+  e = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_tab2 (c_tab2, funcdef_no=1, decl_uid=3615, cgraph_uid=2, symbol_order=1)
+
+void c_tab2 ()
+{
+  struct E e[3];
+
+  e = *lC5;
+  use (&e);
+  e = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_int8 (c_int8, funcdef_no=2, decl_uid=3619, cgraph_uid=3, symbol_order=2)
+
+void c_int8 ()
+{
+  int v[8];
+
+  v = *lC6;
+  use (&v);
+  v = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_int8b (c_int8b, funcdef_no=3, decl_uid=3623, cgraph_uid=4, symbol_order=3)
+
+void c_int8b ()
+{
+  int v[8];
+
+  v = *lC6;
+  use (&v);
+  v = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_int4 (c_int4, funcdef_no=4, decl_uid=3627, cgraph_uid=5, symbol_order=4)
+
+void c_int4 ()
+{
+  int v[4];
+
+  v[0] = 1;
+  v[1] = 2;
+  v[2] = 3;
+  v[3] = 4;
+  use (&v);
+  v = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_int3 (c_int3, funcdef_no=5, decl_uid=3631, cgraph_uid=6, symbol_order=5)
+
+void c_int3 ()
+{
+  int v[3];
+
+  v = *lC7;
+  use (&v);
+  v = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_int5 (c_int5, funcdef_no=6, decl_uid=3635, cgraph_uid=7, symbol_order=6)
+
+void c_int5 ()
+{
+  int v[5];
+
+  v = *lC8;
+  use (&v);
+  v = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_ptrs (c_ptrs, funcdef_no=7, decl_uid=3639, cgraph_uid=8, symbol_order=7)
+
+void c_ptrs ()
+{
+  const char * s[3];
+
+  s = *lC11;
+  use (&s);
+  s = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_rec (c_rec, funcdef_no=8, decl_uid=3643, cgraph_uid=9, symbol_order=8)
+
+void c_rec ()
+{
+  struct E e;
+
+  e = *lC14;
+  use (&e);
+  e = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_one (c_one, funcdef_no=9, decl_uid=3647, cgraph_uid=10, symbol_order=9)
+
+void c_one ()
+{
+  struct E e;
+
+  e.k = 0;
+  e.a = "q";
+  e.b = 0B;
+  use (&e);
+  e = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_mid (c_mid, funcdef_no=10, decl_uid=3651, cgraph_uid=11, symbol_order=10)
+
+void c_mid ()
+{
+  int v[10];
+
+  v = {};
+  v[4] = 1;
+  use (&v);
+  v = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_zeros6 (c_zeros6, funcdef_no=11, decl_uid=3655, cgraph_uid=12, symbol_order=11)
+
+void c_zeros6 ()
+{
+  int v[6];
+
+  v[0] = 1;
+  v[1] = 0;
+  v[2] = 0;
+  v[3] = 0;
+  v[4] = 0;
+  v[5] = 0;
+  use (&v);
+  v = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_var (c_var, funcdef_no=12, decl_uid=3659, cgraph_uid=13, symbol_order=12)
+
+void c_var (int x)
+{
+  int v[6];
+
+  v[0] = 1;
+  v[1] = 2;
+  v[2] = 3;
+  v[3] = 4;
+  v[4] = 5;
+  v[5] = x;
+  use (&v);
+  v = {CLOBBER(eol)};
+  return;
+}
+
+
+
+;; Function c_local (c_local, funcdef_no=13, decl_uid=3663, cgraph_uid=14, symbol_order=13)
+
+void c_local ()
+{
+  struct L l[2];
+
+  l = *lC15;
+  use (&l);
+  l = {CLOBBER(eol)};
+  return;
+}
+
+

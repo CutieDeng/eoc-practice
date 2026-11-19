@@ -1,0 +1,24 @@
+
+;; Function c_pad (null)
+;; enabled by -tree-original
+
+
+{
+  struct P p = {.c=1, .i=2};
+
+    struct P p = {.c=1, .i=2};
+  use ((void *) &p);
+}
+
+
+;; Function c_zeros (null)
+;; enabled by -tree-original
+
+
+{
+  int v[10] = {1, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+    int v[10] = {1, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+  use ((void *) &v);
+}
+

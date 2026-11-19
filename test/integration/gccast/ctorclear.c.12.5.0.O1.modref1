@@ -1,0 +1,54 @@
+
+;; Function c_pad (c_pad, funcdef_no=0, decl_uid=3610, cgraph_uid=1, symbol_order=0)
+
+
+
+modref analyzing 'c_pad/0' (ipa=0)
+ - Analyzing store: p.c
+   - Read-only or local, ignoring.
+ - Analyzing store: p.i
+   - Read-only or local, ignoring.
+ - Analyzing call:use (&p);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void c_pad ()
+{
+  struct P p;
+
+  <bb 2> [local count: 1073741824]:
+  p.c = 1;
+  p.i = 2;
+  use (&p);
+  p ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+
+
+;; Function c_zeros (c_zeros, funcdef_no=1, decl_uid=3614, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'c_zeros/1' (ipa=0)
+ - Analyzing store: MEM <char[36]> [(int[10] *)&v + 4B]
+   - Read-only or local, ignoring.
+ - Analyzing store: v[0]
+   - Read-only or local, ignoring.
+ - Analyzing call:use (&v);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void c_zeros ()
+{
+  int v[10];
+
+  <bb 2> [local count: 1073741824]:
+  MEM <char[36]> [(int[10] *)&v + 4B] = {};
+  v[0] = 1;
+  use (&v);
+  v ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+

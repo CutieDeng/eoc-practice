@@ -1,0 +1,241 @@
+void c_tab ()
+{
+  struct E e[3];
+
+  try
+    {
+      e = *lC4;
+      use (&e);
+    }
+  finally
+    {
+      e = {CLOBBER(eos)};
+    }
+}
+
+
+void c_tab2 ()
+{
+  struct E e[3];
+
+  try
+    {
+      e = *lC5;
+      use (&e);
+    }
+  finally
+    {
+      e = {CLOBBER(eos)};
+    }
+}
+
+
+void c_int8 ()
+{
+  int v[8];
+
+  try
+    {
+      v = *lC6;
+      use (&v);
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+void c_int8b ()
+{
+  int v[8];
+
+  try
+    {
+      v = *lC6;
+      use (&v);
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+void c_int4 ()
+{
+  int v[4];
+
+  try
+    {
+      v[0] = 1;
+      v[1] = 2;
+      v[2] = 3;
+      v[3] = 4;
+      use (&v);
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+void c_int3 ()
+{
+  int v[3];
+
+  try
+    {
+      v = *lC7;
+      use (&v);
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+void c_int5 ()
+{
+  int v[5];
+
+  try
+    {
+      v = *lC8;
+      use (&v);
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+void c_ptrs ()
+{
+  const char * s[3];
+
+  try
+    {
+      s = *lC11;
+      use (&s);
+    }
+  finally
+    {
+      s = {CLOBBER(eos)};
+    }
+}
+
+
+void c_rec ()
+{
+  struct E e;
+
+  try
+    {
+      e = *lC14;
+      use (&e);
+    }
+  finally
+    {
+      e = {CLOBBER(eos)};
+    }
+}
+
+
+void c_one ()
+{
+  struct E e;
+
+  try
+    {
+      e.k = 0;
+      e.a = "q";
+      e.b = 0B;
+      use (&e);
+    }
+  finally
+    {
+      e = {CLOBBER(eos)};
+    }
+}
+
+
+void c_mid ()
+{
+  int v[10];
+
+  try
+    {
+      v = {};
+      v[4] = 1;
+      use (&v);
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+void c_zeros6 ()
+{
+  int v[6];
+
+  try
+    {
+      v[0] = 1;
+      v[1] = 0;
+      v[2] = 0;
+      v[3] = 0;
+      v[4] = 0;
+      v[5] = 0;
+      use (&v);
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+void c_var (int x)
+{
+  int v[6];
+
+  try
+    {
+      v[0] = 1;
+      v[1] = 2;
+      v[2] = 3;
+      v[3] = 4;
+      v[4] = 5;
+      v[5] = x;
+      use (&v);
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+void c_local ()
+{
+  typedef struct L struct struct L;
+  struct L l[2];
+
+  try
+    {
+      l = *lC15;
+      use (&l);
+    }
+  finally
+    {
+      l = {CLOBBER(eos)};
+    }
+}
+
+

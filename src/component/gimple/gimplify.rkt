@@ -1173,18 +1173,72 @@
            (values e ret pre post st))]
       [else (values e ret pre post st)])))
 
-;; gimplify_init_constructor for records and arrays (12.5 and 15.2 alike):
-;; categorize_ctor_elements counts the scalar elements and the nonzero
-;; ones and whether every field / array element is present
-;; (complete_ctor_at_level_p); an incomplete constructor, or one with more
-;; than CLEAR_RATIO zeros (aarch64: 15 when optimizing for speed) and
-;; fewer than a quarter nonzero, clears the object first (object = {}),
-;; and the element stores (gimplify_init_ctor_eval) then skip the zero
-;; ones.  Not ported: promoting a constant initializer to a static or the
-;; constant pool, volatile targets, unions, RANGE_EXPR indexes.
+;; gimplify_init_constructor for records and arrays.
+;; categorize_ctor_elements (expr.cc): the initialized scalars
+;; (init_elts), the nonzero ones and the distinct nonzero ones (a STRING_CST
+;; counts its length, an address or other non-constant value
+;; count_type_elements = 1), whether every field / array element is present
+;; at every level (complete_ctor_at_level_p; GCC 15: -1 for a complete
+;; record with padding, type_has_padding_at_level_p), and whether every
+;; leaf is a valid static initializer (initializer_constant_valid_p:
+;; constants, addresses of strings, static variables and functions,
+;; conversions of those).
+;; The object is cleared first (object = {}) when the constructor is
+;; incomplete, has more than CLEAR_RATIO zeros (aarch64 without
+;; -mstrict-align: 4) and fewer than a quarter nonzero, or (GCC 15) is
+;; complete only with padding and the type has a non-BLK mode; the element
+;; stores (gimplify_init_ctor_eval) then skip the zero ones.
+;; A valid constant initializer of a complete, uncleared object with more
+;; than one nonzero element (and distinct ones above an eighth, or at most
+;; 64 bytes) is dropped to the constant pool when its size is below the
+;; nonzero count or cannot be moved by pieces (by_pieces_ninsns with
+;; MOVE_MAX_PIECES 16 at least MOVE_RATIO 2: a size other than 1, 2, 4, 8,
+;; 16): tree_output_constant_def first enters the strings the
+;; initializer takes the address of (output_addressed_constants, element
+;; order, one entry per string), then the initializer, each new entry
+;; taking the next const_labelno for its name (Darwin "*lCN"); an
+;; initializer without addresses that equals an earlier one reuses its
+;; entry, one with addresses always gets a new one (observed on 12.5 and
+;; 15.2).  The assignment becomes OBJECT = *lCN.
+;; Not ported: the TREE_READONLY object promoted to a static (an error),
+;; volatile targets, unions, RANGE_EXPR indexes, DECL_ALIGN (the type's).
+(define CLEAR-RATIO 4)
+
+(define (initializer-valid? st v)
+  (case (tree-code v)
+    [(integer_cst real_cst string_cst) #t]
+    [(nop_expr convert_expr non_lvalue_expr view_convert_expr) (initializer-valid? st (tree-operand v 0))]
+    [(constructor) (for/and ([p (in-pvector (constructor-elts v))]) (initializer-valid? st (cdr p)))]
+    [(addr_expr)
+     (define base (let loop ([x (tree-operand v 0)])
+                    (if (and (handled-component-p x)
+                             (or (not (memq (tree-code x) '(array_ref array_range_ref)))
+                                 (eq? (tree-code (tree-operand x 1)) 'integer_cst)))
+                        (loop (tree-operand x 0))
+                        x)))
+     (case (tree-code base)
+       [(string_cst function_decl) #t]
+       [(var_decl) (or (tree-static base) (decl-external base))]
+       [else #f])]
+    [else #f]))
+
+;; type_has_padding_at_level_p for a record: a gap between fields or after
+;; the last
+(define (record-has-padding? st ty)
+  (define fields (for/list ([f (in-pvector (type-attr st ty 'fields (pvector-empty)))] #:when (eq? (tree-code f) 'field_decl)) f))
+  (define (cv t) (and t (eq? (tree-code t) 'integer_cst) (integer-cst-value t)))
+  (define end
+    (for/fold ([pos 0]) ([f (in-list fields)])
+      (define off (and pos (cv (tree-attr f 'offset #f)) (cv (tree-attr f 'bit-offset #f))
+                       (+ (* 8 (cv (tree-attr f 'offset #f))) (cv (tree-attr f 'bit-offset #f)))))
+      (define sz (cv (tree-attr f 'size #f)))
+      (and pos off sz (= off pos) (+ pos sz))))
+  (not (and end (eqv? end (cv (type-attr st ty 'size #f))))))
+
 (define (gimplify-init-constructor st e pre post want-value)
   (define ctor (tree-operand e 1))
   (define object (tree-operand e 0))
+  (define major (gcc-major-version st))
   (define (zerop v)
     (cond
       [(not v) #f]
@@ -1192,17 +1246,22 @@
       [(eq? (tree-code v) 'real_cst) (let ([r (tree-attr v 'real #f)]) (and (real? r) (zero? r) (not (eqv? r -0.0))))]
       [(eq? (tree-code v) 'constructor) (for/and ([p (in-pvector (constructor-elts v))]) (zerop (cdr p)))]
       [else #f]))
-  ;; (values scalars nonzero complete?)
-  (define (categorize c)
+  ;; (values init nonzero unique complete) with COMPLETE 1, 0 or -1
+  (define (categorize c complete0)
     (define ty (tree-type c))
-    (define-values (n nz complete)
-      (for/fold ([n 0] [nz 0] [complete #t]) ([p (in-pvector (constructor-elts c))])
+    (define-values (n nz unz complete)
+      (for/fold ([n 0] [nz 0] [unz 0] [complete complete0]) ([p (in-pvector (constructor-elts c))])
         (define v (cdr p))
-        (cond
-          [(and v (eq? (tree-code v) 'constructor))
-           (define-values (n1 nz1 c1) (categorize v))
-           (values (+ n n1) (+ nz nz1) (and complete c1))]
-          [else (values (add1 n) (if (zerop v) nz (add1 nz)) complete)])))
+        (case (and v (tree-code v))
+          [(constructor)
+           (define-values (n1 nz1 unz1 c1) (categorize v complete))
+           (values (+ n n1) (+ nz nz1) (+ unz unz1) c1)]
+          [(integer_cst real_cst)
+           (if (zerop v) (values (add1 n) nz unz complete) (values (add1 n) (add1 nz) (add1 unz) complete))]
+          [(string_cst)
+           (define len (bytes-length (tree-attr v 'bytes)))
+           (values (+ n len) (+ nz len) (+ unz len) complete)]
+          [else (values (add1 n) (add1 nz) (add1 unz) complete)])))
     (define count (pvector-length (constructor-elts c)))
     (define level-complete
       (case (type-code st ty)
@@ -1214,36 +1273,111 @@
          (and mx mn (eq? (tree-code mx) 'integer_cst) (eq? (tree-code mn) 'integer_cst)
               (= count (add1 (- (integer-cst-value mx) (integer-cst-value mn)))))]
         [else #f]))
-    (values n nz (and complete level-complete)))
+    (values n nz unz
+            (cond
+              [(and (not (eqv? complete 0)) (not level-complete)) 0]
+              [(and (>= major 13) (eqv? complete 1) (eq? (type-code st ty) 'record_type) (record-has-padding? st ty)) -1]
+              [else complete])))
   (cond
     [(pvector-empty? (constructor-elts ctor))
      ;; zero-initialization: object = {}  (kept as a CONSTRUCTOR rhs)
      (values e GS-UNHANDLED pre post st)]
     [else
-     (define-values (n nz complete) (categorize ctor))
-     (define clear-ratio 15)
-     (define cleared (or (not complete) (and (> (- n nz) clear-ratio) (< nz (quotient n 4)))))
-     (define (cleared-elt? v) (and cleared (zerop v)))
-     ;; element-wise stores (gimplify_init_ctor_eval)
-     (let/st st ([(obj _r pre post) (gimplify-expr st object pre post is-gimple-lvalue fb-lvalue)])
-       (let/st st ([pre (if cleared
-                            (gimplify-and-add st (build2 st 'modify_expr (tree-type obj) obj
-                                                         (tree-set-attr (make-tree 'constructor #:type (tree-type ctor)) 'elts (pvector-empty)))
-                                              pre)
-                            (values pre st))])
-       (let/st st ([pre (for/fold ([pre pre] [st st] #:result (values pre st))
-                                  ([p (in-pvector (constructor-elts ctor))] #:unless (cleared-elt? (cdr p)))
-                          (define index (car p)) (define val (cdr p))
-                          (define lhs
-                            (cond
-                              [(and index (eq? (tree-code index) 'field_decl)) (build3 st 'component_ref (tree-type index) obj index #f)]
-                              [index (build4 st 'array_ref (tree-type val) obj index #f #f)]
-                              [else (error 'gimplify-init-constructor "unsupported CONSTRUCTOR element")]))
-                          (gimplify-and-add st (build2 st 'modify_expr (tree-type lhs) lhs val) pre))])
-         (if want-value
-             (values object GS-OK pre post st)
-             (values #f GS-ALL-DONE pre post st)))))]))
+     (define-values (n nz unz complete) (categorize ctor 1))
+     (define valid (initializer-valid? st ctor))
+     (define type (tree-type ctor))
+     (when (and valid (> nz 1) (var-p object) (tree-readonly object)
+                (or (> unz (quotient nz 8)) (<= (or (size-unit-of st type) 0) 64)))
+       (error 'gimplify-init-constructor "promoting a const aggregate to a static is not ported"))
+     (define cleared
+       (cond
+         [(eqv? complete 0) #t]
+         [(and (> (- n nz) CLEAR-RATIO) (< nz (quotient n 4))) #t]
+         [(and (>= major 15) (<= complete 0) (not (tree-this-volatile object))
+               (not (equal? (type-attr st type 'mode #f) "BLK")))
+          #t]
+         [else #f]))
+     (define size (size-unit-of st type))
+     (define (can-move-by-pieces? sz)
+       (< (+ (quotient sz 16) (for/sum ([b (in-list '(8 4 2 1))]) (if (zero? (bitwise-and (remainder sz 16) b)) 0 1))) 2))
+     (cond
+       [(and valid (not cleared) (> nz 0) (not (type-attr st type 'addressable #f))
+             size (> size 0) (> nz 1)
+             (or (> unz (quotient nz 8)) (<= size 64))
+             (or (< size nz) (not (can-move-by-pieces? size))))
+        (define-values (decl st1) (output-constant-def st ctor))
+        (values (tree-set-operand e 1 decl) GS-UNHANDLED pre post st1)]
+       [else
+        (define (cleared-elt? v) (and cleared (zerop v)))
+        ;; element-wise stores (gimplify_init_ctor_eval)
+        (let/st st ([(obj _r pre post) (gimplify-expr st object pre post is-gimple-lvalue fb-lvalue)])
+          (let/st st ([pre (if cleared
+                               (gimplify-and-add st (build2 st 'modify_expr (tree-type obj) obj
+                                                            (tree-set-attr (make-tree 'constructor #:type (tree-type ctor)) 'elts (pvector-empty)))
+                                                 pre)
+                               (values pre st))])
+            (let/st st ([pre (for/fold ([pre pre] [st st] #:result (values pre st))
+                                       ([p (in-pvector (constructor-elts ctor))] #:unless (cleared-elt? (cdr p)))
+                               (define index (car p)) (define val (cdr p))
+                               (define lhs
+                                 (cond
+                                   [(and index (eq? (tree-code index) 'field_decl)) (build3 st 'component_ref (tree-type index) obj index #f)]
+                                   [index (build4 st 'array_ref (tree-type val) obj index #f #f)]
+                                   [else (error 'gimplify-init-constructor "unsupported CONSTRUCTOR element")]))
+                               (gimplify-and-add st (build2 st 'modify_expr (tree-type lhs) lhs val) pre))])
+              (if want-value
+                  (values object GS-OK pre post st)
+                  (values #f GS-ALL-DONE pre post st)))))])]))
 
+(define (size-unit-of st ty)
+  (define t (and ty (type-attr st ty 'size-unit #f)))
+  (and t (eq? (tree-code t) 'integer_cst) (integer-cst-value t)))
+
+;; tree_output_constant_def / output_addressed_constants / build_constant_desc
+;; for a CONSTRUCTOR: the constant pool lives in the state globals
+;; ('const-labelno, 'const-pool: key -> decl)
+(define (output-constant-def st ctor)
+  (define (entry st key make-decl?)
+    (define pool (hash-ref (GS-globals st) 'const-pool (hash)))
+    (cond
+      [(and key (hash-ref pool key #f)) => (lambda (d) (values d st))]
+      [else
+       (define n (hash-ref (GS-globals st) 'const-labelno 0))
+       (define st1 (gs-set-globals st (hash-set (GS-globals st) 'const-labelno (add1 n))))
+       (define-values (d st2) (if make-decl? (make-decl? st1 n) (values #t st1)))
+       (values d (if key (gs-set-globals st2 (hash-set (GS-globals st2) 'const-pool (hash-set pool key d))) st2))]))
+  ;; the strings first, in element order
+  (define (strings v acc)
+    (case (tree-code v)
+      [(constructor) (for/fold ([acc acc]) ([p (in-pvector (constructor-elts v))]) (if (cdr p) (strings (cdr p) acc) acc))]
+      [(nop_expr convert_expr view_convert_expr) (strings (tree-operand v 0) acc)]
+      [(addr_expr)
+       (define base (let loop ([x (tree-operand v 0)]) (if (handled-component-p x) (loop (tree-operand x 0)) x)))
+       (if (eq? (tree-code base) 'string_cst) (cons base acc) acc)]
+      [else acc]))
+  (define st1
+    (for/fold ([st st]) ([s (in-list (reverse (strings ctor '())))])
+      (let-values ([(_d st) (entry st (list 'string (tree-attr s 'bytes)) #f)]) st)))
+  (define has-address? (pair? (strings ctor '())))
+  (define (ctor-key c)
+    (cond
+      [(Tree? c)
+       (case (tree-code c)
+         [(constructor) (cons (list 'ctor (tree-type c)) (for/list ([p (in-pvector (constructor-elts c))]) (ctor-key (cdr p))))]
+         [(integer_cst) (list 'int (integer-cst-value c) (type-attr st (tree-type c) 'precision #f))]
+         [else (list (tree-code c) (Tree-attrs c))])]
+      [else c]))
+  (entry st1 (and (not has-address?) (ctor-key ctor))
+         (lambda (st n)
+           (let/st st ([uid (fresh-uid st)])
+             (define ty (tree-type ctor))
+             (define d (make-tree 'var_decl #:type ty
+                                  #:attrs (list (cons 'uid uid) (cons 'name (format "*lC~a" n))
+                                                (cons 'artificial #t) (cons 'ignored #t) (cons 'static #t) (cons 'readonly #t)
+                                                (cons 'addressable #t) (cons 'public #f) (cons 'external #f) (cons 'used #f)
+                                                (cons 'register #f) (cons 'volatile #f) (cons 'context #f) (cons 'in-constant-pool #t) (cons 'initial ctor)
+                                                (cons 'size (type-attr st ty 'size #f)) (cons 'size-unit (type-attr st ty 'size-unit #f)))))
+             (values d (set-decl-flag st d 'initial ctor))))))
 
 ;; tree_swap_operands_p (fold-const.cc): should ARG0 and ARG1 be swapped?
 (define (tree-swap-operands-p st arg0 arg1)

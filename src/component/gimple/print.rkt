@@ -298,6 +298,19 @@
 ;; printed.  The state's 'initial (cleared by gimplify-decl-expr) is
 ;; consulted for automatics, the front end's for statics.
 (define (print-declaration st v)
+  (if (eq? (tree-code v) 'type_decl) (print-type-declaration st v) (print-var-declaration st v)))
+
+;; print_declaration of a TYPE_DECL: "typedef TYPE NAME"; a nameless one
+;; (the C front end's tag declaration) prints its type after "struct "
+;; ("union" for a union, without the space: dump_generic_node)
+(define (print-type-declaration st v)
+  (define ty (tree-type v))
+  (string-append "typedef " (print-type st ty) " "
+                 (cond
+                   [(decl-name v) (format "~a" (decl-name v))]
+                   [else (string-append (if (eq? (type-code st ty) 'union_type) "union" "struct ") (print-type st ty))])))
+
+(define (print-var-declaration st v)
   (define static? (and (tree-attr v 'static #f) #t))
   (define init (if static? (tree-attr v 'initial #f) (decl-flag st v 'initial #f)))
   (string-append

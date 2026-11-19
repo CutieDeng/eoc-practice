@@ -1,0 +1,169 @@
+
+;; Function c_tab (null)
+;; enabled by -tree-original
+
+
+{
+  struct E e[3] = {{.k=1, .a=(const char *) "x", .b=(const char *) "y"}, {.k=2, .a=(const char *) "x", .b=(const char *) "z"}, {.k=0, .a=(const char *) "w", .b=(const char *) "y"}};
+
+    struct E e[3] = {{.k=1, .a=(const char *) "x", .b=(const char *) "y"}, {.k=2, .a=(const char *) "x", .b=(const char *) "z"}, {.k=0, .a=(const char *) "w", .b=(const char *) "y"}};
+  use ((void *) &e);
+}
+
+
+;; Function c_tab2 (null)
+;; enabled by -tree-original
+
+
+{
+  struct E e[3] = {{.k=1, .a=(const char *) "x", .b=(const char *) "y"}, {.k=2, .a=(const char *) "x", .b=(const char *) "z"}, {.k=0, .a=(const char *) "w", .b=(const char *) "y"}};
+
+    struct E e[3] = {{.k=1, .a=(const char *) "x", .b=(const char *) "y"}, {.k=2, .a=(const char *) "x", .b=(const char *) "z"}, {.k=0, .a=(const char *) "w", .b=(const char *) "y"}};
+  use ((void *) &e);
+}
+
+
+;; Function c_int8 (null)
+;; enabled by -tree-original
+
+
+{
+  int v[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+
+    int v[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+  use ((void *) &v);
+}
+
+
+;; Function c_int8b (null)
+;; enabled by -tree-original
+
+
+{
+  int v[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+
+    int v[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+  use ((void *) &v);
+}
+
+
+;; Function c_int4 (null)
+;; enabled by -tree-original
+
+
+{
+  int v[4] = {1, 2, 3, 4};
+
+    int v[4] = {1, 2, 3, 4};
+  use ((void *) &v);
+}
+
+
+;; Function c_int3 (null)
+;; enabled by -tree-original
+
+
+{
+  int v[3] = {1, 2, 3};
+
+    int v[3] = {1, 2, 3};
+  use ((void *) &v);
+}
+
+
+;; Function c_int5 (null)
+;; enabled by -tree-original
+
+
+{
+  int v[5] = {1, 2, 3, 4, 5};
+
+    int v[5] = {1, 2, 3, 4, 5};
+  use ((void *) &v);
+}
+
+
+;; Function c_ptrs (null)
+;; enabled by -tree-original
+
+
+{
+  const char * s[3] = {(const char *) "a", (const char *) "b", (const char *) "a"};
+
+    const char * s[3] = {(const char *) "a", (const char *) "b", (const char *) "a"};
+  use ((void *) &s);
+}
+
+
+;; Function c_rec (null)
+;; enabled by -tree-original
+
+
+{
+  struct E e = {.k=1, .a=(const char *) "q", .b=(const char *) "r"};
+
+    struct E e = {.k=1, .a=(const char *) "q", .b=(const char *) "r"};
+  use ((void *) &e);
+}
+
+
+;; Function c_one (null)
+;; enabled by -tree-original
+
+
+{
+  struct E e = {.k=0, .a=(const char *) "q", .b=0B};
+
+    struct E e = {.k=0, .a=(const char *) "q", .b=0B};
+  use ((void *) &e);
+}
+
+
+;; Function c_mid (null)
+;; enabled by -tree-original
+
+
+{
+  int v[10] = {0, 0, 0, 0, 1, 0, 0, 0, 0, 0};
+
+    int v[10] = {0, 0, 0, 0, 1, 0, 0, 0, 0, 0};
+  use ((void *) &v);
+}
+
+
+;; Function c_zeros6 (null)
+;; enabled by -tree-original
+
+
+{
+  int v[6] = {1, 0, 0, 0, 0, 0};
+
+    int v[6] = {1, 0, 0, 0, 0, 0};
+  use ((void *) &v);
+}
+
+
+;; Function c_var (null)
+;; enabled by -tree-original
+
+
+{
+  int v[6] = {1, 2, 3, 4, 5, x};
+
+    int v[6] = {1, 2, 3, 4, 5, x};
+  use ((void *) &v);
+}
+
+
+;; Function c_local (null)
+;; enabled by -tree-original
+
+
+{
+  typedef struct L struct struct L;
+  struct L l[2] = {{.a=1, .b=2, .c=3}, {.a=4, .b=5, .c=6}};
+
+    struct L l[2] = {{.a=1, .b=2, .c=3}, {.a=4, .b=5, .c=6}};
+  use ((void *) &l);
+}
+

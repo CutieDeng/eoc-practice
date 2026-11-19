@@ -1,0 +1,35 @@
+void c_pad ()
+{
+  struct P p;
+
+  try
+    {
+      p = {};
+      p.c = 1;
+      p.i = 2;
+      use (&p);
+    }
+  finally
+    {
+      p = {CLOBBER(eos)};
+    }
+}
+
+
+void c_zeros ()
+{
+  int v[10];
+
+  try
+    {
+      v = {};
+      v[0] = 1;
+      use (&v);
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
