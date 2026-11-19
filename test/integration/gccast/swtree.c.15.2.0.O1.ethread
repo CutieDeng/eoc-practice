@@ -1,0 +1,264 @@
+
+;; Function name_of (name_of, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 10 11 12 13
+;; 2 succs { 12 13 3 4 5 6 7 8 9 10 11 }
+;; 3 succs { 13 }
+;; 4 succs { 13 }
+;; 5 succs { 13 }
+;; 6 succs { 13 }
+;; 7 succs { 13 }
+;; 8 succs { 13 }
+;; 9 succs { 13 }
+;; 10 succs { 13 }
+;; 11 succs { 13 }
+;; 12 succs { 13 }
+;; 13 succs { 1 }
+const char * name_of (int t)
+{
+  const char * _1;
+
+  <bb 2> :
+  switch (t_2(D)) <default: <L10> [INV], case 1: <L12> [INV], case 2: <L1> [INV], case 3: <L2> [INV], case 4: <L3> [INV], case 5: <L4> [INV], case 6: <L5> [INV], case 7: <L6> [INV], case 8: <L7> [INV], case 9: <L8> [INV], case 10: <L9> [INV]>
+
+  <bb 3> :
+<L1>:
+  goto <bb 13>; [INV]
+
+  <bb 4> :
+<L2>:
+  goto <bb 13>; [INV]
+
+  <bb 5> :
+<L3>:
+  goto <bb 13>; [INV]
+
+  <bb 6> :
+<L4>:
+  goto <bb 13>; [INV]
+
+  <bb 7> :
+<L5>:
+  goto <bb 13>; [INV]
+
+  <bb 8> :
+<L6>:
+  goto <bb 13>; [INV]
+
+  <bb 9> :
+<L7>:
+  goto <bb 13>; [INV]
+
+  <bb 10> :
+<L8>:
+  goto <bb 13>; [INV]
+
+  <bb 11> :
+<L9>:
+  goto <bb 13>; [INV]
+
+  <bb 12> :
+<L10>:
+
+  <bb 13> :
+  # _1 = PHI <"one"(2), "two"(3), "three"(4), "four"(5), "five"(6), "six"(7), "seven"(8), "eight"(9), "nine"(10), "ten"(11), "other"(12)>
+<L12>:
+  return _1;
+
+}
+
+
+
+;; Function f_names (f_names, funcdef_no=1, decl_uid=4483, cgraph_uid=2, symbol_order=1)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+void f_names (int n)
+{
+  int i;
+  int _1;
+  const char * _2;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = next ();
+  _2 = name_of (_1);
+  use (_2);
+  i_11 = i_3 + 1;
+
+  <bb 4> :
+  # i_3 = PHI <0(2), i_11(3)>
+  if (i_3 < n_7(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return;
+
+}
+
+
+
+;; Function f_sw5 (f_sw5, funcdef_no=2, decl_uid=4491, cgraph_uid=3, symbol_order=2)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8
+;; 2 succs { 8 3 4 5 6 7 }
+;; 3 succs { 8 }
+;; 4 succs { 8 }
+;; 5 succs { 8 }
+;; 6 succs { 8 }
+;; 7 succs { 8 }
+;; 8 succs { 1 }
+int f_sw5 (int x)
+{
+  <bb 2> :
+  switch (x_2(D)) <default: <L5> [INV], case 1: <L0> [INV], case 3: <L1> [INV], case 5: <L2> [INV], case 7: <L3> [INV], case 9: <L4> [INV]>
+
+  <bb 3> :
+<L0>:
+  usei (10);
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+<L1>:
+  usei (30);
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+<L2>:
+  usei (50);
+  goto <bb 8>; [INV]
+
+  <bb 6> :
+<L3>:
+  usei (70);
+  goto <bb 8>; [INV]
+
+  <bb 7> :
+<L4>:
+  usei (90);
+
+  <bb 8> :
+<L5>:
+  return x_2(D);
+
+}
+
+
+
+;; Function f_sw4 (f_sw4, funcdef_no=3, decl_uid=4500, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8
+;; 2 succs { 7 3 4 5 6 }
+;; 3 succs { 8 }
+;; 4 succs { 8 }
+;; 5 succs { 8 }
+;; 6 succs { 8 }
+;; 7 succs { 8 }
+;; 8 succs { 1 }
+int f_sw4 (int x)
+{
+  <bb 2> :
+  switch (x_2(D)) <default: <L4> [INV], case 2: <L0> [INV], case 4: <L1> [INV], case 6: <L2> [INV], case 8: <L3> [INV]>
+
+  <bb 3> :
+<L0>:
+  usei (2);
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+<L1>:
+  usei (4);
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+<L2>:
+  usei (6);
+  goto <bb 8>; [INV]
+
+  <bb 6> :
+<L3>:
+  usei (8);
+  goto <bb 8>; [INV]
+
+  <bb 7> :
+<L4>:
+  usei (0);
+
+  <bb 8> :
+  return x_2(D);
+
+}
+
+
+
+;; Function f_sw3 (f_sw3, funcdef_no=4, decl_uid=4509, cgraph_uid=5, symbol_order=4)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;; 2 succs { 6 3 4 5 }
+;; 3 succs { 6 }
+;; 4 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+int f_sw3 (int x)
+{
+  <bb 2> :
+  switch (x_2(D)) <default: <L3> [INV], case 3: <L0> [INV], case 5: <L1> [INV], case 9: <L2> [INV]>
+
+  <bb 3> :
+<L0>:
+  usei (3);
+  goto <bb 6>; [INV]
+
+  <bb 4> :
+<L1>:
+  usei (5);
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+<L2>:
+  usei (9);
+
+  <bb 6> :
+<L3>:
+  return x_2(D);
+
+}
+
+

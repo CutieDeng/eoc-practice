@@ -1,0 +1,131 @@
+
+;; Function name_of (null)
+;; enabled by -tree-original
+
+
+{
+  switch (t)
+    {
+      case 1:;
+      return (const char *) "one";
+      case 2:;
+      return (const char *) "two";
+      case 3:;
+      return (const char *) "three";
+      case 4:;
+      return (const char *) "four";
+      case 5:;
+      return (const char *) "five";
+      case 6:;
+      return (const char *) "six";
+      case 7:;
+      return (const char *) "seven";
+      case 8:;
+      return (const char *) "eight";
+      case 9:;
+      return (const char *) "nine";
+      case 10:;
+      return (const char *) "ten";
+      default:;
+      return (const char *) "other";
+    }
+}
+
+
+;; Function f_names (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3632>;
+    <D.3631>:;
+    use (name_of (next ()));
+    i++ ;
+    <D.3632>:;
+    if (i < n) goto <D.3631>; else goto <D.3629>;
+    <D.3629>:;
+  }
+}
+
+
+;; Function f_sw5 (null)
+;; enabled by -tree-original
+
+
+{
+  switch (x)
+    {
+      case 1:;
+      usei (10);
+      goto <D.3641>;
+      case 3:;
+      usei (30);
+      goto <D.3641>;
+      case 5:;
+      usei (50);
+      goto <D.3641>;
+      case 7:;
+      usei (70);
+      goto <D.3641>;
+      case 9:;
+      usei (90);
+      goto <D.3641>;
+      <D.3641>:;
+    }
+  return x;
+}
+
+
+;; Function f_sw4 (null)
+;; enabled by -tree-original
+
+
+{
+  switch (x)
+    {
+      case 2:;
+      usei (2);
+      goto <D.3650>;
+      case 4:;
+      usei (4);
+      goto <D.3650>;
+      case 6:;
+      usei (6);
+      goto <D.3650>;
+      case 8:;
+      usei (8);
+      goto <D.3650>;
+      default:;
+      usei (0);
+      goto <D.3650>;
+      <D.3650>:;
+    }
+  return x;
+}
+
+
+;; Function f_sw3 (null)
+;; enabled by -tree-original
+
+
+{
+  switch (x)
+    {
+      case 3:;
+      usei (3);
+      goto <D.3657>;
+      case 5:;
+      usei (5);
+      goto <D.3657>;
+      case 9:;
+      usei (9);
+      goto <D.3657>;
+      <D.3657>:;
+    }
+  return x;
+}
+

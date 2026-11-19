@@ -188,6 +188,10 @@
       [(ssa-name? t) (list 'ssa (ver t))]
       [(icst? t) (list 'cst (integer-cst-value t) (type-key (tree-type t)))]
       [(tree-attr t 'uid #f) (list 'decl (tree-attr t 'uid))]
+      ;; other constants (STRING_CST, REAL_CST, ...) compare by value
+      ;; (operand_equal_p): their type and attributes
+      [(and (pvector-empty? (tree-ops t)) (constant-class-p st t))
+       (list 'const (tree-code t) (type-key (tree-type t)) (Tree-attrs t))]
       [else (cons (tree-code t) (for/list ([o (in-pvector (tree-ops t))]) (tkey o)))]))
   ;; hashable expression of a statement: (kind type . parts) or #f
   (define (stmt-expr g)
@@ -455,6 +459,133 @@
   ;; ---- the ranger ----------------------------------------------------
   (define R (make-ranger st fndecl m dom))
 
+  ;; ---- GCC 12: evrp_range_analyzer's legacy value_range -------------
+  ;; A value_range is one range or one anti-range: (list 'range lo hi),
+  ;; (list 'anti lo hi), 'varying or 'undefined.  Entering a block whose
+  ;; single predecessor edge (back edges ignored:
+  ;; single_pred_edge_ignoring_loop_edges) leaves a GIMPLE_COND on
+  ;; NAME CODE constant, the edge's range is intersected with NAME's
+  ;; current range (record_ranges_from_incoming_edge, legacy
+  ;; intersect_ranges: an anti-range strictly inside a range leaves the
+  ;; range).  The starting range is the definition's (ranger, as a hull
+  ;; or one anti-range); a default definition starts VARYING.  Only the
+  ;; edge conditions directly on NAME are ported (register_edge_assert_for
+  ;; also derives ranges through casts and arithmetic).
+  (define (legacy-of r t)
+    (cond
+      [(or (not r) (ir-varying? r)) 'varying]
+      [(ir-undefined? r) 'undefined]
+      [(= (ir-num-pairs r) 1) (list 'range (ir-lower r) (ir-upper r))]
+      [else
+       (define ps (irange-pairs r))
+       (if (and (= (length ps) 2) (= (car (first ps)) (ti-min t)) (= (cdr (second ps)) (ti-max t)))
+           (list 'anti (add1 (cdr (first ps))) (sub1 (car (second ps))))
+           (list 'range (ir-lower r) (ir-upper r)))]))
+  (define (range-anti rg an)          ; [l0, h0] with ~[l1, h1]
+    (define l0 (second rg)) (define h0 (third rg)) (define l1 (second an)) (define h1 (third an))
+    (cond
+      [(or (< h1 l0) (> l1 h0)) rg]
+      [(and (<= l1 l0) (>= h1 h0)) 'undefined]
+      [(<= l1 l0) (list 'range (add1 h1) h0)]
+      [(>= h1 h0) (list 'range l0 (sub1 l1))]
+      [else rg]))
+  (define (lr-intersect a b)
+    (cond
+      [(or (eq? a 'undefined) (eq? b 'undefined)) 'undefined]
+      [(eq? a 'varying) b]
+      [(eq? b 'varying) a]
+      [(and (eq? (first a) 'range) (eq? (first b) 'range))
+       (define lo (max (second a) (second b))) (define hi (min (third a) (third b)))
+       (if (> lo hi) 'undefined (list 'range lo hi))]
+      [(eq? (first a) 'range) (range-anti a b)]
+      [(eq? (first b) 'range) (range-anti b a)]
+      [(and (<= (second b) (add1 (third a))) (<= (second a) (add1 (third b))))
+       (list 'anti (min (second a) (second b)) (max (third a) (third b)))]
+      [else a]))
+  (define (edge-lr code c t)
+    (define mn (ti-min t)) (define mx (ti-max t))
+    (case code
+      [(eq_expr) (list 'range c c)]
+      [(ne_expr) (list 'anti c c)]
+      [(lt_expr) (if (= c mn) 'undefined (list 'range mn (sub1 c)))]
+      [(le_expr) (list 'range mn c)]
+      [(gt_expr) (if (= c mx) 'undefined (list 'range (add1 c) mx))]
+      [(ge_expr) (list 'range c mx)]
+      [else 'varying]))
+  (define (invert-code code)
+    (case code [(eq_expr) 'ne_expr] [(ne_expr) 'eq_expr] [(lt_expr) 'ge_expr] [(ge_expr) 'lt_expr]
+      [(le_expr) 'gt_expr] [(gt_expr) 'le_expr] [else #f]))
+  ;; -> (values legacy-range irange): the same chain intersected as a
+  ;; legacy value_range and as a multi-range irange
+  (define (lr->ir lr t)
+    (cond
+      [(eq? lr 'varying) (ir-varying t)]
+      [(eq? lr 'undefined) (ir-undefined t)]
+      [(eq? (first lr) 'range) (ir-set t (second lr) (third lr))]
+      [else (ir-set-anti t (second lr) (third lr))]))
+  (define (legacy-range-at name bb)
+    (define t (tinfo st (tree-type name)))
+    (define did (mfn-def m name))
+    (define r0 (and did (rg-range-of-stmt R did name)))
+    (define base (legacy-of r0 t))
+    (define chain (let loop ([b bb] [acc '()]) (if b (loop (idom b) (cons b acc)) acc)))
+    (for/fold ([lr base] [ir (or r0 (ir-varying t))]) ([b (in-list chain)])
+      (define ps (filter (lambda (p) (not (dominated-by? p b))) (preds b)))
+      (define p (and (= (length ps) 1) (car ps)))
+      (define g (and p (last-stmt p)))
+      (cond
+        [(and g (gcond? g) (ssa-name? (gcond-lhs g)) (ssa-name=? (gcond-lhs g) name) (icst? (gcond-rhs g)))
+         (define-values (te fe) (true-false-edges p))
+         (define code (cond [(and (= b te) (not (= b fe))) (gcond-code g)]
+                            [(and (= b fe) (not (= b te))) (invert-code (gcond-code g))]
+                            [else #f]))
+         (cond
+           [code
+            (define e (edge-lr code (integer-cst-value (gcond-rhs g)) t))
+            (values (lr-intersect lr e) (let-values ([(y _c) (ir-intersect ir (lr->ir e t))]) y))]
+           [else (values lr ir)])]
+        [else (values lr ir)])))
+  ;; the multi-range irange decides NAME CODE C
+  (define (ir-cond-value r code c)
+    (cond
+      [(or (ir-undefined? r) (ir-varying? r)) #f]
+      [else
+       (define l (ir-lower r)) (define h (ir-upper r))
+       (case code
+         [(eq_expr) (cond [(= l h c) 1] [(not (ir-contains? r c)) 0] [else #f])]
+         [(ne_expr) (cond [(= l h c) 0] [(not (ir-contains? r c)) 1] [else #f])]
+         [(lt_expr) (cond [(< h c) 1] [(>= l c) 0] [else #f])]
+         [(le_expr) (cond [(<= h c) 1] [(> l c) 0] [else #f])]
+         [(gt_expr) (cond [(> l c) 1] [(<= h c) 0] [else #f])]
+         [(ge_expr) (cond [(>= l c) 1] [(< h c) 0] [else #f])]
+         [else #f])]))
+  ;; GCC 12 veto: the chain decides with multi-ranges but not with the
+  ;; legacy value_range (only then is the ranger's answer known to be one
+  ;; GCC 12 cannot reach)
+  (define (legacy-veto-cond? name code c bb)
+    (define-values (lr ir) (legacy-range-at name bb))
+    (and (ir-cond-value ir code c) (not (legacy-lr-value lr code c))))
+  (define (legacy-veto-singleton? name c bb)
+    (define-values (lr ir) (legacy-range-at name bb))
+    (and (eqv? (ir-singleton ir) c) (not (equal? lr (list 'range c c)))))
+  ;; compare_range_with_value: 1, 0 or #f
+  (define (legacy-lr-value lr code c)
+    (cond
+      [(memq lr '(varying undefined)) #f]
+      [(eq? (first lr) 'anti)
+       (define in? (<= (second lr) c (third lr)))
+       (case code [(eq_expr) (and in? 0)] [(ne_expr) (and in? 1)] [else #f])]
+      [else
+       (define l (second lr)) (define h (third lr))
+       (case code
+         [(eq_expr) (cond [(= l h c) 1] [(or (< c l) (> c h)) 0] [else #f])]
+         [(ne_expr) (cond [(= l h c) 0] [(or (< c l) (> c h)) 1] [else #f])]
+         [(lt_expr) (cond [(< h c) 1] [(>= l c) 0] [else #f])]
+         [(le_expr) (cond [(<= h c) 1] [(> l c) 0] [else #f])]
+         [(gt_expr) (cond [(> l c) 1] [(<= h c) 0] [else #f])]
+         [(ge_expr) (cond [(>= l c) 1] [(< h c) 0] [else #f])]
+         [else #f])]))
+
   ;; ---- statements ------------------------------------------------------
   (define (replace! id g) (mfn-replace! m id g))
   (define (cprop-into-stmt! id)
@@ -471,6 +602,10 @@
              (or v0
                  (let ([r (rg-range-of-expr R op id)])
                    (and r (not (ir-undefined? r)) (ir-singleton r)
+                        ;; GCC 12 (op_with_constant_singleton_value_range):
+                        ;; the legacy range must be that singleton too
+                        (or (>= major 13) (not (integral-type-p st (tree-type op)))
+                            (not (legacy-veto-singleton? op (ir-singleton r) (mfn-bb m id))))
                         (build-int-cst st (tree-type op) (ir-singleton r))))))
            (cond
              [(and val (not (equal? (tkey val) (tkey op)))
@@ -512,7 +647,12 @@
             [(ssa-name? lhs)
              ;; simplify_using_ranges::fold_cond
              (define r (rg-range-of-stmt R id))
-             (when (and r (not (ir-undefined? r)) (ir-singleton r) (or (ssa-name? lhs) (ssa-name? rhs)))
+             ;; GCC 12: a comparison of NAME with a constant folds only when
+             ;; the legacy range decides it
+             (define legacy-ok?
+               (or (>= major 13) (not (icst? rhs)) (not (integral-type-p st (tree-type lhs)))
+                   (not (legacy-veto-cond? lhs (gcond-code g) (integer-cst-value rhs) bb))))
+             (when (and r legacy-ok? (not (ir-undefined? r)) (ir-singleton r) (or (ssa-name? lhs) (ssa-name? rhs)))
                (define v (ir-singleton r))
                ;; GCC >= 13: simplify_using_ranges::fold_cond prints it; GCC 12's
                ;; vrp_visit_cond_stmt (evrp_range_analyzer) prints nothing

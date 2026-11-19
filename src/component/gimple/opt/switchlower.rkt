@@ -21,7 +21,8 @@
 ;; virtual operands marked for renaming: dump of the symbol set and the
 ;; block counts) and TODO_cleanup_cfg follow.
 ;;
-;; Not ported: bit-test and jump-table clusters (an error names them),
+;; Not ported: bit-test clusters and the jump-table clusters
+;; find_jump_tables builds (an error names them),
 ;; range cases inside a decision tree (generate_range_test).
 ;; ============================================================
 
@@ -138,10 +139,10 @@
       (define d (case-dest cs))
       (node (case-low cs) (or (case-high cs) (case-low cs)) d
             (p/n (or (prof-prob c3 bb d) 0) (hash-ref per-edge d)) #f #f #f)))
-  ;; bit tests need several cases on one edge, jump tables at least
-  ;; case_values_threshold () clusters
+  ;; bit tests need several cases on one edge; jump tables come from
+  ;; find_jump_tables
   (when (> max-c 1) (error 'switchlower "bit-test clusters are not ported"))
-  (when (>= (length clusters) 4) (error 'switchlower "jump-table clusters are not ported"))
+  (when (jump-table-found? clusters) (error 'switchlower "jump-table clusters are not ported"))
   (define c4 (cfg-add-message c3 (string-append ";; GIMPLE switch case clusters: "
                                                 (apply string-append
                                                        (for/list ([n (in-list clusters)])
@@ -149,6 +150,48 @@
                                                              (format "~a " (integer-cst-value (node-low n)))
                                                              (format "~a-~a " (integer-cst-value (node-low n)) (integer-cst-value (node-high n)))))))))
   (try-switch-expansion st fndecl c4 bb g clusters default-bb major))
+
+;; jump_table_cluster::find_jump_tables (12.5 and 15.2): the dynamic
+;; programming over the simple clusters, can_be_handled (100 * range <=
+;; param_jump_table_max_growth_ratio_for_speed (800) * comparisons, a
+;; range case counting two comparisons) and is_beneficial (at least
+;; case_values_threshold () cases: aarch64_case_values_threshold, 11 below
+;; -O3 when not optimizing for size).  #t when a jump-table cluster
+;; would be built
+(define JT-THRESHOLD 11)
+(define JT-MAX-RATIO 800)
+(define (jump-table-found? clusters)
+  (define cl (list->vector clusters))
+  (define l (vector-length cl))
+  (define (lo k) (integer-cst-value (node-low (vector-ref cl k))))
+  (define (hi k) (integer-cst-value (node-high (vector-ref cl k))))
+  (define (cmp-count k) (if (= (lo k) (hi k)) 1 2))
+  (define (can-be-handled? start end cmp)
+    (or (= start end)
+        (let ([range (+ (- (hi end) (lo start)) 1)])
+          (and (> range 0) (<= (* 100 range) (* JT-MAX-RATIO cmp))))))
+  (define inf +inf.0)
+  (define cnt (make-vector (add1 l) inf))
+  (define start (make-vector (add1 l) inf))
+  (define non-jt (make-vector (add1 l) inf))
+  (vector-set! cnt 0 0) (vector-set! start 0 0) (vector-set! non-jt 0 0)
+  (for ([i (in-range 1 (add1 l))])
+    (for/fold ([cmp (for/sum ([k (in-range i)]) (cmp-count k))]) ([j (in-range i)])
+      (define s (+ (vector-ref non-jt j) (if (< (- i j) JT-THRESHOLD) (- i j) 0)))
+      (when (and (or (< (add1 (vector-ref cnt j)) (vector-ref cnt i))
+                     (and (= (add1 (vector-ref cnt j)) (vector-ref cnt i)) (< s (vector-ref non-jt i))))
+                 (can-be-handled? j (sub1 i) cmp))
+        (vector-set! cnt i (add1 (vector-ref cnt j)))
+        (vector-set! start i j)
+        (vector-set! non-jt i s))
+      (- cmp (cmp-count j))))
+  (and (< (vector-ref cnt l) l)
+       (let loop ([end l])
+         (define st (vector-ref start end))
+         (cond
+           [(and (< st (sub1 end)) (>= (- end st) JT-THRESHOLD)) #t]
+           [(<= st 0) #f]
+           [else (loop st)]))))
 
 (define (try-switch-expansion st0 fndecl c0 sbb g clusters default-bb major)
   (define st st0)
@@ -193,26 +236,54 @@
   (define (emit-jump bb case-bb)
     (define old (GEdge-dest (single-succ-edge* (C) bb)))
     (set-box! c (add-phi-slots (redirect-edge-succ (C) bb old case-bb) case-bb bb)))
-  ;; emit_case_nodes for single-value nodes without left children
+  ;; emit_case_nodes (single-value nodes; 12.5: the subtree probability
+  ;; loses P, not the node's probability, the two-leaf case keeps the
+  ;; right leaf's, and no block count is recomputed)
+  (define (single? n) (equal? (integer-cst-value (node-low n)) (integer-cst-value (node-high n))))
+  (define (has-child? n) (or (node-left n) (node-right n)))
+  (define (over nd default-prob) (p+ (node-subtree nd) default-prob))
   (define (emit-case-nodes bb nd default-prob)
     (cond
       [(not nd) bb]
-      [(not (equal? (integer-cst-value (node-low nd)) (integer-cst-value (node-high nd))))
-       (error 'switchlower "range cases are not ported")]
+      [(not (single? nd)) (error 'switchlower "range cases are not ported")]
       [else
-       (define p (p/ (node-prob nd) (p+ (node-subtree nd) default-prob)))
+       (define p (p/ (node-prob nd) (over nd default-prob)))
        (define bb1 (jump-if 'eq_expr bb (node-low nd) (node-case-bb nd) p))
        (set-node-subtree! nd (p- (node-subtree nd) (if (>= major 13) (node-prob nd) p)))
        (define l (node-left nd)) (define r (node-right nd))
+       (define half (p/n default-prob 2))
        (cond
-         [(and l r) (error 'switchlower "two-child case nodes are not ported")]
+         [(and l r)
+          (cond
+            ;; both children single-valued leaves: two equality tests
+            [(and (not (has-child? l)) (single? l) (not (has-child? r)) (single? r))
+             (define bb2 (jump-if 'eq_expr bb1 (node-low r) (node-case-bb r) (p/ (node-prob r) (over nd default-prob))))
+             (when (>= major 13) (set-node-subtree! nd (p- (node-subtree nd) (node-prob r))))
+             (jump-if 'eq_expr bb2 (node-low l) (node-case-bb l) (p/ (node-prob l) (over nd default-prob)))]
+            [else
+             ;; branch to TEST-BB (split off BB's successor edge) when above
+             ;; the node, the left subtree first, its fall-through to default
+             (define old (GEdge-dest (single-succ-edge* (C) bb1)))
+             (define-values (test-bb c*) (split-edge (C) bb1 old))
+             (set-box! c c*)
+             (define p1 (p/ (p+ (node-subtree r) half) (over nd default-prob)))
+             (when (>= major 13) (set-box! c (set-count (C) test-bb (count-apply (prof-count (C) bb1) p1))))
+             (define bb2 (jump-if 'gt_expr bb1 (node-high nd) test-bb p1))
+             (define bb3 (emit-case-nodes bb2 l half))
+             (when bb3 (emit-jump bb3 default-bb))
+             (emit-case-nodes test-bb r half)])]
          [r
           (cond
-            [(or (node-left r) (node-right r)) (error 'switchlower "deeper right subtrees are not ported")]
-            [else
-             (define p2 (p/ (node-subtree r) (p+ (node-subtree nd) default-prob)))
-             (jump-if 'eq_expr bb1 (node-low r) (node-case-bb r) p2)])]
-         [l (error 'switchlower "left subtrees are not ported")]
+            [(or (has-child? r) (not (single? r)))
+             (define bb2 (jump-if 'lt_expr bb1 (node-low nd) default-bb (p/ half (over nd default-prob))))
+             (emit-case-nodes bb2 r half)]
+            [else (jump-if 'eq_expr bb1 (node-low r) (node-case-bb r) (p/ (node-subtree r) (over nd default-prob)))])]
+         [l
+          (cond
+            [(or (has-child? l) (not (single? l)))
+             (define bb2 (jump-if 'gt_expr bb1 (node-high nd) default-bb (p/ half (over nd default-prob))))
+             (emit-case-nodes bb2 l half)]
+            [else (jump-if 'eq_expr bb1 (node-low l) (node-case-bb l) (p/ (node-subtree l) (over nd default-prob)))])]
          [else bb1])]))
   (define last-bb (emit-case-nodes bb head default-prob))
   (when last-bb (emit-jump last-bb default-bb))
@@ -254,20 +325,38 @@
                                        (gphi (gphi-loc ph) (gphi-flags ph) (gphi-var ph) (gphi-result ph)
                                              (pvector-cons-right (gphi-args ph) (cons src #f))))))))
 
-;; balance_case_nodes for at most two nodes: one level, the head's subtree
-;; probability covers the list
+;; balance_case_nodes (12.5 and 15.2 alike): a list of more than two
+;; nodes is split at the node where the remaining probability drops below
+;; half the list's total, which becomes the root of the two balanced
+;; halves; a shorter list stays one level whose head's subtree probability
+;; covers it.  -> root
 (define (balance clusters)
-  (cond
-    [(null? clusters) #f]
-    [(> (length clusters) 2) (error 'switchlower "balancing more than two case nodes is not ported")]
-    [else
-     (define head (car clusters))
-     (set-node-subtree! head (node-prob head))
-     (for ([n (in-list (cdr clusters))])
-       (set-node-subtree! n (node-prob n))
-       (set-node-subtree! head (p+ (node-subtree head) (node-subtree n))))
-     (for ([a (in-list clusters)] [b (in-list (cdr clusters))]) (set-node-right! a b))
-     head]))
+  ;; simple_cluster: the subtree probability starts as the probability
+  (for ([n (in-list clusters)]) (set-node-subtree! n (node-prob n)))
+  (let bal ([lst clusters])
+    (cond
+      [(null? lst) #f]
+      [(> (length lst) 2)
+       (define total (for/fold ([p 0]) ([n (in-list lst)]) (p+ p (node-prob n))))
+       (define pivot (p/n total 2))
+       (define k
+         (let loop ([k 0] [prob total])
+           (define prob1 (p- prob (node-prob (list-ref lst k))))
+           (if (or (< prob1 pivot) (= k (sub1 (length lst)))) k (loop (add1 k) prob1))))
+       (define np (list-ref lst k))
+       (define left (bal (take lst k)))
+       (define right (bal (drop lst (add1 k))))
+       (set-node-left! np left)
+       (set-node-right! np right)
+       (set-node-subtree! np (p+ (p+ (node-prob np) (if left (node-subtree left) 0)) (if right (node-subtree right) 0)))
+       np]
+      [else
+       (define head (car lst))
+       (set-node-subtree! head (node-prob head))
+       (for ([n (in-list (cdr lst))])
+         (set-node-subtree! head (p+ (node-subtree head) (node-subtree n))))
+       (for ([a (in-list lst)] [b (in-list (cdr lst))]) (set-node-right! a b))
+       head])))
 
 ;; dump_function_to_file into the messages
 (define (dump-function st fndecl c)

@@ -156,8 +156,15 @@
   (define type (tree-type expr))
   (define prec (type-prec c type))
   (define obj (tree-operand expr 0))
+  ;; get_object_alignment_2: a STRING_CST has TYPE_ALIGN raised by
+  ;; targetm.constant_alignment (aarch64_constant_alignment: at least
+  ;; BITS_PER_WORD, 64, unless optimize_size)
   (define align-bits
-    (if (and obj (decl-p st obj) (tree-type obj)) (or (type-attr st (tree-type obj) 'align #f) 8) 8))
+    (cond
+      [(and obj (eq? (tree-code obj) 'string_cst))
+       (max (or (type-attr st (tree-type obj) 'align #f) 8) 64)]
+      [(and obj (decl-p st obj) (tree-type obj)) (or (type-attr st (tree-type obj) 'align #f) 8)]
+      [else 8]))
   (define mask (bit-and-not (if (or (pointer-type-p st type) (type-uns? c type)) (mask-low prec) -1)
                             (sub1 (quotient align-bits 8))))
   (if (= (sext mask prec) -1)

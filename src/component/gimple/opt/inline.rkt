@@ -76,6 +76,13 @@
     [(gcall? g)
      (let* ([fn (f (gcall-fn g))] [args (for/pvector ([x (in-pvector (gcall-args g))]) (f x))] [lhs (f (gcall-lhs g))])
        (vops (gcall (gcall-loc g) (gcall-flags g) lhs fn args (gcall-fntype g) (gcall-internal? g) (gcall-ecf g))))]
+    ;; GIMPLE_SWITCH: the index, then the CASE_LABEL_EXPRs (default first),
+    ;; whose LABEL_DECLs remap_decl replaces by the copies' labels
+    [(gswitch? g)
+     (let* ([idx (f (gswitch-index g))]
+            [dflt (f (gswitch-default-case g))]
+            [cases (for/pvector ([c (in-pvector (gswitch-cases g))]) (f c))])
+       (gswitch (gswitch-loc g) (gswitch-flags g) idx dflt cases))]
     [else (map-stmt-trees g f)]))
 
 ;; CALL-OK?: the early inliner decides per call edge and does not expand

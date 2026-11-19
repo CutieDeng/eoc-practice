@@ -1,0 +1,268 @@
+
+;; Function name_of (name_of, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+const char * name_of (int t)
+{
+  const char * D.4516;
+  const char * _1;
+  const char * _3;
+  const char * _4;
+  const char * _5;
+  const char * _6;
+  const char * _7;
+  const char * _8;
+  const char * _9;
+  const char * _10;
+  const char * _11;
+  const char * _12;
+  const char * _13;
+
+  <bb 2> :
+  switch (t_2(D)) <default: <L10> [INV], case 1: <L0> [INV], case 2: <L1> [INV], case 3: <L2> [INV], case 4: <L3> [INV], case 5: <L4> [INV], case 6: <L5> [INV], case 7: <L6> [INV], case 8: <L7> [INV], case 9: <L8> [INV], case 10: <L9> [INV]>
+
+  <bb 3> :
+<L0>:
+  _12 = "one";
+  goto <bb 14>; [INV]
+
+  <bb 4> :
+<L1>:
+  _11 = "two";
+  goto <bb 14>; [INV]
+
+  <bb 5> :
+<L2>:
+  _10 = "three";
+  goto <bb 14>; [INV]
+
+  <bb 6> :
+<L3>:
+  _9 = "four";
+  goto <bb 14>; [INV]
+
+  <bb 7> :
+<L4>:
+  _8 = "five";
+  goto <bb 14>; [INV]
+
+  <bb 8> :
+<L5>:
+  _7 = "six";
+  goto <bb 14>; [INV]
+
+  <bb 9> :
+<L6>:
+  _6 = "seven";
+  goto <bb 14>; [INV]
+
+  <bb 10> :
+<L7>:
+  _5 = "eight";
+  goto <bb 14>; [INV]
+
+  <bb 11> :
+<L8>:
+  _4 = "nine";
+  goto <bb 14>; [INV]
+
+  <bb 12> :
+<L9>:
+  _3 = "ten";
+  goto <bb 14>; [INV]
+
+  <bb 13> :
+<L10>:
+  _13 = "other";
+
+  <bb 14> :
+  # _1 = PHI <_12(3), _11(4), _10(5), _9(6), _8(7), _7(8), _6(9), _5(10), _4(11), _3(12), _13(13)>
+<L11>:
+  # VUSE <.MEM_14(D)>
+  return _1;
+
+}
+
+
+
+;; Function f_names (f_names, funcdef_no=1, decl_uid=4483, cgraph_uid=2, symbol_order=1)
+
+void f_names (int n)
+{
+  int i;
+  int _1;
+  const char * _2;
+
+  <bb 2> :
+  i_5 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_8 = VDEF <.MEM_4>
+  _1 = next ();
+  # .MEM_9 = VDEF <.MEM_8>
+  _2 = name_of (_1);
+  # .MEM_10 = VDEF <.MEM_9>
+  use (_2);
+  i_11 = i_3 + 1;
+
+  <bb 4> :
+  # i_3 = PHI <i_5(2), i_11(3)>
+  # .MEM_4 = PHI <.MEM_6(D)(2), .MEM_10(3)>
+  if (i_3 < n_7(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  # VUSE <.MEM_4>
+  return;
+
+}
+
+
+
+;; Function f_sw5 (f_sw5, funcdef_no=2, decl_uid=4491, cgraph_uid=3, symbol_order=2)
+
+int f_sw5 (int x)
+{
+  int D.4519;
+  int _9;
+
+  <bb 2> :
+  switch (x_2(D)) <default: <L5> [INV], case 1: <L0> [INV], case 3: <L1> [INV], case 5: <L2> [INV], case 7: <L3> [INV], case 9: <L4> [INV]>
+
+  <bb 3> :
+<L0>:
+  # .MEM_8 = VDEF <.MEM_3(D)>
+  usei (10);
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+<L1>:
+  # .MEM_7 = VDEF <.MEM_3(D)>
+  usei (30);
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+<L2>:
+  # .MEM_6 = VDEF <.MEM_3(D)>
+  usei (50);
+  goto <bb 8>; [INV]
+
+  <bb 6> :
+<L3>:
+  # .MEM_5 = VDEF <.MEM_3(D)>
+  usei (70);
+  goto <bb 8>; [INV]
+
+  <bb 7> :
+<L4>:
+  # .MEM_4 = VDEF <.MEM_3(D)>
+  usei (90);
+
+  <bb 8> :
+  # .MEM_1 = PHI <.MEM_3(D)(2), .MEM_8(3), .MEM_7(4), .MEM_6(5), .MEM_5(6), .MEM_4(7)>
+<L5>:
+  _9 = x_2(D);
+
+  <bb 9> :
+<L7>:
+  # VUSE <.MEM_1>
+  return _9;
+
+}
+
+
+
+;; Function f_sw4 (f_sw4, funcdef_no=3, decl_uid=4500, cgraph_uid=4, symbol_order=3)
+
+int f_sw4 (int x)
+{
+  int D.4521;
+  int _9;
+
+  <bb 2> :
+  switch (x_2(D)) <default: <L4> [INV], case 2: <L0> [INV], case 4: <L1> [INV], case 6: <L2> [INV], case 8: <L3> [INV]>
+
+  <bb 3> :
+<L0>:
+  # .MEM_7 = VDEF <.MEM_3(D)>
+  usei (2);
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+<L1>:
+  # .MEM_6 = VDEF <.MEM_3(D)>
+  usei (4);
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+<L2>:
+  # .MEM_5 = VDEF <.MEM_3(D)>
+  usei (6);
+  goto <bb 8>; [INV]
+
+  <bb 6> :
+<L3>:
+  # .MEM_4 = VDEF <.MEM_3(D)>
+  usei (8);
+  goto <bb 8>; [INV]
+
+  <bb 7> :
+<L4>:
+  # .MEM_8 = VDEF <.MEM_3(D)>
+  usei (0);
+
+  <bb 8> :
+  # .MEM_1 = PHI <.MEM_7(3), .MEM_6(4), .MEM_5(5), .MEM_4(6), .MEM_8(7)>
+  _9 = x_2(D);
+
+  <bb 9> :
+<L6>:
+  # VUSE <.MEM_1>
+  return _9;
+
+}
+
+
+
+;; Function f_sw3 (f_sw3, funcdef_no=4, decl_uid=4509, cgraph_uid=5, symbol_order=4)
+
+int f_sw3 (int x)
+{
+  int D.4524;
+  int _7;
+
+  <bb 2> :
+  switch (x_2(D)) <default: <L3> [INV], case 3: <L0> [INV], case 5: <L1> [INV], case 9: <L2> [INV]>
+
+  <bb 3> :
+<L0>:
+  # .MEM_6 = VDEF <.MEM_3(D)>
+  usei (3);
+  goto <bb 6>; [INV]
+
+  <bb 4> :
+<L1>:
+  # .MEM_5 = VDEF <.MEM_3(D)>
+  usei (5);
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+<L2>:
+  # .MEM_4 = VDEF <.MEM_3(D)>
+  usei (9);
+
+  <bb 6> :
+  # .MEM_1 = PHI <.MEM_3(D)(2), .MEM_6(3), .MEM_5(4), .MEM_4(5)>
+<L3>:
+  _7 = x_2(D);
+
+  <bb 7> :
+<L5>:
+  # VUSE <.MEM_1>
+  return _7;
+
+}
+
+

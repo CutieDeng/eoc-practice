@@ -1,0 +1,348 @@
+
+;; Function f_names (f_names, funcdef_no=1, decl_uid=3626, cgraph_uid=2, symbol_order=1)
+
+void f_names (int n)
+{
+  int i;
+  int _1;
+  const char * _10;
+
+  <bb 2> [local count: 118111600]:
+  if (n_6(D) > 0)
+    goto <bb 21>; [89.00%]
+  else
+    goto <bb 22>; [11.00%]
+
+  <bb 22> [local count: 12992276]:
+  goto <bb 20>; [100.00%]
+
+  <bb 21> [local count: 105119324]:
+
+  <bb 3> [local count: 955630485]:
+  # i_12 = PHI <i_9(32), 0(21)>
+  _1 = next ();
+  if (_1 == 6)
+    goto <bb 23>; [9.09%]
+  else
+    goto <bb 4>; [90.91%]
+
+  <bb 23> [local count: 86875501]:
+  goto <bb 19>; [100.00%]
+
+  <bb 4> [local count: 955630485]:
+  if (_1 > 6)
+    goto <bb 12>; [45.00%]
+  else
+    goto <bb 5>; [55.00%]
+
+  <bb 5> [local count: 955630485]:
+  if (_1 == 3)
+    goto <bb 24>; [18.18%]
+  else
+    goto <bb 6>; [81.82%]
+
+  <bb 24> [local count: 173750995]:
+  goto <bb 19>; [100.00%]
+
+  <bb 6> [local count: 955630485]:
+  if (_1 > 3)
+    goto <bb 10>; [64.29%]
+  else
+    goto <bb 7>; [35.71%]
+
+  <bb 7> [local count: 955630485]:
+  if (_1 == 1)
+    goto <bb 25>; [44.44%]
+  else
+    goto <bb 8>; [55.56%]
+
+  <bb 25> [local count: 424724663]:
+  goto <bb 19>; [100.00%]
+
+  <bb 8> [local count: 955630485]:
+  if (_1 == 2)
+    goto <bb 9>; [100.00%]
+  else
+    goto <bb 26>; [0.00%]
+
+  <bb 26> [local count: 0]:
+  goto <bb 19>; [100.00%]
+
+  <bb 9> [local count: 955630485]:
+  goto <bb 19>; [100.00%]
+
+  <bb 10> [local count: 955630485]:
+  if (_1 == 4)
+    goto <bb 11>; [44.44%]
+  else
+    goto <bb 27>; [55.56%]
+
+  <bb 27> [local count: 530905822]:
+  goto <bb 19>; [100.00%]
+
+  <bb 11> [local count: 424724663]:
+  goto <bb 19>; [100.00%]
+
+  <bb 12> [local count: 955630485]:
+  if (_1 == 9)
+    goto <bb 28>; [22.22%]
+  else
+    goto <bb 13>; [77.78%]
+
+  <bb 28> [local count: 212362332]:
+  goto <bb 19>; [100.00%]
+
+  <bb 13> [local count: 955630485]:
+  if (_1 > 9)
+    goto <bb 17>; [60.81%]
+  else
+    goto <bb 14>; [39.19%]
+
+  <bb 14> [local count: 955630485]:
+  if (_1 == 7)
+    goto <bb 29>; [44.44%]
+  else
+    goto <bb 15>; [55.56%]
+
+  <bb 29> [local count: 424724663]:
+  goto <bb 19>; [100.00%]
+
+  <bb 15> [local count: 955630485]:
+  if (_1 == 8)
+    goto <bb 16>; [100.00%]
+  else
+    goto <bb 30>; [0.00%]
+
+  <bb 30> [local count: 0]:
+  goto <bb 19>; [100.00%]
+
+  <bb 16> [local count: 955630485]:
+  goto <bb 19>; [100.00%]
+
+  <bb 17> [local count: 955630485]:
+  if (_1 == 10)
+    goto <bb 18>; [80.00%]
+  else
+    goto <bb 31>; [20.00%]
+
+  <bb 31> [local count: 191126100]:
+  goto <bb 19>; [100.00%]
+
+  <bb 18> [local count: 764504385]:
+
+  <bb 19> [local count: 955630516]:
+  # _10 = PHI <"one"(25), "two"(9), "three"(24), "four"(11), "five"(27), "six"(23), "seven"(29), "eight"(16), "nine"(28), "ten"(18), "other"(26), "other"(31), "other"(30)>
+<L13>:
+  use (_10);
+  i_9 = i_12 + 1;
+  if (n_6(D) != i_9)
+    goto <bb 32>; [89.00%]
+  else
+    goto <bb 33>; [11.00%]
+
+  <bb 32> [local count: 850511160]:
+  goto <bb 3>; [100.00%]
+
+  <bb 33> [local count: 105119356]:
+
+  <bb 20> [local count: 118111632]:
+  return;
+
+}
+
+
+
+;; Function f_sw5 (f_sw5, funcdef_no=2, decl_uid=3634, cgraph_uid=3, symbol_order=2)
+
+int f_sw5 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) == 5)
+    goto <bb 10>; [16.67%]
+  else
+    goto <bb 3>; [83.33%]
+
+  <bb 3> [local count: 1073741824]:
+  if (x_2(D) > 5)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 4> [local count: 1073741824]:
+  if (x_2(D) == 1)
+    goto <bb 8>; [40.00%]
+  else
+    goto <bb 5>; [60.00%]
+
+  <bb 5> [local count: 1073741824]:
+  if (x_2(D) == 3)
+    goto <bb 9>; [100.00%]
+  else
+    goto <bb 14>; [0.00%]
+
+  <bb 14> [local count: 0]:
+  goto <bb 13>; [100.00%]
+
+  <bb 6> [local count: 1073741824]:
+  if (x_2(D) == 7)
+    goto <bb 11>; [40.00%]
+  else
+    goto <bb 7>; [60.00%]
+
+  <bb 7> [local count: 1073741824]:
+  if (x_2(D) == 9)
+    goto <bb 12>; [100.00%]
+  else
+    goto <bb 15>; [0.00%]
+
+  <bb 15> [local count: 0]:
+  goto <bb 13>; [100.00%]
+
+  <bb 8> [local count: 178956968]:
+<L0>:
+  usei (10);
+  goto <bb 13>; [100.00%]
+
+  <bb 9> [local count: 178956968]:
+<L1>:
+  usei (30);
+  goto <bb 13>; [100.00%]
+
+  <bb 10> [local count: 178956968]:
+<L2>:
+  usei (50);
+  goto <bb 13>; [100.00%]
+
+  <bb 11> [local count: 178956968]:
+<L3>:
+  usei (70);
+  goto <bb 13>; [100.00%]
+
+  <bb 12> [local count: 178956968]:
+<L4>:
+  usei (90);
+
+  <bb 13> [local count: 1073741809]:
+<L5>:
+  return x_2(D);
+
+}
+
+
+
+;; Function f_sw4 (f_sw4, funcdef_no=3, decl_uid=3643, cgraph_uid=4, symbol_order=3)
+
+int f_sw4 (int x)
+{
+  <bb 2> [local count: 1073741809]:
+  if (x_2(D) == 6)
+    goto <bb 9>; [20.00%]
+  else
+    goto <bb 3>; [80.00%]
+
+  <bb 3> [local count: 1073741809]:
+  if (x_2(D) > 6)
+    goto <bb 6>; [37.50%]
+  else
+    goto <bb 4>; [62.50%]
+
+  <bb 4> [local count: 1073741809]:
+  if (x_2(D) == 2)
+    goto <bb 7>; [40.00%]
+  else
+    goto <bb 5>; [60.00%]
+
+  <bb 5> [local count: 1073741809]:
+  if (x_2(D) == 4)
+    goto <bb 8>; [100.00%]
+  else
+    goto <bb 13>; [0.00%]
+
+  <bb 6> [local count: 1073741809]:
+  if (x_2(D) == 8)
+    goto <bb 10>; [66.67%]
+  else
+    goto <bb 14>; [33.33%]
+
+  <bb 14> [local count: 357913939]:
+  goto <bb 11>; [100.00%]
+
+  <bb 7> [local count: 214748365]:
+<L0>:
+  usei (2);
+  goto <bb 12>; [100.00%]
+
+  <bb 8> [local count: 214748365]:
+<L1>:
+  usei (4);
+  goto <bb 12>; [100.00%]
+
+  <bb 9> [local count: 214748365]:
+<L2>:
+  usei (6);
+  goto <bb 12>; [100.00%]
+
+  <bb 10> [local count: 214748365]:
+<L3>:
+  usei (8);
+  goto <bb 12>; [100.00%]
+
+  <bb 13> [local count: 0]:
+
+  <bb 11> [local count: 214748365]:
+<L4>:
+  usei (0);
+
+  <bb 12> [local count: 1073741824]:
+  return x_2(D);
+
+}
+
+
+
+;; Function f_sw3 (f_sw3, funcdef_no=4, decl_uid=3652, cgraph_uid=5, symbol_order=4)
+
+int f_sw3 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) == 5)
+    goto <bb 6>; [25.00%]
+  else
+    goto <bb 3>; [75.00%]
+
+  <bb 3> [local count: 1073741824]:
+  if (x_2(D) == 9)
+    goto <bb 7>; [33.33%]
+  else
+    goto <bb 4>; [66.67%]
+
+  <bb 4> [local count: 1073741824]:
+  if (x_2(D) == 3)
+    goto <bb 5>; [33.33%]
+  else
+    goto <bb 9>; [66.67%]
+
+  <bb 9> [local count: 715827880]:
+  goto <bb 8>; [100.00%]
+
+  <bb 5> [local count: 268435456]:
+<L0>:
+  usei (3);
+  goto <bb 8>; [100.00%]
+
+  <bb 6> [local count: 268435456]:
+<L1>:
+  usei (5);
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 268435456]:
+<L2>:
+  usei (9);
+
+  <bb 8> [local count: 1073741824]:
+<L3>:
+  return x_2(D);
+
+}
+
+

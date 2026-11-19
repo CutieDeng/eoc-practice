@@ -1,0 +1,80 @@
+
+;; Function f_names (f_names, funcdef_no=1, decl_uid=3626, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 4
+Removing basic block 16
+Removing basic block 17
+Removing basic block 18
+Removing basic block 20
+void f_names (int n)
+{
+  int i;
+  int _1;
+  const char * _10;
+
+  <bb 2> [local count: 118111600]:
+  if (n_6(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 15>; [11.00%]
+
+  <bb 3> [local count: 955630485]:
+  # i_12 = PHI <i_9(14), 0(2)>
+  _1 = next ();
+  switch (_1) <default: <L12> [9.09%], case 1: <L14> [9.09%], case 2: <L13> [9.09%], case 3: <L4> [9.09%], case 4: <L5> [9.09%], case 5: <L6> [9.09%], case 6: <L7> [9.09%], case 7: <L8> [9.09%], case 8: <L9> [9.09%], case 9: <L10> [9.09%], case 10: <L11> [9.09%]>
+
+  <bb 4> [local count: 86875501]:
+<L14>:
+  goto <bb 14>; [100.00%]
+
+  <bb 5> [local count: 86875502]:
+<L4>:
+  goto <bb 14>; [100.00%]
+
+  <bb 6> [local count: 86875502]:
+<L5>:
+  goto <bb 14>; [100.00%]
+
+  <bb 7> [local count: 86875502]:
+<L6>:
+  goto <bb 14>; [100.00%]
+
+  <bb 8> [local count: 86875502]:
+<L7>:
+  goto <bb 14>; [100.00%]
+
+  <bb 9> [local count: 86875502]:
+<L8>:
+  goto <bb 14>; [100.00%]
+
+  <bb 10> [local count: 86875502]:
+<L9>:
+  goto <bb 14>; [100.00%]
+
+  <bb 11> [local count: 86875502]:
+<L10>:
+  goto <bb 14>; [100.00%]
+
+  <bb 12> [local count: 86875502]:
+<L11>:
+  goto <bb 14>; [100.00%]
+
+  <bb 13> [local count: 86875502]:
+<L12>:
+
+  <bb 14> [local count: 955630516]:
+  # _10 = PHI <"one"(4), "two"(3), "three"(5), "four"(6), "five"(7), "six"(8), "seven"(9), "eight"(10), "nine"(11), "ten"(12), "other"(13)>
+<L13>:
+  use (_10);
+  i_9 = i_12 + 1;
+  if (i_9 != n_6(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 15>; [11.00%]
+
+  <bb 15> [local count: 118111632]:
+  return;
+
+}
+
+
