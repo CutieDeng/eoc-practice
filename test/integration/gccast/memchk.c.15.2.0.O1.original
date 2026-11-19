@@ -1,0 +1,43 @@
+
+;; Function f_int (null)
+;; enabled by -tree-original
+
+
+{
+  int x;
+
+    int x;
+  __builtin___memset_chk ((void *) &x, 0, 4, __builtin_object_size ((const void *) &x, 0));
+  use ((void *) &x);
+}
+
+
+;; Function f_ccp (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[64];
+  char * p = (char *) &buf + 8;
+
+    char buf[64];
+    char * p = (char *) &buf + 8;
+  __builtin___memset_chk ((void *) p, k, 16, __builtin_object_size ((const void *) p, 0));
+  use ((void *) &buf);
+}
+
+
+;; Function f_over (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[8];
+  char * p = (char *) &buf + 4;
+
+    char buf[8];
+    char * p = (char *) &buf + 4;
+  __builtin___memset_chk ((void *) p, 0, 16, __builtin_object_size ((const void *) p, 0));
+  use ((void *) &buf);
+}
+

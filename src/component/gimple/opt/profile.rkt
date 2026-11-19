@@ -58,6 +58,7 @@
          "mfn.rkt"
          "sreal.rkt"
          (only-in "niter-bounds.rkt" estimate-one-loop)
+         (only-in "../print.rkt" decl-print-name)
          (only-in "loop-bounds.rkt" loop-bound lbnd-estimate lbnd-likely)
          "loops.rkt"
          (rename-in "niter.rkt" [simple-iv simple-iv*])
@@ -344,6 +345,13 @@
       [(gcall? g)
        (when (and (call-noreturn? p g) has-return-edges (not (exit-with-zero-arg? g))) (predict-paths-leading-to! p bb 'noreturn #f))
        (define d (call-fndecl g))
+       ;; recursive_call_p takes cgraph_node::get_create of the callee: a
+       ;; call a fold introduced after the call graph was built gets its
+       ;; node here ("Introduced new external node")
+       (when (and d (tree-attr d 'late-node #f) (not (decl-flag (P-st p) d 'node-introduced #f)))
+         (define n (if (>= (gcc-major-version st) 15) (decl-flag st d 'cgraph-uid #f) (decl-flag st d 'symbol-order #f)))
+         (msg! p "Introduced new external node (~a/~a)." (decl-print-name st d) (or n "?"))
+         (set-P-st! p (set-decl-flag (P-st p) d 'node-introduced #t)))
        (when (and d (decl-eq? d (GS-fndecl st))) (predict-paths-leading-to! p bb 'recursive-call #f))]
       [(gpredict? g)
        (define predictor (hash-ref predict-stmt-predictors (gpredict-predictor g) #f))

@@ -48,7 +48,7 @@
 ;; ============================================================
 
 (require racket/list
-         (only-in "../builtin-fold.rkt" fold-snprintf-chk fold-object-size-call object-size-value)
+         (only-in "../builtin-fold.rkt" fold-snprintf-chk fold-object-size-call object-size-value fold-memory-chk)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
@@ -1398,6 +1398,10 @@
       ;; gimple_fold_call -> gimple_fold_builtin (the object size and
       ;; snprintf_chk cases)
       [(fold-object-size-call st g1) => note!]
+      [(and (gcall? g1) (simplify-state-box)
+            (let-values ([(r1 st1) (fold-memory-chk (unbox (simplify-state-box)) g1 #:late? #t)])
+              (and r1 (= (length r1) 1) (begin (set-box! (simplify-state-box) st1) (car r1)))))
+       => note!]
       [(and (gcall? g1) (simplify-state-box))
        (define-values (r st1) (fold-snprintf-chk (unbox (simplify-state-box)) g1))
        (cond

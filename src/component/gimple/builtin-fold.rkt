@@ -43,7 +43,7 @@
          (only-in "gimple-fold.rkt" array-ref-low-bound array-ref-element-size fold-build-mem-ref is-gimple-reg-type))
 
 (provide fold-builtin-call fold-snprintf-chk fold-sprintf-to-copy c-getstr string-arg
-         addr-object-size fold-object-size-call object-size-value fold-memcpy fold-memcpy-chk)
+         addr-object-size fold-object-size-call object-size-value fold-memcpy fold-memcpy-chk fold-memory-chk fold-memset)
 
 (define (builtin-code d)
   (define b (and d (tree-attr d 'built-in #f)))
@@ -98,6 +98,8 @@
         "BUILT_IN_PUTS"    '("puts" int (ptr) ("nonnull"))
         "BUILT_IN_STRCPY"  '("strcpy" ptr (ptr ptr) ("nothrow" "leaf" "nonnull"))
         "BUILT_IN_MEMCPY"  '("memcpy" ptr (ptr ptr size) ("nothrow" "leaf" "nonnull"))
+        "BUILT_IN_MEMMOVE" '("memmove" ptr (ptr ptr size) ("nothrow" "leaf" "nonnull"))
+        "BUILT_IN_MEMSET"  '("memset" ptr (ptr int size) ("nothrow" "leaf" "nonnull"))
         ;; variadic: the named arguments only
         "BUILT_IN_SNPRINTF" '("snprintf" int (ptr size ptr) ("nothrow" "format") variadic)))
 ;; LATE?: the call is introduced after the call graph was built (a fold in
@@ -129,8 +131,8 @@
        (values d* (gs-set-globals st (hash-set (GS-globals st) key d*))))]))
 
 ;; gimple_build_call (fn, args) taking G's location (replace_call_with_call_and_fold)
-(define (build-builtin-call st g code args)
-  (let*-values ([(d st) (builtin-decl st code)]
+(define (build-builtin-call st g code args #:late? [late? #f])
+  (let*-values ([(d st) (builtin-decl st code #:late? late?)]
                 [(fnptr st) (pointer-to st (tree-type d))])
     (values (gcall (gcall-loc g) (gcall-flags g) #f
                    (make-tree 'addr_expr #:type fnptr #:ops (list d) #:attrs (list (cons 'constant #t)))
@@ -203,7 +205,8 @@
   (define (ptr-arg? a) (and a (pointer-type-p st (tree-type a))))
   (cond
     [(equal? code "BUILT_IN_MEMCPY") (fold-memcpy st g)]
-    [(equal? code "BUILT_IN_MEMCPY_CHK") (fold-memcpy-chk st g)]
+    [(equal? code "BUILT_IN_MEMSET") (fold-memset st g)]
+    [(hash-ref memory-chk-targets (or code "") #f) (fold-memory-chk st g)]
     [(gcall-lhs g) (no)]
     [(and (equal? code "BUILT_IN_FPRINTF") (memv n '(2 3)))
      (define fp (first args)) (define fmt (second args)) (define arg (and (= n 3) (third args)))
@@ -618,33 +621,89 @@
                          (list copy))
                      st))])])]))
 
-;; gimple_fold_builtin_memory_chk for BUILT_IN_MEMCPY_CHK (12.5 and 15.2;
-;; 15.2's missing-VDEF bail-out does not apply before SSA): when SIZE is
-;; all ones or the constant LEN is at most the constant SIZE (known_lower
-;; on constants), the call becomes memcpy (DEST, SRC, LEN) with the same
-;; lhs, folded in turn (replace_call_with_call_and_fold).  Not ported:
-;; SRC equal to DEST, ranges of SSA lengths, get_maxval_strlen.
-(define (fold-memcpy-chk st g)
+;; gimple_fold_builtin_memory_chk (12.5 and 15.2; 15.2's missing-VDEF
+;; bail-out is not modelled) for BUILT_IN_MEMCPY_CHK, BUILT_IN_MEMMOVE_CHK
+;; and BUILT_IN_MEMSET_CHK: when SIZE is all ones or the constant LEN is at
+;; most the constant SIZE (known_lower on constants), the call becomes
+;; memcpy / memmove / memset (DEST, SRC, LEN) with the same lhs, folded in
+;; turn (replace_call_with_call_and_fold: memcpy's aggregate copy, memset's
+;; store; memmove is not folded further).  The replacement folded at once
+;; never becomes a call: its declaration (and cgraph node) is created only
+;; when the call stays.  LATE?: the fold runs in an optimizer pass.  Not
+;; ported: SRC equal to DEST, __mempcpy_chk, ranges of SSA lengths,
+;; get_maxval_strlen.
+(define memory-chk-targets
+  (hash "BUILT_IN_MEMCPY_CHK" "BUILT_IN_MEMCPY" "BUILT_IN_MEMMOVE_CHK" "BUILT_IN_MEMMOVE"
+        "BUILT_IN_MEMSET_CHK" "BUILT_IN_MEMSET"))
+(define (fold-memory-chk st g #:late? [late? #f])
   (define args (gcall-args g))
   (define m64 (sub1 (expt 2 64)))
+  (define target (hash-ref memory-chk-targets (or (builtin-code (gcall-fndecl g)) "") #f))
   (cond
-    [(not (= (pvector-length args) 4)) (values #f st)]
+    [(not (and target (= (pvector-length args) 4))) (values #f st)]
     [else
      (define dest (pvector-ref args 0)) (define src (pvector-ref args 1))
      (define len (int-value (pvector-ref args 2)))
      (define sz (let ([v (int-value (pvector-ref args 3))]) (and v (bitwise-and v m64))))
      (cond
-       [(equal? dest src) (values #f st)]
+       [(and (not (equal? target "BUILT_IN_MEMSET")) (equal? dest src)) (values #f st)]
        [(or (eqv? sz m64) (and len sz (<= (bitwise-and len m64) sz)))
-        ;; the memcpy folded at once never becomes a call: its declaration
-        ;; (and cgraph node) is created only when the call stays
         (define probe (gcall (gcall-loc g) (gcall-flags g) (gcall-lhs g) (gcall-fn g)
                              (list->pvector (list dest src (pvector-ref args 2))) (gcall-fntype g) #f 0))
-        (define-values (r st1) (fold-memcpy st probe))
+        (define-values (r st1)
+          (case target
+            [("BUILT_IN_MEMCPY") (fold-memcpy st probe)]
+            [("BUILT_IN_MEMSET") (fold-memset st probe)]
+            [else (values #f st)]))
         (cond
           [r (values r st1)]
           [else
-           (let*-values ([(c st) (build-builtin-call st g "BUILT_IN_MEMCPY" (list dest src (pvector-ref args 2)))])
+           (let*-values ([(c st) (build-builtin-call st g target (list dest src (pvector-ref args 2)) #:late? late?)])
              (values (list (gcall (gcall-loc c) (gcall-flags c) (gcall-lhs g) (gcall-fn c) (gcall-args c) (gcall-fntype c) #f 0))
                      st))])]
        [else (values #f st)])]))
+(define (fold-memcpy-chk st g) (fold-memory-chk st g))
+
+;; gimple_fold_builtin_memset (12.5 and 15.2; 15.2's missing-VDEF bail-out
+;; is not modelled): a zero LEN gives DEST; a constant byte C stored over
+;; the whole of a declaration component of integral or pointer element
+;; type, LEN equal to that type's size (at most 8) and to the destination's
+;; alignment in bytes, becomes MEM <T> [(void *)DEST] = C replicated, with
+;; the call's virtual operands (then lhs = DEST when the result is used).
+;; A type without its mode's precision (_Bool) stores through the unsigned
+;; integer type of its mode.  -> (values (or #f (listof gimple)) st)
+(define (fold-memset st g)
+  (define args (gcall-args g))
+  (define dest (and (= (pvector-length args) 3) (pvector-ref args 0)))
+  (define c (and dest (pvector-ref args 1)))
+  (define len (and dest (int-value (pvector-ref args 2))))
+  (define lhs (gcall-lhs g))
+  (cond
+    [(not len) (values #f st)]
+    [(zero? len)
+     (values (list (if lhs (gassign (gcall-loc g) (gcall-flags g) lhs (tree-code dest) dest #f #f) (gimple-build-nop))) st)]
+    [(not (eq? (tree-code c) 'integer_cst)) (values #f st)]
+    [(not (eq? (tree-code dest) 'addr_expr)) (values #f st)]
+    [else
+     (define var (tree-operand dest 0))
+     (define et0 (let ([t (tree-type var)]) (if (eq? (type-code st t) 'array_type) (type-type st t) t)))
+     (define (int-or-ptr? t) (memq (type-code st t) '(integer_type enumeral_type boolean_type pointer_type reference_type)))
+     (define size (int-value (type-attr st et0 'size-unit #f)))
+     (cond
+       [(or (tree-this-volatile var) (not (int-or-ptr? et0)) (not (var-decl-component? st var))
+            (not (eqv? size len)) (< (quotient (pointer-align-bits st dest) 8) len) (> len 8))
+        (values #f st)]
+       [else
+        (define prec (type-attr st et0 'precision #f))
+        (let*-values ([(et st) (cond
+                                 [(or (not prec) (= prec (* 8 size))) (values et0 st)]
+                                 [(= size 1) (plain-int-type st "unsigned char" 8 #t)]
+                                 [else (values #f st)])])
+          (cond
+            [(not et) (values #f st)]
+            [else
+             (define b (bitwise-and (integer-cst-value c) #xff))
+             (define cval (for/fold ([v 0]) ([_ (in-range len)]) (bitwise-ior (arithmetic-shift v 8) b)))
+             (define ref (fold-build-mem-ref st et dest (build-int-cst st (ptr-type st) 0)))
+             (define store (gassign (gcall-loc g) (gcall-flags g) ref 'integer_cst (build-int-cst st et cval) #f #f))
+             (values (if lhs (list store (gassign (gcall-loc g) (hasheq) lhs (tree-code dest) dest #f #f)) (list store)) st)]))])]))
