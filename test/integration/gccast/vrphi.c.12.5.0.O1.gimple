@@ -1,0 +1,42 @@
+int vrphi (int a)
+{
+  int D.3622;
+  int ret;
+  void end = <<< error >>>;
+
+  ret = op (a);
+  if (ret < 0) goto <D.3616>; else goto <D.3617>;
+  <D.3616>:
+  // predicted unlikely by goto predictor.
+  goto end;
+  <D.3617>:
+  _1 = a + 1;
+  ret = op (_1);
+  if (ret < 0) goto <D.3618>; else goto <D.3619>;
+  <D.3618>:
+  // predicted unlikely by goto predictor.
+  goto end;
+  <D.3619>:
+  _2 = a + 2;
+  ret = op (_2);
+  if (ret < 0) goto <D.3620>; else goto <D.3621>;
+  <D.3620>:
+  // predicted unlikely by goto predictor.
+  goto end;
+  <D.3621>:
+  D.3622 = 0;
+  return D.3622;
+  end:
+  fin ();
+  _3 = ret < 0;
+  _4 = ret != -541478725;
+  _5 = _3 & _4;
+  if (_5 != 0) goto <D.3623>; else goto <D.3624>;
+  <D.3623>:
+  report (ret);
+  <D.3624>:
+  D.3622 = 1;
+  return D.3622;
+}
+
+

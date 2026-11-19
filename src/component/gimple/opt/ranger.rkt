@@ -72,7 +72,7 @@
          (only-in "fold.rkt" type-precision* type-unsigned?*)
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent))
 
-(provide make-ranger rg-range-of-expr rg-range-of-stmt rg-range-on-edge rg-range-on-entry
+(provide ranger-evrp-phis? make-ranger rg-range-of-expr rg-range-of-stmt rg-range-on-edge rg-range-on-entry
          rg-export-global-ranges range-ssa? stmt-range-type rg-gori-exports rg-gori-imports
          rg-path-range-of-cond rg-path-query gimple-range-ssa-names
          (struct-out R))
@@ -589,7 +589,35 @@
      (when (and lhs (src-q-dep src)) ((src-q-dep src) lhs a) ((src-q-dep src) lhs b))
      x]))
 
+;; GCC 12 DOM: evrp_range_analyzer::record_ranges_from_phis.  A PHI with
+;; a predecessor not yet visited by the dominator walk (a back edge) is
+;; VARYING; otherwise extract_range_from_phi_node unions the arguments'
+;; lattice values, their ranges at the definitions (the edge refinements
+;; of the ranger do not apply; the conditions the walk has pushed are not
+;; modelled)
+(define ranger-evrp-phis? (make-parameter #f))
 (define (range-of-phi r sid g src)
+  (if (ranger-evrp-phis?) (range-of-phi/evrp r sid g) (range-of-phi* r sid g src)))
+(define (range-of-phi/evrp r sid g)
+  (define st (st-of r))
+  (define def (gphi-result g))
+  (define type (tree-type def))
+  (cond
+    [(not (supported-type? st type)) #f]
+    [else
+     (define t (tinfo st type))
+     (define bb (bb-of r sid))
+     (cond
+       [(for/or ([a (in-pvector (gphi-args g))]) (or (= (car a) bb) (dominated-by? r (car a) bb))) (ir-varying t)]
+       [else
+        (for/fold ([acc (ir-undefined t)]) ([a (in-pvector (gphi-args g))])
+          (define arg (cdr a))
+          (define ar (cond
+                       [(and (ssa-name? arg) (ssa-name=? arg def)) (ir-undefined t)]
+                       [(and (ssa-name? arg) (range-ssa? st arg)) (range-of-stmt-name r arg)]
+                       [else (or (tree-range st arg) (ir-varying t))]))
+          (if (or (not ar) (ir-undefined? ar)) acc (let-values ([(u _c) (ir-union acc (ir-cast-type ar t))]) u)))])]))
+(define (range-of-phi* r sid g src)
   (define st (st-of r))
   (define def (gphi-result g))
   (define type (tree-type def))

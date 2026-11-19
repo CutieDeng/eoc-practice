@@ -1,0 +1,70 @@
+
+;; Function vrphi (vrphi, funcdef_no=0, decl_uid=3611, cgraph_uid=1, symbol_order=0)
+
+Removing basic block 10
+int vrphi (int a)
+{
+  int ret;
+  int _1;
+  int _2;
+  _Bool _3;
+  _Bool _4;
+  _Bool _5;
+  int _7;
+
+  <bb 2> :
+  ret_14 = op (a_12(D));
+  if (ret_14 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by goto predictor.
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+  _1 = a_12(D) + 1;
+  ret_16 = op (_1);
+  if (ret_16 < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  // predicted unlikely by goto predictor.
+  goto <bb 8>; [INV]
+
+  <bb 6> :
+  _2 = a_12(D) + 2;
+  ret_18 = op (_2);
+  if (ret_18 < 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 7> :
+  // predicted unlikely by goto predictor.
+
+  <bb 8> :
+  # ret_6 = PHI <ret_14(3), ret_16(5), ret_18(7)>
+end:
+  fin ();
+  _3 = ret_6 < 0;
+  _4 = ret_6 != -541478725;
+  _5 = _3 & _4;
+  if (_5 != 0)
+    goto <bb 9>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 9> :
+  report (ret_6);
+
+  <bb 11> :
+  # _7 = PHI <0(6), 1(9), 1(8)>
+  return _7;
+
+}
+
+

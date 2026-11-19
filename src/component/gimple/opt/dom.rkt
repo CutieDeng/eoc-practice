@@ -106,6 +106,10 @@
 (define (dom-pass st0 fndecl cfg0) ((dom-pass* #t) st0 fndecl cfg0))
 ;; MAY-PEEL-LOOP-HEADERS?: pass_dominator's parameter (dom2 #t, dom3 #f)
 (define ((dom-pass* may-peel-loop-headers?) st0 fndecl cfg0)
+  ;; GCC 12 DOM's ranges: evrp_range_analyzer (the ranger's evrp PHI mode)
+  (parameterize ([ranger-evrp-phis? (< (gcc-major-version st0) 13)])
+    (dom-pass-body may-peel-loop-headers? st0 fndecl cfg0)))
+(define (dom-pass-body may-peel-loop-headers? st0 fndecl cfg0)
   (define major (gcc-major-version st0))
   (define loop-opts-done (decl-flag st0 fndecl 'loop-opts-done #f))   ; PROP_loop_opts_done
   ;; loop_optimizer_init (LOOPS_HAVE_PREHEADERS | LOOPS_HAVE_SIMPLE_LATCHES)

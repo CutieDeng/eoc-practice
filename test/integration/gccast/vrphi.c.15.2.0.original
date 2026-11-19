@@ -1,0 +1,35 @@
+
+;; Function vrphi (null)
+;; enabled by -tree-original
+
+
+{
+  int ret;
+  void end = <<< error >>>;
+
+    int ret;
+  if ((ret = op (a)) < 0)
+    {
+      // predicted unlikely by goto predictor.;
+      goto end;
+    }
+  if ((ret = op (a + 1)) < 0)
+    {
+      // predicted unlikely by goto predictor.;
+      goto end;
+    }
+  if ((ret = op (a + 2)) < 0)
+    {
+      // predicted unlikely by goto predictor.;
+      goto end;
+    }
+  return 0;
+  end:;
+  fin ();
+  if (ret < 0 && ret != -541478725)
+    {
+      report (ret);
+    }
+  return 1;
+}
+
