@@ -26,7 +26,7 @@ for i,a in enumerate(args):
 S=tempfile.mkdtemp(prefix='gcc-pass-sheet-')+'/'
 FIX=os.path.join(REPO,'gccast-plugin','tests','struct.c')
 # the o1-test.rkt fixtures (gccast-plugin/tests/<name>.c)
-FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc','subtract','vnconv','rpar','rauid','prange','mneg','vnshl','xplusx','mulrule','cpsu','ccpsu','ccpcond','ccpfga','constagg','ehlower','noret','addrtk','sccopy','domord','domord2','aexec','divmod','divrng','nullret','boolnot','shared','analyze','used','ipaloop','callheur','fnspec','ptrquery','latches','phiopt','phiminmax','phiabs','phifactor','inlvop','inltopo','uselist','ccpalloc','inlparm','chstatic','inlcnt','strlenrng','initcond','cdtor','cdtor2','cdtor3','cdtor4','cdtor5','deadloop','unrolldia','ivfixed','complit','stdiofold','stdiokeep','einl','fresz','remuxpat','ipainl','chkfold','vrphi','objsize','attrs','userfmt','swtree','memfold','constpool','ctorclear','fwaddr','negsub','domload','strphi','dom12thr','useorder','clobrm','memchk','memal']
+FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc','subtract','vnconv','rpar','rauid','prange','mneg','vnshl','xplusx','mulrule','cpsu','ccpsu','ccpcond','ccpfga','constagg','ehlower','noret','addrtk','sccopy','domord','domord2','aexec','divmod','divrng','nullret','boolnot','shared','analyze','used','ipaloop','callheur','fnspec','ptrquery','latches','phiopt','phiminmax','phiabs','phifactor','inlvop','inltopo','uselist','ccpalloc','inlparm','chstatic','inlcnt','strlenrng','initcond','cdtor','cdtor2','cdtor3','cdtor4','cdtor5','deadloop','unrolldia','ivfixed','complit','stdiofold','stdiokeep','einl','fresz','remuxpat','ipainl','chkfold','vrphi','objsize','attrs','userfmt','swtree','memfold','constpool','ctorclear','fwaddr','negsub','domload','strphi','dom12thr','useorder','clobrm','memchk','memal','objsz']
 # fixtures compared only up to a pass that reaches an unported case
 FIXTURE_STOP={'ctorclear':'dse1'}
 STOP_WHY={'ctorclear':'DSE 对清零存储的部分死区裁剪未移植'}
@@ -58,7 +58,7 @@ status={
  '*build_cgraph_edges':'范围外（cgraph）','*free_lang_data':'不比较','ipa-visibility':'范围外','ipa-build_ssa_passes':'（分组）',
  'tree-fixup_cfg1':'不比较（SSA 前，夹具无变化）','tree-ssa':'完成','tree-walloca1':'不比较（诊断）','tree-waccess1':'不比较（诊断）','tree-nothrow':'不比较（C 下恒 nothrow）',
  '*rebuild_cgraph_edges':'范围外（cgraph）','ipa-opt_local_passes':'（分组）','tree-fixup_cfg2':'完成','tree-local-fnsummary1':'范围外（IPA 摘要）','tree-einline':'恒等（dump 对齐，不内联）',
- 'tree-early_optimizations':'（分组）','*remove_cgraph_callee_edges':'范围外（cgraph）','tree-early_objsz':'不比较（夹具无 object_size）',
+ 'tree-early_optimizations':'（分组）','*remove_cgraph_callee_edges':'范围外（cgraph）','tree-early_objsz':'完成（type 1 / 3 的 MIN_EXPR / MAX_EXPR）',
  'tree-ccp1':'完成','tree-forwprop1':'完成','tree-ethread':'完成（`opt/threadbackward.rkt`：back_threader BT_NONE，12 / 13 / 14 / 15 的搜索与收益判定，back_jt_path_registry 的 duplicate_thread_path）','tree-esra':'恒等','tree-ealias':'恒等（PTA 未移植）','tree-phiprop1':'恒等','tree-fre1':'完成',
  'tree-mergephi1':'完成（`opt/mergephi.rkt`：pass_merge_phi）','tree-dse1':'完成','tree-cddce1':'完成','tree-phiopt1':'恒等','tree-iftoswitch':'恒等','tree-sccopy1':'完成（`opt/sccopy.rkt`，gcc ≥ 14）',
  'tree-profile_estimate':'完成（含 estimate_numbers_of_iterations：循环迭代上界）','tree-local-pure-const1':'完成','tree-modref1':'完成','*strip_predict_hints':'完成（early 实例）','tree-release_ssa':'完成','tree-local-fnsummary2':'范围外（IPA 摘要）',
@@ -67,7 +67,7 @@ status={
  'ipa-static-var':'完成（子集：ipa_discover_variable_flags 的 readonly 发现）','ipa-pure-const':'范围外（IPA 传播未移植）','ipa-modref':'范围外（IPA 传播未移植）',
  'ipa-fnsummary':'完成（子集：无谓词的 size 模型）',
  'tree-fixup_cfg3':'完成（含 inline transform 的 TODO：cleanup、update_ssa、remove_unused_locals）','tree-adjust_alignment':'恒等','tree-ccp2':'完成（nonzero_p：≥15 输出 Global Exported 范围）',
- 'tree-objsz1':'恒等','tree-waccess2':'不比较（pointer_query 计数器随 GCC 内部缓存变化）','tree-rebuild_frequencies1':'完成（只有 "Profile is consistent"）',
+ 'tree-objsz1':'完成（静态大小；dynamic 未移植）','tree-waccess2':'不比较（pointer_query 计数器随 GCC 内部缓存变化）','tree-rebuild_frequencies1':'完成（只有 "Profile is consistent"）',
  'tree-backprop':'恒等','tree-phiprop2':'恒等','tree-phiprop':'恒等','tree-forwprop2':'完成（复用 forwprop）','tree-alias':'恒等（PTA 未移植；≥13 求解器进度行；12 排除）',
  'tree-retslot':'恒等','tree-fre3':'完成（复用 fre）','tree-mergephi2':'完成（复用 mergephi）','tree-dse2':'完成（复用 dse）','tree-dce2':'完成（复用 dce；remove_unused_locals 仅 ≥15）',
  'tree-stdarg':'恒等（TODO_remove_unused_locals 在 pass 开始处）','tree-cdce':'恒等',

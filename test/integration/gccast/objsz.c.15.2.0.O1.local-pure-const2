@@ -1,0 +1,184 @@
+
+;; Function f_phi (f_phi, funcdef_no=3, decl_uid=5692, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of f_phi/4
+   scanning: use (24);
+  scanning: use (16);
+  scanning: use (28);
+  scanning: use (20);
+  scanning: return;
+Function is locally looping.
+void f_phi (int c)
+{
+  <bb 2> [local count: 1073741824]:
+  use (24);
+  use (16);
+  use (28);
+  use (20);
+  return;
+
+}
+
+
+
+;; Function f_alloc (f_alloc, funcdef_no=4, decl_uid=5698, cgraph_uid=5, symbol_order=4)
+
+
+
+ local analysis of f_alloc/5
+   scanning: m_9 = malloc (24);
+  scanning: r_12 = __builtin_memcpy (m_9, s_10(D), 20);
+Introduced new external node (__builtin_memcpy/17).
+  scanning: use (21);
+  scanning: sink (r_12);
+  scanning: z_16 = calloc (3, 5);
+  scanning: use (15);
+  scanning: v_20 = malloc (n_18(D));
+  scanning: use (18446744073709551615);
+  scanning: d_23 = strdup ("hello");
+  scanning: use (6);
+  scanning: sink (z_16);
+  scanning: sink (v_20);
+  scanning: sink (d_23);
+  scanning: return;
+Function is locally looping.
+void f_alloc (const char * s, long unsigned int n)
+{
+  char * d;
+  char * v;
+  char * z;
+  char * r;
+  char * m;
+
+  <bb 2> [local count: 1073741824]:
+  m_9 = malloc (24);
+  r_12 = __builtin_memcpy (m_9, s_10(D), 20);
+  use (21);
+  sink (r_12);
+  z_16 = calloc (3, 5);
+  use (15);
+  v_20 = malloc (n_18(D));
+  use (18446744073709551615);
+  d_23 = strdup ("hello");
+  use (6);
+  sink (z_16);
+  sink (v_20);
+  sink (d_23);
+  return;
+
+}
+
+
+
+;; Function f_loop (f_loop, funcdef_no=5, decl_uid=5706, cgraph_uid=6, symbol_order=5)
+
+
+
+ local analysis of f_loop/6
+   scanning: if (n_5(D) > 0)
+  scanning: i_9 = i_7 + 1;
+  scanning: if (n_5(D) != i_9)
+  scanning: return 0;
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 6 5 3 7 8 4
+;;
+;; Loop 1
+;;  header 3, latch 7
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 3 7
+;; 2 succs { 5 6 }
+;; 6 succs { 4 }
+;; 5 succs { 3 }
+;; 3 succs { 7 8 }
+;; 7 succs { 3 }
+;; 8 succs { 4 }
+;; 4 succs { 1 }
+Assume loop 1 to be finite: it has an exit and -ffinite-loops is on or loop was previously finite.
+Function is locally const.
+long unsigned int f_loop (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_5(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630224]:
+  # i_7 = PHI <i_9(7), 0(5)>
+  i_9 = i_7 + 1;
+  if (n_5(D) != i_9)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510900]:
+  goto <bb 3>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 4> [local count: 118111600]:
+  return 0;
+
+}
+
+
+
+;; Function f_flex (f_flex, funcdef_no=6, decl_uid=5717, cgraph_uid=7, symbol_order=6)
+
+
+
+ local analysis of f_flex/7
+   scanning: use (18446744073709551615);
+  scanning: use (8);
+  scanning: use (18446744073709551615);
+  scanning: use (6);
+  scanning: return;
+Function is locally looping.
+void f_flex (struct T * t, struct S * s)
+{
+  <bb 2> [local count: 1073741824]:
+  use (18446744073709551615);
+  use (8);
+  use (18446744073709551615);
+  use (6);
+  return;
+
+}
+
+
+
+;; Function f_chk (f_chk, funcdef_no=7, decl_uid=5722, cgraph_uid=8, symbol_order=7)
+
+
+
+ local analysis of f_chk/8
+   scanning: __builtin_memcpy (dst_2(D), src_4(D), n_5(D));
+  scanning: __builtin___memcpy_chk (&MEM <char[32]> [(void *)&gbuf + 4B], src_4(D), n_5(D), 28);
+  scanning: return;
+Function is locally looping.
+void f_chk (char * dst, const char * src, long unsigned int n)
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_memcpy (dst_2(D), src_4(D), n_5(D));
+  __builtin___memcpy_chk (&MEM <char[32]> [(void *)&gbuf + 4B], src_4(D), n_5(D), 28);
+  return;
+
+}
+
+

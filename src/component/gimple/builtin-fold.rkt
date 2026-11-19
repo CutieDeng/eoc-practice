@@ -40,7 +40,8 @@
          "state.rkt"
          "tree.rkt"
          "gimple.rkt"
-         (only-in "gimple-fold.rkt" array-ref-low-bound array-ref-element-size fold-build-mem-ref is-gimple-reg-type))
+         (only-in "gimple-fold.rkt" array-ref-low-bound array-ref-element-size fold-build-mem-ref is-gimple-reg-type)
+         (only-in "object-size.rkt" compute-builtin-object-size M64))
 
 (provide fold-builtin-call fold-snprintf-chk fold-sprintf-to-copy c-getstr string-arg
          addr-object-size fold-object-size-call object-size-value fold-memcpy fold-memcpy-chk fold-memory-chk fold-memset)
@@ -329,100 +330,14 @@
                st1))]))
 
 ;; ------------------------------------------------------------
-;; compute_builtin_object_size on an ADDR_EXPR (addr_object_size,
-;; tree-object-size.cc, same in 12.5 and 15.2): the value of
-;; __builtin_object_size (ptr, ost), size_unknown (-1 for types 0 and 1,
-;; 0 for 2 and 3) when it cannot be determined.  The base is a decl
-;; (DECL_SIZE_UNIT), a STRING_CST (its type's size) or a MEM_REF of an
-;; ADDR_EXPR (the inner address's size for the type without the subobject
-;; bit, less the offset); the subobject types (ost & 1) narrow to the
-;; innermost COMPONENT_REF / BIT_FIELD_REF / ARRAY_REF operand whose type
-;; size is known and not larger than the base.  The offset of the
-;; address within that object is compute_object_offset (constant
-;; indices), the size size_for_offset.  Not ported: decl_init_size (the
-;; initializer size of a struct with a flexible array member), the
-;; flexible array member walk for a subobject of a MEM_REF base (the base
-;; is used), dynamic sizes (OST_DYNAMIC: constant sizes only).
+;; __builtin_object_size (PTR, OST) of an ADDR_EXPR (object-size.rkt:
+;; addr_object_size), the unknown size as -1 (types 0, 1) or 0 (2, 3)
 ;; ------------------------------------------------------------
-(define offset-limit (sub1 (expt 2 63)))         ; init_offset_limit: SIZE_MAX / 2
-
-(define (size-unknown ost) (if (< (bitwise-and ost 3) 2) -1 0))
-
-;; size_for_offset without WHOLESIZE: the offset is a sizetype value
-(define (size-for-offset sz off)
-  (cond
-    [(zero? off) sz]
-    [(or (< off 0) (> off offset-limit)) 0]
-    [else (- (max sz off) off)]))
-
 (define (int-value t) (and t (Tree? t) (eq? (tree-code t) 'integer_cst) (integer-cst-value t)))
 
-;; compute_object_offset: the byte offset of EXPR within VAR, or #f
-(define (compute-object-offset st expr var)
-  (cond
-    [(eq? expr var) 0]
-    [else
-     (define (base) (compute-object-offset st (tree-operand expr 0) var))
-     (case (tree-code expr)
-       [(component_ref)
-        (define b (base))
-        (define f (tree-operand expr 1))
-        (define fo (int-value (tree-attr f 'offset #f)))
-        (define bo (int-value (tree-attr f 'bit-offset #f)))
-        (and b fo bo (+ b fo (quotient bo 8)))]
-       [(realpart_expr nop_expr convert_expr view_convert_expr non_lvalue_expr) (base)]
-       [(imagpart_expr)
-        (define b (base))
-        (define u (int-value (type-attr st (tree-type expr) 'size-unit #f)))
-        (and b u (+ b u))]
-       [(array_ref)
-        (define b (base))
-        (define idx (int-value (tree-operand expr 1)))
-        (define low (int-value (array-ref-low-bound st expr)))
-        (define unit (int-value (array-ref-element-size st expr)))
-        (and b idx low unit (+ b (* (- idx low) unit)))]
-       [(mem_ref) (int-value (tree-operand expr 1))]
-       [else #f])]))
-
 (define (addr-object-size st ptr ost)
-  (define ref (tree-operand ptr 0))
-  (define pt-var (let loop ([v ref]) (if (handled-component-p v) (loop (tree-operand v 0)) v)))
-  (define unknown (size-unknown ost))
-  (define (valid? n) (and n (not (= n unknown))))
-  (define pt-var-size
-    (case (tree-code pt-var)
-      [(mem_ref)
-       (define a (tree-operand pt-var 0))
-       (define sz (and (eq? (tree-code a) 'addr_expr) (addr-object-size st a (bitwise-and ost (bitwise-not 1)))))
-       (define sz1 (and (valid? sz) (size-for-offset sz (int-value (tree-operand pt-var 1)))))
-       (and (valid? sz1) (< sz1 offset-limit) sz1)]
-      [(string_cst) (int-value (type-attr st (tree-type pt-var) 'size-unit #f))]
-      [else (and (decl-p st pt-var) (int-value (tree-attr pt-var 'size-unit #f)))]))
-  (define bytes
-    (cond
-      [(and pt-var-size (>= pt-var-size offset-limit)) #f]
-      [(not (eq? pt-var ref))
-       (define var
-         (cond
-           [(odd? ost)
-            (define v0
-              (let loop ([v ref])
-                (if (or (eq? v pt-var)
-                        (memq (tree-code v) '(bit_field_ref component_ref array_ref array_range_ref realpart_expr imagpart_expr)))
-                    v
-                    (loop (tree-operand v 0)))))
-            (define v1 (if (and (not (eq? v0 pt-var)) (eq? (tree-code v0) 'array_ref)) (tree-operand v0 0) v0))
-            (define vsz (int-value (type-attr st (tree-type v1) 'size-unit #f)))
-            (cond
-              [(or (not vsz) (and pt-var-size (< pt-var-size vsz))) pt-var]
-              [(and (not (eq? v1 pt-var)) (eq? (tree-code pt-var) 'mem_ref)) pt-var]
-              [else v1])]
-           [else pt-var]))
-       (define var-size (if (eq? var pt-var) pt-var-size (int-value (type-attr st (tree-type var) 'size-unit #f))))
-       (define off (and var-size (compute-object-offset st ref var)))
-       (and off (size-for-offset var-size off))]
-      [else pt-var-size]))
-  (if (valid? bytes) bytes unknown))
+  (define-values (_ok s) (compute-builtin-object-size st ptr ost))
+  (if (= s M64) -1 s))
 
 ;; fold_stmt on a call of __builtin_object_size /
 ;; __builtin_dynamic_object_size (gimple_fold_builtin's default case:

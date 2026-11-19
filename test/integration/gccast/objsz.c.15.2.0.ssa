@@ -1,0 +1,178 @@
+
+;; Function f_phi (f_phi, funcdef_no=3, decl_uid=5692, cgraph_uid=4, symbol_order=3)
+
+void f_phi (int c)
+{
+  char * q;
+  char * p;
+  long unsigned int _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+
+  <bb 2> :
+  if (c_6(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  p_8 = &gbuf + 8;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  p_7 = &gbuf + 16;
+
+  <bb 5> :
+  # p_5 = PHI <p_8(3), p_7(4)>
+  _1 = __builtin_object_size (p_5, 0);
+  use (_1);
+  _2 = __builtin_object_size (p_5, 2);
+  use (_2);
+  q_12 = p_5 + 18446744073709551612;
+  _3 = __builtin_object_size (q_12, 0);
+  use (_3);
+  _4 = __builtin_object_size (q_12, 2);
+  use (_4);
+  return;
+
+}
+
+
+
+;; Function f_alloc (f_alloc, funcdef_no=4, decl_uid=5698, cgraph_uid=5, symbol_order=4)
+
+void f_alloc (const char * s, long unsigned int n)
+{
+  char * d;
+  char * v;
+  char * z;
+  char * r;
+  char * m;
+  long unsigned int _1;
+  char * _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  long unsigned int _5;
+  long unsigned int _6;
+
+  <bb 2> :
+  m_9 = malloc (24);
+  _1 = __builtin_object_size (m_9, 0);
+  r_12 = __builtin___memcpy_chk (m_9, s_10(D), 20, _1);
+  _2 = r_12 + 3;
+  _3 = __builtin_object_size (_2, 0);
+  use (_3);
+  sink (r_12);
+  z_16 = calloc (3, 5);
+  _4 = __builtin_object_size (z_16, 1);
+  use (_4);
+  v_20 = malloc (n_18(D));
+  _5 = __builtin_object_size (v_20, 0);
+  use (_5);
+  d_23 = strdup ("hello");
+  _6 = __builtin_object_size (d_23, 0);
+  use (_6);
+  sink (z_16);
+  sink (v_20);
+  sink (d_23);
+  return;
+
+}
+
+
+
+;; Function f_loop (f_loop, funcdef_no=5, decl_uid=5706, cgraph_uid=6, symbol_order=5)
+
+long unsigned int f_loop (int n)
+{
+  int i;
+  long unsigned int s;
+  char * p;
+  long unsigned int D.5728;
+  long unsigned int _1;
+  long unsigned int _9;
+
+  <bb 2> :
+  p_5 = &gbuf;
+  s_6 = 0;
+  i_7 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  p_11 = p_2 + 2;
+  _1 = __builtin_object_size (p_11, 2);
+  s_12 = s_3 + _1;
+  i_13 = i_4 + 1;
+
+  <bb 4> :
+  # p_2 = PHI <p_5(2), p_11(3)>
+  # s_3 = PHI <s_6(2), s_12(3)>
+  # i_4 = PHI <i_7(2), i_13(3)>
+  if (i_4 < n_8(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _9 = s_3;
+
+  <bb 6> :
+<L3>:
+  return _9;
+
+}
+
+
+
+;; Function f_flex (f_flex, funcdef_no=6, decl_uid=5717, cgraph_uid=7, symbol_order=6)
+
+void f_flex (struct T * t, struct S * s)
+{
+  struct U * _1;
+  long unsigned int _2;
+  char[8] * _3;
+  long unsigned int _4;
+  char[0:] * _5;
+  long unsigned int _6;
+  char * _7;
+  long unsigned int _8;
+
+  <bb 2> :
+  _1 = &t_9(D)->u;
+  _2 = __builtin_object_size (_1, 1);
+  use (_2);
+  _3 = &s_12(D)->buf;
+  _4 = __builtin_object_size (_3, 1);
+  use (_4);
+  _5 = &s_12(D)->tail;
+  _6 = __builtin_object_size (_5, 1);
+  use (_6);
+  _7 = &s_12(D)->buf[2];
+  _8 = __builtin_object_size (_7, 3);
+  use (_8);
+  return;
+
+}
+
+
+
+;; Function f_chk (f_chk, funcdef_no=7, decl_uid=5722, cgraph_uid=8, symbol_order=7)
+
+void f_chk (char * dst, const char * src, long unsigned int n)
+{
+  long unsigned int _1;
+  void * _2;
+  const void * _3;
+
+  <bb 2> :
+  _1 = __builtin_object_size (dst_4(D), 0);
+  __builtin___memcpy_chk (dst_4(D), src_6(D), n_7(D), _1);
+  _2 = &gbuf + 4;
+  _3 = &gbuf + 4;
+  __builtin___memcpy_chk (_2, src_6(D), n_7(D), 28);
+  return;
+
+}
+
+

@@ -1,0 +1,204 @@
+
+;; Function n1 (n1, funcdef_no=0, decl_uid=4464, cgraph_uid=1, symbol_order=0)
+
+unsigned int n1 (unsigned int x, unsigned int * p, unsigned int * q)
+{
+  unsigned int b;
+  unsigned int a;
+  unsigned int _9;
+
+  <bb 2> :
+  a_2 = x_1(D) * 3;
+  b_3 = x_1(D) * 4294967293;
+  *p_5(D) = a_2;
+  *q_7(D) = b_3;
+  _9 = a_2 + b_3;
+  return _9;
+
+}
+
+
+
+;; Function n2 (n2, funcdef_no=1, decl_uid=4471, cgraph_uid=2, symbol_order=1)
+
+int n2 (int x, int y, int * p)
+{
+  int b;
+  int n;
+  int a;
+  int _9;
+
+  <bb 2> :
+  a_3 = x_1(D) * y_2(D);
+  n_4 = -x_1(D);
+  b_5 = n_4 * y_2(D);
+  *p_7(D) = a_3;
+  _9 = b_5;
+  return _9;
+
+}
+
+
+
+;; Function n3 (n3, funcdef_no=2, decl_uid=4479, cgraph_uid=3, symbol_order=2)
+
+int n3 (int x, int y, int * p)
+{
+  int b;
+  int a;
+  int n;
+  int _9;
+
+  <bb 2> :
+  n_2 = -y_1(D);
+  a_4 = x_3(D) * n_2;
+  b_5 = x_3(D) * y_1(D);
+  *p_7(D) = a_4;
+  _9 = b_5;
+  return _9;
+
+}
+
+
+
+;; Function n4 (n4, funcdef_no=3, decl_uid=4487, cgraph_uid=4, symbol_order=3)
+
+int n4 (int x, int y, int * p)
+{
+  int b;
+  int n;
+  int a;
+  int _9;
+
+  <bb 2> :
+  a_3 = x_1(D) / y_2(D);
+  n_4 = -x_1(D);
+  b_5 = n_4 / y_2(D);
+  *p_7(D) = a_3;
+  _9 = b_5;
+  return _9;
+
+}
+
+
+
+;; Function n5 (n5, funcdef_no=4, decl_uid=4495, cgraph_uid=5, symbol_order=4)
+
+unsigned int n5 (unsigned int x, unsigned int y, unsigned int * p)
+{
+  unsigned int b;
+  unsigned int n;
+  unsigned int a;
+  unsigned int _9;
+
+  <bb 2> :
+  a_3 = x_1(D) / y_2(D);
+  n_4 = -x_1(D);
+  b_5 = n_4 / y_2(D);
+  *p_7(D) = a_3;
+  _9 = b_5;
+  return _9;
+
+}
+
+
+
+;; Function n6 (n6, funcdef_no=5, decl_uid=4503, cgraph_uid=6, symbol_order=5)
+
+int n6 (int x, int * p, int * q)
+{
+  int b;
+  int c;
+  int a;
+  int _10;
+
+  <bb 2> :
+  a_2 = x_1(D) * 3;
+  c_3 = -a_2;
+  b_4 = x_1(D) * -3;
+  *p_6(D) = a_2;
+  *q_8(D) = c_3;
+  _10 = b_4;
+  return _10;
+
+}
+
+
+
+;; Function n7 (n7, funcdef_no=6, decl_uid=4510, cgraph_uid=7, symbol_order=6)
+
+int n7 (int x, int * p)
+{
+  int b;
+  int a;
+  int _7;
+
+  <bb 2> :
+  a_2 = x_1(D) * 5;
+  b_3 = x_1(D) * -5;
+  *p_5(D) = a_2;
+  _7 = b_3;
+  return _7;
+
+}
+
+
+
+;; Function n8 (n8, funcdef_no=7, decl_uid=4519, cgraph_uid=8, symbol_order=7)
+
+int n8 (int s, int c, int x, int * p, int * q)
+{
+  int a2;
+  int a1;
+  int b;
+  int a;
+  int _1;
+  int _15;
+
+  <bb 2> :
+  a_3 = x_2(D) * 3;
+  b_4 = x_2(D) * -3;
+  *p_6(D) = a_3;
+  *q_8(D) = b_4;
+  a1_12 = c_10(D) * s_11(D);
+  _1 = c_10(D) + 1;
+  a2_13 = s_11(D) * _1;
+  *p_6(D) = a1_12;
+  _15 = a2_13;
+  return _15;
+
+}
+
+
+
+;; Function n9 (n9, funcdef_no=8, decl_uid=4530, cgraph_uid=9, symbol_order=8)
+
+unsigned int n9 (unsigned int s, unsigned int c, unsigned int x, unsigned int * p, unsigned int * q)
+{
+  unsigned int a3;
+  unsigned int a2;
+  unsigned int a1;
+  unsigned int b;
+  unsigned int a;
+  unsigned int _1;
+  unsigned int _2;
+  unsigned int _3;
+  unsigned int _17;
+
+  <bb 2> :
+  a_5 = x_4(D) * 3;
+  b_6 = x_4(D) * 4294967293;
+  *p_8(D) = a_5;
+  *q_10(D) = b_6;
+  a1_14 = c_12(D) * s_13(D);
+  _1 = c_12(D) + 3;
+  a2_15 = s_13(D) * _1;
+  _2 = c_12(D) + 6;
+  a3_16 = s_13(D) * _2;
+  _3 = a1_14 ^ a2_15;
+  _17 = a3_16 ^ _3;
+  return _17;
+
+}
+
+

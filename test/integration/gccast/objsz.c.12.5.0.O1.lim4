@@ -1,0 +1,37 @@
+
+;; Function f_loop (f_loop, funcdef_no=5, decl_uid=4849, cgraph_uid=6, symbol_order=5)
+
+long unsigned int f_loop (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_5(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # i_7 = PHI <i_9(6), 0(5)>
+  i_9 = i_7 + 1;
+  if (i_9 != n_5(D))
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  return 0;
+
+}
+
+

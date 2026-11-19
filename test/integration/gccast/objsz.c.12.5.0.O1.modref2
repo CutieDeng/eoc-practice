@@ -1,0 +1,301 @@
+
+;; Function f_phi (f_phi, funcdef_no=3, decl_uid=4835, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'f_phi/3' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: c_6(D)
+flags of ssa name c_6(D) unused no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - Analyzing call:use (24);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:use (16);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:use (32);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:use (0);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: unused
+  Flags for param 0 improved: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read ->  unused
+void f_phi (int c)
+{
+  <bb 2> [local count: 1073741824]:
+  use (24);
+  use (16);
+  use (32);
+  use (0);
+  return;
+
+}
+
+
+
+;; Function f_alloc (f_alloc, funcdef_no=4, decl_uid=4841, cgraph_uid=5, symbol_order=4)
+
+
+
+modref analyzing 'f_alloc/4' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Writes errno
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: s_10(D)
+  Analyzing stmt: r_12 = __builtin_memcpy (m_9, s_10(D), 20);
+  current flags of s_10(D)
+flags of ssa name s_10(D)
+Analyzing flags of ssa name: n_18(D)
+  Analyzing stmt: v_20 = malloc (n_18(D));
+    Analyzing flags of ssa name: v_20
+      Analyzing stmt: sink (v_20);
+      current flags of v_20
+    flags of ssa name v_20
+  current flags of n_18(D)
+flags of ssa name n_18(D)
+ - Analyzing call:m_9 = malloc (24);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:r_12 = __builtin_memcpy (m_9, s_10(D), 20);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:use (21);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:sink (r_12);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f_alloc (const char * s, long unsigned int n)
+{
+  char * d;
+  char * v;
+  char * z;
+  char * r;
+  char * m;
+
+  <bb 2> [local count: 1073741824]:
+  m_9 = malloc (24);
+  r_12 = __builtin_memcpy (m_9, s_10(D), 20);
+  use (21);
+  sink (r_12);
+  z_16 = calloc (3, 5);
+  use (15);
+  v_20 = malloc (n_18(D));
+  use (18446744073709551615);
+  d_23 = strdup ("hello");
+  use (18446744073709551615);
+  sink (z_16);
+  sink (v_20);
+  sink (d_23);
+  return;
+
+}
+
+
+
+;; Function f_loop (f_loop, funcdef_no=5, decl_uid=4849, cgraph_uid=6, symbol_order=5)
+
+
+
+modref analyzing 'f_loop/5' (ipa=0) (const)
+Past summary:
+  loads:
+  stores:
+  Try dse
+  parm 0 flags: not_returned_directly
+Analyzing flags of ssa name: n_5(D)
+  Analyzing stmt: if (n_5(D) != i_9)
+  current flags of n_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (n_5(D) > 0)
+  current flags of n_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name n_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 6 5 3 7 8 4
+;;
+;; Loop 1
+;;  header 3, latch 7
+;;  depth 1, outer 0
+;;  nodes: 3 7
+;; 2 succs { 5 6 }
+;; 6 succs { 4 }
+;; 5 succs { 3 }
+;; 3 succs { 7 8 }
+;; 7 succs { 3 }
+;; 8 succs { 4 }
+;; 4 succs { 1 }
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Try dse
+  parm 0 flags: not_returned_directly
+long unsigned int f_loop (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_5(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # i_7 = PHI <i_9(7), 0(5)>
+  i_9 = i_7 + 1;
+  if (n_5(D) != i_9)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 4> [local count: 118111600]:
+  return 0;
+
+}
+
+
+
+;; Function f_flex (f_flex, funcdef_no=6, decl_uid=4860, cgraph_uid=7, symbol_order=6)
+
+
+
+modref analyzing 'f_flex/6' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: t_9(D)
+flags of ssa name t_9(D) unused no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: s_12(D)
+flags of ssa name s_12(D) unused no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - Analyzing call:use (4);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:use (8);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:use (18446744073709551615);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:use (6);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: unused
+  parm 1 flags: unused
+  Flags for param 0 improved: ->  unused
+  Flags for param 1 improved: ->  unused
+void f_flex (struct T * t, struct S * s)
+{
+  <bb 2> [local count: 1073741824]:
+  use (4);
+  use (8);
+  use (18446744073709551615);
+  use (6);
+  return;
+
+}
+
+
+
+;; Function f_chk (f_chk, funcdef_no=7, decl_uid=4865, cgraph_uid=8, symbol_order=7)
+
+
+
+modref analyzing 'f_chk/7' (ipa=0)
+Past summary:
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Parm 1 param offset:0 offset:0 size:-1 max_size:-1
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory written
+Analyzing flags of ssa name: dst_2(D)
+  Analyzing stmt: __builtin_memcpy (dst_2(D), src_4(D), n_5(D));
+  current flags of dst_2(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+flags of ssa name dst_2(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+Analyzing flags of ssa name: src_4(D)
+  Analyzing stmt: __builtin_memcpy (dst_2(D), src_4(D), n_5(D));
+  current flags of src_4(D)
+flags of ssa name src_4(D)
+Analyzing flags of ssa name: n_5(D)
+  Analyzing stmt: __builtin_memcpy (dst_2(D), src_4(D), n_5(D));
+  current flags of n_5(D)
+flags of ssa name n_5(D)
+ - Analyzing call:__builtin_memcpy (dst_2(D), src_4(D), n_5(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:__builtin___memcpy_chk (&MEM <char[32]> [(void *)&gbuf + 4B], src_4(D), n_5(D), 28);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Parm 1 param offset:0 offset:0 size:-1 max_size:-1
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory written
+  parm 0 flags: no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+  Flags for param 0 improved: ->  no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+void f_chk (char * dst, const char * src, long unsigned int n)
+{
+  <bb 2> [local count: 1073741824]:
+  __builtin_memcpy (dst_2(D), src_4(D), n_5(D));
+  __builtin___memcpy_chk (&MEM <char[32]> [(void *)&gbuf + 4B], src_4(D), n_5(D), 28);
+  return;
+
+}
+
+

@@ -50,6 +50,7 @@
          "ivopts.rkt"
          "switchlower.rkt"
          "sink.rkt"
+         "objsz.rkt"
          (only-in "../print.rkt" print-cond-rhs)
          (only-in "simplify.rkt" fold-stmt-no-follow)
          (only-in "slsr.rkt" slsr-pass)
@@ -155,7 +156,7 @@
   (define major (gcc-major-version st))
   (define (p name fn [locals? #f]) (list name fn locals?))
   (append
-   (list (p 'fixup_cfg2 fixup-cfg-pass) (p 'einline einline) (p 'ccp1 (todo-address-taken ccp))
+   (list (p 'fixup_cfg2 fixup-cfg-pass) (p 'einline einline) (p 'early_objsz early-objsz-pass) (p 'ccp1 (todo-address-taken ccp))
          (p 'forwprop1 forwprop)
          (p 'ethread ethread)
          (p 'esra identity-pass)
@@ -188,7 +189,7 @@
    (list (p 'fixup_cfg3 fixup-cfg-pass) (p 'adjust_alignment identity-pass)
          ;; pass_all_optimizations: pass_strip_predict_hints (late, no dump file) before ccp2
          (p 'strip_predict_hints2 strip-predict-hints-late)
-         (p 'ccp2 (todo-address-taken ccp2)) (p 'objsz1 identity-pass)
+         (p 'ccp2 (todo-address-taken ccp2)) (p 'objsz1 objsz-pass)
          (p 'waccess2 identity-pass))
    (if (>= major 14) (list (p 'rebuild_frequencies1 rebuild-frequencies)) '())
    (list (p 'backprop identity-pass)

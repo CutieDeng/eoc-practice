@@ -1,0 +1,145 @@
+
+;; Function _OSSwapInt16 (null)
+;; enabled by -tree-original
+
+
+{
+  return (__uint16_t) ((signed short) ((int) _data << 8) | (signed short) ((short unsigned int) _data >> 8));
+}
+
+
+;; Function _OSSwapInt32 (null)
+;; enabled by -tree-original
+
+
+{
+  _data = (_data r<< 16 ^ _data) >> 8 & 16711935 ^ _data r<< 24;
+  return _data;
+}
+
+
+;; Function _OSSwapInt64 (null)
+;; enabled by -tree-original
+
+
+{
+  typedef union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } unionunion 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  };
+  union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+
+    union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+  _u._ul[0] = (unsigned int) (_data >> 32);
+  _u._ul[1] = (unsigned int) _data;
+  _u._ul[0] = _OSSwapInt32 (_u._ul[0]);
+  _u._ul[1] = _OSSwapInt32 (_u._ul[1]);
+  return _u._ull;
+}
+
+
+;; Function f_phi (null)
+;; enabled by -tree-original
+
+
+{
+  char * p = c != 0 ? (char *) &gbuf + 8 : (char *) &gbuf + 16;
+  char * q = p + 18446744073709551612;
+
+    char * p = c != 0 ? (char *) &gbuf + 8 : (char *) &gbuf + 16;
+  use (__builtin_object_size ((const void *) p, 0));
+  use (__builtin_object_size ((const void *) p, 2));
+    char * q = p + 18446744073709551612;
+  use (__builtin_object_size ((const void *) q, 0));
+  use (__builtin_object_size ((const void *) q, 2));
+}
+
+
+;; Function f_alloc (null)
+;; enabled by -tree-original
+
+
+{
+  char * m = (char *) malloc (24);
+  char * r = (char *) __builtin___memcpy_chk ((void *) m, (const void *) s, 20, __builtin_object_size ((const void *) m, 0));
+  char * z = (char *) calloc (3, 5);
+  char * v = (char *) malloc (n);
+  char * d = strdup ((const char *) "hello");
+
+    char * m = (char *) malloc (24);
+    char * r = (char *) __builtin___memcpy_chk ((void *) m, (const void *) s, 20, __builtin_object_size ((const void *) m, 0));
+  use (__builtin_object_size ((const void *) (r + 3), 0));
+  sink (r);
+    char * z = (char *) calloc (3, 5);
+  use (__builtin_object_size ((const void *) z, 1));
+    char * v = (char *) malloc (n);
+  use (__builtin_object_size ((const void *) v, 0));
+    char * d = strdup ((const char *) "hello");
+  use (__builtin_object_size ((const void *) d, 0));
+  sink (z);
+  sink (v);
+  sink (d);
+}
+
+
+;; Function f_loop (null)
+;; enabled by -tree-original
+
+
+{
+  char * p = (char *) &gbuf;
+  long unsigned int s = 0;
+
+    char * p = (char *) &gbuf;
+    long unsigned int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4857>;
+    <D.4856>:;
+    p = p + 2;
+    s = __builtin_object_size ((const void *) p, 2) + s;
+    i++ ;
+    <D.4857>:;
+    if (i < n) goto <D.4856>; else goto <D.4854>;
+    <D.4854>:;
+  }
+  return s;
+}
+
+
+;; Function f_flex (null)
+;; enabled by -tree-original
+
+
+{
+  use (__builtin_object_size ((const void *) &t->u, 1));
+  use (__builtin_object_size ((const void *) &s->buf, 1));
+  use (__builtin_object_size ((const void *) &s->tail, 1));
+  use (__builtin_object_size ((const void *) &s->buf[2], 3));
+}
+
+
+;; Function f_chk (null)
+;; enabled by -tree-original
+
+
+{
+  __builtin___memcpy_chk ((void *) dst, (const void *) src, n, __builtin_object_size ((const void *) dst, 0));
+  __builtin___memcpy_chk ((void *) &gbuf + 4, (const void *) src, n, __builtin_object_size ((const void *) &gbuf + 4, 0));
+}
+

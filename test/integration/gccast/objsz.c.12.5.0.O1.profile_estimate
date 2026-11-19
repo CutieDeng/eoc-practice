@@ -1,0 +1,238 @@
+
+;; Function f_phi (f_phi, funcdef_no=3, decl_uid=4835, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 4 3 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+Predictions for bb 2
+  no prediction heuristics: 50.00%
+  combined heuristics: 50.00%
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+void f_phi (int c)
+{
+  char * q;
+  char * p;
+  long unsigned int _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  char * iftmp.0_5;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_6(D) != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 3> [local count: 536870913]:
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.0_5 = PHI <&MEM <char[32]> [(void *)&gbuf + 8B](2), &MEM <char[32]> [(void *)&gbuf + 16B](3)>
+  _1 = __builtin_object_size (iftmp.0_5, 0);
+  use (_1);
+  _2 = __builtin_object_size (iftmp.0_5, 2);
+  use (_2);
+  q_13 = iftmp.0_5 + 18446744073709551612;
+  _3 = __builtin_object_size (q_13, 0);
+  use (_3);
+  _4 = __builtin_object_size (q_13, 2);
+  use (_4);
+  return;
+
+}
+
+
+
+;; Function f_alloc (f_alloc, funcdef_no=4, decl_uid=4841, cgraph_uid=5, symbol_order=4)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+void f_alloc (const char * s, long unsigned int n)
+{
+  char * d;
+  char * v;
+  char * z;
+  char * r;
+  char * m;
+  long unsigned int _1;
+  char * _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  long unsigned int _28;
+
+  <bb 2> [local count: 1073741824]:
+  m_9 = malloc (24);
+  _1 = __builtin_object_size (m_9, 0);
+  r_12 = __builtin___memcpy_chk (m_9, s_10(D), 20, _1);
+  _2 = r_12 + 3;
+  _3 = __builtin_object_size (_2, 0);
+  use (_3);
+  sink (r_12);
+  z_16 = calloc (3, 5);
+  _28 = __builtin_object_size (z_16, 1);
+  _4 = MIN_EXPR <_28, 15>;
+  use (_4);
+  v_20 = malloc (n_18(D));
+  _5 = __builtin_object_size (v_20, 0);
+  use (_5);
+  d_23 = strdup ("hello");
+  _6 = __builtin_object_size (d_23, 0);
+  use (_6);
+  sink (z_16);
+  sink (v_20);
+  sink (d_23);
+  return;
+
+}
+
+
+
+;; Function f_loop (f_loop, funcdef_no=5, decl_uid=4849, cgraph_uid=6, symbol_order=5)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  loop exit heuristics of edge 4->5: 11.00%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+cyclic probability of bb 4 is 0.890000; turning freq 1.000000 to 9.090909
+long unsigned int f_loop (int n)
+{
+  int i;
+  long unsigned int s;
+  char * p;
+  long unsigned int _1;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  p_11 = p_2 + 2;
+  _1 = __builtin_object_size (p_11, 2);
+  s_12 = _1 + s_3;
+  i_13 = i_4 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # p_2 = PHI <&gbuf(2), p_11(3)>
+  # s_3 = PHI <0(2), s_12(3)>
+  # i_4 = PHI <0(2), i_13(3)>
+  if (i_4 < n_8(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return s_3;
+
+}
+
+
+
+;; Function f_flex (f_flex, funcdef_no=6, decl_uid=4860, cgraph_uid=7, symbol_order=6)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+void f_flex (struct T * t, struct S * s)
+{
+  struct U * _1;
+  long unsigned int _2;
+  char[8] * _3;
+  long unsigned int _4;
+  char[0:] * _5;
+  long unsigned int _6;
+  char * _7;
+  long unsigned int _8;
+  long unsigned int _16;
+  long unsigned int _17;
+  long unsigned int _18;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = &t_9(D)->u;
+  _16 = __builtin_object_size (_1, 1);
+  _2 = MIN_EXPR <_16, 4>;
+  use (_2);
+  _3 = &s_12(D)->buf;
+  _17 = __builtin_object_size (_3, 1);
+  _4 = MIN_EXPR <_17, 8>;
+  use (_4);
+  _5 = &s_12(D)->tail;
+  _6 = __builtin_object_size (_5, 1);
+  use (_6);
+  _7 = &s_12(D)->buf[2];
+  _18 = __builtin_object_size (_7, 3);
+  _8 = MAX_EXPR <_18, 6>;
+  use (_8);
+  return;
+
+}
+
+
+
+;; Function f_chk (f_chk, funcdef_no=7, decl_uid=4865, cgraph_uid=8, symbol_order=7)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+void f_chk (char * dst, const char * src, long unsigned int n)
+{
+  long unsigned int _1;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = __builtin_object_size (dst_5(D), 0);
+  __builtin___memcpy_chk (dst_5(D), src_7(D), n_8(D), _1);
+  __builtin___memcpy_chk (&MEM <char[32]> [(void *)&gbuf + 4B], src_7(D), n_8(D), 28);
+  return;
+
+}
+
+
