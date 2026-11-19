@@ -1,0 +1,78 @@
+
+;; Function __sputc (null)
+;; enabled by -tree-original
+
+
+{
+  if ( --_p->_w >= 0 || _p->_w >= _p->_lbfsize && (signed char) _c != 10)
+    {
+      return (int) (*_p->_p++  = (unsigned char) _c);
+    }
+  else
+    {
+      return __swbuf (_c, _p);
+    }
+}
+
+
+;; Function f_snp (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[4];
+  char big[32];
+
+    char buf[4];
+    char big[32];
+  __builtin___snprintf_chk ((char *) &buf, 4, 0, __builtin_object_size ((const void *) &buf, 1), (const char *) "???");
+  __builtin___snprintf_chk ((char *) &big, 32, 0, __builtin_object_size ((const void *) &big, 1), (const char *) "a longer constant");
+  use ((const char *) &buf);
+  use ((const char *) &big);
+}
+
+
+;; Function f_struct (null)
+;; enabled by -tree-original
+
+
+{
+  struct S s;
+  struct S t;
+
+    struct S s;
+    struct S t;
+  t = (struct S) *q;
+  __builtin___memcpy_chk ((void *) &s, (const void *) &t, 12, __builtin_object_size ((const void *) &s, 0));
+  uses (&s);
+}
+
+
+;; Function f_str (null)
+;; enabled by -tree-original
+
+
+{
+  char a[6];
+  char b[10];
+
+    char a[6];
+    char b[10];
+  __builtin___memcpy_chk ((void *) &a, (const void *) "hello", 6, __builtin_object_size ((const void *) &a, 0));
+  __builtin___memcpy_chk ((void *) &b, (const void *) "ninechars", 10, __builtin_object_size ((const void *) &b, 0));
+  use ((const char *) &a);
+  use ((const char *) &b);
+}
+
+
+;; Function f_ret (null)
+;; enabled by -tree-original
+
+
+{
+  static char out[6];
+
+    static char out[6];
+  return (char *) __builtin___memcpy_chk ((void *) &out, (const void *) "xyzw1", 6, __builtin_object_size ((const void *) &out, 0));
+}
+

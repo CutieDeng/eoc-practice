@@ -40,10 +40,10 @@
          "state.rkt"
          "tree.rkt"
          "gimple.rkt"
-         (only-in "gimple-fold.rkt" array-ref-low-bound array-ref-element-size))
+         (only-in "gimple-fold.rkt" array-ref-low-bound array-ref-element-size fold-build-mem-ref is-gimple-reg-type))
 
 (provide fold-builtin-call fold-snprintf-chk fold-sprintf-to-copy c-getstr string-arg
-         addr-object-size fold-object-size-call object-size-value)
+         addr-object-size fold-object-size-call object-size-value fold-memcpy fold-memcpy-chk)
 
 (define (builtin-code d)
   (define b (and d (tree-attr d 'built-in #f)))
@@ -202,6 +202,8 @@
   (define (int-arg? a) (and a (useless-type-conversion-p st (integer-type st) (tree-type a))))
   (define (ptr-arg? a) (and a (pointer-type-p st (tree-type a))))
   (cond
+    [(equal? code "BUILT_IN_MEMCPY") (fold-memcpy st g)]
+    [(equal? code "BUILT_IN_MEMCPY_CHK") (fold-memcpy-chk st g)]
     [(gcall-lhs g) (no)]
     [(and (equal? code "BUILT_IN_FPRINTF") (memv n '(2 3)))
      (define fp (first args)) (define fmt (second args)) (define arg (and (= n 3) (third args)))
@@ -315,10 +317,13 @@
                            (make-tree 'addr_expr #:type fnptr #:ops (list d) #:attrs (list (cons 'constant #t)))
                            (list->pvector (list dest fmt (build-int-cst st (size-type st) (add1 len))))
                            (tree-type d) #f 0))
+       ;; replace_call_with_call_and_fold: the memcpy is folded in turn
+       (define-values (folded st1) (fold-memcpy st copy))
+       (define copies (or folded (list copy)))
        (values (if lhs
-                   (list copy (gassign (gcall-loc g) (hasheq) lhs 'integer_cst (build-int-cst st (tree-type lhs) len) #f #f))
-                   (list copy))
-               st))]))
+                   (append copies (list (gassign (gcall-loc g) (hasheq) lhs 'integer_cst (build-int-cst st1 (tree-type lhs) len) #f #f)))
+                   copies)
+               st1))]))
 
 ;; ------------------------------------------------------------
 ;; compute_builtin_object_size on an ADDR_EXPR (addr_object_size,
@@ -441,3 +446,205 @@
          (and (Tree? p) (eq? (tree-code p) 'addr_expr)
               (Tree? o) (eq? (tree-code o) 'integer_cst) (<= 0 (integer-cst-value o) 3)
               (build-int-cst st (let ([l (gcall-lhs g)]) (if l (tree-type l) (type-type st (gcall-fntype g)))) (addr-object-size st p (integer-cst-value o)))))))
+
+;; ------------------------------------------------------------
+;; gimple_fold_builtin_memory_op for BUILT_IN_MEMCPY with a constant
+;; length (12.5 and 15.2), the aggregate copy path: the pointee types of
+;; DEST and SRC (an array whose size is not LEN stands for its element
+;; type); the access type is the destination's when DEST is the address
+;; of a declaration component of that size and alignment, else the
+;; source's under the same conditions; the copy is then
+;;   MEM <unsigned char[LEN]> [(char * {ref-all})DEST]
+;;     = MEM <unsigned char[LEN]> [(char * {ref-all})SRC];
+;; with the call's virtual operands, followed by `lhs = DEST' when the
+;; result is used.  get_pointer_alignment: a STRING_CST as in CCP
+;; (aarch64 constant_alignment), a declaration its type's alignment
+;; (DECL_ALIGN is not in the dump), anything else BITS_PER_UNIT.
+;; Not ported (the call stays): a zero or variable length, SRC equal to
+;; DEST, the inline load/store of a power-of-two length up to MOVE_MAX
+;; (16) when SRC is not a string of known length, GCC 15's
+;; optimize_memcpy_to_memset, float / boolean / enumeral access types,
+;; under-aligned sides, an access type that is a register type (the
+;; scalar copy), the alloca string case, check_bounds_or_overlap.
+;; -> (values (or #f (listof gimple)) st)
+;; ------------------------------------------------------------
+(define MOVE-MAX 16)                      ; aarch64.h: UNITS_PER_WORD * 2
+
+(define (find-type* st pred)
+  (for/first ([p (in-list (intmap->literal-datum (GS-types st)))] #:when (pred (car p) (cdr p))) (car p)))
+
+(define (plain-int-type st name prec uns)
+  (define found
+    (find-type* st (lambda (u t) (and (eq? (tree-code t) 'integer_type)
+                                      (equal? (type-name-string* st t) name)
+                                      (eqv? (tree-attr t 'precision #f) prec)
+                                      (zero? (tree-attr t 'quals 0)) (not (tree-attr t 'main-variant #f))))))
+  (cond
+    [found (values found st)]
+    [else
+     (let/st st ([uid (fresh-type-uid st)])
+       (add-type st (make-tree 'integer_type
+                               #:attrs (list (cons 'uid uid) (cons 'canonical-uid uid)
+                                             (cons 'name (make-tree 'identifier_node #:attrs (list (cons 'id name))))
+                                             (cons 'quals 0) (cons 'align prec) (cons 'mode "QI")
+                                             (cons 'precision prec) (cons 'unsigned uns)
+                                             (cons 'size (build-int-cst st (sizetype st) prec))
+                                             (cons 'size-unit (build-int-cst st (sizetype st) (quotient prec 8)))))))]))
+(define (type-name-string* st t)
+  (define n (tree-attr t 'name #f))
+  (cond
+    [(not n) #f]
+    [(eq? (tree-code n) 'identifier_node) (tree-attr n 'id #f)]
+    [(eq? (tree-code n) 'type_decl) (let ([i (tree-attr n 'name #f)]) (and i (Tree? i) (tree-attr i 'id #f)))]
+    [else #f]))
+
+;; build_pointer_type_for_mode (char_type_node, ptr_mode, true)
+(define (ref-all-char-pointer st)
+  (let/st st ([ch (plain-int-type st "char" 8 #f)])
+    (define found (find-type* st (lambda (u t) (and (eq? (tree-code t) 'pointer_type) (eqv? (tree-type t) ch)
+                                                    (tree-attr t 'ref-all #f)))))
+    (cond
+      [found (values found st)]
+      [else
+       (let/st st ([uid (fresh-type-uid st)])
+         (add-type st (make-tree 'pointer_type #:type ch
+                                 #:attrs (list (cons 'uid uid) (cons 'canonical-uid uid) (cons 'name #f) (cons 'quals 0)
+                                               (cons 'align 64) (cons 'mode "DI") (cons 'ref-all #t)
+                                               (cons 'size (build-int-cst st (sizetype st) 64))
+                                               (cons 'size-unit (build-int-cst st (sizetype st) 8))))))])))
+
+;; build_array_type_nelts (unsigned_char_type_node, N)
+(define (uchar-array-type st n)
+  (let/st st ([uc (plain-int-type st "unsigned char" 8 #t)])
+    (define found
+      (find-type* st (lambda (u t) (and (eq? (tree-code t) 'array_type) (eqv? (tree-type t) uc)
+                                        (zero? (tree-attr t 'quals 0)) (not (tree-attr t 'main-variant #f))
+                                        (eqv? (int-value (tree-attr t 'size-unit #f)) n)))))
+    (cond
+      [found (values found st)]
+      [else
+       (let*-values ([(duid st) (fresh-type-uid st)]
+                     [(sz) (sizetype st)]
+                     [(_d st) (add-type st (make-tree 'integer_type #:type sz
+                                                      #:attrs (list (cons 'uid duid) (cons 'canonical-uid duid) (cons 'name #f)
+                                                                    (cons 'quals 0) (cons 'align 64) (cons 'mode "DI")
+                                                                    (cons 'precision 64) (cons 'unsigned #t)
+                                                                    (cons 'min (build-int-cst st sz 0))
+                                                                    (cons 'max (build-int-cst st sz (sub1 n)))
+                                                                    (cons 'size (build-int-cst st sz 64))
+                                                                    (cons 'size-unit (build-int-cst st sz 8)))))]
+                     [(uid st) (fresh-type-uid st)])
+         (add-type st (make-tree 'array_type #:type uc
+                                 #:attrs (list (cons 'uid uid) (cons 'canonical-uid uid) (cons 'name #f) (cons 'quals 0)
+                                               (cons 'align 8) (cons 'addressable #f) (cons 'string-flag #f)
+                                               (cons 'mode (case n [(1) "QI"] [(2) "HI"] [(4) "SI"] [(8) "DI"] [(16) "TI"] [else "BLK"]))
+                                               (cons 'size (build-int-cst st sz (* 8 n)))
+                                               (cons 'size-unit (build-int-cst st sz n))
+                                               (cons 'domain duid)))))])))
+
+(define (pointer-align-bits st p)
+  (cond
+    [(eq? (tree-code p) 'addr_expr)
+     (define o (tree-operand p 0))
+     (cond
+       [(eq? (tree-code o) 'string_cst) (max (or (type-attr st (tree-type o) 'align #f) 8) 64)]
+       [(decl-p st o) (or (type-attr st (tree-type o) 'align #f) 8)]
+       [else 8])]
+    [else 8]))
+
+;; var_decl_component_p
+(define (var-decl-component? st t)
+  (define inner (let loop ([x t]) (if (handled-component-p x) (loop (tree-operand x 0)) x)))
+  (or (decl-p st inner)
+      (and (eq? (tree-code inner) 'mem_ref) (eq? (tree-code (tree-operand inner 0)) 'addr_expr))))
+
+(define (fold-memcpy st g)
+  (define args (gcall-args g))
+  (define n (pvector-length args))
+  (define dest (and (= n 3) (pvector-ref args 0)))
+  (define src (and (= n 3) (pvector-ref args 1)))
+  (define len (and (= n 3) (int-value (pvector-ref args 2))))
+  (define (pointee t) (and (pointer-type-p st (tree-type t)) (type-type st (tree-type t))))
+  (define (size-unit ty) (and ty (int-value (type-attr st ty 'size-unit #f))))
+  (define (align ty) (or (type-attr st ty 'align #f) 8))
+  (define (narrow ty) (if (and ty (eq? (type-code st ty) 'array_type) (not (eqv? (size-unit ty) len))) (type-type st ty) ty))
+  (define (pow2? k) (and (> k 0) (zero? (bitwise-and k (sub1 k)))))
+  (define srcstr (and src (c-getstr src)))
+  (cond
+    [(not (and len (> len 0) (pointee src) (pointee dest))) (values #f st)]
+    [(and (eq? (tree-code src) (tree-code dest)) (equal? src dest)) (values #f st)]
+    [(and (<= len MOVE-MAX) (not srcstr) (pow2? len)) (values #f st)]
+    [(and (>= (gcc-major-version st) 15) (eq? (tree-code src) 'addr_expr) (eq? (tree-code dest) 'addr_expr)
+          (let ([p (string-arg src)])
+            (and p (let ([b (string-cst-bytes (car p))])
+                     (and (<= (+ (cdr p) len) (bytes-length b))
+                          (for/and ([i (in-range (cdr p) (+ (cdr p) len))]) (zero? (bytes-ref b i))))))))
+     (values #f st)]
+    [else
+     (define srctype (narrow (pointee src)))
+     (define desttype (narrow (pointee dest)))
+     (define (odd-type? ty) (memq (type-code st ty) '(real_type boolean_type enumeral_type)))
+     (cond
+       [(or (type-attr st srctype 'addressable #f) (type-attr st desttype 'addressable #f)
+            (odd-type? srctype) (odd-type? desttype))
+        (values #f st)]
+       [else
+        (define src-align (pointer-align-bits st src))
+        (define dest-align (pointer-align-bits st dest))
+        (define dest-ok
+          (and (eq? (tree-code dest) 'addr_expr) (var-decl-component? st (tree-operand dest 0))
+               (eqv? (size-unit desttype) len) (>= dest-align (align desttype))
+               (or (is-gimple-reg-type st desttype) (>= src-align (align desttype)))))
+        (define src-ok
+          (and (not dest-ok) (eq? (tree-code src) 'addr_expr) (var-decl-component? st (tree-operand src 0))
+               (eqv? (size-unit srctype) len) (>= src-align (align srctype))
+               (or (is-gimple-reg-type st srctype) (>= dest-align (align srctype)))))
+        (define access (cond [dest-ok desttype] [src-ok srctype] [else #f]))
+        (cond
+          [(not access) (values #f st)]
+          [(and dest-ok (< src-align (align desttype))) (values #f st)]
+          [(and src-ok (< dest-align (align srctype))) (values #f st)]
+          [(is-gimple-reg-type st access) (values #f st)]
+          [else
+           (let*-values ([(arr st) (uchar-array-type st len)]
+                         [(rp st) (ref-all-char-pointer st)])
+             (define off0 (build-int-cst st rp 0))
+             (define srcvar (fold-build-mem-ref st arr src off0))
+             (define destvar (fold-build-mem-ref st arr dest off0))
+             (define copy (gassign (gcall-loc g) (gcall-flags g) destvar 'mem_ref srcvar #f #f))
+             (define lhs (gcall-lhs g))
+             (values (if lhs
+                         (list copy (gassign (gcall-loc g) (hasheq) lhs (tree-code dest) dest #f #f))
+                         (list copy))
+                     st))])])]))
+
+;; gimple_fold_builtin_memory_chk for BUILT_IN_MEMCPY_CHK (12.5 and 15.2;
+;; 15.2's missing-VDEF bail-out does not apply before SSA): when SIZE is
+;; all ones or the constant LEN is at most the constant SIZE (known_lower
+;; on constants), the call becomes memcpy (DEST, SRC, LEN) with the same
+;; lhs, folded in turn (replace_call_with_call_and_fold).  Not ported:
+;; SRC equal to DEST, ranges of SSA lengths, get_maxval_strlen.
+(define (fold-memcpy-chk st g)
+  (define args (gcall-args g))
+  (define m64 (sub1 (expt 2 64)))
+  (cond
+    [(not (= (pvector-length args) 4)) (values #f st)]
+    [else
+     (define dest (pvector-ref args 0)) (define src (pvector-ref args 1))
+     (define len (int-value (pvector-ref args 2)))
+     (define sz (let ([v (int-value (pvector-ref args 3))]) (and v (bitwise-and v m64))))
+     (cond
+       [(equal? dest src) (values #f st)]
+       [(or (eqv? sz m64) (and len sz (<= (bitwise-and len m64) sz)))
+        ;; the memcpy folded at once never becomes a call: its declaration
+        ;; (and cgraph node) is created only when the call stays
+        (define probe (gcall (gcall-loc g) (gcall-flags g) (gcall-lhs g) (gcall-fn g)
+                             (list->pvector (list dest src (pvector-ref args 2))) (gcall-fntype g) #f 0))
+        (define-values (r st1) (fold-memcpy st probe))
+        (cond
+          [r (values r st1)]
+          [else
+           (let*-values ([(c st) (build-builtin-call st g "BUILT_IN_MEMCPY" (list dest src (pvector-ref args 2)))])
+             (values (list (gcall (gcall-loc c) (gcall-flags c) (gcall-lhs g) (gcall-fn c) (gcall-args c) (gcall-fntype c) #f 0))
+                     st))])]
+       [else (values #f st)])]))

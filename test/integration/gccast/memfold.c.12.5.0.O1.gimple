@@ -1,0 +1,69 @@
+void f_snp ()
+{
+  char buf[4];
+  char big[32];
+
+  try
+    {
+      __builtin___snprintf_chk (&buf, 4, 0, 4, "???");
+      __builtin___snprintf_chk (&big, 32, 0, 32, "a longer constant");
+      use (&buf);
+      use (&big);
+    }
+  finally
+    {
+      buf = {CLOBBER(eol)};
+      big = {CLOBBER(eol)};
+    }
+}
+
+
+void f_struct (const struct S * q)
+{
+  struct S s;
+  struct S t;
+
+  try
+    {
+      t = *q;
+      __builtin___memcpy_chk (&s, &t, 12, 12);
+      uses (&s);
+    }
+  finally
+    {
+      s = {CLOBBER(eol)};
+      t = {CLOBBER(eol)};
+    }
+}
+
+
+void f_str ()
+{
+  char a[6];
+  char b[10];
+
+  try
+    {
+      __builtin___memcpy_chk (&a, "hello", 6, 6);
+      __builtin___memcpy_chk (&b, "ninechars", 10, 10);
+      use (&a);
+      use (&b);
+    }
+  finally
+    {
+      a = {CLOBBER(eol)};
+      b = {CLOBBER(eol)};
+    }
+}
+
+
+char * f_ret ()
+{
+  char * D.4279;
+  static char out[6];
+
+  D.4279 = __builtin___memcpy_chk (&out, "xyzw1", 6, 6);
+  return D.4279;
+}
+
+

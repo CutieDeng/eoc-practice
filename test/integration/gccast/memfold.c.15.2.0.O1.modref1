@@ -1,0 +1,137 @@
+
+;; Function f_snp (f_snp, funcdef_no=1, decl_uid=5117, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'f_snp/2' (ipa=0)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:__builtin_snprintf (&buf, 4, "???");
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: __builtin_snprintf
+ - modref done with result: tracked.
+void f_snp ()
+{
+  char big[32];
+  char buf[4];
+
+  <bb 2> [local count: 1073741824]:
+  __builtin_snprintf (&buf, 4, "???");
+  __builtin_snprintf (&big, 32, "a longer constant");
+  use (&buf);
+  use (&big);
+  buf ={v} {CLOBBER(eos)};
+  big ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+
+
+;; Function f_struct (f_struct, funcdef_no=2, decl_uid=5122, cgraph_uid=3, symbol_order=2)
+
+
+
+modref analyzing 'f_struct/3' (ipa=0)
+Analyzing flags of ssa name: q_2(D)
+  Analyzing stmt: t = *q_2(D);
+  current flags of q_2(D) no_direct_clobber no_direct_escape not_returned_directly
+flags of ssa name q_2(D) no_direct_clobber no_direct_escape not_returned_directly
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing store: t
+   - Read-only or local, ignoring.
+ - Analyzing load: *q_2(D)
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:0 size:96 max_size:96
+ - Analyzing store: MEM <unsigned char[12]> [(char * {ref-all})&s]
+   - Read-only or local, ignoring.
+ - Analyzing load: MEM <unsigned char[12]> [(char * {ref-all})&t]
+   - Read-only or local, ignoring.
+ - Analyzing call:uses (&s);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing store: s
+   - Read-only or local, ignoring.
+ - Analyzing store: t
+   - Read-only or local, ignoring.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_direct_escape
+void f_struct (const struct S * q)
+{
+  struct S t;
+  struct S s;
+
+  <bb 2> [local count: 1073741824]:
+  t = *q_2(D);
+  MEM <unsigned char[12]> [(char * {ref-all})&s] = MEM <unsigned char[12]> [(char * {ref-all})&t];
+  uses (&s);
+  s ={v} {CLOBBER(eos)};
+  t ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+
+
+;; Function f_str (f_str, funcdef_no=3, decl_uid=5127, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'f_str/4' (ipa=0)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing store: MEM <unsigned char[6]> [(char * {ref-all})&a]
+   - Read-only or local, ignoring.
+ - Analyzing load: MEM <unsigned char[6]> [(char * {ref-all})"hello"]
+   - Recording base_set=0 ref_set=0 
+ - Analyzing store: MEM <unsigned char[10]> [(char * {ref-all})&b]
+   - Read-only or local, ignoring.
+ - Analyzing load: MEM <unsigned char[10]> [(char * {ref-all})"ninechars"]
+   - Recording base_set=0 ref_set=0 
+ - Analyzing call:use (&a);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f_str ()
+{
+  char b[10];
+  char a[6];
+
+  <bb 2> [local count: 1073741824]:
+  MEM <unsigned char[6]> [(char * {ref-all})&a] = MEM <unsigned char[6]> [(char * {ref-all})"hello"];
+  MEM <unsigned char[10]> [(char * {ref-all})&b] = MEM <unsigned char[10]> [(char * {ref-all})"ninechars"];
+  use (&a);
+  use (&b);
+  a ={v} {CLOBBER(eos)};
+  b ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+
+
+;; Function f_ret (f_ret, funcdef_no=4, decl_uid=5132, cgraph_uid=5, symbol_order=4)
+
+
+
+modref analyzing 'f_ret/5' (ipa=0)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing store: MEM <unsigned char[6]> [(char * {ref-all})&out]
+   - Recording base_set=0 ref_set=0 
+ - Analyzing load: MEM <unsigned char[6]> [(char * {ref-all})"xyzw1"]
+   - Recording base_set=0 ref_set=0 
+ - modref done with result: tracked.
+char * f_ret ()
+{
+  static char out[6];
+
+  <bb 2> [local count: 1073741824]:
+  MEM <unsigned char[6]> [(char * {ref-all})&out] = MEM <unsigned char[6]> [(char * {ref-all})"xyzw1"];
+  return &out;
+
+}
+
+

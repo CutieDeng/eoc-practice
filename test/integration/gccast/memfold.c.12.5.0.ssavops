@@ -1,0 +1,101 @@
+
+;; Function f_snp (f_snp, funcdef_no=1, decl_uid=4260, cgraph_uid=2, symbol_order=1)
+
+void f_snp ()
+{
+  char big[32];
+  char buf[4];
+
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  __builtin_snprintf (&buf, 4, "???");
+  # .MEM_3 = VDEF <.MEM_2>
+  __builtin_snprintf (&big, 32, "a longer constant");
+  # .MEM_4 = VDEF <.MEM_3>
+  use (&buf);
+  # .MEM_5 = VDEF <.MEM_4>
+  use (&big);
+  # .MEM_6 = VDEF <.MEM_5>
+  buf ={v} {CLOBBER(eol)};
+  # .MEM_7 = VDEF <.MEM_6>
+  big ={v} {CLOBBER(eol)};
+  # VUSE <.MEM_7>
+  return;
+
+}
+
+
+
+;; Function f_struct (f_struct, funcdef_no=2, decl_uid=4265, cgraph_uid=3, symbol_order=2)
+
+void f_struct (const struct S * q)
+{
+  struct S t;
+  struct S s;
+
+  <bb 2> :
+  # .MEM_3 = VDEF <.MEM_1(D)>
+  t = *q_2(D);
+  # .MEM_4 = VDEF <.MEM_3>
+  MEM <unsigned char[12]> [(char * {ref-all})&s] = MEM <unsigned char[12]> [(char * {ref-all})&t];
+  # .MEM_5 = VDEF <.MEM_4>
+  uses (&s);
+  # .MEM_6 = VDEF <.MEM_5>
+  s ={v} {CLOBBER(eol)};
+  # .MEM_7 = VDEF <.MEM_6>
+  t ={v} {CLOBBER(eol)};
+  # VUSE <.MEM_7>
+  return;
+
+}
+
+
+
+;; Function f_str (f_str, funcdef_no=3, decl_uid=4270, cgraph_uid=4, symbol_order=3)
+
+void f_str ()
+{
+  char b[10];
+  char a[6];
+
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  MEM <unsigned char[6]> [(char * {ref-all})&a] = MEM <unsigned char[6]> [(char * {ref-all})"hello"];
+  # .MEM_3 = VDEF <.MEM_2>
+  MEM <unsigned char[10]> [(char * {ref-all})&b] = MEM <unsigned char[10]> [(char * {ref-all})"ninechars"];
+  # .MEM_4 = VDEF <.MEM_3>
+  use (&a);
+  # .MEM_5 = VDEF <.MEM_4>
+  use (&b);
+  # .MEM_6 = VDEF <.MEM_5>
+  a ={v} {CLOBBER(eol)};
+  # .MEM_7 = VDEF <.MEM_6>
+  b ={v} {CLOBBER(eol)};
+  # VUSE <.MEM_7>
+  return;
+
+}
+
+
+
+;; Function f_ret (f_ret, funcdef_no=4, decl_uid=4275, cgraph_uid=5, symbol_order=4)
+
+char * f_ret ()
+{
+  static char out[6];
+  char * D.4279;
+  char * _3;
+
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  MEM <unsigned char[6]> [(char * {ref-all})&out] = MEM <unsigned char[6]> [(char * {ref-all})"xyzw1"];
+  _3 = &out;
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_2>
+  return _3;
+
+}
+
+

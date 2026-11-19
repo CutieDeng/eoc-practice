@@ -77,7 +77,9 @@
                        (or (type-name-string st ty) (format "<T~x>" ty))
                        ") (" (print-arg-types st pointee) ")")]
        [else (string-append (print-type st pointee) " *"
-                            (let ([q (quals-prefix st ty)]) (if (string=? q "") "" (string-append " " (string-trim q)))))])]
+                            (let ([q (quals-prefix st ty)]) (if (string=? q "") "" (string-append " " (string-trim q))))
+                            ;; TYPE_REF_CAN_ALIAS_ALL
+                            (if (type-attr st ty 'ref-all #f) " {ref-all}" ""))])]
     [(array_type)
      (string-append (print-type st (type-type st ty)) "[" (array-dim st ty) "]")]
     [(function_type method_type)
