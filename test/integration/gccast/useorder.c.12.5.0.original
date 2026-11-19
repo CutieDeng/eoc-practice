@@ -1,0 +1,54 @@
+
+;; Function pick (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3616>;
+    <D.3615>:;
+    if (next () == i)
+      {
+        *out = names[i];
+        return 0;
+      }
+    i++ ;
+    <D.3616>:;
+    if (i <= 3) goto <D.3615>; else goto <D.3613>;
+    <D.3613>:;
+  }
+  return -1;
+}
+
+
+;; Function main (null)
+;; enabled by -tree-original
+
+
+{
+  const char * name;
+  const char * a = (const char *) *(argv + 8);
+  const char * b = (const char *) *(argv + 16);
+
+    const char * name;
+  if (argc <= 2)
+    {
+      use ((const char *) *argv);
+      return 1;
+    }
+    const char * a = (const char *) *(argv + 8);
+    const char * b = (const char *) *(argv + 16);
+  if (pick (&name) < 0)
+    {
+      return 2;
+    }
+  use (a);
+  use (b);
+  use (name);
+  return 0;
+}
+return 0;
+

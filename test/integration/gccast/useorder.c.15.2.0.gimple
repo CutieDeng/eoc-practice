@@ -1,0 +1,74 @@
+int pick (const char * * out)
+{
+  int D.4484;
+
+  {
+    int i;
+
+    i = 0;
+    goto <D.4473>;
+    <D.4472>:
+    _1 = next ();
+    if (i == _1) goto <D.4482>; else goto <D.4483>;
+    <D.4482>:
+    _2 = names[i];
+    *out = _2;
+    D.4484 = 0;
+    // predicted unlikely by early return (on trees) predictor.
+    return D.4484;
+    <D.4483>:
+    i = i + 1;
+    <D.4473>:
+    if (i <= 3) goto <D.4472>; else goto <D.4470>;
+    <D.4470>:
+  }
+  D.4484 = -1;
+  return D.4484;
+}
+
+
+int main (int argc, char * * argv)
+{
+  int D.4488;
+
+  {
+    const char * name;
+    const char * a;
+    const char * b;
+
+    try
+      {
+        if (argc <= 2) goto <D.4486>; else goto <D.4487>;
+        <D.4486>:
+        _1 = *argv;
+        use (_1);
+        D.4488 = 1;
+        // predicted unlikely by early return (on trees) predictor.
+        return D.4488;
+        <D.4487>:
+        a = MEM[(char * *)argv + 8B];
+        b = MEM[(char * *)argv + 16B];
+        _2 = pick (&name);
+        if (_2 < 0) goto <D.4489>; else goto <D.4490>;
+        <D.4489>:
+        D.4488 = 2;
+        // predicted unlikely by early return (on trees) predictor.
+        return D.4488;
+        <D.4490>:
+        use (a);
+        use (b);
+        name.0_3 = name;
+        use (name.0_3);
+        D.4488 = 0;
+        return D.4488;
+      }
+    finally
+      {
+        name = {CLOBBER(eos)};
+      }
+  }
+  D.4488 = 0;
+  return D.4488;
+}
+
+

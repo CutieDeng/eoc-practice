@@ -1,0 +1,74 @@
+int main (int argc, char * * argv)
+{
+  int D.3627;
+
+  {
+    const char * name;
+    const char * a;
+    const char * b;
+
+    try
+      {
+        if (argc <= 2) goto <D.3625>; else goto <D.3626>;
+        <D.3625>:
+        _1 = *argv;
+        use (_1);
+        D.3627 = 1;
+        // predicted unlikely by early return (on trees) predictor.
+        return D.3627;
+        <D.3626>:
+        a = MEM[(char * *)argv + 8B];
+        b = MEM[(char * *)argv + 16B];
+        _2 = pick (&name);
+        if (_2 < 0) goto <D.3628>; else goto <D.3629>;
+        <D.3628>:
+        D.3627 = 2;
+        // predicted unlikely by early return (on trees) predictor.
+        return D.3627;
+        <D.3629>:
+        use (a);
+        use (b);
+        name.0_3 = name;
+        use (name.0_3);
+        D.3627 = 0;
+        return D.3627;
+      }
+    finally
+      {
+        name = {CLOBBER(eol)};
+      }
+  }
+  D.3627 = 0;
+  return D.3627;
+}
+
+
+int pick (const char * * out)
+{
+  int D.3634;
+
+  {
+    int i;
+
+    i = 0;
+    goto <D.3616>;
+    <D.3615>:
+    _1 = next ();
+    if (i == _1) goto <D.3632>; else goto <D.3633>;
+    <D.3632>:
+    _2 = names[i];
+    *out = _2;
+    D.3634 = 0;
+    // predicted unlikely by early return (on trees) predictor.
+    return D.3634;
+    <D.3633>:
+    i = i + 1;
+    <D.3616>:
+    if (i <= 3) goto <D.3615>; else goto <D.3613>;
+    <D.3613>:
+  }
+  D.3634 = -1;
+  return D.3634;
+}
+
+

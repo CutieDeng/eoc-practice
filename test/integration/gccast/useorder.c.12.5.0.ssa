@@ -1,0 +1,114 @@
+
+;; Function pick (pick, funcdef_no=0, decl_uid=3610, cgraph_uid=1, symbol_order=0)
+
+int pick (const char * * out)
+{
+  int i;
+  int D.3627;
+  int _1;
+  const char * _2;
+  int _4;
+  int _9;
+  int _14;
+
+  <bb 2> :
+  i_7 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  _1 = next ();
+  if (i_3 == _1)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  _2 = names[i_3];
+  *out_12(D) = _2;
+  _14 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+  i_11 = i_3 + 1;
+
+  <bb 6> :
+  # i_3 = PHI <i_7(2), i_11(5)>
+  if (i_3 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  _9 = -1;
+
+  <bb 8> :
+  # _4 = PHI <_14(4), _9(7)>
+<L5>:
+  return _4;
+
+}
+
+
+
+;; Function main (main, funcdef_no=1, decl_uid=3619, cgraph_uid=2, symbol_order=1)
+
+int main (int argc, char * * argv)
+{
+  const char * b;
+  const char * a;
+  const char * name;
+  int D.3631;
+  char * _1;
+  int _2;
+  const char * name.0_3;
+  int _4;
+  int _15;
+  int _16;
+  int _18;
+
+  <bb 2> :
+  if (argc_6(D) <= 2)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = *argv_8(D);
+  use (_1);
+  _18 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 4> :
+  a_9 = MEM[(char * *)argv_8(D) + 8B];
+  b_10 = MEM[(char * *)argv_8(D) + 16B];
+  _2 = pick (&name);
+  if (_2 < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _16 = 2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 6> :
+  use (a_9);
+  use (b_10);
+  name.0_3 = name;
+  use (name.0_3);
+  _15 = 0;
+
+  <bb 7> :
+  # _4 = PHI <_18(3), _16(5), _15(6)>
+  name ={v} {CLOBBER(eol)};
+
+  <bb 8> :
+<L5>:
+  return _4;
+
+}
+
+

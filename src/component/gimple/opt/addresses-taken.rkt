@@ -30,7 +30,9 @@
 ;;      a type mismatch on a rewritten lvalue as VIEW_CONVERT_EXPR (a
 ;;      clobber gets a clobber of the new type); update_stmt of the
 ;;      statements with virtual operands (a VDEF no longer needed is
-;;      unlinked and released, a VUSE dropped);
+;;      unlinked and released, a VUSE dropped), and of every statement
+;;      with a VUSE (gimple_references_memory_p) all uses relinked, in
+;;      block order;
 ;;   4. update_ssa (TODO_update_ssa) for those symbols (ssa.rkt
 ;;      update-ssa-vars: PHIs at the pruned iterated dominance frontier,
 ;;      renaming from ENTRY, a clobber replaced by the default
@@ -339,7 +341,10 @@
          (define g3 (let* ([g (if (and (stmt-vdef g2) (not vd?)) (stmt-set-flag g2 'vdef #f) g2)]
                            [g (if (and (stmt-vuse g) (not vu?)) (stmt-set-flag g 'vuse #f) g)])
                       g))
-         (unless (eq? g3 g2) (mfn-replace! m id g3))))
+         (unless (eq? g3 g2) (mfn-replace! m id g3)))
+       ;; gimple_references_memory_p (a VUSE): update_stmt relinks every
+       ;; use of the statement, changed or not, in block order
+       (when (stmt-vuse g1) (mfn-relink! m id)))
      (define cfg1 (mfn->gcfg m))
 
      ;; ---- 4. update_ssa (TODO_update_ssa) ----

@@ -1,0 +1,215 @@
+
+;; Function main (main, funcdef_no=1, decl_uid=3619, cgraph_uid=2, symbol_order=1) (executed once)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+argc = &NONLOCAL
+argv = &NONLOCAL
+_1 = *argv
+callescape(12) = NONLOCAL
+CALLUSED(13) = callescape(12)
+callarg(15) = _1
+callarg(15) = callarg(15) + UNKNOWN
+callarg(15) = *callarg(15) + UNKNOWN
+CALLUSED(13) = callarg(15)
+*callarg(15) = callescape(12)
+CALLCLOBBERED(14) = callarg(15)
+callescape(12) = callarg(15)
+ESCAPED = _1
+a_9 = *argv
+b_10 = *argv
+callescape(19) = NONLOCAL
+CALLUSED(20) = callescape(19)
+_17 = NONLOCAL
+names = NONLOCAL
+_19 = names
+i_20 = i_18
+i_20 = &NONLOCAL
+i_18 = &NULL
+i_18 = i_20
+_21 = &NULL
+_21 = &NONLOCAL
+name_27 = _19
+callescape(29) = NONLOCAL
+CALLUSED(30) = callescape(29)
+callarg(32) = a_9
+callarg(32) = callarg(32) + UNKNOWN
+callarg(32) = *callarg(32) + UNKNOWN
+CALLUSED(30) = callarg(32)
+*callarg(32) = callescape(29)
+CALLCLOBBERED(31) = callarg(32)
+callescape(29) = callarg(32)
+ESCAPED = a_9
+callescape(33) = NONLOCAL
+CALLUSED(34) = callescape(33)
+callarg(36) = b_10
+callarg(36) = callarg(36) + UNKNOWN
+callarg(36) = *callarg(36) + UNKNOWN
+CALLUSED(34) = callarg(36)
+*callarg(36) = callescape(33)
+CALLCLOBBERED(35) = callarg(36)
+callescape(33) = callarg(36)
+ESCAPED = b_10
+callescape(37) = NONLOCAL
+CALLUSED(38) = callescape(37)
+callarg(40) = name_27
+callarg(40) = callarg(40) + UNKNOWN
+callarg(40) = *callarg(40) + UNKNOWN
+CALLUSED(38) = callarg(40)
+*callarg(40) = callescape(37)
+CALLCLOBBERED(39) = callarg(40)
+callescape(37) = callarg(40)
+ESCAPED = name_27
+_4 = &NONLOCAL
+_4 = &NONLOCAL
+_4 = &NULL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(19)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+argc = { NONLOCAL }
+argv = { NONLOCAL } same as argc
+_1 = { ESCAPED NONLOCAL }
+use = { }
+callescape(12) = { ESCAPED NONLOCAL }
+CALLUSED(13) = { ESCAPED NONLOCAL } same as callescape(12)
+CALLCLOBBERED(14) = { ESCAPED NONLOCAL } same as callarg(15)
+callarg(15) = { ESCAPED NONLOCAL }
+a_9 = { ESCAPED NONLOCAL } same as _1
+b_10 = { ESCAPED NONLOCAL } same as _1
+next = { }
+callescape(19) = { ESCAPED NONLOCAL }
+CALLUSED(20) = { ESCAPED NONLOCAL } same as callescape(19)
+CALLCLOBBERED(21) = { }
+_17 = { ESCAPED NONLOCAL } same as callescape(19)
+_19 = { ESCAPED NONLOCAL } same as callescape(19)
+names = { ESCAPED NONLOCAL } same as callescape(19)
+i_20 = { NULL NONLOCAL }
+i_18 = { NULL NONLOCAL } same as i_20
+_21 = { NULL NONLOCAL } same as i_20
+name_27 = { ESCAPED NONLOCAL } same as callescape(19)
+callescape(29) = { ESCAPED NONLOCAL }
+CALLUSED(30) = { ESCAPED NONLOCAL } same as callescape(29)
+CALLCLOBBERED(31) = { ESCAPED NONLOCAL } same as callarg(32)
+callarg(32) = { ESCAPED NONLOCAL }
+callescape(33) = { ESCAPED NONLOCAL }
+CALLUSED(34) = { ESCAPED NONLOCAL } same as callescape(33)
+CALLCLOBBERED(35) = { ESCAPED NONLOCAL } same as callarg(36)
+callarg(36) = { ESCAPED NONLOCAL }
+callescape(37) = { ESCAPED NONLOCAL }
+CALLUSED(38) = { ESCAPED NONLOCAL } same as callescape(37)
+CALLCLOBBERED(39) = { ESCAPED NONLOCAL } same as callescape(37)
+callarg(40) = { ESCAPED NONLOCAL } same as callescape(37)
+_4 = { NULL NONLOCAL } same as i_20
+main = { }
+
+
+Alias information for main
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_1, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+argv_8(D), points-to non-local, points-to NULL, points-to vars: { }
+a_9, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+b_10, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_19, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+name_27, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+int main (int argc, char * * argv)
+{
+  int i;
+  int D.3642;
+  const char * b;
+  const char * a;
+  const char * name;
+  char * _1;
+  int _4;
+  int _17;
+  const char * _19;
+  int _21;
+
+  <bb 2> [local count: 1073741824]:
+  if (argc_6(D) <= 2)
+    goto <bb 3>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 3> [local count: 365072223]:
+  _1 = *argv_8(D);
+  use (_1);
+  goto <bb 11>; [100.00%]
+
+  <bb 4> [local count: 708669599]:
+  a_9 = MEM[(char * *)argv_8(D) + 8B];
+  b_10 = MEM[(char * *)argv_8(D) + 16B];
+  goto <bb 8>; [100.00%]
+
+  <bb 5> [local count: 2323506848]:
+  _17 = next ();
+  if (_17 == i_18)
+    goto <bb 6>; [5.50%]
+  else
+    goto <bb 7>; [94.50%]
+
+  <bb 6> [local count: 127792876]:
+  _19 = names[i_18];
+  goto <bb 9>; [100.00%]
+
+  <bb 7> [local count: 2195713972]:
+  i_20 = i_18 + 1;
+
+  <bb 8> [local count: 2904383568]:
+  # i_18 = PHI <0(4), i_20(7)>
+  if (i_18 <= 3)
+    goto <bb 5>; [80.00%]
+  else
+    goto <bb 9>; [20.00%]
+
+  <bb 9> [local count: 708669599]:
+  # _21 = PHI <0(6), -1(8)>
+  # name_27 = PHI <_19(6), name_28(D)(8)>
+  if (_21 < 0)
+    goto <bb 11>; [28.13%]
+  else
+    goto <bb 10>; [71.87%]
+
+  <bb 10> [local count: 509320841]:
+  use (a_9);
+  use (b_10);
+  use (name_27);
+
+  <bb 11> [local count: 1073741821]:
+  # _4 = PHI <1(3), 2(9), 0(10)>
+  return _4;
+
+}
+
+
