@@ -27,7 +27,12 @@
 (define-runtime-path tables-dir "tables")
 
 (define (read-gccast-file path)
-  (define v (file->value path))
+  (define v0 (file->value path))
+  ;; a dump written before the symbols field: #s(TU version main fns)
+  (define v (if (and (struct? v0) (prefab-struct-key v0) (eq? (prefab-struct-key v0) 'TU)
+                     (= (vector-length (struct->vector v0)) 4))
+                (let ([x (struct->vector v0)]) (TU (vector-ref x 1) (vector-ref x 2) (vector-ref x 3) '()))
+                v0))
   (unless (TU? v) (error 'read-gccast-file "~a: expected #s(TU ...), got ~e" path v))
   v)
 

@@ -110,4 +110,5 @@
       #s(Node plus_expr #s(TreeId 2) ("locals.c" 12 12) ((ops #s(TreeId 106) #s(TreeId 40))))
       #s(Node component_ref #s(TreeId 2) ("locals.c" 12 15) ((ops #s(TreeId 34) #s(TreeId 38) #f)))
       #s(Node block #f #f ( (vars . (#s(TreeId 27) #s(TreeId 34) #s(TreeId 40) #s(TreeId 43))) (subblocks . (#s(TreeId 84))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("take" 1 2)("locals" 0 1)))

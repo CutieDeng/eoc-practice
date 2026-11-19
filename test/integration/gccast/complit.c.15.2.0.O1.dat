@@ -326,4 +326,5 @@
       #s(Node return_expr #s(TreeId 26) ("complit.c" 39 10) ((ops #s(TreeId 89)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("complit.c" 39 10) ((ops #s(TreeId 29) #s(TreeId 31)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 31))) (subblocks . (#s(TreeId 87))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("use_pp" 6 7)("fmt_err" 5 6)("loop_lit" 4 5)("pair_call" 3 4)("scalar_lit" 2 3)("sum_pair" 1 2)("err_text" 0 1)))

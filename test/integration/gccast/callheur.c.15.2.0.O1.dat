@@ -134,4 +134,5 @@
       #s(Node modify_expr #s(TreeId 2) ("callheur.c" 12 75) ((ops #s(TreeId 27) #s(TreeId 44)) (side-effects . #t)))
       #s(Node plus_expr #s(TreeId 2) ("callheur.c" 12 75) ((ops #s(TreeId 25) #s(TreeId 26))))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("ext" 4 5)("putchar" 3 4)("g3" 2 3)("g2" 1 2)("g1" 0 1)))

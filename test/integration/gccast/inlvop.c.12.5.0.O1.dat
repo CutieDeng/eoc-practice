@@ -188,4 +188,5 @@
       #s(Node addr_expr #s(TreeId 32) ("inlvop.c" 11 31) ((ops #s(TreeId 40)) (constant . #t)))
       #s(Node var_decl #s(TreeId 33) ("inlvop.c" 7 12) ((uid . 3604) (name . "g") (public . #f) (static . #t) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #t) (used . #t) (ignored . #f) (register . #f) (not-gimple-reg . #f) (symbol-order . 0) (size . #s(TreeId 7)) (size-unit . #s(TreeId 8)) (initial . #f)))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("use2" 4 4)("use" 3 3)))

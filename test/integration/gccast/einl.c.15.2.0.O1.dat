@@ -794,4 +794,5 @@
       #s(Node var_decl #s(TreeId 2) ("einl.c" 13 31) ((uid . 4472) (name . "gx") (public . #t) (static . #f) (external . #t) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #t) (ignored . #f) (register . #f) (not-gimple-reg . #f) (symbol-order . 19) (size . #s(TreeId 4)) (size-unit . #s(TreeId 17)) (initial . #f)))
       #s(Node integer_cst #s(TreeId 2) #f ((value . 3)))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("ext" 18 19)("use" 17 18)("f_logged" 16 17)("f_put" 15 16)("f_twice" 14 15)("f_big2" 13 14)("f_big" 12 13)("f_add" 11 12)("f_ts" 10 11)("f_err" 9 10)))

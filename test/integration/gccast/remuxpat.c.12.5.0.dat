@@ -325,4 +325,5 @@
       #s(Node function_decl #s(TreeId 64) ("remuxpat.c" 12 12) ((uid . 3621) (name . "open_io") (public . #t) (static . #f) (external . #t) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #t) (used . #t) (ignored . #f) (register . #f) (symbol-order . 8) (cgraph-uid . 8) (size . #f) (size-unit . #f) (arguments . (#s(TreeId 67))) (result . #f)))
       #s(Node parm_decl #s(TreeId 44) ("remuxpat.c" 12 21) ((uid . 3620) (name . #f) (public . #f) (static . #f) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #f) (ignored . #f) (register . #f) (not-gimple-reg . #f) (size . #s(TreeId 11)) (size-unit . #s(TreeId 12)) (arg-type . #s(TreeId 44))))
       #s(Node block #f #f ( (vars . (#s(TreeId 27) #s(TreeId 43))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("open_io" 8 8)("sink" 7 7)("fmt2" 5 6)("out" 4 5)("open_pb" 3 4)("loop_nb" 2 3)("logp" 1 2)("fmt1" 0 1)))

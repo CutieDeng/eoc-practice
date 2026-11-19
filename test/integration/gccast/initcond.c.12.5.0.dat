@@ -312,4 +312,5 @@
       #s(Node integer_cst #s(TreeId 20) #f ((value . 0)))
       #s(Node block #f #f ( (vars . (#s(TreeId 48))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))
       #s(Node block #f #f ( (vars . ()) (subblocks . (#s(TreeId 61))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("trap" 5 6)("zero_tail" 4 5)("guarded" 3 4)("below_max" 2 3)("above_min" 1 2)("copy_bounded" 0 1)))

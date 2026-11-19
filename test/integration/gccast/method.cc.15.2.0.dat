@@ -96,4 +96,5 @@
       #s(Node pointer_type #s(TreeId 27) #f ((uid . 1705) (name . #f) (size . #s(TreeId 11)) (align . 64) (quals . 0) (addressable . #f) (mode . "DI") (canonical-uid . 1705) (size-unit . #s(TreeId 12))))
       #s(Node convert_expr #s(TreeId 29) #f ((ops #s(TreeId 38)) (readonly . #t)))
       #s(Node integer_cst #s(TreeId 2) #f ((value . 1)))))
-))
+)
+ (("h" 1 2)("get" 0 1)))

@@ -49,4 +49,5 @@
       #s(Node function_type #s(TreeId 2) #f ((uid . 133) (name . #f) (size . #s(TreeId 4)) (align . 32) (quals . 0) (addressable . #f) (mode . "SI") (canonical-uid . 133) (prototype . #t) (size-unit . #s(TreeId 17)) (arg-types . #s(TreeId 23))))
       #s(Node function_decl #s(TreeId 44) ("noret.c" 2 6) ((uid . 4464) (name . "stop") (public . #t) (static . #f) (external . #t) (artificial . #f) (readonly . #f) (volatile . #t) (addressable . #t) (used . #t) (ignored . #f) (register . #f) (symbol-order . 2) (cgraph-uid . 3) (size . #f) (size-unit . #f) (attributes . ("noreturn")) (arguments . ()) (result . #f)))
       #s(Node block #f #f ( (vars . (#s(TreeId 27))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("stop" 2 3)("g" 1 2)("n1" 0 1)))

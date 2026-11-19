@@ -383,4 +383,5 @@
       #s(Node return_expr #s(TreeId 27) ("ipaloop.c" 62 10) ((ops #s(TreeId 46)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("ipaloop.c" 62 10) ((ops #s(TreeId 31) #s(TreeId 33)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 33))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("fail" 5 6)("__builtin_expect" 4 5)("count" 3 4)("each" 2 3)("concat" 1 2)("find" 0 1)))

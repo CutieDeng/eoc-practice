@@ -96,4 +96,5 @@
       #s(Node parm_decl #s(TreeId 2) ("deadloop.c" 5 15) ((uid . 4461) (name . #f) (public . #f) (static . #f) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #f) (ignored . #f) (register . #f) (not-gimple-reg . #f) (size . #s(TreeId 4)) (size-unit . #s(TreeId 17)) (arg-type . #s(TreeId 2))))
       #s(Node integer_cst #s(TreeId 2) #f ((value . 1)))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("g" 2 3)("no_loop" 1 2)("dead_loop" 0 1)))

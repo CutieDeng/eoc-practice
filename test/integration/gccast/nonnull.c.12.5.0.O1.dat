@@ -215,4 +215,5 @@
       #s(Node return_expr #s(TreeId 25) ("nonnull.c" 40 10) ((ops #s(TreeId 67)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("nonnull.c" 40 10) ((ops #s(TreeId 29) #s(TreeId 31)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 31))) (subblocks . (#s(TreeId 65))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("nn_loop" 3 4)("nn_store" 2 3)("nn_cast" 1 2)("nn_pre" 0 1)))

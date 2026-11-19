@@ -40,7 +40,9 @@
          node-ops
          wide->integer)
 
-(struct TU (gcc-version main-file fns) #:prefab)
+;; symbols: ("name" order cgraph-uid) of every function node at the end
+;; of the unit (older dumps: '())
+(struct TU (gcc-version main-file fns symbols) #:prefab)
 (struct Fn (name decl body nodes) #:prefab)
 (struct Node (code type loc fields) #:prefab)
 (struct TreeId (id) #:prefab)

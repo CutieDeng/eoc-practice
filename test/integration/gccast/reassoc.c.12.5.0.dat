@@ -202,4 +202,5 @@
       #s(Node return_expr #s(TreeId 29) ("reassoc.c" 5 121) ((ops #s(TreeId 69)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("reassoc.c" 5 121) ((ops #s(TreeId 34) #s(TreeId 36)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 36))) (subblocks . (#s(TreeId 67))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("r3" 2 3)("r2" 1 2)("r1" 0 1)))

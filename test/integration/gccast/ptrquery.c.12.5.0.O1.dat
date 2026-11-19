@@ -469,4 +469,5 @@
       #s(Node parm_decl #s(TreeId 20) ("ptrquery.c" 10 22) ((uid . 3607) (name . #f) (public . #f) (static . #f) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #f) (ignored . #f) (register . #f) (not-gimple-reg . #f) (size . #s(TreeId 11)) (size-unit . #s(TreeId 12)) (arg-type . #s(TreeId 20))))
       #s(Node parm_decl #s(TreeId 34) ("ptrquery.c" 10 30) ((uid . 3608) (name . #f) (public . #f) (static . #f) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #f) (ignored . #f) (register . #f) (not-gimple-reg . #f) (size . #s(TreeId 11)) (size-unit . #s(TreeId 12)) (arg-type . #s(TreeId 34))))
       #s(Node block #f #f ( (vars . (#s(TreeId 43))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("memcpy" 10 11)("malloc" 9 10)("use" 8 9)("strcpy" 7 8)("q7" 6 7)("q6" 5 6)("q5" 4 5)("q4" 3 4)("q3" 2 3)("q2" 1 2)("q1" 0 1)))

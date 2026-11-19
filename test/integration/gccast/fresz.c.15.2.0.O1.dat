@@ -199,4 +199,5 @@
       #s(Node return_expr #s(TreeId 24) ("fresz.c" 32 10) ((ops #s(TreeId 112)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("fresz.c" 32 10) ((ops #s(TreeId 28) #s(TreeId 74)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 30) #s(TreeId 57))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("pk_free" 4 5)("pk_use" 3 4)("pk_alloc" 2 3)("reuse_mapped" 1 2)("reuse" 0 1)))

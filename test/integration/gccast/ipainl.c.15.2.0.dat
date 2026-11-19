@@ -642,4 +642,5 @@
       #s(Node addr_expr #s(TreeId 32) ("ipainl.c" 36 38) ((ops #s(TreeId 33)) (constant . #t)))
       #s(Node var_decl #s(TreeId 2) ("ipainl.c" 8 24) ((uid . 4464) (name . "gx") (public . #t) (static . #f) (external . #t) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #t) (ignored . #f) (register . #f) (not-gimple-reg . #f) (symbol-order . 12) (size . #s(TreeId 4)) (size-unit . #s(TreeId 17)) (initial . #f)))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("sn" 11 12)("use" 10 11)("sink" 9 10)("f_mid" 8 9)("f_two" 7 8)("f_huge" 6 7)("f_ts" 5 6)("mid" 4 5)("leaf" 3 4)("twocall" 2 3)("huge" 1 2)("mk_ts" 0 1)))

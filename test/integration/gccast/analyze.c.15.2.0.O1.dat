@@ -400,4 +400,5 @@
       #s(Node function_decl #s(TreeId 41) ("analyze.c" 7 5) ((uid . 4464) (name . "h") (public . #t) (static . #f) (external . #t) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #t) (used . #t) (ignored . #f) (register . #f) (symbol-order . 12) (cgraph-uid . 13) (size . #f) (size-unit . #f) (arguments . (#s(TreeId 48))) (result . #f)))
       #s(Node parm_decl #s(TreeId 2) ("analyze.c" 7 8) ((uid . 4463) (name . #f) (public . #f) (static . #f) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #f) (ignored . #f) (register . #f) (not-gimple-reg . #f) (size . #s(TreeId 4)) (size-unit . #s(TreeId 17)) (arg-type . #s(TreeId 2))))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("k" 13 14)("h" 12 13)("g" 11 12)("args" 8 9)("apply" 7 8)("name" 6 7)("counter" 5 6)("getcb" 4 5)("caller" 3 4)("cb" 2 3)))

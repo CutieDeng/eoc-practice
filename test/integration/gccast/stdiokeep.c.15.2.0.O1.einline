@@ -109,3 +109,41 @@ int p_used ()
 }
 
 
+
+;; Function f_rng (f_rng, funcdef_no=9, decl_uid=4937, cgraph_uid=10, symbol_order=9)
+
+Iterations: 0
+void f_rng (struct FILE * f, long int t)
+{
+  <bb 2> :
+  if (t_2(D) > 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  fprintf (f_4(D), "%ld\n", t_2(D));
+
+  <bb 4> :
+  return;
+
+}
+
+
+
+;; Function f_arr (f_arr, funcdef_no=10, decl_uid=4942, cgraph_uid=11, symbol_order=10)
+
+Iterations: 0
+void f_arr (struct FILE * f)
+{
+  char b[16];
+
+  <bb 2> :
+  fill (&b);
+  fprintf (f_3(D), "%s\n", &b);
+  b ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+

@@ -313,4 +313,5 @@
       #s(Node return_expr #s(TreeId 28) ("vnconv.c" 8 117) ((ops #s(TreeId 56)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("vnconv.c" 8 117) ((ops #s(TreeId 33) #s(TreeId 35)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 35))) (subblocks . (#s(TreeId 54))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("c6" 5 6)("c5" 4 5)("c4" 3 4)("c3" 2 3)("c2" 1 2)("c1" 0 1)))

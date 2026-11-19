@@ -202,4 +202,5 @@
       #s(Node modify_expr #s(TreeId 2) ("cdtor5.c" 40 10) ((ops #s(TreeId 23) #s(TreeId 27)) (side-effects . #t)))
       #s(Node var_decl #s(TreeId 2) ("cdtor5.c" 10 12) ((uid . 3610) (name . "ready") (public . #f) (static . #t) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #t) (ignored . #f) (register . #f) (not-gimple-reg . #f) (symbol-order . 1) (size . #s(TreeId 4)) (size-unit . #s(TreeId 17)) (initial . #f)))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("__cxa_atexit" 11 9)("_sub_I_65535_1" 10 8)("_sub_I_65535_0" 9 7)("copy" 7 6)("lookup" 6 5)("is_ready" 5 4)("teardown" 4 3)("setup" 3 2)("fill" 2 1)))

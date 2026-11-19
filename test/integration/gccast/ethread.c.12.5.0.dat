@@ -409,4 +409,5 @@
       #s(Node plus_expr #s(TreeId 2) ("ethread.c" 8 85) ((ops #s(TreeId 29) #s(TreeId 48))))
       #s(Node integer_cst #s(TreeId 2) #f ((value . 1)))
       #s(Node block #f #f ( (vars . (#s(TreeId 32))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("t7" 6 7)("t6" 5 6)("t5" 4 5)("t4" 3 4)("t3" 2 3)("t2" 1 2)("t1" 0 1)))

@@ -270,4 +270,5 @@
       #s(Node return_expr #s(TreeId 26) ("inlcnt.c" 41 10) ((ops #s(TreeId 73)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("inlcnt.c" 41 10) ((ops #s(TreeId 31) #s(TreeId 33)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 33))) (subblocks . (#s(TreeId 71))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("once_in_loop" 3 4)("once_in_branch" 2 3)))

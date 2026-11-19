@@ -176,4 +176,5 @@
       #s(Node return_expr #s(TreeId 22) ("sccopy.c" 4 104) ((ops #s(TreeId 55)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("sccopy.c" 4 104) ((ops #s(TreeId 25) #s(TreeId 27)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 27) #s(TreeId 32))) (subblocks . (#s(TreeId 53))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("g" 3 4)("s6" 2 3)("s4" 1 2)("s1" 0 1)))

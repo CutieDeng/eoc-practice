@@ -106,4 +106,5 @@
       #s(Node parm_decl #s(TreeId 2) ("inlparm.c" 9 29) ((uid . 3608) (name . "acc") (public . #f) (static . #f) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #t) (ignored . #f) (register . #f) (not-gimple-reg . #f) (context . (function_decl . 3609)) (size . #s(TreeId 4)) (size-unit . #s(TreeId 17)) (arg-type . #s(TreeId 2))))
       #s(Node result_decl #s(TreeId 2) ("inlparm.c" 9 1) ((uid . 3610) (name . #f) (public . #f) (static . #f) (external . #f) (artificial . #t) (readonly . #f) (volatile . #f) (addressable . #f) (used . #f) (ignored . #t) (register . #f) (not-gimple-reg . #f) (context . (function_decl . 3609)) (size . #s(TreeId 4)) (size-unit . #s(TreeId 17))))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("use" 1 2)("len" 0 1)))

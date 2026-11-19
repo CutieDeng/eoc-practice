@@ -330,4 +330,5 @@
       #s(Node decl_expr #s(TreeId 2) ("audit.c" 61 7) ((ops #s(TreeId 27)) (side-effects . #t)))
       #s(Node convert_expr #s(TreeId 2) ("audit.c" 62 3) ((ops #s(TreeId 27))))
       #s(Node block #f #f ( (vars . (#s(TreeId 27))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("abort" 6 7)("g" 5 6)("au_unused" 4 5)("au_rec" 3 4)("au_trail" 2 3)("au_abort" 1 2)("au_two" 0 1)))

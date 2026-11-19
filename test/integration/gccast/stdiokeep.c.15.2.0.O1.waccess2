@@ -173,3 +173,57 @@ int p_used ()
 }
 
 
+
+;; Function f_rng (f_rng, funcdef_no=9, decl_uid=4937, cgraph_uid=10, symbol_order=9)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+void f_rng (struct FILE * f, long int t)
+{
+  <bb 2> [local count: 1073741824]:
+  if (t_2(D) > 0)
+    goto <bb 3>; [41.48%]
+  else
+    goto <bb 4>; [58.52%]
+
+  <bb 3> [local count: 445388112]:
+  fprintf (f_4(D), "%ld\n", t_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function f_arr (f_arr, funcdef_no=10, decl_uid=4942, cgraph_uid=11, symbol_order=10)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+void f_arr (struct FILE * f)
+{
+  char b[16];
+
+  <bb 2> [local count: 1073741824]:
+  fill (&b);
+  fprintf (f_3(D), "%s\n", &b);
+  b ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+

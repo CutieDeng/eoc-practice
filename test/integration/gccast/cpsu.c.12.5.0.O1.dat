@@ -152,4 +152,5 @@
       #s(Node return_expr #s(TreeId 28) ("cpsu.c" 6 193) ((ops #s(TreeId 72)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("cpsu.c" 6 193) ((ops #s(TreeId 33) #s(TreeId 55)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 35) #s(TreeId 52) #s(TreeId 55))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("h" 2 3)("w2" 1 2)("w1" 0 1)))

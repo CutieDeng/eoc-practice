@@ -212,4 +212,5 @@
       #s(Node integer_type #s(TreeId 9) #f ((uid . 1657) (name . #f) (size . #s(TreeId 11)) (align . 64) (quals . 0) (addressable . #f) (mode . "DI") (canonical-uid . 1657) (size-unit . #s(TreeId 12)) (precision . 64) (unsigned . #f) (min . #s(TreeId 13)) (max . #s(TreeId 35))))
       #s(Node integer_cst #s(TreeId 9) #f ((value . 63)))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("get_s" 5 6)("pairs_e" 4 5)("fill_s" 3 4)("sum_g" 2 3)))

@@ -268,4 +268,5 @@
       #s(Node modify_expr #s(TreeId 2) ("ccpsu.c" 9 115) ((ops #s(TreeId 34) #s(TreeId 51)) (side-effects . #t)))
       #s(Node mult_expr #s(TreeId 2) ("ccpsu.c" 9 115) ((ops #s(TreeId 45) #s(TreeId 36))))
       #s(Node block #f #f ( (vars . (#s(TreeId 36) #s(TreeId 45))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("eb2" 4 5)("ed" 3 4)("ec" 2 3)("eb" 1 2)("ea" 0 1)))

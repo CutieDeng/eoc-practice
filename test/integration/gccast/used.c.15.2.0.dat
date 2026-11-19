@@ -236,4 +236,5 @@
       #s(Node indirect_ref #s(TreeId 22) ("used.c" 10 82) ((ops #s(TreeId 48)) (side-effects . #t)))
       #s(Node postincrement_expr #s(TreeId 21) ("used.c" 10 84) ((ops #s(TreeId 31) #s(TreeId 25)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 34))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("both" 4 5)("pub" 3 4)("dropped" 2 3)("kept" 1 2)("helper" 0 1)))

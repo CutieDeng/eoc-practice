@@ -478,4 +478,5 @@
       #s(Node bit_xor_expr #s(TreeId 2) ("vnneg.c" 15 226) ((ops #s(TreeId 64) #s(TreeId 57))))
       #s(Node bit_xor_expr #s(TreeId 2) ("vnneg.c" 15 221) ((ops #s(TreeId 50) #s(TreeId 53))))
       #s(Node block #f #f ( (vars . (#s(TreeId 36) #s(TreeId 42) #s(TreeId 50) #s(TreeId 53) #s(TreeId 57))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("n9" 8 9)("n8" 7 8)("n7" 6 7)("n6" 5 6)("n5" 4 5)("n4" 3 4)("n3" 2 3)("n2" 1 2)("n1" 0 1)))

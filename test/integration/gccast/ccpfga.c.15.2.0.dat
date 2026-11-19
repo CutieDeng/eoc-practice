@@ -150,4 +150,5 @@
       #s(Node return_expr #s(TreeId 29) ("ccpfga.c" 4 81) ((ops #s(TreeId 46)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("ccpfga.c" 4 81) ((ops #s(TreeId 33) #s(TreeId 43)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 35) #s(TreeId 43))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("h3" 2 3)("h2" 1 2)("h1" 0 1)))

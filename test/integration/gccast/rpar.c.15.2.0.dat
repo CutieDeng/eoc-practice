@@ -582,4 +582,5 @@
       #s(Node return_expr #s(TreeId 32) ("rpar.c" 11 199) ((ops #s(TreeId 96)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("rpar.c" 11 199) ((ops #s(TreeId 40) #s(TreeId 42)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 42) #s(TreeId 46))) (subblocks . (#s(TreeId 94))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("p9" 8 9)("p8" 7 8)("p7" 6 7)("p6" 5 6)("p5" 4 5)("p4" 3 4)("p3" 2 3)("p2" 1 2)("p1" 0 1)))

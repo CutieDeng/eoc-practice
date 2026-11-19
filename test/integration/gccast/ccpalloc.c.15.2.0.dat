@@ -443,4 +443,5 @@
       #s(Node return_expr #s(TreeId 3) ("ccpalloc.c" 13 86) ((ops #s(TreeId 62)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("ccpalloc.c" 13 86) ((ops #s(TreeId 20) #s(TreeId 22)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 22))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("aligned_alloc" 10 11)("strdup" 9 10)("calloc" 8 9)("malloc" 7 8)("aal" 6 7)("sdup" 5 6)("cbox" 4 5)("box" 3 4)))

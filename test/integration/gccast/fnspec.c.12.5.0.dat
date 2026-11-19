@@ -462,4 +462,5 @@
       #s(Node parm_decl #s(TreeId 21) ("fnspec.c" 14 30) ((uid . 3620) (name . #f) (public . #f) (static . #f) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #f) (ignored . #f) (register . #f) (not-gimple-reg . #f) (size . #s(TreeId 5)) (size-unit . #s(TreeId 12)) (arg-type . #s(TreeId 21))))
       #s(Node parm_decl #s(TreeId 24) ("fnspec.c" 14 44) ((uid . 3621) (name . #f) (public . #f) (static . #f) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #f) (ignored . #f) (register . #f) (not-gimple-reg . #f) (size . #s(TreeId 5)) (size-unit . #s(TreeId 12)) (arg-type . #s(TreeId 24))))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("__builtin_prefetch" 13 14)("free" 12 13)("memcpy" 11 12)("memset" 10 11)("memchr" 9 10)("strcmp" 8 9)("f8" 7 8)("f7" 6 7)("f6" 5 6)("f5" 4 5)("f4" 3 4)("f3" 2 3)("f2" 1 2)("f1" 0 1)))

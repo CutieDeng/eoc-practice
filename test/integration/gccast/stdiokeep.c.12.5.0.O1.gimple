@@ -1,9 +1,9 @@
 int f_used (struct FILE * f)
 {
-  int D.4079;
+  int D.4089;
 
-  D.4079 = fprintf (f, "abc");
-  return D.4079;
+  D.4089 = fprintf (f, "abc");
+  return D.4089;
 }
 
 
@@ -46,10 +46,35 @@ void p_nonl ()
 
 int p_used ()
 {
-  int D.4081;
+  int D.4091;
 
-  D.4081 = printf ("hello\n");
-  return D.4081;
+  D.4091 = printf ("hello\n");
+  return D.4091;
+}
+
+
+void f_rng (struct FILE * f, long int t)
+{
+  if (t > 0) goto <D.4093>; else goto <D.4094>;
+  <D.4093>:
+  fprintf (f, "%ld\n", t);
+  <D.4094>:
+}
+
+
+void f_arr (struct FILE * f)
+{
+  char b[16];
+
+  try
+    {
+      fill (&b);
+      fprintf (f, "%s\n", &b);
+    }
+  finally
+    {
+      b = {CLOBBER(eol)};
+    }
 }
 
 

@@ -55,4 +55,5 @@
       #s(Node modify_expr #s(TreeId 20) ("sink.c" 15 10) ((ops #s(TreeId 51) #s(TreeId 28)) (side-effects . #t)))
       #s(Node indirect_ref #s(TreeId 20) ("sink.c" 15 7) ((ops #s(TreeId 27))))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("h" 1 2)("st_common" 0 1)))

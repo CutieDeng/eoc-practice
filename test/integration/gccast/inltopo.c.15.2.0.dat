@@ -186,4 +186,5 @@
       #s(Node return_expr #s(TreeId 26) ("inltopo.c" 13 92) ((ops #s(TreeId 50)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("inltopo.c" 13 92) ((ops #s(TreeId 29) #s(TreeId 31)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 31))) (subblocks . (#s(TreeId 48))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("sum" 4 5)("clr" 3 4)("use2" 2 3)("use" 1 2)))

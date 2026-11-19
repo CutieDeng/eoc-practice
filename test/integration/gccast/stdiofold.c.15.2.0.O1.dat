@@ -1690,4 +1690,5 @@
       #s(Node return_expr #s(TreeId 22) ("stdiofold.c" 26 10) ((ops #s(TreeId 61)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("stdiofold.c" 26 10) ((ops #s(TreeId 25) #s(TreeId 27)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 27))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("__builtin_putchar" 20 21)("__builtin_puts" 19 20)("__builtin_fputs" 17 18)("__builtin_fputc" 16 17)("__builtin_fwrite" 15 16)("p_loop" 14 15)("p_c" 13 14)("p_s_nl" 12 13)("p_nl" 11 12)("p_one" 10 11)("p_plain" 9 10)("f_err" 8 9)("f_fputs" 7 8)("f_c" 6 7)("f_s_cst" 5 6)("f_s" 4 5)("f_empty" 3 4)("f_one" 2 3)("f_plain" 1 2)))

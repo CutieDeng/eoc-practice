@@ -41,7 +41,7 @@
          "tree.rkt"
          "gimple.rkt")
 
-(provide fold-builtin-call fold-snprintf-chk)
+(provide fold-builtin-call fold-snprintf-chk fold-sprintf-to-copy c-getstr string-arg)
 
 (define (builtin-code d)
   (define b (and d (tree-attr d 'built-in #f)))
@@ -94,9 +94,15 @@
         "BUILT_IN_FWRITE"  '("fwrite" size (ptr size size ptr) ("nonnull"))
         "BUILT_IN_PUTCHAR" '("putchar" int (int) ())
         "BUILT_IN_PUTS"    '("puts" int (ptr) ("nonnull"))
+        "BUILT_IN_STRCPY"  '("strcpy" ptr (ptr ptr) ("nothrow" "leaf" "nonnull"))
+        "BUILT_IN_MEMCPY"  '("memcpy" ptr (ptr ptr size) ("nothrow" "leaf" "nonnull"))
         ;; variadic: the named arguments only
         "BUILT_IN_SNPRINTF" '("snprintf" int (ptr size ptr) ("nothrow" "format") variadic)))
-(define (builtin-decl st code)
+;; LATE?: the call is introduced after the call graph was built (a fold in
+;; an optimizer pass): the first pass that asks for its node creates it
+;; ("Introduced new external node"); the node's numbers are the
+;; end-of-unit ones the plugin recorded for the name
+(define (builtin-decl st code #:late? [late? #f])
   (define key (string->symbol code))
   (cond
     [(hash-ref (GS-globals st) key #f) => (lambda (d) (values d st))]
@@ -112,8 +118,13 @@
                                           (cons 'artificial #t) (cons 'ignored #f) (cons 'static #f) (cons 'used #t)
                                           (cons 'addressable #f) (cons 'readonly #f) (cons 'register #f) (cons 'volatile #f)
                                           (cons 'result #f) (cons 'arguments (pvector-empty)) (cons 'size #f) (cons 'size-unit #f)
-                                          (cons 'attributes (fourth proto)))))
-       (values d (gs-set-globals st (hash-set (GS-globals st) key d))))]))
+                                          (cons 'attributes (fourth proto))
+                                          (cons 'late-node late?))))
+       (define nums (hash-ref (hash-ref (GS-globals st) 'symbols (hash)) (string-append "__builtin_" (first proto)) #f))
+       (define d* (if nums
+                      (tree-set-attr (tree-set-attr d 'symbol-order (first nums)) 'cgraph-uid (second nums))
+                      d))
+       (values d* (gs-set-globals st (hash-set (GS-globals st) key d*))))]))
 
 ;; gimple_build_call (fn, args) taking G's location (replace_call_with_call_and_fold)
 (define (build-builtin-call st g code args)
@@ -220,7 +231,7 @@
        [(equal? s #"%c") (if (int-arg? arg) (repl st "BUILT_IN_PUTCHAR" (list arg)) (no))]
        [else (no)])]
     [(equal? code "BUILT_IN_SNPRINTF_CHK")
-     (define-values (r st1) (fold-snprintf-chk st g))
+     (define-values (r st1) (fold-snprintf-chk st g #:late? #f))
      (if r (values (list r) st1) (no))]
     [(and (equal? code "BUILT_IN_FPUTS") (= n 2))
      (define s (c-getstr (first args)))
@@ -243,7 +254,7 @@
 ;; (constants; get_maxval_strlen's ranges are not ported) and flag is 0
 ;; or the format has no `%' other than "%s".  The statement keeps its lhs,
 ;; location and virtual operands.  -> (values (or #f gcall) st)
-(define (fold-snprintf-chk st g)
+(define (fold-snprintf-chk st g #:late? [late? #t])
   (define d (and (gcall? g) (gcall-fndecl g)))
   (define args (and d (pvector->list (gcall-args g))))
   (define (icst-v t) (and t (eq? (tree-code t) 'integer_cst) (tree-attr t 'value)))
@@ -259,7 +270,7 @@
            (let ([s (c-getstr fmt)]) (and s (or (not (has-percent? s)) (equal? s #"%s"))))))
      (cond
        [(and size-ok? flag-ok?)
-        (let*-values ([(fd st) (builtin-decl st "BUILT_IN_SNPRINTF")]
+        (let*-values ([(fd st) (builtin-decl st "BUILT_IN_SNPRINTF" #:late? late?)]
                       [(fnptr st) (pointer-to st (tree-type fd))])
           (values (gcall (gcall-loc g) (gcall-flags g) (gcall-lhs g)
                          (make-tree 'addr_expr #:type fnptr #:ops (list fd) #:attrs (list (cons 'constant #t)))
@@ -269,3 +280,40 @@
        [else (values #f st)])]
     [else (values #f st)]))
 (define (type-unsigned? st t) (and (tree-type t) (type-attr st (tree-type t) 'unsigned #f)))
+
+;; gimple_fold_builtin_snprintf / gimple_fold_builtin_sprintf, the case of
+;; a format without `%' (try_simplify_call after the printf pass): the
+;; call becomes strcpy (dest, fmt) -- for snprintf only when strlen (fmt)
+;; < the constant size and there is no further argument -- plus
+;; `lhs = strlen (fmt)' when the value is used; strcpy of a constant
+;; string then folds to memcpy (dest, fmt, len + 1)
+;; (gimple_fold_builtin_strcpy).  The copy takes the call's location and
+;; virtual operands (gsi_replace_with_seq_vops).  Not ported: the "%s"
+;; cases.  -> (values (or #f (listof gimple)) st)
+(define (fold-sprintf-to-copy st fndecl g)
+  (define code (builtin-code (gcall-fndecl g)))
+  (define args (pvector->list (gcall-args g)))
+  (define snprintf? (equal? code "BUILT_IN_SNPRINTF"))
+  (define-values (dest size fmt rest)
+    (cond
+      [(and snprintf? (>= (length args) 3)) (values (first args) (second args) (third args) (list-tail args 3))]
+      [(and (equal? code "BUILT_IN_SPRINTF") (>= (length args) 2)) (values (first args) #f (second args) (list-tail args 2))]
+      [else (values #f #f #f #f)]))
+  (define s (and fmt (c-getstr fmt)))
+  (define len (and s (bytes-length s)))
+  (cond
+    [(or (not s) (has-percent? s) (pair? rest)) (values #f st)]
+    [(and snprintf? (not (and (eq? (tree-code size) 'integer_cst) (< len (tree-attr size 'value))))) (values #f st)]
+    [(optimize-for-size? fndecl) (values #f st)]
+    [else
+     (define lhs (gcall-lhs g))
+     (let*-values ([(d st) (builtin-decl st "BUILT_IN_MEMCPY" #:late? #t)]
+                   [(fnptr st) (pointer-to st (tree-type d))])
+       (define copy (gcall (gcall-loc g) (gcall-flags g) #f
+                           (make-tree 'addr_expr #:type fnptr #:ops (list d) #:attrs (list (cons 'constant #t)))
+                           (list->pvector (list dest fmt (build-int-cst st (size-type st) (add1 len))))
+                           (tree-type d) #f 0))
+       (values (if lhs
+                   (list copy (gassign (gcall-loc g) (hasheq) lhs 'integer_cst (build-int-cst st (tree-type lhs) len) #f #f))
+                   (list copy))
+               st))]))

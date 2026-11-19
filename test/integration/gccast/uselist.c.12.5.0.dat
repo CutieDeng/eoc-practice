@@ -131,4 +131,5 @@
       #s(Node return_expr #s(TreeId 27) ("uselist.c" 20 10) ((ops #s(TreeId 127)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("uselist.c" 20 10) ((ops #s(TreeId 34) #s(TreeId 114)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 36))) (subblocks . (#s(TreeId 125))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("__assert_rtn" 2 3)("__builtin_expect" 1 2)("del" 0 1)))

@@ -252,4 +252,5 @@
       #s(Node return_expr #s(TreeId 29) ("mneg.c" 8 138) ((ops #s(TreeId 70)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("mneg.c" 8 138) ((ops #s(TreeId 34) #s(TreeId 36)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 36))) (subblocks . (#s(TreeId 68))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("m6" 4 5)("m5" 3 4)("m3" 2 3)("m2" 1 2)("m1" 0 1)))

@@ -202,4 +202,5 @@
       #s(Node addr_expr #s(TreeId 44) ("thread.c" 53 7) ((ops #s(TreeId 47)) (constant . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 32))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))
       #s(Node block #f #f ( (vars . (#s(TreeId 27))) (subblocks . (#s(TreeId 53))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("h" 4 5)("g" 3 4)("thr_loop" 2 3)("thr_join" 1 2)("thr" 0 1)))

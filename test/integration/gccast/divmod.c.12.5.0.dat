@@ -227,4 +227,5 @@
       #s(Node bit_and_expr #s(TreeId 2) ("divmod.c" 27 12) ((ops #s(TreeId 51) #s(TreeId 58))))
       #s(Node integer_cst #s(TreeId 2) #f ((value . 3)))
       #s(Node block #f #f ( (vars . (#s(TreeId 34) #s(TreeId 46) #s(TreeId 51))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("dm4" 3 4)("dm3" 2 3)("dm2" 1 2)("dm1" 0 1)))

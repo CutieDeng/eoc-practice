@@ -86,4 +86,5 @@
       #s(Node return_expr #s(TreeId 21) ("basic.c" 2 70) ((ops #s(TreeId 42)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("basic.c" 2 70) ((ops #s(TreeId 23) #s(TreeId 25)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 25))) (subblocks . (#s(TreeId 40))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("g" 1 2)("f" 0 1)))

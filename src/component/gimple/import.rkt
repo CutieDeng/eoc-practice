@@ -137,7 +137,10 @@
       ;; DECL_EXTERNAL (the prototype); the passes run after parsing,
       ;; when GCC's one decl is the definition
       (if b (set-decl-flag st* d 'defined #t) st*)))
-  (install-global-types st1))
+  ;; the end-of-unit symbol numbers by name (nodes a fold introduces)
+  (define st2 (install-global-types st1))
+  (gs-set-globals st2 (hash-set (GS-globals st2) 'symbols
+                                (for/hash ([e (in-list (TU-symbols tu))]) (values (car e) (cdr e))))))
 
 (define (import-fn st fn)
   (define-values (decl body st1) (convert-fn st fn))

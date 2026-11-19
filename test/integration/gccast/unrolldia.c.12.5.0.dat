@@ -104,4 +104,5 @@
       #s(Node return_expr #s(TreeId 34) ("unrolldia.c" 20 10) ((ops #s(TreeId 100)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("unrolldia.c" 20 10) ((ops #s(TreeId 38) #s(TreeId 40)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 40))) (subblocks . (#s(TreeId 98))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("dup" 2 3)("lookup" 1 2)("capture" 0 1)))

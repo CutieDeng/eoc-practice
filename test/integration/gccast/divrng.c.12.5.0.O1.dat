@@ -392,4 +392,5 @@
       #s(Node plus_expr #s(TreeId 2) ("divrng.c" 21 82) ((ops #s(TreeId 32) #s(TreeId 45))))
       #s(Node integer_cst #s(TreeId 2) #f ((value . 1)))
       #s(Node block #f #f ( (vars . (#s(TreeId 32) #s(TreeId 38))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("g" 8 9)("r8" 7 8)("r7" 6 7)("r6" 5 6)("r5" 4 5)("r4" 3 4)("r3" 2 3)("r2" 1 2)("r1" 0 1)))

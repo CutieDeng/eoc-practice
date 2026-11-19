@@ -233,4 +233,5 @@
       #s(Node modify_expr #s(TreeId 2) ("ccp.c" 42 12) ((ops #s(TreeId 27) #s(TreeId 39)) (side-effects . #t)))
       #s(Node plus_expr #s(TreeId 2) ("ccp.c" 42 12) ((ops #s(TreeId 29) #s(TreeId 25))))
       #s(Node block #f #f ( (vars . (#s(TreeId 29))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("ext" 5 6)("k5" 4 5)("k4" 3 4)("k3" 2 3)("k2" 1 2)("k1" 0 1)))

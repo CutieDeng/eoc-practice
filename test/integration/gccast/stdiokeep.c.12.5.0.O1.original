@@ -86,3 +86,28 @@
   return printf ((const char * restrict) "hello\n");
 }
 
+
+;; Function f_rng (null)
+;; enabled by -tree-original
+
+
+{
+  if (t > 0)
+    {
+      fprintf (f, (const char * restrict) "%ld\n", t);
+    }
+}
+
+
+;; Function f_arr (null)
+;; enabled by -tree-original
+
+
+{
+  char b[16];
+
+    char b[16];
+  fill ((char *) &b);
+  fprintf (f, (const char * restrict) "%s\n", (char *) &b);
+}
+

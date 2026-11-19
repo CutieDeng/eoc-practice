@@ -1010,4 +1010,5 @@
       #s(Node return_expr #s(TreeId 22) ("phiminmax.c" 45 69) ((ops #s(TreeId 39)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("phiminmax.c" 45 69) ((ops #s(TreeId 25) #s(TreeId 27)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 27))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("c1" 23 24)("z1" 22 23)("p1" 21 22)("x2" 20 21)("x1" 19 20)("n2" 18 19)("n1" 17 18)("a4" 16 17)("a3" 15 16)("m8" 14 15)("m7" 13 14)("m6" 12 13)("m5" 11 12)("m4" 10 11)("m3" 9 10)("m2" 8 9)("m1" 7 8)("v8" 6 7)("v6" 5 6)("v5" 4 5)("v4" 3 4)("v3" 2 3)("v2" 1 2)("v1" 0 1)))

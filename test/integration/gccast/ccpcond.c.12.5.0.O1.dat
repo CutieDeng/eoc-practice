@@ -861,4 +861,5 @@
       #s(Node return_expr #s(TreeId 23) ("ccpcond.c" 16 75) ((ops #s(TreeId 47)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("ccpcond.c" 16 75) ((ops #s(TreeId 27) #s(TreeId 35)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 29))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("g" 15 16)("k15" 14 15)("k14" 13 14)("k13" 12 13)("k12" 11 12)("k11" 10 11)("k10" 9 10)("k9" 8 9)("k8" 7 8)("k7" 6 7)("k6" 5 6)("k5" 4 5)("k4" 3 4)("k3" 2 3)("k2" 1 2)("k1" 0 1)))

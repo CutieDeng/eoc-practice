@@ -131,4 +131,5 @@
       #s(Node float_expr #s(TreeId 124) #f ((ops #s(TreeId 45))))
       #s(Node real_cst #s(TreeId 124) #f ( (hex . "0x0.8p+0")))
       #s(Node block #f #f ( (vars . (#s(TreeId 48))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("sum" 2 1)))

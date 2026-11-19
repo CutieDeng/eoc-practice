@@ -750,4 +750,5 @@
       #s(Node integer_cst #s(TreeId 9) #f ((value . 2)))
       #s(Node integer_cst #s(TreeId 2) #f ((value . 2)))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("b4" 22 23)("b3" 21 22)("b2" 20 21)("b1" 19 20)("a9" 18 19)("a8" 17 18)("a7" 16 17)("a6" 15 16)("a5" 14 15)("a4" 13 14)("a3" 12 13)("a2" 11 12)("a1" 10 11)))

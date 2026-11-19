@@ -3,12 +3,12 @@
 
 int f_used (struct FILE * f)
 {
-  int D.4936;
+  int D.4946;
 
-  D.4936 = fprintf (f, "abc");
-  goto <D.4937>;
-  <D.4937>:
-  return D.4936;
+  D.4946 = fprintf (f, "abc");
+  goto <D.4947>;
+  <D.4947>:
+  return D.4946;
 }
 
 
@@ -78,12 +78,45 @@ void p_nonl ()
 
 int p_used ()
 {
-  int D.4938;
+  int D.4948;
 
-  D.4938 = printf ("hello\n");
-  goto <D.4939>;
-  <D.4939>:
-  return D.4938;
+  D.4948 = printf ("hello\n");
+  goto <D.4949>;
+  <D.4949>:
+  return D.4948;
+}
+
+
+
+;; Function f_rng (f_rng, funcdef_no=9, decl_uid=4937, cgraph_uid=10, symbol_order=9)
+
+void f_rng (struct FILE * f, long int t)
+{
+  if (t > 0) goto <D.4950>; else goto <D.4951>;
+  <D.4950>:
+  fprintf (f, "%ld\n", t);
+  <D.4951>:
+  return;
+}
+
+
+
+;; Function f_arr (f_arr, funcdef_no=10, decl_uid=4942, cgraph_uid=11, symbol_order=10)
+
+void f_arr (struct FILE * f)
+{
+  char b[16];
+
+  try
+    {
+      fill (&b);
+      fprintf (f, "%s\n", &b);
+    }
+  finally
+    {
+      b = {CLOBBER(eos)};
+    }
+  return;
 }
 
 

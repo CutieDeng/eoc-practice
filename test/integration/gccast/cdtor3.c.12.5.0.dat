@@ -62,4 +62,5 @@
       #s(Node var_decl #s(TreeId 22) ("cdtor3.c" 4 12) ((uid . 3604) (name . "open_count") (public . #f) (static . #t) (external . #f) (artificial . #f) (readonly . #f) (volatile . #f) (addressable . #f) (used . #t) (ignored . #f) (register . #f) (not-gimple-reg . #f) (symbol-order . 0) (size . #s(TreeId 4)) (size-unit . #s(TreeId 17)) (initial . #f)))
       #s(Node integer_cst #s(TreeId 22) #f ((value . 1)))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("__cxa_atexit" 4 4)("_sub_I_65535_0" 3 3)("opened" 2 2)("finish" 1 1)))

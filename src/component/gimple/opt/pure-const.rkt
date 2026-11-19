@@ -264,6 +264,7 @@
   (define looping #f)
   (define can-free #f)
   (define (set-state! s) (set! state (state-max state s)))
+  (define introduced '())                  ; callees whose node this scan created
   (define first-scan #t)
 
   ;; -------- check_decl / check_op (local mode)
@@ -341,6 +342,12 @@
   (define (check-stmt-1! g bb)
     (msg! "~a  scanning: ~a" (if first-scan " " "") (stmt->string st0 cfg bb g))
     (set! first-scan #f)
+    ;; a call a fold introduced after the call graph was built: the first
+    ;; cgraph_node::get_create of its callee creates the node
+    (let ([d (and (gcall? g) (gcall-fndecl g))])
+      (when (and d (tree-attr d 'late-node #f) (not (decl-flag st0 d 'node-introduced #f)) (not (memq d introduced)))
+        (set! introduced (cons d introduced))
+        (msg! "Introduced new external node (~a)." (dump-name st0 d))))
     (when (and (stmt-has-volatile-ops? g) (not (and (gassign? g) (tree-clobber-p (gassign-rhs1 g)))))
       (set-state! 'neither)
       (msg! "    Volatile stmt is not const/pure"))
@@ -362,7 +369,8 @@
        st1]
       [else st0]))
 
-  (if ipa? st-f (local-finish st-f state looping cfg fndecl msg! msgs-box can-free)))
+  (define st-f* (for/fold ([s st-f]) ([d (in-list introduced)]) (set-decl-flag s d 'node-introduced #t)))
+  (if ipa? st-f* (local-finish st-f* state looping cfg fndecl msg! msgs-box can-free)))
 
 (define (local-finish st-f state0 looping0 cfg fndecl msg! msgs-box [can-free #f])
   (define state state0) (define looping looping0)

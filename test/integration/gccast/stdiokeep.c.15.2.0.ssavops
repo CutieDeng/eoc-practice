@@ -3,7 +3,7 @@
 
 int f_used (struct FILE * f)
 {
-  int D.4936;
+  int D.4946;
   int _4;
 
   <bb 2> :
@@ -111,7 +111,7 @@ void p_nonl ()
 
 int p_used ()
 {
-  int D.4938;
+  int D.4948;
   int _3;
 
   <bb 2> :
@@ -122,6 +122,49 @@ int p_used ()
 <L0>:
   # VUSE <.MEM_2>
   return _3;
+
+}
+
+
+
+;; Function f_rng (f_rng, funcdef_no=9, decl_uid=4937, cgraph_uid=10, symbol_order=9)
+
+void f_rng (struct FILE * f, long int t)
+{
+  <bb 2> :
+  if (t_2(D) > 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_3(D)>
+  fprintf (f_4(D), "%ld\n", t_2(D));
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_3(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f_arr (f_arr, funcdef_no=10, decl_uid=4942, cgraph_uid=11, symbol_order=10)
+
+void f_arr (struct FILE * f)
+{
+  char b[16];
+
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  fill (&b);
+  # .MEM_4 = VDEF <.MEM_2>
+  fprintf (f_3(D), "%s\n", &b);
+  # .MEM_5 = VDEF <.MEM_4>
+  b ={v} {CLOBBER(eos)};
+  # VUSE <.MEM_5>
+  return;
 
 }
 

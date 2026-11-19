@@ -199,4 +199,5 @@
       #s(Node return_expr #s(TreeId 23) ("domord.c" 4 143) ((ops #s(TreeId 63)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("domord.c" 4 143) ((ops #s(TreeId 27) #s(TreeId 29)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 29) #s(TreeId 34))) (subblocks . (#s(TreeId 49))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("g" 3 4)("d3" 2 3)("d2" 1 2)("d1" 0 1)))

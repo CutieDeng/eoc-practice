@@ -120,4 +120,5 @@
       #s(Node addr_expr #s(TreeId 60) ("calls.c" 10 14) ((ops #s(TreeId 63)) (constant . #t)))
       #s(Node indirect_ref #s(TreeId 2) ("calls.c" 10 20) ((ops #s(TreeId 29))))
       #s(Node block #f #f ( (vars . (#s(TreeId 32))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("ext" 2 3)("use" 1 2)("twice" 0 1)))

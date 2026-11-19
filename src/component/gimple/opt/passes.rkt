@@ -45,6 +45,7 @@
          "ivcanon.rkt"
          "cunroll.rkt"
          "einline.rkt"
+         "sprintf.rkt"
          "ivopts.rkt"
          "switchlower.rkt"
          "sink.rkt"
@@ -217,7 +218,7 @@
          ;; pass_lower_vector_ssa: TODO_cleanup_cfg
          (p 'veclower21 lower-vector-ssa-pass) (p 'switchlower1 switchlower-pass))
    (if (>= major 15) (list (p 'sincos identity-pass)) '())
-   (list (p 'reassoc2 (reassoc-pass #f)) (p 'slsr slsr-pass) (p 'dom3 (dom-pass* #f)) (p 'strlen1 loops-normal-pass)
+   (list (p 'reassoc2 (reassoc-pass #f)) (p 'slsr slsr-pass) (p 'dom3 (dom-pass* #f)) (p 'strlen1 (printf-pass loops-normal-pass))
          (p 'ccp4 (todo-address-taken ccp2)) (p 'wrestrict identity-pass) (p 'dse5 dse))
    (if (>= major 15)
        (list (p 'dce7 (todo-address-taken dce) #t) (p 'forwprop4 forwprop) (p 'sink2 (sink-pass #t)) (p 'phiopt4 (phiopt #f))

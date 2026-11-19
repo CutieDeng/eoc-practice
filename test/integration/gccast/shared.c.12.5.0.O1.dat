@@ -316,4 +316,5 @@
       #s(Node return_expr #s(TreeId 37) ("shared.c" 11 53) ((ops #s(TreeId 62)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("shared.c" 11 53) ((ops #s(TreeId 41) #s(TreeId 40)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . ()) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("s6" 5 6)("s5" 4 5)("s4" 3 4)("s3" 2 3)("s2" 1 2)("s1" 0 1)))

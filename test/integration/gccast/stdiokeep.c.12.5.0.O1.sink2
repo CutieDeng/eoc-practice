@@ -157,3 +157,56 @@ int p_used ()
 }
 
 
+
+;; Function f_rng (f_rng, funcdef_no=9, decl_uid=4080, cgraph_uid=10, symbol_order=9)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+Removing basic block 5
+void f_rng (struct FILE * f, long int t)
+{
+  <bb 2> [local count: 1073741824]:
+  if (t_2(D) > 0)
+    goto <bb 3>; [41.48%]
+  else
+    goto <bb 4>; [58.52%]
+
+  <bb 3> [local count: 445388112]:
+  fprintf (f_4(D), "%ld\n", t_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function f_arr (f_arr, funcdef_no=10, decl_uid=4085, cgraph_uid=11, symbol_order=10)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_arr (struct FILE * f)
+{
+  char b[16];
+
+  <bb 2> [local count: 1073741824]:
+  fill (&b);
+  fprintf (f_3(D), "%s\n", &b);
+  b ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+

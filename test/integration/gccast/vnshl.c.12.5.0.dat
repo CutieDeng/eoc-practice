@@ -265,4 +265,5 @@
       #s(Node integer_cst #s(TreeId 19) #f ((value . 32)))
       #s(Node block #f #f ( (vars . (#s(TreeId 39))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))
       #s(Node block #f #f ( (vars . ()) (subblocks . (#s(TreeId 65))) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("l5" 4 5)("l4" 3 4)("l3" 2 3)("l2" 1 2)("l1" 0 1)))

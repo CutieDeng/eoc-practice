@@ -238,4 +238,5 @@
       #s(Node return_expr #s(TreeId 27) ("latches.c" 55 10) ((ops #s(TreeId 63)) (side-effects . #t)))
       #s(Node modify_expr #s(TreeId 2) ("latches.c" 55 10) ((ops #s(TreeId 34) #s(TreeId 40)) (side-effects . #t)))
       #s(Node block #f #f ( (vars . (#s(TreeId 36) #s(TreeId 40))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("cmp" 3 4)("entries" 2 3)("three" 1 2)("two" 0 1)))

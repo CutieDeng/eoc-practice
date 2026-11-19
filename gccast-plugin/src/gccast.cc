@@ -470,6 +470,22 @@ void on_finish_unit(void *, void *) {
   put_string(o, main_input_filename ? main_input_filename : "");
   o += " (\n";
   o += g_fns;
+  o += ")\n";
+  // every function symbol at the end of the unit, ("name" order cgraph-uid):
+  // the numbers of nodes created by the optimizers (builtins a fold
+  // introduces) that no dumped declaration carries
+  o += " (";
+  {
+    cgraph_node *c;
+    FOR_EACH_FUNCTION(c) {
+      if (!c->decl || !DECL_NAME(c->decl)) continue;
+      o += "(";
+      put_string(o, IDENTIFIER_POINTER(DECL_NAME(c->decl)));
+      o += ' '; put_int(o, c->order);
+      o += ' '; put_int(o, c->get_uid());
+      o += ")";
+    }
+  }
   o += "))\n";
   fwrite(o.data(), 1, o.size(), f);
   fclose(f);

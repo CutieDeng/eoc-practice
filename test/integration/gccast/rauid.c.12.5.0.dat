@@ -382,4 +382,5 @@
       #s(Node modify_expr #s(TreeId 2) ("rauid.c" 11 70) ((ops #s(TreeId 27) #s(TreeId 36)) (side-effects . #t)))
       #s(Node mult_expr #s(TreeId 2) ("rauid.c" 11 70) ((ops #s(TreeId 29) #s(TreeId 26))))
       #s(Node block #f #f ( (vars . (#s(TreeId 29))) (subblocks . ()) (start-loc . #f) (end-loc . #f)))))
-))
+)
+ (("u40" 6 7)("u36" 5 6)("u25" 4 5)("u24" 3 4)("u13" 2 3)("u12" 1 2)("u1" 0 1)))
