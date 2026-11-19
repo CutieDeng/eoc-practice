@@ -723,23 +723,37 @@
      ;; every-base side stays every base; no callee summary collapses)
      (define raw-to (decl-flag st caller 'modref-raw #f))
      (define raw-callee (decl-flag st callee 'modref-raw #f))
-     ;; exact only when the callee's own IPA summary has no accesses (its
-     ;; accesses would map through the call's arguments, not modelled):
-     ;; then the merge adds nothing to the caller's IPA summary
-     (define (no-accesses? t) (and t (not (mtree-every-base? t))
-                                   (let ([b (mtree-bases t)]) (or (not b) (zero? (dyn-length b))))))
+     ;; exact when the callee's own IPA summary has no parameter-relative
+     ;; accesses (those would map through the call's arguments, not
+     ;; modelled): global and unknown-parameter accesses merge as they are
+     ;; (modref_tree::merge with the parameter map unused)
+     (define (param-free? t)
+       (or (not t) (mtree-every-base? t)
+           (for*/and ([b (in-list (if (mtree-bases t) (dyn->list (mtree-bases t)) '()))]
+                      [r (in-list (if (base-node-refs b) (dyn->list (base-node-refs b)) '()))]
+                      [a (in-list (if (ref-node-accesses r) (dyn->list (ref-node-accesses r)) '()))])
+             (memv (acc-parm-index a) (list UNKNOWN-PARM GLOBAL-PARM)))))
+     (define (merged mine theirs)
+       (cond
+         [(or (not theirs) (mtree-every-base? theirs)) (collapsed)]
+         [else
+          (define t (if mine (tree-copy mine) (make-mtree)))
+          (when (and mine (mtree-every-base? mine)) (tree-collapse! t))
+          (tree-merge! t theirs #f #f #f #f)
+          t]))
      (define raw
        (and raw-to raw-callee
-            (no-accesses? (msum-loads raw-callee)) (no-accesses? (msum-stores raw-callee))
+            (param-free? (msum-loads raw-callee)) (param-free? (msum-stores raw-callee))
             (let ([r (struct-copy msum raw-to)])
-              (define (every? t) (or (not t) (mtree-every-base? t)))
               (cond
                 [(not callee-info)
                  (unless (f? flags (bitwise-ior ECF-CONST ECF-PURE ECF-NOVOPS)) (set-msum-loads! r (collapsed)))
                  (unless ignore-stores? (set-msum-stores! r (collapsed)))]
                 [raw-callee
-                 (when (every? (msum-loads raw-callee)) (set-msum-loads! r (collapsed)))
-                 (unless ignore-stores? (when (every? (msum-stores raw-callee)) (set-msum-stores! r (collapsed))))])
+                 (unless (f? flags (bitwise-ior ECF-CONST ECF-NOVOPS))
+                   (set-msum-loads! r (merged (msum-loads r) (msum-loads raw-callee))))
+                 (unless ignore-stores?
+                   (set-msum-stores! r (merged (msum-stores r) (msum-stores raw-callee))))])
               (when (msum-side-effects to) (set-msum-side-effects! r #t))
               (when (msum-nondeterministic to) (set-msum-nondeterministic! r #t))
               ;; the IPA analysis computes the parameter flags and kills as

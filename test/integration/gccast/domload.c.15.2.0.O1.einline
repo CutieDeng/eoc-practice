@@ -1,0 +1,189 @@
+
+;; Function find (find, funcdef_no=0, decl_uid=4471, cgraph_uid=1, symbol_order=0)
+
+Iterations: 0
+int find (int k)
+{
+  int i;
+  int _1;
+  int _3;
+  int _9;
+  int _11;
+
+  <bb 2> :
+  i_5 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  _1 = tab[i_2];
+  if (k_7(D) == _1)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  _11 = i_2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+  i_10 = i_2 + 1;
+
+  <bb 6> :
+  # i_2 = PHI <i_5(2), i_10(5)>
+  if (i_2 <= 5)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  report (k_7(D));
+  _9 = -1;
+
+  <bb 8> :
+  # _3 = PHI <_11(4), _9(7)>
+  return _3;
+
+}
+
+
+
+;; Function find2 (find2, funcdef_no=2, decl_uid=4486, cgraph_uid=3, symbol_order=2)
+
+Iterations: 0
+int find2 (int k)
+{
+  int i;
+  int _1;
+  int _3;
+  int _9;
+  int _11;
+
+  <bb 2> :
+  i_5 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  _1 = tab[i_2];
+  if (k_7(D) == _1)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  _11 = i_2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+  i_10 = i_2 + 1;
+
+  <bb 6> :
+  # i_2 = PHI <i_5(2), i_10(5)>
+  if (i_2 <= 5)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  report (k_7(D));
+  _9 = -1;
+
+  <bb 8> :
+  # _3 = PHI <_11(4), _9(7)>
+  return _3;
+
+}
+
+
+
+;; Function f_load (f_load, funcdef_no=1, decl_uid=4479, cgraph_uid=2, symbol_order=1)
+
+Iterations: 0
+int f_load (int k)
+{
+  void * y;
+  int r;
+  void * x;
+  void * c;
+  int _1;
+  int _2;
+  int _3;
+  int _16;
+  int _17;
+
+  <bb 2> :
+  c = 0B;
+  use (&c);
+  x_8 = c;
+  counter = k_9(D);
+  r_12 = find (k_9(D));
+  if (r_12 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _17 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  y_13 = c;
+  _1 = sink (x_8, r_12);
+  _2 = sink (y_13, r_12);
+  _16 = _1 + _2;
+
+  <bb 5> :
+  # _3 = PHI <_17(3), _16(4)>
+  c ={v} {CLOBBER(eos)};
+  return _3;
+
+}
+
+
+
+;; Function f_load2 (f_load2, funcdef_no=3, decl_uid=4494, cgraph_uid=4, symbol_order=3)
+
+Iterations: 0
+int f_load2 (int k)
+{
+  void * y;
+  int r;
+  void * x;
+  void * c;
+  int _1;
+  int _2;
+  int _3;
+  int _15;
+  int _16;
+
+  <bb 2> :
+  c = 0B;
+  use (&c);
+  x_8 = c;
+  r_11 = find2 (k_9(D));
+  if (r_11 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _16 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  y_12 = c;
+  _1 = sink (x_8, r_11);
+  _2 = sink (y_12, r_11);
+  _15 = _1 + _2;
+
+  <bb 5> :
+  # _3 = PHI <_16(3), _15(4)>
+  c ={v} {CLOBBER(eos)};
+  return _3;
+
+}
+
+

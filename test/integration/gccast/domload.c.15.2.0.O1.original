@@ -1,0 +1,97 @@
+
+;; Function find (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4477>;
+    <D.4476>:;
+    if (tab[i] == k)
+      {
+        return i;
+      }
+    i++ ;
+    <D.4477>:;
+    if (i <= 5) goto <D.4476>; else goto <D.4474>;
+    <D.4474>:;
+  }
+  report (k);
+  return -1;
+}
+
+
+;; Function f_load (null)
+;; enabled by -tree-original
+
+
+{
+  void * c = 0B;
+  void * x = c;
+  int r = find (k);
+  void * y = c;
+
+    void * c = 0B;
+  use ((void *) &c);
+    void * x = c;
+  counter = k;
+    int r = find (k);
+  if (r < 0)
+    {
+      return -1;
+    }
+    void * y = c;
+  return sink (x, r) + sink (y, r);
+}
+
+
+;; Function find2 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4492>;
+    <D.4491>:;
+    if (tab[i] == k)
+      {
+        return i;
+      }
+    i++ ;
+    <D.4492>:;
+    if (i <= 5) goto <D.4491>; else goto <D.4489>;
+    <D.4489>:;
+  }
+  report (k);
+  return -1;
+}
+
+
+;; Function f_load2 (null)
+;; enabled by -tree-original
+
+
+{
+  void * c = 0B;
+  void * x = c;
+  int r = find2 (k);
+  void * y = c;
+
+    void * c = 0B;
+  use ((void *) &c);
+    void * x = c;
+    int r = find2 (k);
+  if (r < 0)
+    {
+      return -1;
+    }
+    void * y = c;
+  return sink (x, r) + sink (y, r);
+}
+

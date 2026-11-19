@@ -1,0 +1,83 @@
+
+;; Function f_load (f_load, funcdef_no=1, decl_uid=3622, cgraph_uid=2, symbol_order=1)
+
+int f_load (int k)
+{
+  void * y;
+  int r;
+  void * x;
+  void * c;
+  int D.3631;
+
+  <bb 2> :
+  c = 0B;
+  use (&c);
+  x = c;
+  counter = k;
+  r = find (k);
+  if (r < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  D.3631 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  y = c;
+  _1 = sink (x, r);
+  _2 = sink (y, r);
+  D.3631 = _1 + _2;
+
+  <bb 5> :
+  c = {CLOBBER(eol)};
+  return D.3631;
+
+}
+
+
+
+;; Function find (find, funcdef_no=0, decl_uid=3614, cgraph_uid=1, symbol_order=0)
+
+int find (int k)
+{
+  int i;
+  int D.3636;
+
+  <bb 2> :
+  i = 0;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  _1 = tab[i];
+  if (k == _1)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  D.3636 = i;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+  i = i + 1;
+
+  <bb 6> :
+  if (i <= 5)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  report (k);
+  D.3636 = -1;
+
+  <bb 8> :
+  return D.3636;
+
+}
+
+

@@ -1,0 +1,52 @@
+26 ssa "unused VAR_DECLs removed" "f_load" 1
+39 ccp "Statements deleted" "find" 2
+44 fre "RPO blocks" "find" 7
+44 fre "RPO iterations == 10" "find" 1
+44 fre "RPO num values == 7" "find" 1
+44 fre "RPO blocks visited" "find" 7
+44 fre "RPO blocks executable" "find" 7
+44 fre "RPO block visited times == 1" "find" 7
+44 fre "RPO num avail == 4" "find" 1
+44 fre "RPO num lattice == 7" "find" 1
+58 release_ssa "SSA names released" "find" 3
+58 release_ssa "SSA name holes removed" "find" 3
+39 ccp "Statements deleted" "f_load" 1
+44 fre "RPO blocks" "f_load" 4
+44 fre "RPO iterations == 10" "f_load" 1
+44 fre "RPO num lattice == 16" "f_load" 1
+44 fre "RPO blocks visited" "f_load" 4
+44 fre "RPO num avail == 7" "f_load" 1
+44 fre "RPO num values == 16" "f_load" 1
+44 fre "RPO blocks executable" "f_load" 4
+44 fre "RPO block visited times == 1" "f_load" 4
+58 release_ssa "SSA names released" "f_load" 1
+58 release_ssa "SSA name holes removed" "f_load" 1
+117 fre "RPO num avail == 10" "f_load" 1
+117 fre "RPO blocks" "f_load" 8
+117 fre "RPO iterations == 10" "f_load" 1
+117 fre "RPO blocks visited" "f_load" 8
+117 fre "RPO num lattice == 20" "f_load" 1
+117 fre "RPO blocks executable" "f_load" 8
+117 fre "RPO block visited times == 1" "f_load" 8
+117 fre "RPO num values == 20" "f_load" 1
+123 stdarg "unused VAR_DECLs removed" "f_load" 2
+131 ch "RPO num values == 1" "f_load" 1
+131 ch "RPO blocks" "f_load" 2
+131 ch "RPO iterations == 10" "f_load" 1
+131 ch "Incremental SSA update" "f_load" 1
+131 ch "RPO blocks visited" "f_load" 2
+131 ch "RPO blocks executable" "f_load" 2
+131 ch "RPO block visited times == 1" "f_load" 2
+131 ch "RPO num avail == 0" "f_load" 1
+131 ch "RPO num lattice == 1" "f_load" 1
+131 ch "Eliminated" "f_load" 1
+135 dom "Jumps threaded" "f_load" 1
+136 copyprop "Copies propagated" "f_load" 3
+136 copyprop "Statements deleted" "f_load" 1
+139 dce "PHI nodes deleted" "f_load" 1
+157 loopinit "Incremental SSA update" "f_load" 1
+200 dom "Copies propagated" "f_load" 1
+200 dom "Redundant expressions eliminated" "f_load" 1
+204 ccp "Statements deleted" "f_load" 1
+209 sink "Sunk statements" "f_load" 1
+289 combine "two-insn combine" "f_load" 3

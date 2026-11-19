@@ -1,0 +1,123 @@
+int f_load (int k)
+{
+  int D.4503;
+  void * c;
+  void * x;
+  int r;
+  void * y;
+
+  try
+    {
+      c = 0B;
+      use (&c);
+      x = c;
+      counter = k;
+      r = find (k);
+      if (r < 0) goto <D.4501>; else goto <D.4502>;
+      <D.4501>:
+      D.4503 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4503;
+      <D.4502>:
+      y = c;
+      _1 = sink (x, r);
+      _2 = sink (y, r);
+      D.4503 = _1 + _2;
+      return D.4503;
+    }
+  finally
+    {
+      c = {CLOBBER(eos)};
+    }
+}
+
+
+int find (int k)
+{
+  int D.4508;
+
+  {
+    int i;
+
+    i = 0;
+    goto <D.4477>;
+    <D.4476>:
+    _1 = tab[i];
+    if (k == _1) goto <D.4506>; else goto <D.4507>;
+    <D.4506>:
+    D.4508 = i;
+    // predicted unlikely by early return (on trees) predictor.
+    return D.4508;
+    <D.4507>:
+    i = i + 1;
+    <D.4477>:
+    if (i <= 5) goto <D.4476>; else goto <D.4474>;
+    <D.4474>:
+  }
+  report (k);
+  D.4508 = -1;
+  return D.4508;
+}
+
+
+int f_load2 (int k)
+{
+  int D.4512;
+  void * c;
+  void * x;
+  int r;
+  void * y;
+
+  try
+    {
+      c = 0B;
+      use (&c);
+      x = c;
+      r = find2 (k);
+      if (r < 0) goto <D.4510>; else goto <D.4511>;
+      <D.4510>:
+      D.4512 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4512;
+      <D.4511>:
+      y = c;
+      _1 = sink (x, r);
+      _2 = sink (y, r);
+      D.4512 = _1 + _2;
+      return D.4512;
+    }
+  finally
+    {
+      c = {CLOBBER(eos)};
+    }
+}
+
+
+int find2 (int k)
+{
+  int D.4517;
+
+  {
+    int i;
+
+    i = 0;
+    goto <D.4492>;
+    <D.4491>:
+    _1 = tab[i];
+    if (k == _1) goto <D.4515>; else goto <D.4516>;
+    <D.4515>:
+    D.4517 = i;
+    // predicted unlikely by early return (on trees) predictor.
+    return D.4517;
+    <D.4516>:
+    i = i + 1;
+    <D.4492>:
+    if (i <= 5) goto <D.4491>; else goto <D.4489>;
+    <D.4489>:
+  }
+  report (k);
+  D.4517 = -1;
+  return D.4517;
+}
+
+

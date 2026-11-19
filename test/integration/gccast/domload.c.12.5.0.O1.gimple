@@ -1,0 +1,123 @@
+int f_load (int k)
+{
+  int D.3646;
+  void * c;
+  void * x;
+  int r;
+  void * y;
+
+  try
+    {
+      c = 0B;
+      use (&c);
+      x = c;
+      counter = k;
+      r = find (k);
+      if (r < 0) goto <D.3644>; else goto <D.3645>;
+      <D.3644>:
+      D.3646 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.3646;
+      <D.3645>:
+      y = c;
+      _1 = sink (x, r);
+      _2 = sink (y, r);
+      D.3646 = _1 + _2;
+      return D.3646;
+    }
+  finally
+    {
+      c = {CLOBBER(eol)};
+    }
+}
+
+
+int find (int k)
+{
+  int D.3651;
+
+  {
+    int i;
+
+    i = 0;
+    goto <D.3620>;
+    <D.3619>:
+    _1 = tab[i];
+    if (k == _1) goto <D.3649>; else goto <D.3650>;
+    <D.3649>:
+    D.3651 = i;
+    // predicted unlikely by early return (on trees) predictor.
+    return D.3651;
+    <D.3650>:
+    i = i + 1;
+    <D.3620>:
+    if (i <= 5) goto <D.3619>; else goto <D.3617>;
+    <D.3617>:
+  }
+  report (k);
+  D.3651 = -1;
+  return D.3651;
+}
+
+
+int f_load2 (int k)
+{
+  int D.3655;
+  void * c;
+  void * x;
+  int r;
+  void * y;
+
+  try
+    {
+      c = 0B;
+      use (&c);
+      x = c;
+      r = find2 (k);
+      if (r < 0) goto <D.3653>; else goto <D.3654>;
+      <D.3653>:
+      D.3655 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.3655;
+      <D.3654>:
+      y = c;
+      _1 = sink (x, r);
+      _2 = sink (y, r);
+      D.3655 = _1 + _2;
+      return D.3655;
+    }
+  finally
+    {
+      c = {CLOBBER(eol)};
+    }
+}
+
+
+int find2 (int k)
+{
+  int D.3660;
+
+  {
+    int i;
+
+    i = 0;
+    goto <D.3635>;
+    <D.3634>:
+    _1 = tab[i];
+    if (k == _1) goto <D.3658>; else goto <D.3659>;
+    <D.3658>:
+    D.3660 = i;
+    // predicted unlikely by early return (on trees) predictor.
+    return D.3660;
+    <D.3659>:
+    i = i + 1;
+    <D.3635>:
+    if (i <= 5) goto <D.3634>; else goto <D.3632>;
+    <D.3632>:
+  }
+  report (k);
+  D.3660 = -1;
+  return D.3660;
+}
+
+

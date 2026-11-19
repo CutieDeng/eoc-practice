@@ -53,8 +53,13 @@
 ;; with GCC 12's non-null rules (a dereference in a dominating block or
 ;; earlier in the same block); the rest of vr_values is not ported.
 ;;
-;; Not ported: test_for_singularity, the alias walk of lookup_avail_expr
-;; (a load with a different VUSE is a miss), EH and noreturn fixups;
+;; lookup_avail_expr's alias walk (12.5 and 15.2): an entry found with
+;; another VUSE is reused for a single-rhs assignment to an SSA name when
+;; walk_non_aliased_vuses (opt/alias.rkt) reaches the entry's VUSE; the
+;; oracle has no TBAA alias sets, so tbaa_p (true for loads, false for the
+;; redundant store probe) makes no difference, and refs_same_for_tbaa_p of
+;; the store probe is not checked.
+;; Not ported: test_for_singularity, EH and noreturn fixups;
 ;; GCC 12's dom_jt_simplifier range queries (vr_values:
 ;; vrp_evaluate_conditional, find_case_label_range, the singleton of
 ;; extract_range_from_stmt, the ranges dom_jt_state records), so a GCC 12
@@ -87,7 +92,8 @@
          "range-info.rkt"
          "ranger.rkt"
          "threadupdate.rkt"
-         (only-in "update-ssa.rkt" update-ssa))
+         (only-in "update-ssa.rkt" update-ssa)
+         (only-in "alias.rkt" walk-non-aliased-vuses make-ao-ref))
 
 (provide dom-pass dom-pass*)
 
@@ -257,7 +263,16 @@
          [(not found)
           (when insert (avail-insert! k (vector lhs vuse)))
           #f]
-         [(not (equal? (and vuse (tkey vuse)) (let ([v (vector-ref (cdr found) 1)]) (and v (tkey v)))))
+         [(and (not (equal? (and vuse (tkey vuse)) (let ([v (vector-ref (cdr found) 1)]) (and v (tkey v)))))
+               ;; a load of a register whose entry has another VUSE: reuse it
+               ;; when walk_non_aliased_vuses gets from this VUSE to the
+               ;; entry's past statements that do not clobber the reference
+               ;; (vuse_eq; param_sccvn_max_alias_queries_per_access 1000)
+               (not (let ([vuse1 (vector-ref (cdr found) 1)])
+                      (and vuse1 vuse (gassign? g) (gassign-single-p st g) (ssa-name? (gassign-lhs g))
+                           (walk-non-aliased-vuses st m dom (make-ao-ref st (gassign-rhs1 g)) vuse
+                                                   (lambda (v) (and (ssa-name=? v vuse1) #t))
+                                                   #f #f (box 1000))))))
           (when insert (avail-insert! (car found) (vector lhs vuse)))
           #f]
          [else

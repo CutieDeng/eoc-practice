@@ -1,0 +1,127 @@
+
+;; Function f_load (f_load, funcdef_no=1, decl_uid=4479, cgraph_uid=2, symbol_order=1)
+
+int f_load (int k)
+{
+  int i;
+  void * y;
+  void * x;
+  void * c;
+  int _1;
+  int _2;
+  int _3;
+  int _16;
+  int _19;
+  int _21;
+
+  <bb 2> [local count: 1073741824]:
+  c = 0B;
+  use (&c);
+  x_8 = c;
+  counter = k_9(D);
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 4842673714]:
+  _19 = tab[i_18];
+  if (k_9(D) == _19)
+    goto <bb 7>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 4> [local count: 4576326658]:
+  i_20 = i_18 + 1;
+
+  <bb 5> [local count: 5650068487]:
+  # i_18 = PHI <0(2), i_20(4)>
+  if (i_18 <= 5)
+    goto <bb 3>; [85.71%]
+  else
+    goto <bb 6>; [14.29%]
+
+  <bb 6> [local count: 807394773]:
+  report (k_9(D));
+
+  <bb 7> [local count: 1073741829]:
+  # _21 = PHI <i_18(3), -1(6)>
+  if (_21 < 0)
+    goto <bb 9>; [1.46%]
+  else
+    goto <bb 8>; [98.54%]
+
+  <bb 8> [local count: 1058065192]:
+  y_13 = c;
+  _1 = sink (x_8, _21);
+  _2 = sink (y_13, _21);
+  _16 = _1 + _2;
+
+  <bb 9> [local count: 1073741824]:
+  # _3 = PHI <-1(7), _16(8)>
+  c ={v} {CLOBBER(eos)};
+  return _3;
+
+}
+
+
+
+;; Function f_load2 (f_load2, funcdef_no=3, decl_uid=4494, cgraph_uid=4, symbol_order=3)
+
+int f_load2 (int k)
+{
+  int i;
+  void * y;
+  void * x;
+  void * c;
+  int _1;
+  int _2;
+  int _3;
+  int _15;
+  int _18;
+  int _20;
+
+  <bb 2> [local count: 1073741824]:
+  c = 0B;
+  use (&c);
+  x_8 = c;
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 4842673714]:
+  _18 = tab[i_17];
+  if (k_9(D) == _18)
+    goto <bb 7>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 4> [local count: 4576326658]:
+  i_19 = i_17 + 1;
+
+  <bb 5> [local count: 5650068487]:
+  # i_17 = PHI <0(2), i_19(4)>
+  if (i_17 <= 5)
+    goto <bb 3>; [85.71%]
+  else
+    goto <bb 6>; [14.29%]
+
+  <bb 6> [local count: 807394773]:
+  report (k_9(D));
+
+  <bb 7> [local count: 1073741829]:
+  # _20 = PHI <i_17(3), -1(6)>
+  if (_20 < 0)
+    goto <bb 9>; [1.46%]
+  else
+    goto <bb 8>; [98.54%]
+
+  <bb 8> [local count: 1058065192]:
+  y_12 = c;
+  _1 = sink (x_8, _20);
+  _2 = sink (y_12, _20);
+  _15 = _1 + _2;
+
+  <bb 9> [local count: 1073741824]:
+  # _3 = PHI <-1(7), _15(8)>
+  c ={v} {CLOBBER(eos)};
+  return _3;
+
+}
+
+
