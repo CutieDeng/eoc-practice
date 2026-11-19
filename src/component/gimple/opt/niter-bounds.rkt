@@ -310,7 +310,7 @@
     (cond
       [(and base-size (icst? base-size))
        (when (memq (tree-code ref-to-array) '(var_decl parm_decl result_decl)) (return #f))
-       (define elt-size (type-attr st (tree-type atype) 'size-unit #f))
+       (define elt-size (type-attr st (type-type st atype) 'size-unit #f))
        (define dmin (type-attr st domain 'min #f))
        (unless (and (icst? elt-size) (icst? dmax) (icst? dmin)) (return #t))
        (define-values (_b off) (get-addr-base-and-unit-offset st ref-to-array))

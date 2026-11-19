@@ -236,17 +236,32 @@
 ;; ------------------------------------------------------------
 
 ;; rewrite a MEM_REF [NAME, off] found at the base of REF through DEF-RHS (= &obj):
-;; (values new-ref ok?) where ok? means the base was rewritten
-(define (rewrite-mem-ref-base f ref name def-rhs)
+;; (values new-ref ok?) where ok? means the base was rewritten.
+;; forward_propagate_addr_expr_1 (12.5 and 15.2 alike): an address with a
+;; constant offset (get_addr_base_and_unit_offset) folds into
+;; MEM[&base, off]; otherwise ("a plain dereference ... preserving the
+;; original alias-type") a zero-offset MEM_REF whose type fits takes a copy
+;; of the address's operand (&a[i] -> a[i]) whose innermost base becomes
+;; MEM[(alias type) &base] (a MEM_REF base keeps its pointer and takes its
+;; offset in the alias type).  The fit: when the MEM_REF is the whole
+;; operand, OTHER-TYPE (the other side's type) to the operand's type is a
+;; useless conversion, else the MEM_REF's type is compatible with it; a
+;; clobber is rewritten only into a MEM_REF operand.  STRIP-ADDR? (the
+;; rhs) looks through an outer ADDR_EXPR first.
+(define (rewrite-mem-ref-base f ref name def-rhs #:other-type [other-type #f] #:clobber? [clobber? #f] #:strip-addr? [strip-addr? #f])
   (define st (F-st f))
   (define-values (base rebuild)
-    (let loop ([x ref] [k (lambda (y) y)])
-      (if (handled-component-p x)
-          (loop (tree-operand x 0) (lambda (y) (k (tree-set-operand x 0 y))))
-          (values x k))))
+    (let loop ([x ref] [k (lambda (y) y)] [top #t])
+      (cond
+        [(and top strip-addr? (eq? (tree-code x) 'addr_expr))
+         (loop (tree-operand x 0) (lambda (y) (k (tree-set-operand x 0 y))) #f)]
+        [(handled-component-p x)
+         (loop (tree-operand x 0) (lambda (y) (k (tree-set-operand x 0 y))) #f)]
+        [else (values x k)])))
   (cond
     [(and (eq? (tree-code base) 'mem_ref) (ssa-name=? (tree-operand base 0) name))
-     (define-values (def-base def-off) (get-addr-base-and-unit-offset st (tree-operand def-rhs 0)))
+     (define def-op (tree-operand def-rhs 0))
+     (define-values (def-base def-off) (get-addr-base-and-unit-offset st def-op))
      (cond
        [def-base
         (define off0 (+ (mem-ref-offset base) def-off))
@@ -257,8 +272,36 @@
         (values (rebuild (tree-set-operand (tree-set-operand base 0 new-ptr) 1
                                            (build-int-cst st (tree-type (tree-operand base 1)) off)))
                 #t)]
+       [(and (integer-zerop (tree-operand base 1))
+             (if (eq? base ref)
+                 (and other-type (useless-type-conversion-p st (tree-type def-op) other-type))
+                 (types-compatible-p st (tree-type base) (tree-type def-op)))
+             (or (not clobber?) (eq? (tree-code def-op) 'mem_ref)))
+        ;; the innermost base of the address's operand becomes a MEM_REF
+        (define-values (dbase drebuild)
+          (let loop ([x def-op] [k (lambda (y) y)])
+            (if (handled-component-p x)
+                (loop (tree-operand x 0) (lambda (y) (k (tree-set-operand x 0 y))))
+                (values x k))))
+        (define-values (new-base new-off)
+          (if (eq? (tree-code dbase) 'mem_ref)
+              (values (tree-operand dbase 0) (fold-convert st (tree-type (tree-operand base 1)) (tree-operand dbase 1)))
+              (values (fold-addr-into-box! st dbase) (tree-operand base 1))))
+        (define mref (make-tree 'mem_ref #:type (tree-type dbase) #:ops (list new-base new-off)))
+        (values (rebuild (drebuild mref)) #t)]
        [else (values ref #f)])]
     [else (values ref #f)]))
+
+;; build_fold_addr_expr whose pointer type (possibly new) is kept in the
+;; pass's state box
+(define (fold-addr-into-box! st t)
+  (define bx (simplify-state-box))
+  (cond
+    [(not bx) (build-fold-addr-expr st t)]
+    [else
+     (define-values (pt st1) (pointer-to (unbox bx) (tree-type t)))
+     (set-box! bx st1)
+     (make-tree 'addr_expr #:type pt #:ops (list t) #:attrs (list (cons 'constant #f)))]))
 
 ;; forward_propagate_addr_expr_1 on the use statement USE-ID: ok?
 (define (forward-propagate-addr-expr-1! f name def-rhs use-id single-use?)
@@ -294,14 +337,21 @@
        [else #f])]
     [else
      ;; a dereference of NAME on the lhs and/or the rhs
-     (define-values (lhs1 lhs-ok?) (if (ssa-name? lhs) (values lhs #f) (rewrite-mem-ref-base f lhs name def-rhs)))
+     (define clobber? (tree-clobber-p rhs))
+     (define-values (lhs1 lhs-ok?)
+       (if (ssa-name? lhs)
+           (values lhs #f)
+           (rewrite-mem-ref-base f lhs name def-rhs #:other-type (tree-type rhs) #:clobber? clobber?)))
      (define res (if (and (not (ssa-name? lhs)) (not lhs-ok?) (mem-ref-of? lhs name)) #f #t))
-     (define-values (rhs1 rhs-ok?) (rewrite-mem-ref-base f rhs name def-rhs))
+     (define-values (rhs1 rhs-ok?)
+       (if (and lhs-ok? single-use?)
+           (values rhs #f)
+           (rewrite-mem-ref-base f rhs name def-rhs #:other-type (tree-type lhs1) #:strip-addr? #t)))
      (cond
        [(or lhs-ok? rhs-ok?)
         (mfn-replace! m use-id (gassign (gassign-loc g) (gassign-flags g) lhs1 (if (ssa-name? lhs1) (tree-code rhs1) code) rhs1
                                         (gassign-rhs2 g) (gassign-rhs3 g)))
-        (when rhs-ok? (fold-stmt st m use-id values))
+        (when rhs-ok? (fold-stmt (let ([bx (simplify-state-box)]) (if bx (unbox bx) st)) m use-id values))
         (if rhs-ok? res (and single-use? res))]
        [else #f])]))
 

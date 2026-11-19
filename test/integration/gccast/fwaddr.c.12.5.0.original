@@ -1,0 +1,62 @@
+
+;; Function f_find (null)
+;; enabled by -tree-original
+
+
+{
+  struct E tab[4];
+
+    struct E tab[4];
+  {
+    int j = 0;
+
+        int j = 0;
+    goto <D.3622>;
+    <D.3621>:;
+    tab[j].k = j * 3;
+    tab[j].a = 0B;
+    j++ ;
+    <D.3622>:;
+    if (j <= 3) goto <D.3621>; else goto <D.3619>;
+    <D.3619>:;
+  }
+  use ((const void *) &tab);
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3626>;
+    <D.3625>:;
+    {
+      struct E * e = &tab[i];
+
+            struct E * e = &tab[i];
+      if (e->k == key)
+        {
+          *tab_out = *e;
+          return i;
+        }
+    }
+    i++ ;
+    <D.3626>:;
+    if (i <= 3) goto <D.3625>; else goto <D.3623>;
+    <D.3623>:;
+  }
+  return -1;
+}
+
+
+;; Function f_store (null)
+;; enabled by -tree-original
+
+
+{
+  int v[8];
+  int * p = &v[i & 7];
+
+    int v[8];
+    int * p = &v[i & 7];
+  *p = x;
+  use ((const void *) &v);
+}
+

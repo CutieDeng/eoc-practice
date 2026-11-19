@@ -1,0 +1,18 @@
+
+;; Function f_store (f_store, funcdef_no=1, decl_uid=4486, cgraph_uid=2, symbol_order=1)
+
+void f_store (int i, int x)
+{
+  int v[8];
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = i_2(D) & 7;
+  MEM <int[8]> [(int *)&v][_1] = x_4(D);
+  use (&v);
+  v ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+

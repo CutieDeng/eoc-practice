@@ -2642,18 +2642,72 @@
   (define v (var-at-stmt c g))
   (define hint (and (iv-base-object (cand-iv c)) v))
   (define ref (stmt-operand g (use-op u)))
-  ;; reference_alias_ptr_type: a MEM_REF reference keeps its offset type
-  ;; (with the pointer's qualifiers, `const int *`); a component of one
-  ;; gets a pointer to the reference's main variant type.  Not ported: the
-  ;; MEM_REF base with an embedded conversion, ref-all pointer types.
-  (define alias
-    (if (eq? (tree-code ref) 'mem_ref)
-        (tree-type (tree-operand ref 1))
-        (let-values ([(pt s) (pointer-to (gs) (type-main-variant (gs) (tree-type ref)))]) (gs! s) pt)))
+  (define alias (reference-alias-ptr-type ref))
   (define bb (stmt-bb g))
   (define new-ref (create-mem-ref! bb g (use-mem-type u) a alias v hint))
+  (copy-ref-info! new-ref ref)
   (define g2 (set-stmt-operand g (use-op u) new-ref))
   (replace-stmt! bb g g2))
+
+;; reference_alias_ptr_type (alias.cc, 12.5 and 15.2): the innermost
+;; reference below the handled components (a VIEW_CONVERT_EXPR in the
+;; chain moves the outer reference to its operand); a MEM_REF there with a
+;; ref-all offset type, or whose type is not the main variant of its
+;; offset type's pointee (an embedded conversion; GCC 15 only when no
+;; component on the path has that pointee type), gives that offset type;
+;; else a MEM_REF / TARGET_MEM_REF reference gives its offset type and any
+;; other a pointer to its main variant type.  Not ported: the front end's
+;; alias set 0, component_uses_parent_alias_set_from.
+(define (reference-alias-ptr-type ref)
+  (define-values (inner t)
+    (let loop ([x ref] [t ref])
+      (if (handled-component-p x)
+          (loop (tree-operand x 0) (if (eq? (tree-code x) 'view_convert_expr) (tree-operand x 0) t))
+          (values x t))))
+  (define (offset-type r) (tree-type (tree-operand r 1)))
+  (cond
+    [(and (eq? (tree-code inner) 'mem_ref) (type-attr (gs) (offset-type inner) 'ref-all #f)) (offset-type inner)]
+    [(and (eq? (tree-code inner) 'target_mem_ref)) (offset-type inner)]
+    ;; GCC 15 (view_converted_memref_p, PR111715): only when no component
+    ;; on the access path has the alias pointer's pointee type
+    [(and (eq? (tree-code inner) 'mem_ref)
+          (not (equal? (type-main-variant (gs) (tree-type inner))
+                       (type-main-variant (gs) (type-type (gs) (offset-type inner)))))
+          (or (< (gcc-major-version (gs)) 15)
+              (let ([pointee (type-main-variant (gs) (type-type (gs) (offset-type inner)))])
+                (let loop ([x t])
+                  (if (and (handled-component-p x) (not (equal? (type-main-variant (gs) (tree-type x)) pointee)))
+                      (loop (tree-operand x 0))
+                      (eq? (tree-code x) 'mem_ref))))))
+     (offset-type inner)]
+    [(memq (tree-code t) '(mem_ref target_mem_ref)) (offset-type t)]
+    [else (let-values ([(pt s) (pointer-to (gs) (type-main-variant (gs) (tree-type t)))]) (gs! s) pt)]))
+
+;; copy_ref_info: the new reference's SSA base pointer takes the
+;; points-to information of the old reference's base (get_base_address):
+;; an SSA pointer's, or a declaration's (pt_solution_set_var).  Points-to
+;; sets are not modelled; the base is recorded in the function's
+;; 'copied-pt flag (SSA version -> SSA name or declaration) for
+;; pure-const's local-memory test.
+(define (copy-ref-info! new-ref old-ref)
+  (define nb (and (memq (tree-code new-ref) '(mem_ref target_mem_ref)) (tree-operand new-ref 0)))
+  (define base
+    (let loop ([t old-ref])
+      (cond
+        [(handled-component-p t) (loop (tree-operand t 0))]
+        [(and (eq? (tree-code t) 'mem_ref) (eq? (tree-code (tree-operand t 0)) 'addr_expr))
+         (loop (tree-operand (tree-operand t 0) 0))]
+        [else t])))
+  (define src
+    (cond
+      [(and (memq (tree-code base) '(mem_ref target_mem_ref)) (ssa-name? (tree-operand base 0))) (tree-operand base 0)]
+      [(memq (tree-code base) '(var_decl parm_decl result_decl)) base]
+      [else #f]))
+  (when (and nb src (ssa-name? nb))
+    (define fn (GS-fndecl (gs)))
+    (define tab (decl-flag (gs) fn 'copied-pt (hasheqv)))
+    (unless (hash-ref tab (ssa-name-version nb) #f)
+      (gs! (set-decl-flag (gs) fn 'copied-pt (hash-set tab (ssa-name-version nb) src))))))
 
 (define (set-stmt-operand g p v)
   (case p

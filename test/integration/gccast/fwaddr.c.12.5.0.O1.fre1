@@ -1,0 +1,82 @@
+
+;; Function f_find (f_find, funcdef_no=0, decl_uid=3613, cgraph_uid=1, symbol_order=0)
+
+int f_find (int key, struct E * tab_out)
+{
+  struct E * e;
+  int i;
+  int j;
+  struct E tab[4];
+  int _1;
+  int _2;
+  int _5;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = j_3 * 3;
+  tab[j_3].k = _1;
+  tab[j_3].a = 0B;
+  j_22 = j_3 + 1;
+
+  <bb 4> :
+  # j_3 = PHI <0(2), j_22(3)>
+  if (j_3 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  use (&tab);
+  goto <bb 9>; [INV]
+
+  <bb 6> :
+  _2 = MEM <struct E[4]> [(struct E *)&tab][i_4].k;
+  if (_2 == key_14(D))
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  *tab_out_16(D) = MEM <struct E[4]> [(struct E *)&tab][i_4];
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 10>; [INV]
+
+  <bb 8> :
+  i_15 = i_4 + 1;
+
+  <bb 9> :
+  # i_4 = PHI <0(5), i_15(8)>
+  if (i_4 <= 3)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 10> :
+  # _5 = PHI <i_4(7), -1(9)>
+  tab ={v} {CLOBBER(eol)};
+  return _5;
+
+}
+
+
+
+;; Function f_store (f_store, funcdef_no=1, decl_uid=3629, cgraph_uid=2, symbol_order=1)
+
+void f_store (int i, int x)
+{
+  int * p;
+  int v[8];
+  int _1;
+
+  <bb 2> :
+  _1 = i_2(D) & 7;
+  MEM <int[8]> [(int *)&v][_1] = x_5(D);
+  use (&v);
+  v ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+

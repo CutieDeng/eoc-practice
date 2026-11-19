@@ -1,0 +1,121 @@
+
+;; Function f_find (f_find, funcdef_no=0, decl_uid=4470, cgraph_uid=1, symbol_order=0)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 7 6
+;;
+;; Loop 2
+;;  header 3, latch 7
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 3
+;;  likely_upper_bound 3
+;;  iterations by profile: 2.278688 (unreliable) entry count:214748370 (estimated locally, freq 1.0000)
+;;  nodes: 3 7 5
+;; 2 succs { 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 6 }
+;; 5 succs { 7 6 }
+;; 7 succs { 3 }
+;; 6 succs { 1 }
+int f_find (int key, struct E * tab_out)
+{
+  unsigned long ivtmp.11;
+  int i;
+  int j;
+  struct E tab[4];
+  int _1;
+  int _2;
+  int _5;
+  unsigned int ivtmp_19;
+  void * _21;
+  int _27;
+  unsigned int ivtmp_31;
+  int _35;
+  int _43;
+  unsigned int ivtmp_47;
+
+  <bb 2> [local count: 214748370]:
+  _27 = 0;
+  tab[0].k = 0;
+  tab[0].a = 0B;
+  j_30 = 1;
+  ivtmp_31 = 3;
+  _35 = 3;
+  tab[1].k = 3;
+  tab[1].a = 0B;
+  j_38 = 2;
+  _43 = 6;
+  tab[2].k = 6;
+  tab[2].a = 0B;
+  j_46 = 3;
+  ivtmp_47 = 1;
+  _1 = 9;
+  tab[3].k = 9;
+  tab[3].a = 0B;
+  j_17 = 4;
+  ivtmp_19 = 0;
+  use (&tab);
+  ivtmp.11_23 = (unsigned long) &tab;
+
+  <bb 3> [local count: 704093000]:
+  # i_22 = PHI <i_11(7), 0(2)>
+  # ivtmp.11_24 = PHI <ivtmp.11_20(7), ivtmp.11_23(2)>
+  _21 = (void *) ivtmp.11_24;
+  _2 = MEM[(int *)_21];
+  if (_2 == key_10(D))
+    goto <bb 4>; [5.50%]
+  else
+    goto <bb 5>; [94.50%]
+
+  <bb 4> [local count: 38725115]:
+  *tab_out_12(D) = MEM <struct E[4]> [(struct E *)&tab][i_22];
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 665367885]:
+  i_11 = i_22 + 1;
+  ivtmp.11_20 = ivtmp.11_24 + 16;
+  if (i_11 != 4)
+    goto <bb 7>; [73.54%]
+  else
+    goto <bb 6>; [26.46%]
+
+  <bb 7> [local count: 489344632]:
+  goto <bb 3>; [100.00%]
+
+  <bb 6> [local count: 214748368]:
+  # _5 = PHI <i_22(4), -1(5)>
+  tab ={v} {CLOBBER(eos)};
+  return _5;
+
+}
+
+
+
+;; Function f_store (f_store, funcdef_no=1, decl_uid=4486, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_store (int i, int x)
+{
+  int v[8];
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = i_2(D) & 7;
+  MEM <int[8]> [(int *)&v][_1] = x_4(D);
+  use (&v);
+  v ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+

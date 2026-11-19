@@ -1,0 +1,75 @@
+int f_find (int key, struct E * tab_out)
+{
+  int D.4493;
+  struct E tab[4];
+
+  try
+    {
+      {
+        int j;
+
+        j = 0;
+        goto <D.4479>;
+        <D.4478>:
+        _1 = j * 3;
+        tab[j].k = _1;
+        tab[j].a = 0B;
+        j = j + 1;
+        <D.4479>:
+        if (j <= 3) goto <D.4478>; else goto <D.4476>;
+        <D.4476>:
+      }
+      use (&tab);
+      {
+        int i;
+
+        i = 0;
+        goto <D.4483>;
+        <D.4482>:
+        {
+          struct E * e;
+
+          e = &tab[i];
+          _2 = e->k;
+          if (key == _2) goto <D.4491>; else goto <D.4492>;
+          <D.4491>:
+          *tab_out = *e;
+          D.4493 = i;
+          // predicted unlikely by early return (on trees) predictor.
+          return D.4493;
+          <D.4492>:
+        }
+        i = i + 1;
+        <D.4483>:
+        if (i <= 3) goto <D.4482>; else goto <D.4480>;
+        <D.4480>:
+      }
+      D.4493 = -1;
+      return D.4493;
+    }
+  finally
+    {
+      tab = {CLOBBER(eos)};
+    }
+}
+
+
+void f_store (int i, int x)
+{
+  int v[8];
+  int * p;
+
+  try
+    {
+      _1 = i & 7;
+      p = &v[_1];
+      *p = x;
+      use (&v);
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+

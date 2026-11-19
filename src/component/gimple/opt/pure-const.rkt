@@ -111,6 +111,13 @@
   (cond
     [(> depth 16) #f]
     [(integer-zerop t) #t]                                   ; flag_delete_null_pointer_checks
+    ;; points-to information ivopts copied to its new base pointer
+    [(and (ssa-name? t) (GS-fndecl st)
+          (hash-ref (decl-flag st (GS-fndecl st) 'copied-pt (hasheqv)) (ssa-name-version t) #f))
+     => (lambda (src)
+          (if (ssa-name? src)
+              (points-to-local-or-readonly? st m src (add1 depth))
+              (or (auto-var? src) (and (decl-flag st src 'readonly #f) #t))))]
     [(ssa-name? t)
      (define g (mfn-def-stmt m t))
      (cond
