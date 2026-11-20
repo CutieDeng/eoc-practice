@@ -1,0 +1,118 @@
+
+;; Function inner (inner, funcdef_no=0, decl_uid=4469, cgraph_uid=1, symbol_order=0)
+
+Released 4 names, 23.53%, removed 4 holes
+int inner (void * p, int m)
+{
+  int j;
+  int i;
+  int s;
+  int _14;
+
+  <bb 2> [local count: 14744044]:
+  goto <bb 7>; [100.00%]
+
+  <bb 3> [local count: 119292720]:
+  init (p_9(D));
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 954449104]:
+  _14 = get (j_4);
+  s_15 = s_1 + _14;
+  j_16 = j_4 + 1;
+
+  <bb 5> [local count: 1073741824]:
+  # s_1 = PHI <s_2(3), s_15(4)>
+  # j_4 = PHI <0(3), j_16(4)>
+  if (j_4 <= 7)
+    goto <bb 4>; [88.89%]
+  else
+    goto <bb 6>; [11.11%]
+
+  <bb 6> [local count: 119292720]:
+  put (s_1);
+  i_12 = i_3 + 1;
+
+  <bb 7> [local count: 134036764]:
+  # s_2 = PHI <0(2), s_1(6)>
+  # i_3 = PHI <0(2), i_12(6)>
+  if (i_3 < m_8(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 14744044]:
+  return 0;
+
+}
+
+
+
+;; Function outer (outer, funcdef_no=1, decl_uid=4485, cgraph_uid=2, symbol_order=1)
+
+Released 3 names, 23.08%, removed 3 holes
+int outer (void * p, int m, int n)
+{
+  int k;
+  int r;
+
+  <bb 2> [local count: 114863530]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 1014686025]:
+  r_11 = inner (p_8(D), m_9(D));
+  if (r_11 < 0)
+    goto <bb 6>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 4> [local count: 958878295]:
+  k_12 = k_3 + 1;
+
+  <bb 5> [local count: 1073741824]:
+  # r_1 = PHI <0(2), r_11(4)>
+  # k_3 = PHI <0(2), k_12(4)>
+  if (k_3 < n_7(D))
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 6>; [5.50%]
+
+  <bb 6> [local count: 114863531]:
+  # r_2 = PHI <r_11(3), r_1(5)>
+  return r_2;
+
+}
+
+
+
+;; Function flat (flat, funcdef_no=2, decl_uid=4494, cgraph_uid=3, symbol_order=2)
+
+Released 3 names, 30.00%, removed 3 holes
+int flat (int n)
+{
+  int i;
+  int s;
+  int _7;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _7 = get (i_2);
+  s_8 = s_1 + _7;
+  i_9 = i_2 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # s_1 = PHI <0(2), s_8(3)>
+  # i_2 = PHI <0(2), i_9(3)>
+  if (i_2 < n_5(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return s_1;
+
+}
+
+

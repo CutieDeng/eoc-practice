@@ -1,0 +1,145 @@
+
+;; Function inner (inner, funcdef_no=0, decl_uid=4469, cgraph_uid=1, symbol_order=0)
+
+int inner (void * p, int m)
+{
+  int j;
+  int i;
+  int s;
+  int D.4504;
+  int D.4503;
+  int _11;
+  int _18;
+
+  <bb 2> :
+  s_7 = 0;
+  i_8 = 0;
+  goto <bb 7>; [INV]
+
+  <bb 3> :
+  init (p_12(D));
+  j_14 = 0;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _18 = get (j_4);
+  s_19 = _18 + s_1;
+  j_20 = j_4 + 1;
+
+  <bb 5> :
+  # s_1 = PHI <s_2(3), s_19(4)>
+  # j_4 = PHI <j_14(3), j_20(4)>
+  if (j_4 <= 7)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  put (s_1);
+  i_16 = i_3 + 1;
+
+  <bb 7> :
+  # s_2 = PHI <s_7(2), s_1(6)>
+  # i_3 = PHI <i_8(2), i_16(6)>
+  if (i_3 < m_10(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 8> :
+  _11 = 0;
+
+  <bb 9> :
+<L6>:
+  return _11;
+
+}
+
+
+
+;; Function outer (outer, funcdef_no=1, decl_uid=4485, cgraph_uid=2, symbol_order=1)
+
+int outer (void * p, int m, int n)
+{
+  int k;
+  int r;
+  int D.4508;
+  int _15;
+
+  <bb 2> :
+  r_6 = 0;
+  k_7 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  r_13 = inner (p_10(D), m_11(D));
+  if (r_13 < 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  goto <bb 7>; [INV]
+
+  <bb 5> :
+  k_14 = k_3 + 1;
+
+  <bb 6> :
+  # r_1 = PHI <r_6(2), r_13(5)>
+  # k_3 = PHI <k_7(2), k_14(5)>
+  if (k_3 < n_9(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  # r_2 = PHI <r_13(4), r_1(6)>
+  _15 = r_2;
+
+  <bb 8> :
+<L5>:
+  return _15;
+
+}
+
+
+
+;; Function flat (flat, funcdef_no=2, decl_uid=4494, cgraph_uid=3, symbol_order=2)
+
+int flat (int n)
+{
+  int i;
+  int s;
+  int D.4511;
+  int D.4510;
+  int _8;
+  int _10;
+
+  <bb 2> :
+  s_4 = 0;
+  i_5 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _10 = get (i_2);
+  s_11 = _10 + s_1;
+  i_12 = i_2 + 1;
+
+  <bb 4> :
+  # s_1 = PHI <s_4(2), s_11(3)>
+  # i_2 = PHI <i_5(2), i_12(3)>
+  if (i_2 < n_7(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _8 = s_1;
+
+  <bb 6> :
+<L3>:
+  return _8;
+
+}
+
+

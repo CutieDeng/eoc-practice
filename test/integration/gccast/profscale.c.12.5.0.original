@@ -1,0 +1,89 @@
+
+;; Function inner (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3624>;
+    <D.3623>:;
+    init (p);
+    {
+      int j = 0;
+
+            int j = 0;
+      goto <D.3622>;
+      <D.3621>:;
+      SAVE_EXPR <get (j)>;, s = SAVE_EXPR <get (j)> + s;;
+      j++ ;
+      <D.3622>:;
+      if (j <= 7) goto <D.3621>; else goto <D.3619>;
+      <D.3619>:;
+    }
+    put (s);
+    i++ ;
+    <D.3624>:;
+    if (i < m) goto <D.3623>; else goto <D.3617>;
+    <D.3617>:;
+  }
+  return 0;
+}
+
+
+;; Function outer (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 0;
+
+    int r = 0;
+  {
+    int k = 0;
+
+        int k = 0;
+    goto <D.3635>;
+    <D.3634>:;
+    r = inner (p, m);
+    if (r < 0)
+      {
+        goto <D.3632>;
+      }
+    k++ ;
+    <D.3635>:;
+    if (k < n) goto <D.3634>; else goto <D.3632>;
+    <D.3632>:;
+  }
+  return r;
+}
+
+
+;; Function flat (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3644>;
+    <D.3643>:;
+    SAVE_EXPR <get (i)>;, s = SAVE_EXPR <get (i)> + s;;
+    i++ ;
+    <D.3644>:;
+    if (i < n) goto <D.3643>; else goto <D.3641>;
+    <D.3641>:;
+  }
+  return s;
+}
+

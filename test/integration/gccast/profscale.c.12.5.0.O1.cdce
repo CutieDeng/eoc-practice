@@ -1,0 +1,90 @@
+
+;; Function outer (outer, funcdef_no=1, decl_uid=3628, cgraph_uid=2, symbol_order=1)
+
+int outer (void * p, int m, int n)
+{
+  int s;
+  int i;
+  int j;
+  int k;
+  int _14;
+
+  <bb 2> [local count: 114863530]:
+  goto <bb 9>; [100.00%]
+
+  <bb 3> [local count: 8209734166]:
+  init (p_8(D));
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 65685260890]:
+  _14 = get (j_13);
+  s_16 = _14 + s_15;
+  j_17 = j_13 + 1;
+
+  <bb 5> [local count: 73894994918]:
+  # s_15 = PHI <s_20(3), s_16(4)>
+  # j_13 = PHI <0(3), j_17(4)>
+  if (j_13 <= 7)
+    goto <bb 4>; [88.89%]
+  else
+    goto <bb 6>; [11.11%]
+
+  <bb 6> [local count: 8209734166]:
+  put (s_15);
+  i_19 = i_18 + 1;
+
+  <bb 7> [local count: 9224420408]:
+  # s_20 = PHI <0(9), s_15(6)>
+  # i_18 = PHI <0(9), i_19(6)>
+  if (m_9(D) > i_18)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 958878528]:
+  k_12 = k_3 + 1;
+
+  <bb 9> [local count: 1073742058]:
+  # k_3 = PHI <0(2), k_12(8)>
+  if (k_3 < n_7(D))
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 10>; [5.50%]
+
+  <bb 10> [local count: 114863530]:
+  return 0;
+
+}
+
+
+
+;; Function flat (flat, funcdef_no=2, decl_uid=3637, cgraph_uid=3, symbol_order=2)
+
+int flat (int n)
+{
+  int i;
+  int s;
+  int _7;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  _7 = get (i_2);
+  s_8 = s_1 + _7;
+  i_9 = i_2 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # s_1 = PHI <0(2), s_8(3)>
+  # i_2 = PHI <0(2), i_9(3)>
+  if (i_2 < n_5(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return s_1;
+
+}
+
+

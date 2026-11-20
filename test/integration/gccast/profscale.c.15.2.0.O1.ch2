@@ -1,0 +1,212 @@
+
+;; Function outer (outer, funcdef_no=1, decl_uid=4485, cgraph_uid=2, symbol_order=1)
+
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 11 10
+;;
+;; Loop 1
+;;  header 9, latch 8
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483647
+;;  iterations by profile: 17.181817 (unreliable, maybe flat) entry count:858119 (estimated locally, freq 1.0000)
+;;  nodes: 9 8 7 11 6 5 3 4
+;;
+;; Loop 2
+;;  header 7, latch 6
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483647
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:14744044 (estimated locally, freq 17.1818)
+;;  nodes: 7 6 5 3 4
+;;
+;; Loop 3
+;;  header 5, latch 4
+;;  depth 3, outer 2, finite_p
+;;  upper_bound 8
+;;  likely_upper_bound 8
+;;  estimate 8
+;;  iterations by profile: 8.000900 (unreliable) entry count:119292720 (estimated locally, freq 139.0165)
+;;  nodes: 5 4
+;; 2 succs { 9 }
+;; 3 succs { 5 }
+;; 4 succs { 5 }
+;; 5 succs { 4 6 }
+;; 6 succs { 7 }
+;; 7 succs { 3 8 }
+;; 8 succs { 9 }
+;; 9 succs { 11 10 }
+;; 11 succs { 7 }
+;; 10 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+.MEM_1 -> { .MEM_22 }
+i_2 -> { i_18 }
+k_5 -> { k_3 }
+s_10 -> { s_15 }
+s_11 -> { s_20 }
+.MEM_26 -> { .MEM_4 }
+j_27 -> { j_13 }
+.MEM_28 -> { .MEM_21 }
+k_29 -> { k_3 }
+.MEM_30 -> { .MEM_4 }
+.MEM_31 -> { .MEM_4 }
+j_32 -> { j_13 }
+s_33 -> { s_15 }
+s_34 -> { s_15 }
+i_35 -> { i_18 }
+s_36 -> { s_20 }
+.MEM_37 -> { .MEM_21 }
+.MEM_38 -> { .MEM_21 }
+.MEM_39 -> { .MEM_22 }
+.MEM_40 -> { .MEM_22 }
+Incremental SSA update started at block: 12
+Number of blocks in CFG: 18
+Number of blocks to update: 15 ( 83%)
+
+
+Merging blocks 2 and 12
+Merging blocks 3 and 16
+Merging blocks 4 and 5
+Merging blocks 6 and 7
+Merging blocks 8 and 9
+Merging blocks 11 and 14
+Removing basic block 13
+Removing basic block 15
+Removing basic block 17
+int outer (void * p, int m, int n)
+{
+  int s;
+  int i;
+  int j;
+  int k;
+  int _14;
+
+  <bb 2> [local count: 858119]:
+  if (n_7(D) > 0)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 8>; [5.50%]
+
+  <bb 3> [local count: 119292720]:
+  # i_35 = PHI <i_19(5), 0(7)>
+  # s_36 = PHI <s_34(5), 0(7)>
+  init (p_8(D));
+
+  <bb 4> [local count: 954449104]:
+  # j_32 = PHI <j_17(4), 0(3)>
+  # s_33 = PHI <s_16(4), s_36(3)>
+  _14 = get (j_32);
+  s_16 = _14 + s_33;
+  j_17 = j_32 + 1;
+  if (j_17 <= 7)
+    goto <bb 4>; [87.50%]
+  else
+    goto <bb 5>; [12.50%]
+
+  <bb 5> [local count: 119292720]:
+  # s_34 = PHI <s_16(4)>
+  put (s_34);
+  i_19 = i_35 + 1;
+  if (m_9(D) > i_19)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 14744044]:
+  k_12 = k_29 + 1;
+  if (n_7(D) > k_12)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 8>; [5.50%]
+
+  <bb 7> [local count: 14744044]:
+  # k_29 = PHI <k_12(6), 0(2)>
+  if (m_9(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 8> [local count: 858119]:
+  return 0;
+
+}
+
+
+
+;; Function flat (flat, funcdef_no=2, decl_uid=4494, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483647
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:118111600 (estimated locally, freq 1.0000)
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+s_10 -> { s_1 }
+i_11 -> { i_2 }
+.MEM_12 -> { .MEM_3 }
+s_13 -> { s_1 }
+s_14 -> { s_1 }
+i_15 -> { i_2 }
+.MEM_16 -> { .MEM_3 }
+.MEM_17 -> { .MEM_3 }
+Incremental SSA update started at block: 6
+Number of blocks in CFG: 8
+Number of blocks to update: 5 ( 62%)
+
+
+Merging blocks 2 and 6
+Merging blocks 3 and 4
+Removing basic block 7
+int flat (int n)
+{
+  int i;
+  int s;
+  int _7;
+
+  <bb 2> [local count: 118111600]:
+  if (n_5(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630224]:
+  # s_13 = PHI <s_8(3), 0(2)>
+  # i_15 = PHI <i_9(3), 0(2)>
+  _7 = get (i_15);
+  s_8 = s_13 + _7;
+  i_9 = i_15 + 1;
+  if (n_5(D) > i_9)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  # s_14 = PHI <s_8(3), 0(2)>
+  return s_14;
+
+}
+
+

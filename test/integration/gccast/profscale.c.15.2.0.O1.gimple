@@ -1,0 +1,88 @@
+int outer (void * p, int m, int n)
+{
+  int D.4504;
+  int r;
+
+  r = 0;
+  {
+    int k;
+
+    k = 0;
+    goto <D.4492>;
+    <D.4491>:
+    r = inner (p, m);
+    if (r < 0) goto <D.4489>; else goto <D.4503>;
+    <D.4503>:
+    k = k + 1;
+    <D.4492>:
+    if (k < n) goto <D.4491>; else goto <D.4489>;
+    <D.4489>:
+  }
+  D.4504 = r;
+  return D.4504;
+}
+
+
+int inner (void * p, int m)
+{
+  int D.4506;
+  int D.4507;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4481>;
+    <D.4480>:
+    init (p);
+    {
+      int j;
+
+      j = 0;
+      goto <D.4479>;
+      <D.4478>:
+      D.4506 = get (j);
+      s = D.4506 + s;
+      j = j + 1;
+      <D.4479>:
+      if (j <= 7) goto <D.4478>; else goto <D.4476>;
+      <D.4476>:
+    }
+    put (s);
+    i = i + 1;
+    <D.4481>:
+    if (i < m) goto <D.4480>; else goto <D.4474>;
+    <D.4474>:
+  }
+  D.4507 = 0;
+  return D.4507;
+}
+
+
+int flat (int n)
+{
+  int D.4509;
+  int D.4510;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4501>;
+    <D.4500>:
+    D.4509 = get (i);
+    s = D.4509 + s;
+    i = i + 1;
+    <D.4501>:
+    if (i < n) goto <D.4500>; else goto <D.4498>;
+    <D.4498>:
+  }
+  D.4510 = s;
+  return D.4510;
+}
+
+

@@ -1,0 +1,207 @@
+
+;; Function outer (outer, funcdef_no=1, decl_uid=4485, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'outer/2' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  parm 2 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: p_8(D)
+  Analyzing stmt: init (p_8(D));
+  current flags of p_8(D)
+flags of ssa name p_8(D)
+Analyzing flags of ssa name: m_9(D)
+  Analyzing stmt: if (m_9(D) != i_19)
+  current flags of m_9(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (m_9(D) > 0)
+  current flags of m_9(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name m_9(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: n_7(D)
+  Analyzing stmt: if (n_7(D) != k_12)
+  current flags of n_7(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (n_7(D) > 0)
+  current flags of n_7(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name n_7(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 8
+ - Analyzing call:init (p_8(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:_14 = get (j_32);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:put (s_16);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  parm 2 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+int outer (void * p, int m, int n)
+{
+  int s;
+  int i;
+  int j;
+  int k;
+  int _14;
+
+  <bb 2> [local count: 858119]:
+  if (n_7(D) > 0)
+    goto <bb 9>; [94.50%]
+  else
+    goto <bb 10>; [5.50%]
+
+  <bb 9> [local count: 810922]:
+  goto <bb 7>; [100.00%]
+
+  <bb 12> [local count: 106170521]:
+
+  <bb 3> [local count: 119292720]:
+  # i_35 = PHI <i_19(12), 0(16)>
+  # s_36 = PHI <s_16(12), 0(16)>
+  init (p_8(D));
+
+  <bb 4> [local count: 954449104]:
+  # j_32 = PHI <j_17(11), 0(3)>
+  # s_33 = PHI <s_16(11), s_36(3)>
+  _14 = get (j_32);
+  s_16 = _14 + s_33;
+  j_17 = j_32 + 1;
+  if (j_17 != 8)
+    goto <bb 11>; [87.50%]
+  else
+    goto <bb 5>; [12.50%]
+
+  <bb 11> [local count: 835156385]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 119292720]:
+  put (s_16);
+  i_19 = i_35 + 1;
+  if (m_9(D) != i_19)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 13122199]:
+
+  <bb 6> [local count: 14744044]:
+  k_12 = k_29 + 1;
+  if (n_7(D) != k_12)
+    goto <bb 14>; [94.50%]
+  else
+    goto <bb 15>; [5.50%]
+
+  <bb 15> [local count: 810922]:
+  goto <bb 8>; [100.00%]
+
+  <bb 14> [local count: 13933122]:
+
+  <bb 7> [local count: 14744044]:
+  # k_29 = PHI <k_12(14), 0(9)>
+  if (m_9(D) > 0)
+    goto <bb 16>; [89.00%]
+  else
+    goto <bb 17>; [11.00%]
+
+  <bb 17> [local count: 1621845]:
+  goto <bb 6>; [100.00%]
+
+  <bb 16> [local count: 13122199]:
+  goto <bb 3>; [100.00%]
+
+  <bb 10> [local count: 47197]:
+
+  <bb 8> [local count: 858119]:
+  return 0;
+
+}
+
+
+
+;; Function flat (flat, funcdef_no=2, decl_uid=4494, cgraph_uid=3, symbol_order=2)
+
+
+
+modref analyzing 'flat/3' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: n_5(D)
+  Analyzing stmt: if (n_5(D) != i_9)
+  current flags of n_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (n_5(D) > 0)
+  current flags of n_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name n_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:_7 = get (i_15);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+int flat (int n)
+{
+  int i;
+  int s;
+  int _7;
+
+  <bb 2> [local count: 118111600]:
+  if (n_5(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630224]:
+  # s_13 = PHI <s_8(7), 0(5)>
+  # i_15 = PHI <i_9(7), 0(5)>
+  _7 = get (i_15);
+  s_8 = _7 + s_13;
+  i_9 = i_15 + 1;
+  if (n_5(D) != i_9)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510900]:
+  goto <bb 3>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 4> [local count: 118111600]:
+  # s_14 = PHI <s_8(8), 0(6)>
+  return s_14;
+
+}
+
+

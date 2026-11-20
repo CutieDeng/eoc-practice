@@ -228,7 +228,7 @@
   (define (has-loops? st decl cfg) (or (function-has-loops? cfg) (decl-flag st decl 'had-loops #f)))
   (define (ccp2 st fndecl cfg) (ccp st fndecl cfg #:nonzero? #t))
   (append
-   (list (p 'fixup_cfg3 fixup-cfg-pass) (p 'adjust_alignment adjust-alignment-pass)
+   (list (p 'fixup_cfg3 fixup-cfg3-pass) (p 'adjust_alignment adjust-alignment-pass)
          ;; pass_all_optimizations: pass_strip_predict_hints (late, no dump file) before ccp2
          (p 'strip_predict_hints2 strip-predict-hints-late)
          (p 'ccp2 (todo-address-taken ccp2)) (p 'objsz1 objsz-pass)
@@ -287,8 +287,11 @@
 
 ;; execute_cleanup_cfg_post_optimizing: execute_fixup_cfg, cleanup_tree_cfg,
 ;; cleanup_dead_labels (group_case_labels changes nothing on the fixtures)
-(define (cleanup-post-optimizing st fndecl cfg)
+(define (fixup-cfg3-pass st fndecl cfg)
   (define-values (c1 s1) (fixup-cfg-pass st fndecl cfg))
+  (values c1 (record-node-count s1 fndecl c1)))
+(define (cleanup-post-optimizing st fndecl cfg)
+  (define-values (c1 s1) (fixup-cfg-pass st fndecl (scale-to-node-count st fndecl cfg)))
   (define-values (c2 s2) (cleanup-tree-cfg (gs-set-fndecl s1 fndecl) c1 print-cond-rhs))
   (values (cleanup-dead-labels s2 c2) s2))
 

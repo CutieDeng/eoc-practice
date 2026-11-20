@@ -1,0 +1,181 @@
+
+;; Function outer (outer, funcdef_no=1, decl_uid=4485, cgraph_uid=2, symbol_order=1)
+
+Created preheader block for loop 1
+Created preheader block for loop 2
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 9 10 3 4 13 5 12 6 11 7 8
+;;
+;; Loop 1
+;;  header 7, latch 11
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 17.181828 (unreliable, maybe flat) entry count:810922 (estimated locally, freq 0.9450)
+;;  nodes: 7 11 6 5 4 13 3 12 10
+;;
+;; Loop 2
+;;  header 3, latch 12
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:13122199 (estimated locally, freq 15.2918)
+;;  nodes: 3 12 5 4 13
+;;
+;; Loop 3
+;;  header 4, latch 13
+;;  depth 3, outer 2, finite_p
+;;  upper_bound 8
+;;  likely_upper_bound 7
+;;  estimate 7
+;;  iterations by profile: 7.000900 (unreliable) entry count:119292720 (estimated locally, freq 139.0165)
+;;  nodes: 4 13
+;; 2 succs { 9 8 }
+;; 9 succs { 7 }
+;; 10 succs { 3 }
+;; 3 succs { 4 }
+;; 4 succs { 13 5 }
+;; 13 succs { 4 }
+;; 5 succs { 12 6 }
+;; 12 succs { 3 }
+;; 6 succs { 11 8 }
+;; 11 succs { 7 }
+;; 7 succs { 10 6 }
+;; 8 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: k_12 = [irange] int [-2147483647, +INF]
+Global Exported: j_17 = [irange] int [-2147483647, +INF]
+Global Exported: i_19 = [irange] int [-2147483647, +INF]
+Global Exported: k_29 = [irange] int [-2147483647, 2147483646]
+Global Exported: j_32 = [irange] int [-2147483647, 7]
+Global Exported: i_35 = [irange] int [-2147483647, 2147483646]
+========= Done =============
+Removing basic block 9
+Removing basic block 10
+Removing basic block 11
+Removing basic block 12
+Removing basic block 13
+int outer (void * p, int m, int n)
+{
+  int s;
+  int i;
+  int j;
+  int k;
+  int _14;
+
+  <bb 2> [local count: 858119]:
+  if (n_7(D) > 0)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 8>; [5.50%]
+
+  <bb 3> [local count: 119292720]:
+  # i_35 = PHI <i_19(5), 0(7)>
+  # s_36 = PHI <s_16(5), 0(7)>
+  init (p_8(D));
+
+  <bb 4> [local count: 954449104]:
+  # j_32 = PHI <j_17(4), 0(3)>
+  # s_33 = PHI <s_16(4), s_36(3)>
+  _14 = get (j_32);
+  s_16 = _14 + s_33;
+  j_17 = j_32 + 1;
+  if (j_17 <= 7)
+    goto <bb 4>; [87.50%]
+  else
+    goto <bb 5>; [12.50%]
+
+  <bb 5> [local count: 119292720]:
+  # s_34 = PHI <s_16(4)>
+  put (s_16);
+  i_19 = i_35 + 1;
+  if (m_9(D) > i_19)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 14744044]:
+  k_12 = k_29 + 1;
+  if (n_7(D) > k_12)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 8>; [5.50%]
+
+  <bb 7> [local count: 14744044]:
+  # k_29 = PHI <k_12(6), 0(2)>
+  if (m_9(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 8> [local count: 858119]:
+  return 0;
+
+}
+
+
+
+;; Function flat (flat, funcdef_no=2, decl_uid=4494, cgraph_uid=3, symbol_order=2)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 5 3 6 4
+;;
+;; Loop 1
+;;  header 3, latch 6
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 3 6
+;; 2 succs { 5 4 }
+;; 5 succs { 3 }
+;; 3 succs { 6 4 }
+;; 6 succs { 3 }
+;; 4 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: i_9 = [irange] int [-2147483647, +INF]
+Global Exported: i_15 = [irange] int [-2147483647, 2147483646]
+========= Done =============
+Removing basic block 5
+Removing basic block 6
+int flat (int n)
+{
+  int i;
+  int s;
+  int _7;
+
+  <bb 2> [local count: 118111600]:
+  if (n_5(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630224]:
+  # s_13 = PHI <s_8(3), 0(2)>
+  # i_15 = PHI <i_9(3), 0(2)>
+  _7 = get (i_15);
+  s_8 = s_13 + _7;
+  i_9 = i_15 + 1;
+  if (n_5(D) > i_9)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  # s_14 = PHI <s_8(3), 0(2)>
+  return s_14;
+
+}
+
+

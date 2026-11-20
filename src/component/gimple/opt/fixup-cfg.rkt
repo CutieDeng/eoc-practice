@@ -11,9 +11,17 @@
 ;; to the VUSE and the name is released) and its use operands relinked
 ;; (a fresh use-list stamp); TODO_cleanup_cfg follows.
 ;;
-;; Not ported: profile scaling against the IPA count, noreturn call
-;; fixup, write-only store removal, __builtin_unreachable for blocks
-;; without successors.
+;; Profile scaling against the IPA count (node->count): fixup_cfg3 runs
+;; right after inline_transform, which set ENTRY to node->count, so its
+;; ENTRY count is recorded as the node count (record-node-count).  A
+;; later pass may re-estimate the profile (GCC >= 14 pass_rebuild_frequencies
+;; rewrites ENTRY to the estimate); the execute_fixup_cfg of
+;; pass_cleanup_cfg_post_optimizing (dump "optimized") then scales every
+;; count by node->count / ENTRY and sets ENTRY to node->count
+;; (scale-to-node-count).
+;;
+;; Not ported: noreturn call fixup, write-only store removal,
+;; __builtin_unreachable for blocks without successors.
 ;; ============================================================
 
 (require "../../../kernel/data/data.rkt"
@@ -26,7 +34,35 @@
          "ssa-ops.rkt"
          "mfn.rkt")
 
-(provide fixup-cfg-pass fixup-cfg*)
+(provide fixup-cfg-pass fixup-cfg* record-node-count scale-to-node-count)
+
+;; cgraph_node::count: the ENTRY count after fixup_cfg3
+(define (record-node-count st fndecl cfg)
+  (define e (prof-count cfg ENTRY))
+  (if (exact-integer? e) (set-decl-flag st fndecl 'node-count e) st))
+
+;; profile_count::apply_scale after adjust_for_ipa_scaling; a count is an
+;; integer or 'zero (profile_count::zero (), kept)
+(define max-count (- (arithmetic-shift 1 61) 2))
+(define (count-apply-scale v num den)
+  (cond [(not (exact-integer? v)) v]
+        [(zero? v) v]
+        [(zero? num) 0]
+        [(= num den) v]
+        [else (min max-count (quotient (+ (* v num) (quotient den 2)) den))]))
+(define (scale-to-node-count st fndecl cfg)
+  (define num0 (decl-flag st fndecl 'node-count #f))
+  (define den0 (prof-count cfg ENTRY))
+  (define pf (GCfg-profile cfg))
+  (cond
+    [(and pf (exact-integer? num0) (exact-integer? den0) (not (= num0 den0)))
+     ;; adjust_for_ipa_scaling: a zero DEN forces both to nonzero
+     (define-values (num den)
+       (if (and (zero? den0) (not (zero? num0))) (values num0 1) (values num0 den0)))
+     (cfg-set-profile cfg (GProf (for/fold ([m (GProf-counts pf)]) ([(k v) (in-intmap (GProf-counts pf))])
+                                   (intmap-set m k (if (= k ENTRY) num0 (count-apply-scale v num den))))
+                                 (GProf-probs pf)))]
+    [else cfg]))
 
 (define (fixup-cfg-pass st fndecl cfg0)
   (fixup-cfg* st fndecl (cfg-clear-messages cfg0)))
