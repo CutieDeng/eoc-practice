@@ -1,0 +1,115 @@
+
+;; Function rows (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int r = 0;
+
+        int r = 0;
+    goto <D.4479>;
+    <D.4478>:;
+    {
+      int s = 0;
+
+            int s = 0;
+      {
+        int k = 0;
+
+                int k = 0;
+        goto <D.4477>;
+        <D.4476>:;
+        s = (int) *(m + (sizetype) ((long unsigned int) (r * 4 + k) * 4)) + s;
+        k++ ;
+        <D.4477>:;
+        if (k <= 3) goto <D.4476>; else goto <D.4474>;
+        <D.4474>:;
+      }
+      use (s);
+    }
+    r++ ;
+    <D.4479>:;
+    if (r < n) goto <D.4478>; else goto <D.4472>;
+    <D.4472>:;
+  }
+}
+
+
+;; Function plane (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4500>;
+    <D.4499>:;
+    {
+      int y = 0;
+
+            int y = 0;
+      goto <D.4498>;
+      <D.4497>:;
+      {
+        int x = 0;
+
+                int x = 0;
+        goto <D.4496>;
+        <D.4495>:;
+        *(d + (sizetype) (y * ls + x)) = ((unsigned char) x + (unsigned char) y) + (unsigned char) i * 3;
+        x++ ;
+        <D.4496>:;
+        if (x < w) goto <D.4495>; else goto <D.4493>;
+        <D.4493>:;
+      }
+      y++ ;
+      <D.4498>:;
+      if (y < h) goto <D.4497>; else goto <D.4491>;
+      <D.4491>:;
+    }
+    sink (d);
+    i++ ;
+    <D.4500>:;
+    if (i <= 49) goto <D.4499>; else goto <D.4489>;
+    <D.4489>:;
+  }
+}
+
+
+;; Function cols (null)
+;; enabled by -tree-original
+
+
+{
+  long int t = 0;
+
+    long int t = 0;
+  {
+    long int c = 0;
+
+        long int c = 0;
+    goto <D.4516>;
+    <D.4515>:;
+    {
+      long int r = 0;
+
+            long int r = 0;
+      goto <D.4514>;
+      <D.4513>:;
+      t = (long int) *(m + (sizetype) ((long unsigned int) (r * stride + c) * 8)) + t;
+      r++ ;
+      <D.4514>:;
+      if (r <= 7) goto <D.4513>; else goto <D.4511>;
+      <D.4511>:;
+    }
+    c++ ;
+    <D.4516>:;
+    if (c < n) goto <D.4515>; else goto <D.4509>;
+    <D.4509>:;
+  }
+  return t;
+}
+

@@ -1,0 +1,199 @@
+
+;; Function rows (rows, funcdef_no=0, decl_uid=3610, cgraph_uid=1, symbol_order=0)
+
+void rows (const int * m, int n)
+{
+  int k;
+  int s;
+  int r;
+  int _1;
+  int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  const int * _5;
+  int _6;
+
+  <bb 2> :
+  r_11 = 0;
+  goto <bb 7>; [INV]
+
+  <bb 3> :
+  s_14 = 0;
+  k_15 = 0;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _1 = r_7 * 4;
+  _2 = k_9 + _1;
+  _3 = (long unsigned int) _2;
+  _4 = _3 * 4;
+  _5 = m_18(D) + _4;
+  _6 = *_5;
+  s_19 = s_8 + _6;
+  k_20 = k_9 + 1;
+
+  <bb 5> :
+  # s_8 = PHI <s_14(3), s_19(4)>
+  # k_9 = PHI <k_15(3), k_20(4)>
+  if (k_9 <= 3)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  use (s_8);
+  r_17 = r_7 + 1;
+
+  <bb 7> :
+  # r_7 = PHI <r_11(2), r_17(6)>
+  if (r_7 < n_13(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 8> :
+  return;
+
+}
+
+
+
+;; Function plane (plane, funcdef_no=1, decl_uid=3627, cgraph_uid=2, symbol_order=1)
+
+void plane (unsigned char * d, int ls, int w, int h)
+{
+  int x;
+  int y;
+  int i;
+  unsigned char _1;
+  unsigned char _2;
+  unsigned char _3;
+  unsigned char _4;
+  unsigned char _5;
+  int _6;
+  int _7;
+  sizetype _8;
+  unsigned char * _9;
+  unsigned char _10;
+
+  <bb 2> :
+  i_17 = 0;
+  goto <bb 10>; [INV]
+
+  <bb 3> :
+  y_19 = 0;
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+  x_24 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  _1 = (unsigned char) x_13;
+  _2 = (unsigned char) y_12;
+  _3 = _1 + _2;
+  _4 = (unsigned char) i_11;
+  _5 = _4 * 3;
+  _6 = y_12 * ls_27(D);
+  _7 = x_13 + _6;
+  _8 = (sizetype) _7;
+  _9 = d_21(D) + _8;
+  _10 = _3 + _5;
+  *_9 = _10;
+  x_29 = x_13 + 1;
+
+  <bb 6> :
+  # x_13 = PHI <x_24(4), x_29(5)>
+  if (x_13 < w_25(D))
+    goto <bb 5>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  y_26 = y_12 + 1;
+
+  <bb 8> :
+  # y_12 = PHI <y_19(3), y_26(7)>
+  if (y_12 < h_20(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  sink (d_21(D));
+  i_23 = i_11 + 1;
+
+  <bb 10> :
+  # i_11 = PHI <i_17(2), i_23(9)>
+  if (i_11 <= 49)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  return;
+
+}
+
+
+
+;; Function cols (cols, funcdef_no=2, decl_uid=3647, cgraph_uid=3, symbol_order=2)
+
+long int cols (const long int * m, long int n, long int stride)
+{
+  long int r;
+  long int c;
+  long int t;
+  long int _1;
+  long int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  const long int * _5;
+  long int _6;
+  long int _14;
+
+  <bb 2> :
+  t_11 = 0;
+  c_12 = 0;
+  goto <bb 7>; [INV]
+
+  <bb 3> :
+  r_16 = 0;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _1 = r_10 * stride_18(D);
+  _2 = c_9 + _1;
+  _3 = (long unsigned int) _2;
+  _4 = _3 * 8;
+  _5 = m_19(D) + _4;
+  _6 = *_5;
+  t_20 = t_7 + _6;
+  r_21 = r_10 + 1;
+
+  <bb 5> :
+  # t_7 = PHI <t_8(3), t_20(4)>
+  # r_10 = PHI <r_16(3), r_21(4)>
+  if (r_10 <= 7)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  c_17 = c_9 + 1;
+
+  <bb 7> :
+  # t_8 = PHI <t_11(2), t_7(6)>
+  # c_9 = PHI <c_12(2), c_17(6)>
+  if (c_9 < n_13(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 8> :
+  _14 = t_8;
+  return _14;
+
+}
+
+

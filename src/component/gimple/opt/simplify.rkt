@@ -1140,16 +1140,22 @@
         (and (useless-type-conversion-p st final inside) (or inter-int inter-ptr) final-int (>= inter-prec final-prec))
         ;; the middle conversion widens without changing the signedness
         (and inter-int inside-int final-int (>= inter-prec inside-prec) (eq? inter-uns inside-uns))
-        ;; sign-extension of a zero-extension, or no precision change at the end
+        ;; sign-extension of a zero-extension, or no precision change at the
+        ;; end; GCC >= 14 also a truncation of a sign-extension
         (and inside-int inter-int final-int
              (or (and (< inside-prec inter-prec) (< inter-prec final-prec) inside-uns (not inter-uns))
-                 (= final-prec inter-prec)))
+                 (= final-prec inter-prec)
+                 (and (>= (gcc-major-version st) 14)
+                      (< inside-prec inter-prec) (> inter-prec final-prec) (not inside-uns) inter-uns)))
         ;; two conversions in a row are not needed unless ...
         (and (or (>= inter-prec inside-prec) (>= inter-prec final-prec))
              (not (and inside-int inter-int (not (eq? inter-uns inside-uns)) (< inter-prec final-prec)))
              (eq? (and inter-uns (> inter-prec inside-prec)) (and final-uns (> final-prec inter-prec)))
              (not (and inside-ptr (not (= inter-prec final-prec))))
-             (not (and final-ptr (not (= inside-prec inter-prec))))))))
+             (not (and final-ptr (not (= inside-prec inter-prec)))))
+        ;; GCC >= 14: (outer:M)(inter:N) a:O with M <= O and N >= O
+        (and (>= (gcc-major-version st) 14) inside-int inter-int final-int
+             (<= final-prec inside-prec) (>= inter-prec inside-prec)))))
 
 ;; match.pd "(A +- CST1) +- CST2 -> A + CST3": (outer (nop_convert?
 ;; (inner @0 @1)) @2) with constants @1 @2 and @0 not constant.  An
@@ -1216,7 +1222,10 @@
   (let loop ([code code] [a (v a)] [b (v b)] [c (v c)] [n 0] [changed #f])
     (define-values (code1 a1 b1 swapped?)
       (if (eq? (gimple-rhs-class st code) 'binary) (canonicalize-binary st code a b) (values code a b #f)))
-    (define r (and (< n 4) (simplify-step st m valueize type code1 a1 b1 c)))
+    ;; gimple_simplify: the statement's operands take the top-level
+    ;; valueization, the operands of followed definitions the SSA-edge one
+    ;; (def-operand-valueize, e.g. CCP's valueize_op_1)
+    (define r (and (< n 4) (simplify-step st m (or (def-operand-valueize) valueize) type code1 a1 b1 c)))
     (cond
       [r (loop (car r) (v (cadr r)) (v (caddr r)) (v (cadddr r)) (add1 n) #t)]
       [(or changed swapped?) (list code1 a1 b1 c)]
@@ -1228,7 +1237,7 @@
   (define bool (boolean-type st))
   (let loop ([code code] [a (v a)] [b (v b)] [n 0] [changed #f])
     (define-values (code1 a1 b1 swapped?) (canonicalize-binary st code a b))
-    (define r (and (< n 4) (simplify-step st m valueize bool code1 a1 b1 #f)))
+    (define r (and (< n 4) (simplify-step st m (or (def-operand-valueize) valueize) bool code1 a1 b1 #f)))
     (cond
       [(and r (eq? (gimple-rhs-class st (car r)) 'single))
        ;; a value: constant -> code (val != 0); an SSA bool -> (val != 0)

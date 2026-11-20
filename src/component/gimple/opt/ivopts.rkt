@@ -553,6 +553,15 @@
           (define r1 (tree-set-operand r 1 i1))
           (define-values (ok x) (walk (tree-operand r1 0)))
           (values ok (and ok (tree-set-operand r1 0 x)))])]
+      ;; TMR_BASE, TMR_INDEX, TMR_INDEX2 (the ones present)
+      [(target_mem_ref)
+       (let loop ([r r] [ks '(0 2 4)])
+         (cond
+           [(null? ks) (values #t r)]
+           [(not (and (> (tree-operand-length r) (car ks)) (tree-operand r (car ks)))) (loop r (cdr ks))]
+           [else
+            (define-values (ok i) (cb r (tree-operand r (car ks))))
+            (if ok (loop (tree-set-operand r (car ks) i) (cdr ks)) (values #f #f))]))]
       [(constructor addr_expr) (values #t r)]
       [else (values #t r)])))
 

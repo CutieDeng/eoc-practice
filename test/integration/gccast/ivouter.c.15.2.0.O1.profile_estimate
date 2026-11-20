@@ -1,0 +1,343 @@
+
+;; Function rows (rows, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
+
+Created preheader block for loop 2
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 8 7
+;;
+;; Loop 1
+;;  header 6, latch 5
+;;  depth 1, outer 0
+;;  nodes: 6 5 4 8 3
+;;
+;; Loop 2
+;;  header 4, latch 3
+;;  depth 2, outer 1
+;;  nodes: 4 3
+;; 2 succs { 6 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 6 }
+;; 6 succs { 8 7 }
+;; 8 succs { 4 }
+;; 7 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  first match heuristics: 80.00%
+  combined heuristics: 80.00%
+  loop iterations heuristics of edge 4->5: 20.00%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+Predictions for bb 6
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  loop exit heuristics of edge 6->7: 11.00%
+Predictions for bb 8
+1 edges in bb 8 predicted to even probabilities
+Predictions for bb 7
+1 edges in bb 7 predicted to even probabilities
+cyclic probability of bb 4 is 0.800000; turning freq 0.890000 to 4.450000
+cyclic probability of bb 6 is 0.890000; turning freq 1.000000 to 9.090909
+cyclic probability of bb 4 is 0.800000; turning freq 8.090909 to 40.454545
+void rows (const int * m, int n)
+{
+  int k;
+  int s;
+  int r;
+  int _1;
+  int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  const int * _5;
+  int _6;
+
+  <bb 2> [local count: 26541933]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 858993456]:
+  _1 = r_7 * 4;
+  _2 = _1 + k_9;
+  _3 = (long unsigned int) _2;
+  _4 = _3 * 4;
+  _5 = m_18(D) + _4;
+  _6 = *_5;
+  s_19 = _6 + s_8;
+  k_20 = k_9 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # s_8 = PHI <0(8), s_19(3)>
+  # k_9 = PHI <0(8), k_20(3)>
+  if (k_9 <= 3)
+    goto <bb 3>; [80.00%]
+  else
+    goto <bb 5>; [20.00%]
+
+  <bb 5> [local count: 214748368]:
+  use (s_8);
+  r_17 = r_7 + 1;
+
+  <bb 6> [local count: 241290301]:
+  # r_7 = PHI <0(2), r_17(5)>
+  if (r_7 < n_13(D))
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 8> [local count: 214748368]:
+  goto <bb 4>; [100.00%]
+
+  <bb 7> [local count: 26541933]:
+  return;
+
+}
+
+
+
+;; Function plane (plane, funcdef_no=1, decl_uid=4484, cgraph_uid=2, symbol_order=1)
+
+Created preheader block for loop 2
+Created preheader block for loop 3
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 11 7 8 10 9
+;;
+;; Loop 1
+;;  header 8, latch 7
+;;  depth 1, outer 0
+;;  nodes: 8 7 6 10 5 4 11 3
+;;
+;; Loop 2
+;;  header 6, latch 5
+;;  depth 2, outer 1
+;;  nodes: 6 5 4 11 3
+;;
+;; Loop 3
+;;  header 4, latch 3
+;;  depth 3, outer 2
+;;  nodes: 4 3
+;; 2 succs { 8 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 6 }
+;; 6 succs { 11 7 }
+;; 11 succs { 4 }
+;; 7 succs { 8 }
+;; 8 succs { 10 9 }
+;; 10 succs { 6 }
+;; 9 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  loop exit heuristics of edge 4->5: 11.00%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+Predictions for bb 6
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  loop exit heuristics of edge 6->7: 11.00%
+Predictions for bb 11
+1 edges in bb 11 predicted to even probabilities
+Predictions for bb 7
+1 edges in bb 7 predicted to even probabilities
+Predictions for bb 8
+  first match heuristics: 98.04%
+  combined heuristics: 98.04%
+  loop iterations heuristics of edge 8->9: 1.96%
+Predictions for bb 10
+1 edges in bb 10 predicted to even probabilities
+Predictions for bb 9
+1 edges in bb 9 predicted to even probabilities
+cyclic probability of bb 4 is 0.890000; turning freq 0.890000 to 8.090909
+cyclic probability of bb 6 is 0.890000; turning freq 0.980400 to 8.912727
+cyclic probability of bb 4 is 0.890000; turning freq 7.932327 to 72.112067
+cyclic probability of bb 8 is 0.980400; turning freq 1.000000 to 51.020417
+cyclic probability of bb 6 is 0.890000; turning freq 50.020417 to 454.731069
+cyclic probability of bb 4 is 0.890000; turning freq 404.710651 to 3679.187759
+void plane (unsigned char * d, int ls, int w, int h)
+{
+  int x;
+  int y;
+  int i;
+  unsigned char _1;
+  unsigned char _2;
+  unsigned char _3;
+  unsigned char _4;
+  unsigned char _5;
+  int _6;
+  int _7;
+  sizetype _8;
+  unsigned char * _9;
+  unsigned char _10;
+
+  <bb 2> [local count: 291842]:
+  goto <bb 8>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  _1 = (unsigned char) x_13;
+  _2 = (unsigned char) y_12;
+  _3 = _1 + _2;
+  _4 = (unsigned char) i_11;
+  _5 = _4 * 3;
+  _6 = y_12 * ls_27(D);
+  _7 = _6 + x_13;
+  _8 = (sizetype) _7;
+  _9 = d_21(D) + _8;
+  _10 = _3 + _5;
+  *_9 = _10;
+  x_29 = x_13 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # x_13 = PHI <0(11), x_29(3)>
+  if (x_13 < w_25(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  y_26 = y_12 + 1;
+
+  <bb 6> [local count: 132709663]:
+  # y_12 = PHI <0(10), y_26(5)>
+  if (y_12 < h_20(D))
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 11> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 7> [local count: 14598063]:
+  sink (d_21(D));
+  i_23 = i_11 + 1;
+
+  <bb 8> [local count: 14889905]:
+  # i_11 = PHI <0(2), i_23(7)>
+  if (i_11 <= 49)
+    goto <bb 10>; [98.04%]
+  else
+    goto <bb 9>; [1.96%]
+
+  <bb 10> [local count: 14598063]:
+  goto <bb 6>; [100.00%]
+
+  <bb 9> [local count: 291842]:
+  return;
+
+}
+
+
+
+;; Function cols (cols, funcdef_no=2, decl_uid=4504, cgraph_uid=3, symbol_order=2)
+
+Created preheader block for loop 2
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 8 7
+;;
+;; Loop 1
+;;  header 6, latch 5
+;;  depth 1, outer 0
+;;  nodes: 6 5 4 8 3
+;;
+;; Loop 2
+;;  header 4, latch 3
+;;  depth 2, outer 1
+;;  nodes: 4 3
+;; 2 succs { 6 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 6 }
+;; 6 succs { 8 7 }
+;; 8 succs { 4 }
+;; 7 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  first match heuristics: 88.89%
+  combined heuristics: 88.89%
+  loop iterations heuristics of edge 4->5: 11.11%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+Predictions for bb 6
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  loop exit heuristics of edge 6->7: 11.00%
+Predictions for bb 8
+1 edges in bb 8 predicted to even probabilities
+Predictions for bb 7
+1 edges in bb 7 predicted to even probabilities
+cyclic probability of bb 4 is 0.888900; turning freq 0.890000 to 8.010801
+cyclic probability of bb 6 is 0.890000; turning freq 1.000000 to 9.090909
+cyclic probability of bb 4 is 0.888900; turning freq 8.090909 to 72.825463
+long int cols (const long int * m, long int n, long int stride)
+{
+  long int r;
+  long int c;
+  long int t;
+  long int _1;
+  long int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  const long int * _5;
+  long int _6;
+
+  <bb 2> [local count: 14744044]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 954449104]:
+  _1 = r_10 * stride_18(D);
+  _2 = _1 + c_9;
+  _3 = (long unsigned int) _2;
+  _4 = _3 * 8;
+  _5 = m_19(D) + _4;
+  _6 = *_5;
+  t_20 = _6 + t_7;
+  r_21 = r_10 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # t_7 = PHI <t_8(8), t_20(3)>
+  # r_10 = PHI <0(8), r_21(3)>
+  if (r_10 <= 7)
+    goto <bb 3>; [88.89%]
+  else
+    goto <bb 5>; [11.11%]
+
+  <bb 5> [local count: 119292720]:
+  c_17 = c_9 + 1;
+
+  <bb 6> [local count: 134036764]:
+  # t_8 = PHI <0(2), t_7(5)>
+  # c_9 = PHI <0(2), c_17(5)>
+  if (c_9 < n_13(D))
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 8> [local count: 119292720]:
+  goto <bb 4>; [100.00%]
+
+  <bb 7> [local count: 14744044]:
+  return t_8;
+
+}
+
+

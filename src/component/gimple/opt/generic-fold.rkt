@@ -383,13 +383,20 @@
      (gf-build1 'nop_expr t x)]
     [(and inside-int inter-int final-int
           (or (and (< inside-prec inter-prec) (< inter-prec final-prec) inside-uns (not inter-uns))
-              (= final-prec inter-prec)))
+              (= final-prec inter-prec)
+              ;; GCC >= 14: a truncation of a sign-extension
+              (and (>= (gcc-major-version (gs)) 14)
+                   (< inside-prec inter-prec) (> inter-prec final-prec) (not inside-uns) inter-uns)))
      (gf-build1 'nop_expr t x)]
     [(and (or (>= inter-prec inside-prec) (>= inter-prec final-prec))
           (not (and inside-int inter-int (not (eq? inter-uns inside-uns)) (< inter-prec final-prec)))
           (eq? (and inter-uns (> inter-prec inside-prec)) (and final-uns (> final-prec inter-prec)))
           (not (and inside-ptr (not (= inter-prec final-prec))))
           (not (and final-ptr (not (= inside-prec inter-prec)))))
+     (gf-build1 'nop_expr t x)]
+    ;; GCC >= 14: (outer:M)(inter:N) a:O with M <= O and N >= O
+    [(and (>= (gcc-major-version (gs)) 14) inside-int inter-int final-int
+          (<= final-prec inside-prec) (>= inter-prec inside-prec))
      (gf-build1 'nop_expr t x)]
     [else #f]))
 
@@ -406,6 +413,20 @@
     [(generic-simplify code t op0 op1)]
     [else (fold-binary-cases code t op0 op1 arg0 arg1)]))
 
+;; match.pd "A + (-B) -> A - B" (12.5 and 15.2 alike); the :c form tries
+;; the negation as the second operand first
+(define (plus-negate t op0 op1)
+  (define (negated x)
+    (define y (if (memq (tree-code x) '(nop_expr convert_expr)) (tree-operand x 0) x))
+    (and (eq? (tree-code y) 'negate_expr) (tree-operand y 0)))
+  (define (try a n)
+    (define b (negated n))
+    (and b (tree-nop-conversion-p t (tree-type b))
+         (let* ([tb (tree-type b)]
+                [t1 (if (and (ty-int? t) (not (eq? (ty-wraps? t) (ty-wraps? tb)))) (if (ty-wraps? t) t tb) t)])
+           (gf-convert t (gf-build2 'minus_expr t1 (gf-convert t1 a) (gf-convert t1 b))))))
+  (or (try op0 op1) (try op1 op0)))
+
 ;; the match.pd patterns
 (define (generic-simplify code t op0 op1)
   (case code
@@ -415,6 +436,11 @@
        [(integer-zerop op1) (gf-convert t op0)]
        ;; (minus @0 @0) -> 0
        [(and (eq? code 'minus_expr) (operand-equal? op0 op1) (ty-int? t)) (icst t 0)]
+       ;; A + (-B) -> A - B: (plus:c @0 (convert? (negate @1))) with a nop
+       ;; conversion from @1's type, computed in the wrapping one of the two
+       [(and (eq? code 'plus_expr) (plus-negate t op0 op1))]
+       ;; 0 - X -> -X (12.5 and 15.2)
+       [(and (eq? code 'minus_expr) (integer-zerop op0)) (gf-build1 'negate_expr t op1)]
        [(and (memq code '(plus_expr minus_expr)) (assoc-constants code t op0 op1))]
        [(and (eq? code 'plus_expr) (>= (gcc-major-version (gs)) 15) (factor-mult-negative-constant t op0 op1))]
        [else #f])]

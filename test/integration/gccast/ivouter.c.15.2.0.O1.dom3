@@ -1,0 +1,379 @@
+
+;; Function rows (rows, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 9 4 5 8 6 7
+;;
+;; Loop 1
+;;  header 6, latch 8
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 536870911
+;;  likely_upper_bound 536870911
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:23622320 (estimated locally, freq 0.8900)
+;;  nodes: 6 8 5 4 9
+;;
+;; Loop 2
+;;  header 4, latch 9
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 3
+;;  likely_upper_bound 3
+;;  estimate 3
+;;  iterations by profile: 3.000000 (unreliable) entry count:214748368 (estimated locally, freq 8.0909)
+;;  nodes: 4 9
+;; 2 succs { 3 7 }
+;; 3 succs { 6 }
+;; 9 succs { 4 }
+;; 4 succs { 9 5 }
+;; 5 succs { 8 7 }
+;; 8 succs { 6 }
+;; 6 succs { 4 }
+;; 7 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: ivtmp.7_8 = [irange] unsigned long [0, 3][5, +INF]
+Global Exported: _33 = [irange] unsigned long [1, 2147483647] MASK 0x7fffffff VALUE 0x0
+Global Exported: _34 = [irange] unsigned long [16, 34359738352] MASK 0x7fffffff0 VALUE 0x0
+========= Done =============
+Removing basic block 8
+Removing basic block 9
+void rows (const int * m, int n)
+{
+  unsigned long ivtmp.18;
+  unsigned int ivtmp.17;
+  unsigned long ivtmp.7;
+  int k;
+  int s;
+  int r;
+  int _1;
+  int _6;
+  const int * _18;
+  unsigned long _33;
+  unsigned long _34;
+  unsigned long _35;
+  unsigned long _36;
+
+  <bb 2> [local count: 26541933]:
+  if (n_12(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 3> [local count: 23622320]:
+  ivtmp.18_32 = (unsigned long) m_15(D);
+  _33 = (unsigned long) n_12(D);
+  _34 = _33 * 16;
+  _35 = ivtmp.18_32;
+  _36 = ivtmp.18_32 + _34;
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 858993456]:
+  # s_23 = PHI <s_16(4), 0(6)>
+  # ivtmp.7_8 = PHI <ivtmp.7_19(4), 0(6)>
+  _18 = (const int *) ivtmp.18_30;
+  _6 = MEM[(const int *)_18 + ivtmp.7_8 * 4];
+  s_16 = _6 + s_23;
+  ivtmp.7_19 = ivtmp.7_8 + 1;
+  if (ivtmp.7_19 != 4)
+    goto <bb 4>; [75.00%]
+  else
+    goto <bb 5>; [25.00%]
+
+  <bb 5> [local count: 214748368]:
+  use (s_16);
+  ivtmp.17_29 = ivtmp.17_28 + 4;
+  ivtmp.18_31 = ivtmp.18_30 + 16;
+  if (ivtmp.18_31 != _36)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 6> [local count: 214748368]:
+  # ivtmp.17_28 = PHI <ivtmp.17_29(5), 0(3)>
+  # ivtmp.18_30 = PHI <ivtmp.18_31(5), ivtmp.18_32(3)>
+  _1 = (int) ivtmp.17_28;
+  goto <bb 4>; [100.00%]
+
+  <bb 7> [local count: 26541933]:
+  return;
+
+}
+
+
+
+;; Function plane (plane, funcdef_no=1, decl_uid=4484, cgraph_uid=2, symbol_order=1)
+
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 13 5 12 6 7 11 8 9 10
+;;
+;; Loop 1
+;;  header 8, latch 11
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 49
+;;  likely_upper_bound 49
+;;  estimate 49
+;;  iterations by profile: 49.020432 (unreliable) entry count:291842 (estimated locally, freq 1.0000)
+;;  nodes: 8 11 7 5 4 6 12 9 13 3
+;;
+;; Loop 2
+;;  header 6, latch 12
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:12992276 (estimated locally, freq 44.5182)
+;;  nodes: 6 12 5 4 13 3
+;;
+;; Loop 3
+;;  header 4, latch 13
+;;  depth 3, outer 2, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 360.1926)
+;;  nodes: 4 13
+;; 2 succs { 8 }
+;; 3 succs { 4 }
+;; 4 succs { 13 5 }
+;; 13 succs { 4 }
+;; 5 succs { 12 7 }
+;; 12 succs { 6 }
+;; 6 succs { 3 5 }
+;; 7 succs { 11 10 }
+;; 11 succs { 8 }
+;; 8 succs { 9 7 }
+;; 9 succs { 6 }
+;; 10 succs { 1 }
+threading bb 5 kills 1 stmts
+threading bb 5 up to 16 stmts
+threading bb 5 kills 1 stmts
+threading bb 5 up to 16 stmts
+Exporting new  global ranges:
+============================
+Global Exported: _13 = [irange] unsigned long [0, 2147483647][18446744071562067968, +INF]
+Global Exported: y_23 = [irange] int [-2147483646, +INF]
+Global Exported: y_34 = [irange] int [-2147483646, 2147483646]
+Global Exported: _49 = [irange] unsigned long [1, 2147483647] MASK 0x7fffffff VALUE 0x0
+Global Exported: ivtmp.40_57 = [irange] unsigned char [0, 149][151, +INF]
+========= Done =============
+Removing basic block 11
+Removing basic block 12
+Removing basic block 13
+void plane (unsigned char * d, int ls, int w, int h)
+{
+  unsigned char ivtmp.40;
+  unsigned int ivtmp.32;
+  unsigned long ivtmp.27;
+  int x;
+  int y;
+  int i;
+  int _6;
+  unsigned char _10;
+  unsigned long _13;
+  unsigned long _27;
+  unsigned long _28;
+  unsigned long _29;
+  unsigned char _30;
+  unsigned long _31;
+  unsigned long _32;
+  unsigned char _40;
+  unsigned char _42;
+  unsigned char _43;
+  unsigned char _44;
+  void * _45;
+  unsigned long _46;
+  unsigned long _47;
+  unsigned long _49;
+  unsigned long _50;
+  unsigned int _53;
+  unsigned char _55;
+  unsigned char _56;
+
+  <bb 2> [local count: 291842]:
+  goto <bb 8>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  _55 = ivtmp.40_57;
+  _56 = (unsigned char) y_34;
+  _40 = _56 + ivtmp.40_57;
+  _6 = (int) ivtmp.32_51;
+  _13 = (unsigned long) _6;
+  _28 = (unsigned long) d_19(D);
+  ivtmp.27_14 = _13 + _28;
+  _46 = _13;
+  _47 = _28;
+  _49 = (unsigned long) w_22(D);
+  _32 = _28 + _49;
+  _50 = _13 + _32;
+
+  <bb 4> [local count: 955630225]:
+  # ivtmp.27_15 = PHI <ivtmp.27_12(4), ivtmp.27_14(3)>
+  _31 = _13;
+  _29 = _28;
+  _27 = ivtmp.27_14;
+  _42 = (unsigned char) ivtmp.27_14;
+  _30 = -_42;
+  _43 = _40 - _42;
+  _44 = (unsigned char) ivtmp.27_15;
+  _10 = _43 + _44;
+  _45 = (void *) ivtmp.27_15;
+  MEM[(unsigned char *)_45] = _10;
+  ivtmp.27_12 = ivtmp.27_15 + 1;
+  if (ivtmp.27_12 != _50)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  y_23 = y_34 + 1;
+  ivtmp.32_52 = ivtmp.32_51 + _53;
+  if (y_23 != h_18(D))
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  # y_34 = PHI <y_23(5), 0(9)>
+  # ivtmp.32_51 = PHI <ivtmp.32_52(5), 0(9)>
+  if (w_22(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 7> [local count: 14598063]:
+  sink (d_19(D));
+  ivtmp.40_58 = ivtmp.40_57 + 3;
+  if (ivtmp.40_58 != 150)
+    goto <bb 8>; [98.00%]
+  else
+    goto <bb 10>; [2.00%]
+
+  <bb 8> [local count: 14598063]:
+  # ivtmp.40_57 = PHI <ivtmp.40_58(7), 0(2)>
+  if (h_18(D) > 0)
+    goto <bb 9>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 9> [local count: 12992276]:
+  _53 = (unsigned int) ls_24(D);
+  goto <bb 6>; [100.00%]
+
+  <bb 10> [local count: 291842]:
+  return;
+
+}
+
+
+
+;; Function cols (cols, funcdef_no=2, decl_uid=4504, cgraph_uid=3, symbol_order=2)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 9 4 5 8 6 7
+;;
+;; Loop 1
+;;  header 6, latch 8
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2305843009213693950
+;;  likely_upper_bound 2305843009213693950
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:13122199 (estimated locally, freq 0.8900)
+;;  nodes: 6 8 5 4 9
+;;
+;; Loop 2
+;;  header 4, latch 9
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 7
+;;  likely_upper_bound 7
+;;  estimate 7
+;;  iterations by profile: 7.000900 (unreliable) entry count:119292720 (estimated locally, freq 8.0909)
+;;  nodes: 4 9
+;; 2 succs { 3 7 }
+;; 3 succs { 6 }
+;; 9 succs { 4 }
+;; 4 succs { 9 5 }
+;; 5 succs { 8 7 }
+;; 8 succs { 6 }
+;; 6 succs { 4 }
+;; 7 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: ivtmp_8 = [irange] unsigned long [1, +INF]
+Global Exported: c_13 = [irange] long int [-9223372036854775806, +INF]
+Global Exported: _18 = [irange] long unsigned int [0, 0][8, +INF] MASK 0xfffffffffffffff8 VALUE 0x0
+Global Exported: c_26 = [irange] long int [-9223372036854775806, 9223372036854775806]
+========= Done =============
+Removing basic block 8
+Removing basic block 9
+long int cols (const long int * m, long int n, long int stride)
+{
+  unsigned long ivtmp.54;
+  unsigned long ivtmp.50;
+  long int r;
+  long int c;
+  long int t;
+  long int _6;
+  unsigned long ivtmp_8;
+  unsigned long ivtmp_10;
+  long unsigned int _18;
+  long unsigned int _21;
+  unsigned long _30;
+  void * _31;
+
+  <bb 2> [local count: 14744044]:
+  if (n_11(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 3> [local count: 13122199]:
+  ivtmp.54_34 = (unsigned long) m_15(D);
+  _21 = (long unsigned int) stride_14(D);
+  _18 = _21 * 8;
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 954449104]:
+  # t_22 = PHI <t_16(4), t_25(6)>
+  # ivtmp_8 = PHI <ivtmp_10(4), 8(6)>
+  # ivtmp.50_7 = PHI <ivtmp.50_20(4), ivtmp.54_32(6)>
+  _31 = (void *) ivtmp.50_7;
+  _6 = MEM[(const long int *)_31];
+  t_16 = _6 + t_22;
+  ivtmp_10 = ivtmp_8 - 1;
+  ivtmp.50_20 = ivtmp.50_7 + _18;
+  if (ivtmp_10 != 0)
+    goto <bb 4>; [87.50%]
+  else
+    goto <bb 5>; [12.50%]
+
+  <bb 5> [local count: 119292720]:
+  c_13 = c_26 + 1;
+  ivtmp.54_33 = ivtmp.54_32 + 8;
+  if (c_13 != n_11(D))
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 6> [local count: 119292720]:
+  # t_25 = PHI <t_16(5), 0(3)>
+  # c_26 = PHI <c_13(5), 0(3)>
+  # ivtmp.54_32 = PHI <ivtmp.54_33(5), ivtmp.54_34(3)>
+  _30 = ivtmp.54_34;
+  ivtmp.50_19 = ivtmp.54_32;
+  goto <bb 4>; [100.00%]
+
+  <bb 7> [local count: 14744044]:
+  # t_24 = PHI <t_16(5), 0(2)>
+  return t_24;
+
+}
+
+
