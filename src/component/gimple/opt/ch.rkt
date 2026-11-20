@@ -60,6 +60,7 @@
          (only-in "range-info.rkt" copy-range-info)
          "update-ssa.rkt"
          (only-in "niter-bounds.rkt" estimate-all-loops)
+         (only-in "hotness.rkt" optimize-bb-for-speed?)
          (only-in "loop-bounds.rkt" loop-bound lbnd-upper adjust-loop-info-after-peeling)
          (only-in "mfn.rkt" gcfg->mfn)
          (only-in "ranger.rkt" make-ranger rg-path-range-of-cond)
@@ -227,6 +228,18 @@
                           [else #f])))
     (and pre-src chain
          (rg-path-range-of-cond (ranger!) (cons pre-src chain) (gcond-code last) (gcond-lhs last) (gcond-rhs last))))
+  ;; entry_loop_condition_is_static (GCC 12)
+  (define (entry-loop-condition-static? l)
+    (define lh (Loop-header l))
+    (define last (bb-last-stmt cfg lh))
+    (and (gcond? last)
+         (let ([ty (tree-type (gcond-lhs last))]) (or (integral-type-p st ty) (pointer-type-p st ty)))
+         (let-values ([(te fe) (extract-true-false-edges cfg lh)])
+           (define want
+             (cond [(not (loop-inside? l (GEdge-dest te))) 0]
+                   [(not (loop-inside? l (GEdge-dest fe))) 1]
+                   [else #f]))
+           (and want (eqv? want (path-cond-value l lh last))))))
   (define (should-duplicate-15 l header defs bits svals limit-box static-exits invariant-exits)
     (define succs (cfg-succs cfg header))
     (define last (bb-last-stmt cfg header))
@@ -388,7 +401,10 @@
                #:when (and (= 1 (length (Loop-latches l))) (pair? (loop-exits cfg l)) (loop-preheader-edge cfg l))
                #:when (or (>= major 15) (not (do-while-loop? l))))
       (define bits (make-hasheqv)) (define svals (make-hasheqv))
-      (define limit (box param-max-loop-header-insns))
+      ;; optimize_loop_for_speed_p: the loop header's block
+      (define speed? (optimize-bb-for-speed? st fndecl cfg (Loop-header l)))
+      ;; GCC 15: initial_limit is 0 when optimizing the loop for size
+      (define limit (box (if (or speed? (< major 15)) param-max-loop-header-insns 0)))
       (cond
         [(>= major 15)
          (define static-exits (box '())) (define invariant-exits (box '()))
@@ -408,6 +424,10 @@
              [else last-win]))
          (define lw2 (let loop ([k lw1]) (if (and (< k (length decisions)) (eq? (list-ref decisions k) 'zero-cost)) (loop (add1 k)) k)))
          (and (> lw2 0) (list l lw2 (unbox static-exits) (unbox invariant-exits)))]
+        ;; GCC 12: no header copying when optimizing for size unless
+        ;; entry_loop_condition_is_static (the path range of the header's
+        ;; condition on the preheader edge is the value taking the in-loop edge)
+        [(and (not speed?) (not (entry-loop-condition-static? l))) #f]
         [else
          (and (should-duplicate-12 l (Loop-header l) defs bits (box param-max-loop-header-insns))
               (let ([bits (make-hasheqv)] [limit (box param-max-loop-header-insns)])

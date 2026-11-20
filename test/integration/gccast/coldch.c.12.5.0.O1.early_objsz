@@ -1,0 +1,183 @@
+
+;; Function cold_loop (cold_loop, funcdef_no=0, decl_uid=3609, cgraph_uid=1, symbol_order=0)
+
+__attribute__((cold))
+int cold_loop (int n)
+{
+  int i;
+  int s;
+  int _8;
+  int _10;
+
+  <bb 2> :
+  s_4 = 0;
+  i_5 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _10 = get (i_2);
+  s_11 = _10 + s_1;
+  i_12 = i_2 + 1;
+
+  <bb 4> :
+  # s_1 = PHI <s_4(2), s_11(3)>
+  # i_2 = PHI <i_5(2), i_12(3)>
+  if (i_2 < n_7(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _8 = s_1;
+  return _8;
+
+}
+
+
+
+;; Function cold_const (cold_const, funcdef_no=1, decl_uid=3618, cgraph_uid=2, symbol_order=1)
+
+__attribute__((cold))
+int cold_const ()
+{
+  int i;
+  int s;
+  int _7;
+  int _9;
+
+  <bb 2> :
+  s_4 = 0;
+  i_5 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _9 = get (i_2);
+  s_10 = _9 + s_1;
+  i_11 = i_2 + 1;
+
+  <bb 4> :
+  # s_1 = PHI <s_4(2), s_10(3)>
+  # i_2 = PHI <i_5(2), i_11(3)>
+  if (i_2 <= 9)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _7 = s_1;
+  return _7;
+
+}
+
+
+
+;; Function cold_guard (cold_guard, funcdef_no=2, decl_uid=3627, cgraph_uid=3, symbol_order=2)
+
+__attribute__((cold))
+void cold_guard (int n)
+{
+  int i;
+  int _1;
+
+  <bb 2> :
+  if (n_5(D) <= 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 4> :
+  i_6 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  _1 = get (i_2);
+  put (_1);
+  i_10 = i_2 + 1;
+
+  <bb 6> :
+  # i_2 = PHI <i_6(4), i_10(5)>
+  if (i_2 < n_5(D))
+    goto <bb 5>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  return;
+
+}
+
+
+
+;; Function cold_inv (cold_inv, funcdef_no=3, decl_uid=3636, cgraph_uid=4, symbol_order=3)
+
+__attribute__((cold))
+void cold_inv (int n, int m)
+{
+  int i;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+
+  <bb 2> :
+  i_6 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  put (i_4);
+  i_11 = i_4 + 1;
+
+  <bb 4> :
+  # i_4 = PHI <i_6(2), i_11(3)>
+  _1 = i_4 < n_8(D);
+  _2 = m_9(D) > 3;
+  _3 = _1 & _2;
+  if (_3 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return;
+
+}
+
+
+
+;; Function hot_loop (hot_loop, funcdef_no=4, decl_uid=3644, cgraph_uid=5, symbol_order=4)
+
+int hot_loop (int n)
+{
+  int i;
+  int s;
+  int _8;
+  int _10;
+
+  <bb 2> :
+  s_4 = 0;
+  i_5 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _10 = get (i_2);
+  s_11 = _10 + s_1;
+  i_12 = i_2 + 1;
+
+  <bb 4> :
+  # s_1 = PHI <s_4(2), s_11(3)>
+  # i_2 = PHI <i_5(2), i_12(3)>
+  if (i_2 < n_7(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _8 = s_1;
+  return _8;
+
+}
+
+

@@ -1,0 +1,122 @@
+__attribute__((cold))
+int cold_loop (int n)
+{
+  int D.4510;
+  int D.4511;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4473>;
+    <D.4472>:
+    D.4510 = get (i);
+    s = D.4510 + s;
+    i = i + 1;
+    <D.4473>:
+    if (i < n) goto <D.4472>; else goto <D.4470>;
+    <D.4470>:
+  }
+  D.4511 = s;
+  return D.4511;
+}
+
+
+__attribute__((cold))
+int cold_const ()
+{
+  int D.4513;
+  int D.4514;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4482>;
+    <D.4481>:
+    D.4513 = get (i);
+    s = D.4513 + s;
+    i = i + 1;
+    <D.4482>:
+    if (i <= 9) goto <D.4481>; else goto <D.4479>;
+    <D.4479>:
+  }
+  D.4514 = s;
+  return D.4514;
+}
+
+
+__attribute__((cold))
+void cold_guard (int n)
+{
+  if (n <= 0) goto <D.4516>; else goto <D.4517>;
+  <D.4516>:
+  // predicted unlikely by early return (on trees) predictor.
+  return;
+  <D.4517>:
+  {
+    int i;
+
+    i = 0;
+    goto <D.4490>;
+    <D.4489>:
+    _1 = get (i);
+    put (_1);
+    i = i + 1;
+    <D.4490>:
+    if (i < n) goto <D.4489>; else goto <D.4487>;
+    <D.4487>:
+  }
+}
+
+
+__attribute__((cold))
+void cold_inv (int n, int m)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.4499>;
+    <D.4498>:
+    put (i);
+    i = i + 1;
+    <D.4499>:
+    _1 = i < n;
+    _2 = m > 3;
+    _3 = _1 & _2;
+    if (_3 != 0) goto <D.4498>; else goto <D.4496>;
+    <D.4496>:
+  }
+}
+
+
+int hot_loop (int n)
+{
+  int D.4519;
+  int D.4520;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4508>;
+    <D.4507>:
+    D.4519 = get (i);
+    s = D.4519 + s;
+    i = i + 1;
+    <D.4508>:
+    if (i < n) goto <D.4507>; else goto <D.4505>;
+    <D.4505>:
+  }
+  D.4520 = s;
+  return D.4520;
+}
+
+

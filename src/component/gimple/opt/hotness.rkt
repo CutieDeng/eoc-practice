@@ -18,7 +18,12 @@
          "../gimple.rkt"
          "../cfg.rkt")
 
-(provide optimize-bb-for-speed? node-frequency)
+(provide optimize-bb-for-speed? optimize-function-for-size? node-frequency)
+
+;; optimize_function_for_size_p at -O1 (cgraph_node::optimize_for_size_p):
+;; a zero node count or an unlikely-executed node
+(define (optimize-function-for-size? st fndecl cfg)
+  (or (prof-count-zero? cfg ENTRY) (eq? (node-frequency st fndecl) 'unlikely)))
 
 (define PARAM-HOT-BB-FREQUENCY-FRACTION 1000)
 

@@ -15,8 +15,11 @@
 ;;   recorded while duplicating, in creation order, for update_ssa.
 ;;
 ;; mark_threaded_blocks (paths without a joiner first, then joiner
-;; paths whose later edges carry no other thread, the PHI argument
-;; check at a joiner's final destination), then thread_block for every
+;; paths whose later edges carry no other thread, the
+;; optimize_function_for_size_p pruning (cold functions: a path keeps
+;; only redirection blocks and copied blocks whose statements all die,
+;; thread-killed.rkt), the PHI argument check at a joiner's final
+;; destination), then thread_block for every
 ;; threaded block in post order, once for the paths without a joiner
 ;; and once for the joiner paths (thread_block_1): the noloop_only
 ;; checks, the redirection data per distinct path (its incoming edges
@@ -70,9 +73,7 @@
 ;; half (the PHIs, the other predecessors) is the new latch.
 ;;
 ;; Not ported: a target that heads a subloop (create_preheader /
-;; split_edge first; an error), debug statements, the
-;; optimize_function_for_size_p pruning of mark_threaded_blocks (-Os and
-;; cold functions), the profile quality: a count of 0 is taken as
+;; split_edge first; an error), debug statements, the profile quality: a count of 0 is taken as
 ;; precise (update_profile's early return), probability_in /
 ;; operator+ ignore quality.  Edges are identified by their (src . dest)
 ;; pair, so a path whose later edge was redirected by an earlier thread
@@ -90,7 +91,10 @@
          (only-in "../gimplify.rkt" is-gimple-min-invariant)
          "ssa-ops.rkt"
          (only-in "loops.rkt" loops-innermost-first)
-         (only-in "range-info.rkt" copy-range-info))
+         (only-in "range-info.rkt" copy-range-info)
+         (only-in "mfn.rkt" gcfg->mfn mfn-stmts mfn-stmt mfn-phis)
+         (only-in "hotness.rkt" optimize-function-for-size?)
+         "thread-killed.rkt")
 
 (provide thread-through-all-blocks)
 
@@ -288,7 +292,40 @@
                    [(not (and (joiner-path? p) (eq? (thread-path e) p))) 'keep]
                    [(for/or ([pe (in-list (cdr p))]) (thread-path (e-of pe))) (hash-remove! aux e) 'remove]
                    [else (hash-set! tmp (cadr (car p)) #t) 'keep])))
-  (define threaded-blocks (hash-copy tmp))
+  ;; optimizing for size: a path survives only when each block after its
+  ;; first edge is a redirection block or a copied block all of whose
+  ;; statements and PHIs die (estimate_threading_killed_stmts); a joiner
+  ;; is always copied
+  (define threaded-blocks
+    (cond
+      [(optimize-function-for-size? st fndecl cfg)
+       (define m (gcfg->mfn cfg))
+       (define (msg! line) (set! cfg (cfg-add-message cfg line)))
+       (define (redirection-block? bb)
+         (define g (for/first ([id (in-list (mfn-stmts m bb))]
+                               #:unless (let ([g (mfn-stmt m id)]) (or (glabel? g) (and (gassign? g) (tree-clobber-p (gassign-rhs1 g))))))
+                     (mfn-stmt m id)))
+         (or (not g) (gcond? g) (ggoto? g) (gswitch? g)))
+       (define (count-stmts-and-phis bb)
+         (+ (for/sum ([pid (in-list (mfn-phis m bb))]) (if (ssa-virtual? (gphi-result (mfn-stmt m pid))) 0 1))
+            (length (mfn-stmts m bb))))
+       (define tb (make-hasheqv))
+       (for* ([i (in-list (sort (hash-keys tmp) <))] [p (in-list (preds i))])
+         (define e (cons p i))
+         (define path (thread-path e))
+         (when path
+           (define ok?
+             (for/and ([pe (in-list (cdr path))])
+               (define bb (car pe))
+               (cond
+                 [(redirection-block? bb) #t]
+                 [(eq? (type-of pe) 'copy-joiner) #f]
+                 [(eq? (type-of pe) 'copy-src)
+                  (= (count-stmts-and-phis bb) (estimate-threading-killed st m bb (length (preds bb)) msg!))]
+                 [else #t])))
+           (if ok? (hash-set! tb i #t) (hash-remove! aux e))))
+       tb]
+      [else (hash-copy tmp)]))
   ;; a joiner's final destination must see the same PHI arguments
   (for* ([bb (in-list (sort (hash-keys tmp) <))] [p (in-list (preds bb))])
     (define e (cons p bb))

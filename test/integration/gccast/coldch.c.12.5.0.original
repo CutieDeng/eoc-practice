@@ -1,0 +1,116 @@
+
+;; Function cold_loop (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3616>;
+    <D.3615>:;
+    SAVE_EXPR <get (i)>;, s = SAVE_EXPR <get (i)> + s;;
+    i++ ;
+    <D.3616>:;
+    if (i < n) goto <D.3615>; else goto <D.3613>;
+    <D.3613>:;
+  }
+  return s;
+}
+
+
+;; Function cold_const (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3625>;
+    <D.3624>:;
+    SAVE_EXPR <get (i)>;, s = SAVE_EXPR <get (i)> + s;;
+    i++ ;
+    <D.3625>:;
+    if (i <= 9) goto <D.3624>; else goto <D.3622>;
+    <D.3622>:;
+  }
+  return s;
+}
+
+
+;; Function cold_guard (null)
+;; enabled by -tree-original
+
+
+{
+  if (n <= 0)
+    {
+      return;
+    }
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3633>;
+    <D.3632>:;
+    put (get (i));
+    i++ ;
+    <D.3633>:;
+    if (i < n) goto <D.3632>; else goto <D.3630>;
+    <D.3630>:;
+  }
+}
+
+
+;; Function cold_inv (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3642>;
+    <D.3641>:;
+    put (i);
+    i++ ;
+    <D.3642>:;
+    if (i < n && m > 3) goto <D.3641>; else goto <D.3639>;
+    <D.3639>:;
+  }
+}
+
+
+;; Function hot_loop (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3651>;
+    <D.3650>:;
+    SAVE_EXPR <get (i)>;, s = SAVE_EXPR <get (i)> + s;;
+    i++ ;
+    <D.3651>:;
+    if (i < n) goto <D.3650>; else goto <D.3648>;
+    <D.3648>:;
+  }
+  return s;
+}
+
