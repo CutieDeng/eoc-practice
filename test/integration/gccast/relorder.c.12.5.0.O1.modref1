@@ -1,0 +1,308 @@
+
+;; Function process (process, funcdef_no=1, decl_uid=4068, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'process/1' (ipa=0)
+Analyzing flags of ssa name: f_28(D)
+  Analyzing stmt: _4 = f_28(D)->ext;
+    Analyzing flags of ssa name: _4
+      Analyzing stmt: _7 = _4 + _6;
+        Analyzing flags of ssa name: _7
+          Analyzing stmt: _8 = *_7;
+            Analyzing flags of ssa name: _8
+              Analyzing stmt: md5_sum (&cs, _8, _9);
+              current flags of _8
+            flags of ssa name _8
+          current flags of _7 no_direct_clobber no_direct_escape not_returned_directly
+        flags of ssa name _7 no_direct_clobber no_direct_escape not_returned_directly
+      current flags of _4 no_direct_clobber no_direct_escape not_returned_directly
+    flags of ssa name _4 no_direct_clobber no_direct_escape not_returned_directly
+  current flags of f_28(D) no_direct_clobber no_direct_escape not_returned_directly
+  Analyzing stmt: _2 = f_28(D)->nb;
+    Analyzing flags of ssa name: _2
+      Analyzing stmt: _3 = _2 * b_30;
+        Analyzing flags of ssa name: _3
+          Analyzing stmt: plane_size_33 = _3 * iftmp.1_19;
+            Analyzing flags of ssa name: plane_size_33
+              Analyzing stmt: _9 = (long unsigned int) plane_size_33;
+                Analyzing flags of ssa name: _9
+                  Analyzing stmt: md5_sum (&cs, _8, _9);
+                  current flags of _9
+                flags of ssa name _9
+              current flags of plane_size_33
+            flags of ssa name plane_size_33
+          current flags of _3
+        flags of ssa name _3
+      current flags of _2
+    flags of ssa name _2
+  current flags of f_28(D) no_direct_clobber no_direct_escape not_returned_directly
+  Analyzing stmt: _1 = f_28(D)->format;
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: b_30 = bps (_1);
+        Analyzing flags of ssa name: b_30
+          Analyzing stmt: _3 = _2 * b_30;
+          current flags of b_30
+        flags of ssa name b_30
+      current flags of _1
+    flags of ssa name _1
+  current flags of f_28(D) no_direct_clobber no_direct_escape not_returned_directly
+flags of ssa name f_28(D) no_direct_clobber no_direct_escape not_returned_directly
+Analyzing flags of ssa name: md5_38(D)
+  Analyzing stmt: md5_init (md5_38(D));
+  current flags of md5_38(D)
+flags of ssa name md5_38(D)
+Analyzing flags of ssa name: planar_22(D)
+  Analyzing stmt: if (planar_22(D) == 0)
+  current flags of planar_22(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (planar_22(D) != 0)
+  current flags of planar_22(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name planar_22(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: channels_24(D)
+  Analyzing stmt: iftmp.1_19 = PHI <channels_24(D)(4), 1(5)>
+    Analyzing flags of ssa name: iftmp.1_19
+      Analyzing stmt: plane_size_33 = _3 * iftmp.1_19;
+      current flags of iftmp.1_19
+    flags of ssa name iftmp.1_19
+  current flags of channels_24(D)
+flags of ssa name channels_24(D)
+ - Analyzing load: f_28(D)->format
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:64 size:32 max_size:32
+ - Analyzing call:b_30 = bps (_1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: f_28(D)->nb
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:96 size:32 max_size:32
+ - Analyzing call:md5_init (md5_38(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: f_28(D)->ext
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:0 size:64 max_size:64
+ - Analyzing load: *_7
+   - Recording base_set=0 ref_set=0 
+ - Analyzing call:md5_sum (&cs, _8, _9);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: __stdoutp
+   - Recording base_set=0 ref_set=0 
+ - Analyzing call:__builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.2_10);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: __stdoutp
+   - Recording base_set=0 ref_set=0 
+ - Analyzing load: cs[j_17]
+   - Read-only or local, ignoring.
+ - Analyzing call:fprintf (__stdoutp.3_11, "%02X", _13);
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: fprintf
+ - Analyzing load: __stdoutp
+   - Recording base_set=0 ref_set=0 
+ - Analyzing call:fputc (10, __stdoutp.4_14);
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: fputc
+ - Analyzing load: __stdoutp
+   - Recording base_set=0 ref_set=0 
+ - Analyzing call:fputc (10, __stdoutp.5_15);
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: fputc
+ - Analyzing store: cs
+   - Read-only or local, ignoring.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_direct_escape not_returned_directly
+  parm 2 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+int process (struct Fr * f, void * md5, int planar, int channels)
+{
+  int j;
+  int i;
+  unsigned char cs[16];
+  int plane_size;
+  int b;
+  int planes;
+  int _1;
+  int _2;
+  int _3;
+  unsigned char * * _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  unsigned char * * _7;
+  unsigned char * _8;
+  long unsigned int _9;
+  struct FILE * __stdoutp.2_10;
+  struct FILE * __stdoutp.3_11;
+  unsigned char _12;
+  int _13;
+  struct FILE * __stdoutp.4_14;
+  struct FILE * __stdoutp.5_15;
+  int iftmp.0_18;
+  int iftmp.1_19;
+
+  <bb 2> [local count: 7803328]:
+  if (planar_22(D) != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 3> [local count: 3901664]:
+
+  <bb 4> [local count: 7803328]:
+  # iftmp.0_18 = PHI <channels_24(D)(2), 1(3)>
+  _1 = f_28(D)->format;
+  b_30 = bps (_1);
+  _2 = f_28(D)->nb;
+  _3 = _2 * b_30;
+  if (planar_22(D) == 0)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 3901664]:
+
+  <bb 6> [local count: 7803328]:
+  # iftmp.1_19 = PHI <channels_24(D)(4), 1(5)>
+  plane_size_33 = _3 * iftmp.1_19;
+  goto <bb 11>; [100.00%]
+
+  <bb 7> [local count: 63136016]:
+  md5_init (md5_38(D));
+  _4 = f_28(D)->ext;
+  _5 = (long unsigned int) i_16;
+  _6 = _5 * 8;
+  _7 = _4 + _6;
+  _8 = *_7;
+  _9 = (long unsigned int) plane_size_33;
+  md5_sum (&cs, _8, _9);
+  __stdoutp.2_10 = __stdoutp;
+  __builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.2_10);
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 1010605808]:
+  __stdoutp.3_11 = __stdoutp;
+  _12 = cs[j_17];
+  _13 = (int) _12;
+  fprintf (__stdoutp.3_11, "%02X", _13);
+  j_46 = j_17 + 1;
+
+  <bb 9> [local count: 1073741824]:
+  # j_17 = PHI <0(7), j_46(8)>
+  if (j_17 <= 15)
+    goto <bb 8>; [94.12%]
+  else
+    goto <bb 10>; [5.88%]
+
+  <bb 10> [local count: 63136016]:
+  __stdoutp.4_14 = __stdoutp;
+  fputc (10, __stdoutp.4_14);
+  i_44 = i_16 + 1;
+
+  <bb 11> [local count: 70939344]:
+  # i_16 = PHI <0(6), i_44(10)>
+  if (i_16 < iftmp.0_18)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 12> [local count: 7803328]:
+  __stdoutp.5_15 = __stdoutp;
+  fputc (10, __stdoutp.5_15);
+  cs ={v} {CLOBBER(eol)};
+  return 0;
+
+}
+
+
+
+;; Function run (run, funcdef_no=2, decl_uid=4089, cgraph_uid=3, symbol_order=2)
+
+
+
+modref analyzing 'run/2' (ipa=0)
+Analyzing flags of ssa name: f_10(D)
+  Analyzing stmt: err_15 = process (f_10(D), md5_11(D), planar_12(D), channels_13(D));
+    Analyzing flags of ssa name: err_15
+      Analyzing stmt: err_1 = PHI <0(2), err_15(4)>
+        Analyzing flags of ssa name: err_1
+          Analyzing stmt: err_2 = PHI <err_15(3), err_1(5)>
+            Analyzing flags of ssa name: err_2
+              Analyzing stmt: return err_2;
+              current flags of err_2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+            flags of ssa name err_2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+          current flags of err_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name err_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of err_15 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: err_2 = PHI <err_15(3), err_1(5)>
+      current flags of err_15 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: if (err_15 < 0)
+      current flags of err_15 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name err_15 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of f_10(D) no_direct_clobber no_direct_escape not_returned_directly
+flags of ssa name f_10(D) no_direct_clobber no_direct_escape not_returned_directly
+Analyzing flags of ssa name: md5_11(D)
+  Analyzing stmt: err_15 = process (f_10(D), md5_11(D), planar_12(D), channels_13(D));
+  current flags of md5_11(D)
+flags of ssa name md5_11(D)
+Analyzing flags of ssa name: planar_12(D)
+  Analyzing stmt: err_15 = process (f_10(D), md5_11(D), planar_12(D), channels_13(D));
+  current flags of planar_12(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name planar_12(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: channels_13(D)
+  Analyzing stmt: err_15 = process (f_10(D), md5_11(D), planar_12(D), channels_13(D));
+  current flags of channels_13(D)
+flags of ssa name channels_13(D)
+Analyzing flags of ssa name: n_9(D)
+  Analyzing stmt: if (k_3 < n_9(D))
+  current flags of n_9(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name n_9(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - Analyzing call:err_15 = process (f_10(D), md5_11(D), planar_12(D), channels_13(D));
+ - Merging side effects of process/1
+ - merging side effects.
+ - merging nondeterministic.
+   Parm map: 0 offset:0 1 offset:0 2 offset:0 3 offset:0
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_direct_escape not_returned_directly
+  parm 2 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  parm 4 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+int run (struct Fr * f, void * md5, int planar, int channels, int n)
+{
+  int k;
+  int err;
+
+  <bb 2> [local count: 114863530]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 1014686026]:
+  err_15 = process (f_10(D), md5_11(D), planar_12(D), channels_13(D));
+  if (err_15 < 0)
+    goto <bb 6>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 4> [local count: 958878296]:
+  k_16 = k_3 + 1;
+
+  <bb 5> [local count: 1073741824]:
+  # err_1 = PHI <0(2), err_15(4)>
+  # k_3 = PHI <0(2), k_16(4)>
+  if (k_3 < n_9(D))
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 6>; [5.50%]
+
+  <bb 6> [local count: 114863531]:
+  # err_2 = PHI <err_15(3), err_1(5)>
+  return err_2;
+
+}
+
+

@@ -1,0 +1,109 @@
+int process (struct Fr * f, void * md5, int planar, int channels)
+{
+  int iftmp.0;
+  int iftmp.1;
+  int D.4106;
+  int planes;
+  int b;
+  int plane_size;
+  unsigned char cs[16];
+
+  try
+    {
+      if (planar != 0) goto <D.4099>; else goto <D.4100>;
+      <D.4099>:
+      iftmp.0 = channels;
+      goto <D.4101>;
+      <D.4100>:
+      iftmp.0 = 1;
+      <D.4101>:
+      planes = iftmp.0;
+      _1 = f->format;
+      b = bps (_1);
+      _2 = f->nb;
+      _3 = b * _2;
+      if (planar == 0) goto <D.4103>; else goto <D.4104>;
+      <D.4103>:
+      iftmp.1 = channels;
+      goto <D.4105>;
+      <D.4104>:
+      iftmp.1 = 1;
+      <D.4105>:
+      plane_size = iftmp.1 * _3;
+      {
+        int i;
+
+        i = 0;
+        goto <D.4083>;
+        <D.4082>:
+        md5_init (md5);
+        _4 = f->ext;
+        _5 = (long unsigned int) i;
+        _6 = _5 * 8;
+        _7 = _4 + _6;
+        _8 = *_7;
+        _9 = (long unsigned int) plane_size;
+        md5_sum (&cs, _8, _9);
+        __stdoutp.2_10 = __stdoutp;
+        fputs ("plane: 0x", __stdoutp.2_10);
+        {
+          int j;
+
+          j = 0;
+          goto <D.4081>;
+          <D.4080>:
+          __stdoutp.3_11 = __stdoutp;
+          _12 = cs[j];
+          _13 = (int) _12;
+          fprintf (__stdoutp.3_11, "%02X", _13);
+          j = j + 1;
+          <D.4081>:
+          if (j <= 15) goto <D.4080>; else goto <D.4078>;
+          <D.4078>:
+        }
+        __stdoutp.4_14 = __stdoutp;
+        fputc (10, __stdoutp.4_14);
+        i = i + 1;
+        <D.4083>:
+        if (i < planes) goto <D.4082>; else goto <D.4076>;
+        <D.4076>:
+      }
+      __stdoutp.5_15 = __stdoutp;
+      fputc (10, __stdoutp.5_15);
+      D.4106 = 0;
+      return D.4106;
+    }
+  finally
+    {
+      cs = {CLOBBER(eol)};
+    }
+}
+
+
+int run (struct Fr * f, void * md5, int planar, int channels, int n)
+{
+  int D.4111;
+  int err;
+
+  err = 0;
+  {
+    int k;
+
+    k = 0;
+    goto <D.4096>;
+    <D.4095>:
+    err = process (f, md5, planar, channels);
+    if (err < 0) goto <D.4109>; else goto <D.4110>;
+    <D.4109>:
+    goto <D.4093>;
+    <D.4110>:
+    k = k + 1;
+    <D.4096>:
+    if (k < n) goto <D.4095>; else goto <D.4093>;
+    <D.4093>:
+  }
+  D.4111 = err;
+  return D.4111;
+}
+
+

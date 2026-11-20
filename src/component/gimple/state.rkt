@@ -113,7 +113,7 @@
 (define (log-ssa! key v)
   (define b (ssa-pass-log))
   (when b (set-box! b (hash-update (unbox b) key (lambda (l) (cons v l)) '()))))
-(define (log-ssa-release! v) (log-ssa! 'released v))
+(define (log-ssa-release! v) (log-ssa! 'released v) (log-ssa! 'events (cons 'released v)))
 
 ;; SSA versions start at 1 (0 is reserved).  make_ssa_name_fn takes the
 ;; last released version of the current function first (FREE_SSANAMES is a
@@ -144,6 +144,9 @@
      (define nn (decl-flag st fn 'ptr-nonnull #f))
      (define st0 (if (and ri (hash-has-key? ri v)) (set-decl-flag st fn 'range-info (hash-remove ri v)) st))
      (define st1 (if (and nn (hash-has-key? nn v)) (set-decl-flag st0 fn 'ptr-nonnull (hash-remove nn v)) st0))
+     ;; the pass log's chronological release events (CFG cleanup releases
+     ;; interleave with these)
+     (log-ssa! 'events (cons 'queued v))
      (set-decl-flag st1 fn 'ssa-free-queue (cons v (ssa-free-queue st1)))]
     [else st]))
 (define (ssa-flush-free st)

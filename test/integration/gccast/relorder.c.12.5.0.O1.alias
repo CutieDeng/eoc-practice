@@ -1,0 +1,430 @@
+
+;; Function run (run, funcdef_no=2, decl_uid=4089, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+f = &NONLOCAL
+md5 = &NONLOCAL
+planar = &NONLOCAL
+channels = &NONLOCAL
+n = &NONLOCAL
+iftmp.0_36 = channels
+iftmp.0_36 = &NONLOCAL
+_15 = *f + 64
+callescape(16) = NONLOCAL
+CALLUSED(17) = callescape(16)
+callarg(19) = _15
+callarg(19) = callarg(19) + UNKNOWN
+callarg(19) = *callarg(19) + UNKNOWN
+CALLUSED(17) = callarg(19)
+*callarg(19) = callescape(16)
+CALLCLOBBERED(18) = callarg(19)
+callescape(16) = callarg(19)
+ESCAPED = _15
+b_16 = NONLOCAL
+b_16 = callarg(19)
+_17 = *f + 96
+_18 = b_16
+_18 = _17
+iftmp.1_19 = channels
+iftmp.1_19 = &NONLOCAL
+plane_size_20 = _18
+plane_size_20 = iftmp.1_19
+callescape(26) = NONLOCAL
+CALLUSED(27) = callescape(26)
+callarg(29) = md5
+callarg(29) = callarg(29) + UNKNOWN
+callarg(29) = *callarg(29) + UNKNOWN
+CALLUSED(27) = callarg(29)
+*callarg(29) = callescape(26)
+CALLCLOBBERED(28) = callarg(29)
+callescape(26) = callarg(29)
+ESCAPED = md5
+_21 = *f
+_23 = i_22
+_24 = _23
+_24 = &NONLOCAL
+_25 = _21
+_26 = *_25
+_27 = plane_size_20
+callescape(38) = NONLOCAL
+CALLUSED(39) = callescape(38)
+callarg(41) = &cs
+callarg(41) = callarg(41) + UNKNOWN
+callarg(41) = *callarg(41) + UNKNOWN
+CALLUSED(39) = callarg(41)
+*callarg(41) = callescape(38)
+CALLCLOBBERED(40) = callarg(41)
+callescape(38) = callarg(41)
+ESCAPED = &cs
+callarg(43) = _26
+callarg(43) = callarg(43) + UNKNOWN
+callarg(43) = *callarg(43) + UNKNOWN
+CALLUSED(39) = callarg(43)
+*callarg(43) = callescape(38)
+CALLCLOBBERED(40) = callarg(43)
+callescape(38) = callarg(43)
+ESCAPED = _26
+callarg(44) = _27
+callarg(44) = callarg(44) + UNKNOWN
+callarg(44) = *callarg(44) + UNKNOWN
+CALLUSED(39) = callarg(44)
+*callarg(44) = callescape(38)
+CALLCLOBBERED(40) = callarg(44)
+callescape(38) = callarg(44)
+ESCAPED = _27
+__stdoutp = NONLOCAL
+__stdoutp.2_28 = __stdoutp
+callescape(48) = NONLOCAL
+CALLUSED(49) = callescape(48)
+callarg(51) = &STRING
+callarg(51) = callarg(51) + UNKNOWN
+callarg(51) = *callarg(51) + UNKNOWN
+CALLUSED(49) = callarg(51)
+*callarg(51) = callescape(48)
+CALLCLOBBERED(50) = callarg(51)
+callescape(48) = callarg(51)
+ESCAPED = &STRING
+callarg(52) = &NONLOCAL
+callarg(52) = callarg(52) + UNKNOWN
+callarg(52) = *callarg(52) + UNKNOWN
+CALLUSED(49) = callarg(52)
+*callarg(52) = callescape(48)
+CALLCLOBBERED(50) = callarg(52)
+callescape(48) = callarg(52)
+ESCAPED = &NONLOCAL
+callarg(53) = &NONLOCAL
+callarg(53) = callarg(53) + UNKNOWN
+callarg(53) = *callarg(53) + UNKNOWN
+CALLUSED(49) = callarg(53)
+*callarg(53) = callescape(48)
+CALLCLOBBERED(50) = callarg(53)
+callescape(48) = callarg(53)
+ESCAPED = &NONLOCAL
+callarg(54) = __stdoutp.2_28
+callarg(54) = callarg(54) + UNKNOWN
+callarg(54) = *callarg(54) + UNKNOWN
+CALLUSED(49) = callarg(54)
+*callarg(54) = callescape(48)
+CALLCLOBBERED(50) = callarg(54)
+callescape(48) = callarg(54)
+ESCAPED = __stdoutp.2_28
+__stdoutp.3_29 = __stdoutp
+_31 = cs
+_32 = _31
+callescape(59) = NONLOCAL
+CALLUSED(60) = callescape(59)
+callarg(62) = __stdoutp.3_29
+callarg(62) = callarg(62) + UNKNOWN
+callarg(62) = *callarg(62) + UNKNOWN
+CALLUSED(60) = callarg(62)
+*callarg(62) = callescape(59)
+CALLCLOBBERED(61) = callarg(62)
+callescape(59) = callarg(62)
+ESCAPED = __stdoutp.3_29
+callarg(63) = &STRING
+callarg(63) = callarg(63) + UNKNOWN
+callarg(63) = *callarg(63) + UNKNOWN
+CALLUSED(60) = callarg(63)
+*callarg(63) = callescape(59)
+CALLCLOBBERED(61) = callarg(63)
+callescape(59) = callarg(63)
+ESCAPED = &STRING
+callarg(64) = _32
+callarg(64) = callarg(64) + UNKNOWN
+callarg(64) = *callarg(64) + UNKNOWN
+CALLUSED(60) = callarg(64)
+*callarg(64) = callescape(59)
+CALLCLOBBERED(61) = callarg(64)
+callescape(59) = callarg(64)
+ESCAPED = _32
+j_33 = j_30
+j_33 = &NONLOCAL
+j_30 = &NULL
+j_30 = j_33
+__stdoutp.4_34 = __stdoutp
+callescape(69) = NONLOCAL
+CALLUSED(70) = callescape(69)
+callarg(72) = &NONLOCAL
+callarg(72) = callarg(72) + UNKNOWN
+callarg(72) = *callarg(72) + UNKNOWN
+CALLUSED(70) = callarg(72)
+*callarg(72) = callescape(69)
+CALLCLOBBERED(71) = callarg(72)
+callescape(69) = callarg(72)
+ESCAPED = &NONLOCAL
+callarg(73) = __stdoutp.4_34
+callarg(73) = callarg(73) + UNKNOWN
+callarg(73) = *callarg(73) + UNKNOWN
+CALLUSED(70) = callarg(73)
+*callarg(73) = callescape(69)
+CALLCLOBBERED(71) = callarg(73)
+callescape(69) = callarg(73)
+ESCAPED = __stdoutp.4_34
+i_35 = i_22
+i_35 = &NONLOCAL
+i_22 = &NULL
+i_22 = i_35
+__stdoutp.5_37 = __stdoutp
+callescape(76) = NONLOCAL
+CALLUSED(77) = callescape(76)
+callarg(79) = &NONLOCAL
+callarg(79) = callarg(79) + UNKNOWN
+callarg(79) = *callarg(79) + UNKNOWN
+CALLUSED(77) = callarg(79)
+*callarg(79) = callescape(76)
+CALLCLOBBERED(78) = callarg(79)
+callescape(76) = callarg(79)
+ESCAPED = &NONLOCAL
+callarg(80) = __stdoutp.5_37
+callarg(80) = callarg(80) + UNKNOWN
+callarg(80) = *callarg(80) + UNKNOWN
+CALLUSED(77) = callarg(80)
+*callarg(80) = callescape(76)
+CALLCLOBBERED(78) = callarg(80)
+callescape(76) = callarg(80)
+ESCAPED = __stdoutp.5_37
+k_14 = k_3
+k_14 = &NONLOCAL
+k_3 = &NULL
+k_3 = k_14
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { STRING ESCAPED NONLOCAL cs }
+NONLOCAL = { ESCAPED NONLOCAL } same as __stdoutp
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+cs = { ESCAPED NONLOCAL cs } same as _31
+f = { NONLOCAL }
+md5 = { NONLOCAL } same as f
+planar = { NONLOCAL } same as f
+channels = { NONLOCAL } same as f
+n = { NONLOCAL } same as f
+iftmp.0_36 = { NONLOCAL } same as f
+_15 = { ESCAPED NONLOCAL }
+bps = { }
+callescape(16) = { ESCAPED NONLOCAL }
+CALLUSED(17) = { ESCAPED NONLOCAL } same as callescape(16)
+CALLCLOBBERED(18) = { ESCAPED NONLOCAL } same as callarg(19)
+callarg(19) = { ESCAPED NONLOCAL }
+b_16 = { ESCAPED NONLOCAL } same as callescape(16)
+_17 = { ESCAPED NONLOCAL }
+_18 = { ESCAPED NONLOCAL }
+iftmp.1_19 = { NONLOCAL } same as f
+plane_size_20 = { ESCAPED NONLOCAL } same as _18
+md5_init = { }
+callescape(26) = { ESCAPED NONLOCAL }
+CALLUSED(27) = { ESCAPED NONLOCAL } same as callescape(26)
+CALLCLOBBERED(28) = { ESCAPED NONLOCAL } same as callarg(29)
+callarg(29) = { ESCAPED NONLOCAL }
+_21 = { ESCAPED NONLOCAL }
+_23 = { NULL NONLOCAL }
+i_22 = { NULL NONLOCAL } same as _23
+_24 = { NULL NONLOCAL } same as _23
+_25 = { ESCAPED NONLOCAL } same as _21
+_26 = { ESCAPED }
+_27 = { ESCAPED NONLOCAL } same as _18
+md5_sum = { }
+callescape(38) = { ESCAPED NONLOCAL cs }
+CALLUSED(39) = { ESCAPED NONLOCAL cs } same as callescape(38)
+CALLCLOBBERED(40) = { ESCAPED NONLOCAL cs } same as callescape(38)
+callarg(41) = { ESCAPED NONLOCAL cs }
+callarg(43) = { ESCAPED }
+callarg(44) = { ESCAPED NONLOCAL }
+__stdoutp.2_28 = { ESCAPED NONLOCAL } same as __stdoutp
+__stdoutp = { ESCAPED NONLOCAL }
+*_fwrite = { }
+callescape(48) = { STRING ESCAPED NONLOCAL }
+CALLUSED(49) = { STRING ESCAPED NONLOCAL } same as callescape(48)
+CALLCLOBBERED(50) = { STRING ESCAPED NONLOCAL } same as callescape(48)
+callarg(51) = { STRING }
+callarg(52) = { ESCAPED NONLOCAL }
+callarg(53) = { ESCAPED NONLOCAL }
+callarg(54) = { ESCAPED NONLOCAL }
+__stdoutp.3_29 = { ESCAPED NONLOCAL } same as __stdoutp
+_31 = { ESCAPED NONLOCAL cs }
+_32 = { ESCAPED NONLOCAL cs } same as _31
+fprintf = { }
+callescape(59) = { STRING ESCAPED NONLOCAL cs }
+CALLUSED(60) = { STRING ESCAPED NONLOCAL cs } same as callescape(59)
+CALLCLOBBERED(61) = { STRING ESCAPED NONLOCAL cs } same as callescape(59)
+callarg(62) = { ESCAPED NONLOCAL }
+callarg(63) = { STRING }
+callarg(64) = { ESCAPED NONLOCAL cs }
+j_33 = { NULL NONLOCAL } same as _23
+j_30 = { NULL NONLOCAL } same as _23
+__stdoutp.4_34 = { ESCAPED NONLOCAL } same as __stdoutp
+fputc = { }
+callescape(69) = { ESCAPED NONLOCAL }
+CALLUSED(70) = { ESCAPED NONLOCAL } same as callescape(69)
+CALLCLOBBERED(71) = { ESCAPED NONLOCAL } same as callescape(69)
+callarg(72) = { ESCAPED NONLOCAL }
+callarg(73) = { ESCAPED NONLOCAL }
+i_35 = { NULL NONLOCAL } same as _23
+__stdoutp.5_37 = { ESCAPED NONLOCAL } same as __stdoutp
+callescape(76) = { ESCAPED NONLOCAL }
+CALLUSED(77) = { ESCAPED NONLOCAL } same as callescape(76)
+CALLCLOBBERED(78) = { ESCAPED NONLOCAL } same as callescape(76)
+callarg(79) = { ESCAPED NONLOCAL }
+callarg(80) = { ESCAPED NONLOCAL }
+k_14 = { NULL NONLOCAL } same as _23
+k_3 = { NULL NONLOCAL } same as _23
+run = { }
+
+
+Alias information for run
+
+Aliased symbols
+
+cs, UID D.4122, unsigned char[16], is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.4122 } (escaped)
+
+Flow-insensitive points-to information
+
+f_8(D), points-to non-local, points-to NULL, points-to vars: { }
+md5_9(D), points-to non-local, points-to NULL, points-to vars: { }
+_21, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_25, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_26, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+__stdoutp.2_28, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+__stdoutp.3_29, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+__stdoutp.4_34, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+__stdoutp.5_37, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+int run (struct Fr * f, void * md5, int planar, int channels, int n)
+{
+  int b;
+  int plane_size;
+  unsigned char cs[16];
+  int i;
+  int j;
+  int D.4125;
+  int k;
+  int err;
+  int _15;
+  int _17;
+  int _18;
+  int iftmp.1_19;
+  unsigned char * * _21;
+  long unsigned int _23;
+  long unsigned int _24;
+  unsigned char * * _25;
+  unsigned char * _26;
+  long unsigned int _27;
+  struct FILE * __stdoutp.2_28;
+  struct FILE * __stdoutp.3_29;
+  unsigned char _31;
+  int _32;
+  struct FILE * __stdoutp.4_34;
+  int iftmp.0_36;
+  struct FILE * __stdoutp.5_37;
+
+  <bb 2> [local count: 114863530]:
+  goto <bb 14>; [100.00%]
+
+  <bb 3> [local count: 1014685995]:
+  if (planar_10(D) != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 4> [local count: 507342997]:
+
+  <bb 5> [local count: 1014685995]:
+  # iftmp.0_36 = PHI <channels_11(D)(3), 1(4)>
+  _15 = f_8(D)->format;
+  b_16 = bps (_15);
+  _17 = f_8(D)->nb;
+  _18 = b_16 * _17;
+  if (planar_10(D) == 0)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 6> [local count: 507342997]:
+
+  <bb 7> [local count: 1014685995]:
+  # iftmp.1_19 = PHI <channels_11(D)(5), 1(6)>
+  plane_size_20 = _18 * iftmp.1_19;
+  goto <bb 12>; [100.00%]
+
+  <bb 8> [local count: 8209731948]:
+  md5_init (md5_9(D));
+  _21 = f_8(D)->ext;
+  _23 = (long unsigned int) i_22;
+  _24 = _23 * 8;
+  _25 = _21 + _24;
+  _26 = *_25;
+  _27 = (long unsigned int) plane_size_20;
+  md5_sum (&cs, _26, _27);
+  __stdoutp.2_28 = __stdoutp;
+  __builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.2_28);
+  goto <bb 10>; [100.00%]
+
+  <bb 9> [local count: 131411567010]:
+  __stdoutp.3_29 = __stdoutp;
+  _31 = cs[j_30];
+  _32 = (int) _31;
+  fprintf (__stdoutp.3_29, "%02X", _32);
+  j_33 = j_30 + 1;
+
+  <bb 10> [local count: 139621298828]:
+  # j_30 = PHI <0(8), j_33(9)>
+  if (j_30 <= 15)
+    goto <bb 9>; [94.12%]
+  else
+    goto <bb 11>; [5.88%]
+
+  <bb 11> [local count: 8209731948]:
+  __stdoutp.4_34 = __stdoutp;
+  fputc (10, __stdoutp.4_34);
+  i_35 = i_22 + 1;
+
+  <bb 12> [local count: 9224417943]:
+  # i_22 = PHI <0(7), i_35(11)>
+  if (i_22 < iftmp.0_36)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 1014685995]:
+  __stdoutp.5_37 = __stdoutp;
+  fputc (10, __stdoutp.5_37);
+  cs ={v} {CLOBBER(eol)};
+  k_14 = k_3 + 1;
+
+  <bb 14> [local count: 1073741800]:
+  # k_3 = PHI <0(2), k_14(13)>
+  if (k_3 < n_7(D))
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 15>; [5.50%]
+
+  <bb 15> [local count: 114863530]:
+  return 0;
+
+}
+
+

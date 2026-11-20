@@ -1,0 +1,151 @@
+
+;; Function run (run, funcdef_no=2, decl_uid=4089, cgraph_uid=3, symbol_order=2)
+
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+;;
+;; Loop 1
+;;  header 14, latch 13
+;;  depth 1, outer 0
+;;  nodes: 14 13 12 7 11 10 8 9 5 6 3 4
+;;
+;; Loop 2
+;;  header 12, latch 11
+;;  depth 2, outer 1
+;;  nodes: 12 11 10 8 9
+;;
+;; Loop 3
+;;  header 10, latch 9
+;;  depth 3, outer 2
+;;  nodes: 10 9
+;; 2 succs { 14 }
+;; 3 succs { 5 4 }
+;; 4 succs { 5 }
+;; 5 succs { 7 6 }
+;; 6 succs { 7 }
+;; 7 succs { 12 }
+;; 8 succs { 10 }
+;; 9 succs { 10 }
+;; 10 succs { 9 11 }
+;; 11 succs { 12 }
+;; 12 succs { 8 13 }
+;; 13 succs { 14 }
+;; 14 succs { 3 15 }
+;; 15 succs { 1 }
+int run (struct Fr * f, void * md5, int planar, int channels, int n)
+{
+  int b;
+  int plane_size;
+  unsigned char cs[16];
+  int i;
+  int j;
+  int k;
+  int _15;
+  int _17;
+  int _18;
+  int iftmp.1_19;
+  unsigned char * * _21;
+  long unsigned int _23;
+  long unsigned int _24;
+  unsigned char * * _25;
+  unsigned char * _26;
+  long unsigned int _27;
+  struct FILE * __stdoutp.2_28;
+  struct FILE * __stdoutp.3_29;
+  unsigned char _31;
+  int _32;
+  struct FILE * __stdoutp.4_34;
+  int iftmp.0_36;
+  struct FILE * __stdoutp.5_37;
+
+  <bb 2> [local count: 114863530]:
+  goto <bb 14>; [100.00%]
+
+  <bb 3> [local count: 1014685995]:
+  if (planar_10(D) != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 4> [local count: 507342997]:
+
+  <bb 5> [local count: 1014685995]:
+  # iftmp.0_36 = PHI <channels_11(D)(3), 1(4)>
+  _15 = f_8(D)->format;
+  b_16 = bps (_15);
+  _17 = f_8(D)->nb;
+  _18 = b_16 * _17;
+  if (planar_10(D) == 0)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 6> [local count: 507342997]:
+
+  <bb 7> [local count: 1014685995]:
+  # iftmp.1_19 = PHI <channels_11(D)(5), 1(6)>
+  plane_size_20 = _18 * iftmp.1_19;
+  goto <bb 12>; [100.00%]
+
+  <bb 8> [local count: 8209731948]:
+  md5_init (md5_9(D));
+  _21 = f_8(D)->ext;
+  _23 = (long unsigned int) i_22;
+  _24 = _23 * 8;
+  _25 = _21 + _24;
+  _26 = *_25;
+  _27 = (long unsigned int) plane_size_20;
+  md5_sum (&cs, _26, _27);
+  __stdoutp.2_28 = __stdoutp;
+  __builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.2_28);
+  goto <bb 10>; [100.00%]
+
+  <bb 9> [local count: 131411567010]:
+  __stdoutp.3_29 = __stdoutp;
+  _31 = cs[j_30];
+  _32 = (int) _31;
+  fprintf (__stdoutp.3_29, "%02X", _32);
+  j_33 = j_30 + 1;
+
+  <bb 10> [local count: 139621298828]:
+  # j_30 = PHI <0(8), j_33(9)>
+  if (j_30 <= 15)
+    goto <bb 9>; [94.12%]
+  else
+    goto <bb 11>; [5.88%]
+
+  <bb 11> [local count: 8209731948]:
+  __stdoutp.4_34 = __stdoutp;
+  fputc (10, __stdoutp.4_34);
+  i_35 = i_22 + 1;
+
+  <bb 12> [local count: 9224417943]:
+  # i_22 = PHI <0(7), i_35(11)>
+  if (i_22 < iftmp.0_36)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 1014685995]:
+  __stdoutp.5_37 = __stdoutp;
+  fputc (10, __stdoutp.5_37);
+  cs ={v} {CLOBBER(eol)};
+  k_14 = k_3 + 1;
+
+  <bb 14> [local count: 1073741800]:
+  # k_3 = PHI <0(2), k_14(13)>
+  if (k_3 < n_7(D))
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 15>; [5.50%]
+
+  <bb 15> [local count: 114863530]:
+  return 0;
+
+}
+
+

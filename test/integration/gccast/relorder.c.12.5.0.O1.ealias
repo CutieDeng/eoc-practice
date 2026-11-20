@@ -1,0 +1,551 @@
+
+;; Function process (process, funcdef_no=1, decl_uid=4068, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+f = &NONLOCAL
+md5 = &NONLOCAL
+planar = &NONLOCAL
+channels = &NONLOCAL
+iftmp.0_18 = channels
+iftmp.0_18 = &NONLOCAL
+_1 = *f + 64
+callescape(15) = NONLOCAL
+CALLUSED(16) = callescape(15)
+callarg(18) = _1
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(16) = callarg(18)
+*callarg(18) = callescape(15)
+CALLCLOBBERED(17) = callarg(18)
+callescape(15) = callarg(18)
+ESCAPED = _1
+b_30 = NONLOCAL
+b_30 = callarg(18)
+_2 = *f + 96
+_3 = _2
+_3 = b_30
+iftmp.1_19 = channels
+iftmp.1_19 = &NONLOCAL
+plane_size_33 = _3
+plane_size_33 = iftmp.1_19
+callescape(25) = NONLOCAL
+CALLUSED(26) = callescape(25)
+callarg(28) = md5
+callarg(28) = callarg(28) + UNKNOWN
+callarg(28) = *callarg(28) + UNKNOWN
+CALLUSED(26) = callarg(28)
+*callarg(28) = callescape(25)
+CALLCLOBBERED(27) = callarg(28)
+callescape(25) = callarg(28)
+ESCAPED = md5
+_4 = *f
+_5 = i_16
+_6 = _5
+_6 = &NONLOCAL
+_7 = _4
+_8 = *_7
+_9 = plane_size_33
+callescape(37) = NONLOCAL
+CALLUSED(38) = callescape(37)
+callarg(40) = &cs
+callarg(40) = callarg(40) + UNKNOWN
+callarg(40) = *callarg(40) + UNKNOWN
+CALLUSED(38) = callarg(40)
+*callarg(40) = callescape(37)
+CALLCLOBBERED(39) = callarg(40)
+callescape(37) = callarg(40)
+ESCAPED = &cs
+callarg(42) = _8
+callarg(42) = callarg(42) + UNKNOWN
+callarg(42) = *callarg(42) + UNKNOWN
+CALLUSED(38) = callarg(42)
+*callarg(42) = callescape(37)
+CALLCLOBBERED(39) = callarg(42)
+callescape(37) = callarg(42)
+ESCAPED = _8
+callarg(43) = _9
+callarg(43) = callarg(43) + UNKNOWN
+callarg(43) = *callarg(43) + UNKNOWN
+CALLUSED(38) = callarg(43)
+*callarg(43) = callescape(37)
+CALLCLOBBERED(39) = callarg(43)
+callescape(37) = callarg(43)
+ESCAPED = _9
+__stdoutp = NONLOCAL
+__stdoutp.2_10 = __stdoutp
+callescape(47) = NONLOCAL
+CALLUSED(48) = callescape(47)
+callarg(50) = &STRING
+callarg(50) = callarg(50) + UNKNOWN
+callarg(50) = *callarg(50) + UNKNOWN
+CALLUSED(48) = callarg(50)
+*callarg(50) = callescape(47)
+CALLCLOBBERED(49) = callarg(50)
+callescape(47) = callarg(50)
+ESCAPED = &STRING
+callarg(51) = &NONLOCAL
+callarg(51) = callarg(51) + UNKNOWN
+callarg(51) = *callarg(51) + UNKNOWN
+CALLUSED(48) = callarg(51)
+*callarg(51) = callescape(47)
+CALLCLOBBERED(49) = callarg(51)
+callescape(47) = callarg(51)
+ESCAPED = &NONLOCAL
+callarg(52) = &NONLOCAL
+callarg(52) = callarg(52) + UNKNOWN
+callarg(52) = *callarg(52) + UNKNOWN
+CALLUSED(48) = callarg(52)
+*callarg(52) = callescape(47)
+CALLCLOBBERED(49) = callarg(52)
+callescape(47) = callarg(52)
+ESCAPED = &NONLOCAL
+callarg(53) = __stdoutp.2_10
+callarg(53) = callarg(53) + UNKNOWN
+callarg(53) = *callarg(53) + UNKNOWN
+CALLUSED(48) = callarg(53)
+*callarg(53) = callescape(47)
+CALLCLOBBERED(49) = callarg(53)
+callescape(47) = callarg(53)
+ESCAPED = __stdoutp.2_10
+__stdoutp.3_11 = __stdoutp
+_12 = cs
+_13 = _12
+callescape(58) = NONLOCAL
+CALLUSED(59) = callescape(58)
+callarg(61) = __stdoutp.3_11
+callarg(61) = callarg(61) + UNKNOWN
+callarg(61) = *callarg(61) + UNKNOWN
+CALLUSED(59) = callarg(61)
+*callarg(61) = callescape(58)
+CALLCLOBBERED(60) = callarg(61)
+callescape(58) = callarg(61)
+ESCAPED = __stdoutp.3_11
+callarg(62) = &STRING
+callarg(62) = callarg(62) + UNKNOWN
+callarg(62) = *callarg(62) + UNKNOWN
+CALLUSED(59) = callarg(62)
+*callarg(62) = callescape(58)
+CALLCLOBBERED(60) = callarg(62)
+callescape(58) = callarg(62)
+ESCAPED = &STRING
+callarg(63) = _13
+callarg(63) = callarg(63) + UNKNOWN
+callarg(63) = *callarg(63) + UNKNOWN
+CALLUSED(59) = callarg(63)
+*callarg(63) = callescape(58)
+CALLCLOBBERED(60) = callarg(63)
+callescape(58) = callarg(63)
+ESCAPED = _13
+j_46 = j_17
+j_46 = &NONLOCAL
+j_17 = &NULL
+j_17 = j_46
+__stdoutp.4_14 = __stdoutp
+callescape(68) = NONLOCAL
+CALLUSED(69) = callescape(68)
+callarg(71) = &NONLOCAL
+callarg(71) = callarg(71) + UNKNOWN
+callarg(71) = *callarg(71) + UNKNOWN
+CALLUSED(69) = callarg(71)
+*callarg(71) = callescape(68)
+CALLCLOBBERED(70) = callarg(71)
+callescape(68) = callarg(71)
+ESCAPED = &NONLOCAL
+callarg(72) = __stdoutp.4_14
+callarg(72) = callarg(72) + UNKNOWN
+callarg(72) = *callarg(72) + UNKNOWN
+CALLUSED(69) = callarg(72)
+*callarg(72) = callescape(68)
+CALLCLOBBERED(70) = callarg(72)
+callescape(68) = callarg(72)
+ESCAPED = __stdoutp.4_14
+i_44 = i_16
+i_44 = &NONLOCAL
+i_16 = &NULL
+i_16 = i_44
+__stdoutp.5_15 = __stdoutp
+callescape(75) = NONLOCAL
+CALLUSED(76) = callescape(75)
+callarg(78) = &NONLOCAL
+callarg(78) = callarg(78) + UNKNOWN
+callarg(78) = *callarg(78) + UNKNOWN
+CALLUSED(76) = callarg(78)
+*callarg(78) = callescape(75)
+CALLCLOBBERED(77) = callarg(78)
+callescape(75) = callarg(78)
+ESCAPED = &NONLOCAL
+callarg(79) = __stdoutp.5_15
+callarg(79) = callarg(79) + UNKNOWN
+callarg(79) = *callarg(79) + UNKNOWN
+CALLUSED(76) = callarg(79)
+*callarg(79) = callescape(75)
+CALLCLOBBERED(77) = callarg(79)
+callescape(75) = callarg(79)
+ESCAPED = __stdoutp.5_15
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { STRING ESCAPED NONLOCAL cs }
+NONLOCAL = { ESCAPED NONLOCAL } same as __stdoutp
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+cs = { ESCAPED NONLOCAL cs } same as _12
+f = { NONLOCAL }
+md5 = { NONLOCAL } same as f
+planar = { NONLOCAL } same as f
+channels = { NONLOCAL } same as f
+iftmp.0_18 = { NONLOCAL } same as f
+_1 = { ESCAPED NONLOCAL }
+bps = { }
+callescape(15) = { ESCAPED NONLOCAL }
+CALLUSED(16) = { ESCAPED NONLOCAL } same as callescape(15)
+CALLCLOBBERED(17) = { ESCAPED NONLOCAL } same as callarg(18)
+callarg(18) = { ESCAPED NONLOCAL }
+b_30 = { ESCAPED NONLOCAL } same as callescape(15)
+_2 = { ESCAPED NONLOCAL }
+_3 = { ESCAPED NONLOCAL }
+iftmp.1_19 = { NONLOCAL } same as f
+plane_size_33 = { ESCAPED NONLOCAL } same as _3
+md5_init = { }
+callescape(25) = { ESCAPED NONLOCAL }
+CALLUSED(26) = { ESCAPED NONLOCAL } same as callescape(25)
+CALLCLOBBERED(27) = { ESCAPED NONLOCAL } same as callarg(28)
+callarg(28) = { ESCAPED NONLOCAL }
+_4 = { ESCAPED NONLOCAL }
+_5 = { NULL NONLOCAL }
+i_16 = { NULL NONLOCAL } same as _5
+_6 = { NULL NONLOCAL } same as _5
+_7 = { ESCAPED NONLOCAL } same as _4
+_8 = { ESCAPED }
+_9 = { ESCAPED NONLOCAL } same as _3
+md5_sum = { }
+callescape(37) = { ESCAPED NONLOCAL cs }
+CALLUSED(38) = { ESCAPED NONLOCAL cs } same as callescape(37)
+CALLCLOBBERED(39) = { ESCAPED NONLOCAL cs } same as callescape(37)
+callarg(40) = { ESCAPED NONLOCAL cs }
+callarg(42) = { ESCAPED }
+callarg(43) = { ESCAPED NONLOCAL }
+__stdoutp.2_10 = { ESCAPED NONLOCAL } same as __stdoutp
+__stdoutp = { ESCAPED NONLOCAL }
+*_fwrite = { }
+callescape(47) = { STRING ESCAPED NONLOCAL }
+CALLUSED(48) = { STRING ESCAPED NONLOCAL } same as callescape(47)
+CALLCLOBBERED(49) = { STRING ESCAPED NONLOCAL } same as callescape(47)
+callarg(50) = { STRING }
+callarg(51) = { ESCAPED NONLOCAL }
+callarg(52) = { ESCAPED NONLOCAL }
+callarg(53) = { ESCAPED NONLOCAL }
+__stdoutp.3_11 = { ESCAPED NONLOCAL } same as __stdoutp
+_12 = { ESCAPED NONLOCAL cs }
+_13 = { ESCAPED NONLOCAL cs } same as _12
+fprintf = { }
+callescape(58) = { STRING ESCAPED NONLOCAL cs }
+CALLUSED(59) = { STRING ESCAPED NONLOCAL cs } same as callescape(58)
+CALLCLOBBERED(60) = { STRING ESCAPED NONLOCAL cs } same as callescape(58)
+callarg(61) = { ESCAPED NONLOCAL }
+callarg(62) = { STRING }
+callarg(63) = { ESCAPED NONLOCAL cs }
+j_46 = { NULL NONLOCAL } same as _5
+j_17 = { NULL NONLOCAL } same as _5
+__stdoutp.4_14 = { ESCAPED NONLOCAL } same as __stdoutp
+fputc = { }
+callescape(68) = { ESCAPED NONLOCAL }
+CALLUSED(69) = { ESCAPED NONLOCAL } same as callescape(68)
+CALLCLOBBERED(70) = { ESCAPED NONLOCAL } same as callescape(68)
+callarg(71) = { ESCAPED NONLOCAL }
+callarg(72) = { ESCAPED NONLOCAL }
+i_44 = { NULL NONLOCAL } same as _5
+__stdoutp.5_15 = { ESCAPED NONLOCAL } same as __stdoutp
+callescape(75) = { ESCAPED NONLOCAL }
+CALLUSED(76) = { ESCAPED NONLOCAL } same as callescape(75)
+CALLCLOBBERED(77) = { ESCAPED NONLOCAL } same as callescape(75)
+callarg(78) = { ESCAPED NONLOCAL }
+callarg(79) = { ESCAPED NONLOCAL }
+process = { }
+
+
+Alias information for process
+
+Aliased symbols
+
+cs, UID D.4073, unsigned char[16], is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.4073 } (escaped)
+
+Flow-insensitive points-to information
+
+_4, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_7, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_8, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+__stdoutp.2_10, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+__stdoutp.3_11, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+__stdoutp.4_14, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+__stdoutp.5_15, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+f_28(D), points-to non-local, points-to NULL, points-to vars: { }
+md5_38(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int process (struct Fr * f, void * md5, int planar, int channels)
+{
+  int j;
+  int i;
+  unsigned char cs[16];
+  int plane_size;
+  int b;
+  int planes;
+  int _1;
+  int _2;
+  int _3;
+  unsigned char * * _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  unsigned char * * _7;
+  unsigned char * _8;
+  long unsigned int _9;
+  struct FILE * __stdoutp.2_10;
+  struct FILE * __stdoutp.3_11;
+  unsigned char _12;
+  int _13;
+  struct FILE * __stdoutp.4_14;
+  struct FILE * __stdoutp.5_15;
+  int iftmp.0_18;
+  int iftmp.1_19;
+
+  <bb 2> :
+  if (planar_22(D) != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+
+  <bb 4> :
+  # iftmp.0_18 = PHI <channels_24(D)(2), 1(3)>
+  _1 = f_28(D)->format;
+  b_30 = bps (_1);
+  _2 = f_28(D)->nb;
+  _3 = _2 * b_30;
+  if (planar_22(D) == 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+
+  <bb 6> :
+  # iftmp.1_19 = PHI <channels_24(D)(4), 1(5)>
+  plane_size_33 = _3 * iftmp.1_19;
+  goto <bb 11>; [INV]
+
+  <bb 7> :
+  md5_init (md5_38(D));
+  _4 = f_28(D)->ext;
+  _5 = (long unsigned int) i_16;
+  _6 = _5 * 8;
+  _7 = _4 + _6;
+  _8 = *_7;
+  _9 = (long unsigned int) plane_size_33;
+  md5_sum (&cs, _8, _9);
+  __stdoutp.2_10 = __stdoutp;
+  __builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.2_10);
+  goto <bb 9>; [INV]
+
+  <bb 8> :
+  __stdoutp.3_11 = __stdoutp;
+  _12 = cs[j_17];
+  _13 = (int) _12;
+  fprintf (__stdoutp.3_11, "%02X", _13);
+  j_46 = j_17 + 1;
+
+  <bb 9> :
+  # j_17 = PHI <0(7), j_46(8)>
+  if (j_17 <= 15)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 10> :
+  __stdoutp.4_14 = __stdoutp;
+  fputc (10, __stdoutp.4_14);
+  i_44 = i_16 + 1;
+
+  <bb 11> :
+  # i_16 = PHI <0(6), i_44(10)>
+  if (i_16 < iftmp.0_18)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 12>; [INV]
+
+  <bb 12> :
+  __stdoutp.5_15 = __stdoutp;
+  fputc (10, __stdoutp.5_15);
+  cs ={v} {CLOBBER(eol)};
+  return 0;
+
+}
+
+
+
+;; Function run (run, funcdef_no=2, decl_uid=4089, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+f = &NONLOCAL
+md5 = &NONLOCAL
+planar = &NONLOCAL
+channels = &NONLOCAL
+n = &NONLOCAL
+callescape(14) = NONLOCAL
+CALLUSED(15) = callescape(14)
+callarg(17) = f
+callarg(17) = callarg(17) + UNKNOWN
+indircallarg(18) = *callarg(17) + UNKNOWN
+indircallarg(18) = indircallarg(18) + UNKNOWN
+indircallarg(18) = *indircallarg(18) + UNKNOWN
+CALLUSED(15) = callarg(17)
+CALLUSED(15) = indircallarg(18)
+*indircallarg(18) = callescape(14)
+CALLCLOBBERED(16) = indircallarg(18)
+callescape(14) = indircallarg(18)
+ESCAPED = *callarg(17) + UNKNOWN
+callarg(19) = md5
+callarg(19) = callarg(19) + UNKNOWN
+callarg(19) = *callarg(19) + UNKNOWN
+CALLUSED(15) = callarg(19)
+*callarg(19) = callescape(14)
+CALLCLOBBERED(16) = callarg(19)
+callescape(14) = callarg(19)
+ESCAPED = md5
+callarg(20) = channels
+callarg(20) = callarg(20) + UNKNOWN
+callarg(20) = *callarg(20) + UNKNOWN
+CALLUSED(15) = callarg(20)
+*callarg(20) = callescape(14)
+CALLCLOBBERED(16) = callarg(20)
+callescape(14) = callarg(20)
+ESCAPED = channels
+err_15 = NONLOCAL
+err_15 = indircallarg(18)
+err_15 = callarg(19)
+err_15 = callarg(20)
+k_16 = k_3
+k_16 = &NONLOCAL
+err_1 = &NULL
+err_1 = err_15
+k_3 = &NULL
+k_3 = k_16
+err_2 = err_15
+err_2 = err_1
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+f = { NONLOCAL }
+md5 = { NONLOCAL } same as f
+planar = { NONLOCAL } same as f
+channels = { NONLOCAL } same as f
+n = { NONLOCAL } same as f
+process = { }
+callescape(14) = { ESCAPED NONLOCAL }
+CALLUSED(15) = { ESCAPED NONLOCAL }
+CALLCLOBBERED(16) = { ESCAPED NONLOCAL }
+callarg(17) = { NONLOCAL }
+indircallarg(18) = { ESCAPED NONLOCAL }
+callarg(19) = { ESCAPED NONLOCAL }
+callarg(20) = { ESCAPED NONLOCAL }
+err_15 = { ESCAPED NONLOCAL } same as callescape(14)
+k_16 = { NULL NONLOCAL }
+k_3 = { NULL NONLOCAL } same as k_16
+err_1 = { NULL ESCAPED NONLOCAL }
+err_2 = { NULL ESCAPED NONLOCAL } same as err_1
+run = { }
+
+
+Alias information for run
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+f_10(D), points-to non-local, points-to NULL, points-to vars: { }
+md5_11(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int run (struct Fr * f, void * md5, int planar, int channels, int n)
+{
+  int k;
+  int err;
+
+  <bb 2> :
+  goto <bb 5>; [INV]
+
+  <bb 3> :
+  err_15 = process (f_10(D), md5_11(D), planar_12(D), channels_13(D));
+  if (err_15 < 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+  k_16 = k_3 + 1;
+
+  <bb 5> :
+  # err_1 = PHI <0(2), err_15(4)>
+  # k_3 = PHI <0(2), k_16(4)>
+  if (k_3 < n_9(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  # err_2 = PHI <err_15(3), err_1(5)>
+  return err_2;
+
+}
+
+

@@ -1,0 +1,231 @@
+
+;; Function process (process, funcdef_no=1, decl_uid=4925, cgraph_uid=2, symbol_order=1)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 10 11 12
+;;
+;; Loop 1
+;;  header 11, latch 10
+;;  depth 1, outer 0
+;;  nodes: 11 10 9 7 8
+;;
+;; Loop 2
+;;  header 9, latch 8
+;;  depth 2, outer 1
+;;  nodes: 9 8
+;; 2 succs { 4 3 }
+;; 3 succs { 4 }
+;; 4 succs { 6 5 }
+;; 5 succs { 6 }
+;; 6 succs { 11 }
+;; 7 succs { 9 }
+;; 8 succs { 9 }
+;; 9 succs { 8 10 }
+;; 10 succs { 11 }
+;; 11 succs { 7 12 }
+;; 12 succs { 1 }
+Predictions for bb 2
+  no prediction heuristics: 50.00%
+  combined heuristics: 50.00%
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  no prediction heuristics: 50.00%
+  combined heuristics: 50.00%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+Predictions for bb 6
+1 edges in bb 6 predicted to even probabilities
+Predictions for bb 7
+1 edges in bb 7 predicted to even probabilities
+Predictions for bb 8
+1 edges in bb 8 predicted to even probabilities
+Predictions for bb 9
+  first match heuristics: 94.12%
+  combined heuristics: 94.12%
+  call heuristics of edge 9->8 (ignored): 33.00%
+  loop iterations heuristics of edge 9->10: 5.88%
+Predictions for bb 10
+1 edges in bb 10 predicted to even probabilities
+Predictions for bb 11
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  call heuristics of edge 11->7 (ignored): 33.00%
+  loop exit heuristics of edge 11->12: 11.00%
+Predictions for bb 12
+1 edges in bb 12 predicted to even probabilities
+cyclic probability of bb 9 is 0.941200; turning freq 0.890000 to 15.136055
+cyclic probability of bb 11 is 0.890000; turning freq 1.000000 to 9.090909
+cyclic probability of bb 9 is 0.941200; turning freq 8.090909 to 137.600503
+int process (struct Fr * f, void * md5, int planar, int channels)
+{
+  int j;
+  int i;
+  unsigned char cs[16];
+  int plane_size;
+  int b;
+  int planes;
+  int _1;
+  int _2;
+  int _3;
+  unsigned char * * _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  unsigned char * * _7;
+  unsigned char * _8;
+  long unsigned int _9;
+  struct FILE * __stdoutp.1_10;
+  struct FILE * __stdoutp.2_11;
+  unsigned char _12;
+  int _13;
+  struct FILE * __stdoutp.3_14;
+  struct FILE * __stdoutp.4_15;
+  int iftmp.0_19;
+
+  <bb 2> [local count: 7803328]:
+  if (planar_22(D) != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 3> [local count: 3901664]:
+
+  <bb 4> [local count: 7803328]:
+  # planes_16 = PHI <channels_24(D)(2), 1(3)>
+  _1 = f_27(D)->format;
+  b_29 = bps (_1);
+  _2 = f_27(D)->nb;
+  _3 = _2 * b_29;
+  if (planar_22(D) == 0)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 3901664]:
+
+  <bb 6> [local count: 7803328]:
+  # iftmp.0_19 = PHI <channels_24(D)(4), 1(5)>
+  plane_size_32 = _3 * iftmp.0_19;
+  goto <bb 11>; [100.00%]
+
+  <bb 7> [local count: 63136016]:
+  md5_init (md5_37(D));
+  _4 = f_27(D)->ext;
+  _5 = (long unsigned int) i_17;
+  _6 = _5 * 8;
+  _7 = _4 + _6;
+  _8 = *_7;
+  _9 = (long unsigned int) plane_size_32;
+  md5_sum (&cs, _8, _9);
+  __stdoutp.1_10 = __stdoutp;
+  __builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.1_10);
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 1010605807]:
+  __stdoutp.2_11 = __stdoutp;
+  _12 = cs[j_18];
+  _13 = (int) _12;
+  fprintf (__stdoutp.2_11, "%02X", _13);
+  j_45 = j_18 + 1;
+
+  <bb 9> [local count: 1073741824]:
+  # j_18 = PHI <0(7), j_45(8)>
+  if (j_18 <= 15)
+    goto <bb 8>; [94.12%]
+  else
+    goto <bb 10>; [5.88%]
+
+  <bb 10> [local count: 63136016]:
+  __stdoutp.3_14 = __stdoutp;
+  fputc (10, __stdoutp.3_14);
+  i_43 = i_17 + 1;
+
+  <bb 11> [local count: 70939344]:
+  # i_17 = PHI <0(6), i_43(10)>
+  if (planes_16 > i_17)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 12> [local count: 7803328]:
+  __stdoutp.4_15 = __stdoutp;
+  fputc (10, __stdoutp.4_15);
+  cs ={v} {CLOBBER(eos)};
+  return 0;
+
+}
+
+
+
+;; Function run (run, funcdef_no=2, decl_uid=4946, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;;
+;; Loop 1
+;;  header 5, latch 4
+;;  depth 1, outer 0
+;;  nodes: 5 4 3
+;; 2 succs { 5 }
+;; 3 succs { 6 4 }
+;; 4 succs { 5 }
+;; 5 succs { 3 6 }
+;; 6 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+  first match heuristics: 5.50%
+  combined heuristics: 5.50%
+  opcode values positive (on trees) heuristics of edge 3->6 (ignored): 41.00%
+  loop exit heuristics of edge 3->6: 5.50%
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+Predictions for bb 5
+  first match heuristics: 94.50%
+  combined heuristics: 94.50%
+  call heuristics of edge 5->3 (ignored): 33.00%
+  loop exit heuristics of edge 5->6: 5.50%
+Predictions for bb 6
+1 edges in bb 6 predicted to even probabilities
+cyclic probability of bb 5 is 0.893025; turning freq 1.000000 to 9.347979
+int run (struct Fr * f, void * md5, int planar, int channels, int n)
+{
+  int k;
+  int err;
+
+  <bb 2> [local count: 114863530]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 1014686025]:
+  err_15 = process (f_10(D), md5_11(D), planar_12(D), channels_13(D));
+  if (err_15 < 0)
+    goto <bb 6>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 4> [local count: 958878295]:
+  k_16 = k_3 + 1;
+
+  <bb 5> [local count: 1073741824]:
+  # err_1 = PHI <0(2), err_15(4)>
+  # k_3 = PHI <0(2), k_16(4)>
+  if (k_3 < n_9(D))
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 6>; [5.50%]
+
+  <bb 6> [local count: 114863531]:
+  # err_2 = PHI <err_15(3), err_1(5)>
+  return err_2;
+
+}
+
+

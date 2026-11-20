@@ -1,0 +1,90 @@
+
+;; Function __sputc (null)
+;; enabled by -tree-original
+
+
+{
+  if ( --_p->_w >= 0 || _p->_w >= _p->_lbfsize && (signed char) _c != 10)
+    {
+      return (int) (*_p->_p++  = (unsigned char) _c);
+    }
+  else
+    {
+      return __swbuf (_c, _p);
+    }
+}
+
+
+;; Function process (null)
+;; enabled by -tree-original
+
+
+{
+  int planes = planar != 0 ? channels : 1;
+  int b = bps (f->format);
+  int plane_size = (f->nb * b) * (planar == 0 ? channels : 1);
+  unsigned char cs[16];
+
+    int planes = planar != 0 ? channels : 1;
+    int b = bps (f->format);
+    int plane_size = (f->nb * b) * (planar == 0 ? channels : 1);
+    unsigned char cs[16];
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4940>;
+    <D.4939>:;
+    md5_init (md5);
+    md5_sum ((unsigned char *) &cs, (const unsigned char *) *(f->ext + (sizetype) ((long unsigned int) i * 8)), (long unsigned int) plane_size);
+    fputs ((const char * restrict) "plane: 0x", (struct FILE * restrict) __stdoutp);
+    {
+      int j = 0;
+
+            int j = 0;
+      goto <D.4938>;
+      <D.4937>:;
+      fprintf ((struct FILE * restrict) __stdoutp, (const char * restrict) "%02X", (int) cs[j]);
+      j++ ;
+      <D.4938>:;
+      if (j <= 15) goto <D.4937>; else goto <D.4935>;
+      <D.4935>:;
+    }
+    fputc (10, __stdoutp);
+    i++ ;
+    <D.4940>:;
+    if (i < planes) goto <D.4939>; else goto <D.4933>;
+    <D.4933>:;
+  }
+  fputc (10, __stdoutp);
+  return 0;
+}
+
+
+;; Function run (null)
+;; enabled by -tree-original
+
+
+{
+  int err = 0;
+
+    int err = 0;
+  {
+    int k = 0;
+
+        int k = 0;
+    goto <D.4953>;
+    <D.4952>:;
+    err = process (f, md5, planar, channels);
+    if (err < 0)
+      {
+        goto <D.4950>;
+      }
+    k++ ;
+    <D.4953>:;
+    if (k < n) goto <D.4952>; else goto <D.4950>;
+    <D.4950>:;
+  }
+  return err;
+}
+

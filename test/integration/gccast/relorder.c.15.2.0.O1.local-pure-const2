@@ -1,0 +1,203 @@
+
+;; Function run (run, funcdef_no=2, decl_uid=4946, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of run/3
+   scanning: if (n_7(D) > 0)
+  scanning: if (planar_10(D) != 0)
+  scanning: _38 = f_8(D)->nb;
+    Indirect ref read is not const
+  scanning: _30 = b_22 * _38;
+  scanning: plane_size_20 = iftmp.0_52 * _53;
+  scanning: _65 = (long unsigned int) planes_18;
+  scanning: _66 = _65 * 8;
+  scanning: md5_init (md5_9(D));
+  scanning: _21 = f_8(D)->ext;
+    Indirect ref read is not const
+  scanning: _25 = _21 + ivtmp.22_63;
+  scanning: _26 = *_25;
+    Indirect ref read is not const
+  scanning: _27 = (long unsigned int) plane_size_20;
+  scanning: md5_sum (&cs, _26, _27);
+  scanning: __stdoutp.1_28 = __stdoutp;
+    global memory read is not const
+  scanning: __builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.1_28);
+  scanning: ivtmp.17_15 = (unsigned long) &cs;
+  scanning: _62 = ivtmp.17_15 + 16;
+  scanning: __stdoutp.2_29 = __stdoutp;
+    global memory read is not const
+  scanning: _55 = (void *) ivtmp.17_17;
+  scanning: _31 = MEM[(unsigned char *)_55];
+    Indirect ref to local or readonly memory is OK
+  scanning: _32 = (int) _31;
+  scanning: fprintf (__stdoutp.2_29, "%02X", _32);
+  scanning: ivtmp.17_16 = ivtmp.17_17 + 1;
+  scanning: if (ivtmp.17_16 != _62)
+  scanning: __stdoutp.3_34 = __stdoutp;
+    global memory read is not const
+  scanning: fputc (10, __stdoutp.3_34);
+  scanning: ivtmp.22_64 = ivtmp.22_63 + 8;
+  scanning: if (ivtmp.22_64 != _66)
+  scanning: __stdoutp.4_37 = __stdoutp;
+    global memory read is not const
+  scanning: fputc (10, __stdoutp.4_37);
+  scanning: k_14 = k_49 + 1;
+  scanning: if (n_7(D) != k_14)
+  scanning: return 0;
+  scanning: _3 = f_8(D)->format;
+    Indirect ref read is not const
+  scanning: b_22 = bps (_3);
+  scanning: if (channels_11(D) > 0)
+  scanning: _2 = f_8(D)->format;
+    Indirect ref read is not const
+  scanning: b_1 = bps (_2);
+  scanning: _13 = f_8(D)->nb;
+    Indirect ref read is not const
+  scanning: _5 = b_1 * _13;
+Function is locally looping.
+Function can locally free.
+int run (struct Fr * f, void * md5, int planar, int channels, int n)
+{
+  long unsigned int ivtmp.22;
+  unsigned long ivtmp.17;
+  int planes;
+  int b;
+  int plane_size;
+  unsigned char cs[16];
+  int k;
+  int _2;
+  int _3;
+  int _5;
+  int _13;
+  unsigned char * * _21;
+  unsigned char * * _25;
+  unsigned char * _26;
+  long unsigned int _27;
+  struct FILE * __stdoutp.1_28;
+  struct FILE * __stdoutp.2_29;
+  int _30;
+  unsigned char _31;
+  int _32;
+  struct FILE * __stdoutp.3_34;
+  struct FILE * __stdoutp.4_37;
+  int _38;
+  int iftmp.0_52;
+  int _53;
+  void * _55;
+  unsigned long _62;
+  long unsigned int _65;
+  long unsigned int _66;
+
+  <bb 2> [local count: 454162]:
+  if (n_7(D) > 0)
+    goto <bb 13>; [94.50%]
+  else
+    goto <bb 14>; [5.50%]
+
+  <bb 14> [local count: 24979]:
+  goto <bb 10>; [100.00%]
+
+  <bb 13> [local count: 429183]:
+
+  <bb 3> [local count: 7803328]:
+  # k_49 = PHI <k_14(18), 0(13)>
+  if (planar_10(D) != 0)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 4> [local count: 3043298]:
+  _38 = f_8(D)->nb;
+  _30 = b_22 * _38;
+
+  <bb 5> [local count: 6944962]:
+  # iftmp.0_52 = PHI <1(4), channels_11(D)(12)>
+  # _53 = PHI <_30(4), _5(12)>
+  # planes_18 = PHI <channels_11(D)(4), 1(12)>
+  plane_size_20 = iftmp.0_52 * _53;
+  _65 = (long unsigned int) planes_18;
+  _66 = _65 * 8;
+
+  <bb 6> [local count: 63136016]:
+  # ivtmp.22_63 = PHI <ivtmp.22_64(16), 0(5)>
+  md5_init (md5_9(D));
+  _21 = f_8(D)->ext;
+  _25 = _21 + ivtmp.22_63;
+  _26 = *_25;
+  _27 = (long unsigned int) plane_size_20;
+  md5_sum (&cs, _26, _27);
+  __stdoutp.1_28 = __stdoutp;
+  __builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.1_28);
+  ivtmp.17_15 = (unsigned long) &cs;
+  _62 = ivtmp.17_15 + 16;
+
+  <bb 7> [local count: 1010605808]:
+  # ivtmp.17_17 = PHI <ivtmp.17_16(15), ivtmp.17_15(6)>
+  __stdoutp.2_29 = __stdoutp;
+  _55 = (void *) ivtmp.17_17;
+  _31 = MEM[(unsigned char *)_55];
+  _32 = (int) _31;
+  fprintf (__stdoutp.2_29, "%02X", _32);
+  ivtmp.17_16 = ivtmp.17_17 + 1;
+  if (ivtmp.17_16 != _62)
+    goto <bb 15>; [93.75%]
+  else
+    goto <bb 8>; [6.25%]
+
+  <bb 15> [local count: 947469796]:
+  goto <bb 7>; [100.00%]
+
+  <bb 8> [local count: 63136016]:
+  __stdoutp.3_34 = __stdoutp;
+  fputc (10, __stdoutp.3_34);
+  ivtmp.22_64 = ivtmp.22_63 + 8;
+  if (ivtmp.22_64 != _66)
+    goto <bb 16>; [89.00%]
+  else
+    goto <bb 17>; [11.00%]
+
+  <bb 16> [local count: 56191054]:
+  goto <bb 6>; [100.00%]
+
+  <bb 17> [local count: 6944962]:
+
+  <bb 9> [local count: 7803328]:
+  __stdoutp.4_37 = __stdoutp;
+  fputc (10, __stdoutp.4_37);
+  cs ={v} {CLOBBER(eos)};
+  k_14 = k_49 + 1;
+  if (n_7(D) != k_14)
+    goto <bb 18>; [94.50%]
+  else
+    goto <bb 19>; [5.50%]
+
+  <bb 18> [local count: 7374145]:
+  goto <bb 3>; [100.00%]
+
+  <bb 19> [local count: 429183]:
+
+  <bb 10> [local count: 454162]:
+  return 0;
+
+  <bb 11> [local count: 3901664]:
+  _3 = f_8(D)->format;
+  b_22 = bps (_3);
+  if (channels_11(D) > 0)
+    goto <bb 4>; [78.00%]
+  else
+    goto <bb 20>; [22.00%]
+
+  <bb 20> [local count: 858366]:
+  goto <bb 9>; [100.00%]
+
+  <bb 12> [local count: 3901664]:
+  _2 = f_8(D)->format;
+  b_1 = bps (_2);
+  _13 = f_8(D)->nb;
+  _5 = b_1 * _13;
+  goto <bb 5>; [100.00%]
+
+}
+
+

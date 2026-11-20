@@ -1,0 +1,140 @@
+
+;; Function process (process, funcdef_no=1, decl_uid=4068, cgraph_uid=2, symbol_order=1)
+
+Released 8 names, 20.51%, removed 8 holes
+int process (struct Fr * f, void * md5, int planar, int channels)
+{
+  int j;
+  int i;
+  unsigned char cs[16];
+  int plane_size;
+  int b;
+  int _1;
+  int _2;
+  int _3;
+  unsigned char * * _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  unsigned char * * _7;
+  unsigned char * _8;
+  long unsigned int _9;
+  struct FILE * __stdoutp.2_10;
+  struct FILE * __stdoutp.3_11;
+  unsigned char _12;
+  int _13;
+  struct FILE * __stdoutp.4_14;
+  struct FILE * __stdoutp.5_15;
+  int iftmp.0_18;
+  int iftmp.1_19;
+
+  <bb 2> [local count: 7803328]:
+  if (planar_22(D) != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 3> [local count: 3901664]:
+
+  <bb 4> [local count: 7803328]:
+  # iftmp.0_18 = PHI <channels_23(D)(2), 1(3)>
+  _1 = f_25(D)->format;
+  b_27 = bps (_1);
+  _2 = f_25(D)->nb;
+  _3 = _2 * b_27;
+  if (planar_22(D) == 0)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 3901664]:
+
+  <bb 6> [local count: 7803328]:
+  # iftmp.1_19 = PHI <channels_23(D)(4), 1(5)>
+  plane_size_28 = _3 * iftmp.1_19;
+  goto <bb 11>; [100.00%]
+
+  <bb 7> [local count: 63136016]:
+  md5_init (md5_31(D));
+  _4 = f_25(D)->ext;
+  _5 = (long unsigned int) i_16;
+  _6 = _5 * 8;
+  _7 = _4 + _6;
+  _8 = *_7;
+  _9 = (long unsigned int) plane_size_28;
+  md5_sum (&cs, _8, _9);
+  __stdoutp.2_10 = __stdoutp;
+  __builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.2_10);
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 1010605808]:
+  __stdoutp.3_11 = __stdoutp;
+  _12 = cs[j_17];
+  _13 = (int) _12;
+  fprintf (__stdoutp.3_11, "%02X", _13);
+  j_38 = j_17 + 1;
+
+  <bb 9> [local count: 1073741824]:
+  # j_17 = PHI <0(7), j_38(8)>
+  if (j_17 <= 15)
+    goto <bb 8>; [94.12%]
+  else
+    goto <bb 10>; [5.88%]
+
+  <bb 10> [local count: 63136016]:
+  __stdoutp.4_14 = __stdoutp;
+  fputc (10, __stdoutp.4_14);
+  i_36 = i_16 + 1;
+
+  <bb 11> [local count: 70939344]:
+  # i_16 = PHI <0(6), i_36(10)>
+  if (i_16 < iftmp.0_18)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 12> [local count: 7803328]:
+  __stdoutp.5_15 = __stdoutp;
+  fputc (10, __stdoutp.5_15);
+  cs ={v} {CLOBBER(eol)};
+  return 0;
+
+}
+
+
+
+;; Function run (run, funcdef_no=2, decl_uid=4089, cgraph_uid=3, symbol_order=2)
+
+Released 3 names, 20.00%, removed 3 holes
+int run (struct Fr * f, void * md5, int planar, int channels, int n)
+{
+  int k;
+  int err;
+
+  <bb 2> [local count: 114863530]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 1014686026]:
+  err_13 = process (f_8(D), md5_9(D), planar_10(D), channels_11(D));
+  if (err_13 < 0)
+    goto <bb 6>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 4> [local count: 958878296]:
+  k_14 = k_3 + 1;
+
+  <bb 5> [local count: 1073741824]:
+  # err_1 = PHI <0(2), err_13(4)>
+  # k_3 = PHI <0(2), k_14(4)>
+  if (k_3 < n_7(D))
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 6>; [5.50%]
+
+  <bb 6> [local count: 114863531]:
+  # err_2 = PHI <err_13(3), err_1(5)>
+  return err_2;
+
+}
+
+

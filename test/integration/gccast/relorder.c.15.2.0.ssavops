@@ -1,0 +1,194 @@
+
+;; Function process (process, funcdef_no=1, decl_uid=4925, cgraph_uid=2, symbol_order=1)
+
+int process (struct Fr * f, void * md5, int planar, int channels)
+{
+  int j;
+  int i;
+  unsigned char cs[16];
+  int plane_size;
+  int b;
+  int planes;
+  int D.4962;
+  int iftmp.0;
+  int _1;
+  int _2;
+  int _3;
+  unsigned char * * _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  unsigned char * * _7;
+  unsigned char * _8;
+  long unsigned int _9;
+  struct FILE * __stdoutp.1_10;
+  struct FILE * __stdoutp.2_11;
+  unsigned char _12;
+  int _13;
+  struct FILE * __stdoutp.3_14;
+  struct FILE * __stdoutp.4_15;
+  int iftmp.0_19;
+  int iftmp.0_30;
+  int iftmp.0_31;
+  int _35;
+
+  <bb 2> :
+  if (planar_22(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  planes_25 = channels_24(D);
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  planes_23 = 1;
+
+  <bb 5> :
+  # planes_16 = PHI <planes_25(3), planes_23(4)>
+  # VUSE <.MEM_26(D)>
+  _1 = f_27(D)->format;
+  # .MEM_28 = VDEF <.MEM_26(D)>
+  b_29 = bps (_1);
+  # VUSE <.MEM_28>
+  _2 = f_27(D)->nb;
+  _3 = b_29 * _2;
+  if (planar_22(D) == 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  iftmp.0_31 = channels_24(D);
+  goto <bb 8>; [INV]
+
+  <bb 7> :
+  iftmp.0_30 = 1;
+
+  <bb 8> :
+  # iftmp.0_19 = PHI <iftmp.0_31(6), iftmp.0_30(7)>
+  plane_size_32 = iftmp.0_19 * _3;
+  i_33 = 0;
+  goto <bb 13>; [INV]
+
+  <bb 9> :
+  # .MEM_38 = VDEF <.MEM_21>
+  md5_init (md5_37(D));
+  # VUSE <.MEM_38>
+  _4 = f_27(D)->ext;
+  _5 = (long unsigned int) i_17;
+  _6 = _5 * 8;
+  _7 = _4 + _6;
+  # VUSE <.MEM_38>
+  _8 = *_7;
+  _9 = (long unsigned int) plane_size_32;
+  # .MEM_39 = VDEF <.MEM_38>
+  md5_sum (&cs, _8, _9);
+  # VUSE <.MEM_39>
+  __stdoutp.1_10 = __stdoutp;
+  # .MEM_40 = VDEF <.MEM_39>
+  __builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.1_10);
+  j_41 = 0;
+  goto <bb 11>; [INV]
+
+  <bb 10> :
+  # VUSE <.MEM_20>
+  __stdoutp.2_11 = __stdoutp;
+  # VUSE <.MEM_20>
+  _12 = cs[j_18];
+  _13 = (int) _12;
+  # .MEM_44 = VDEF <.MEM_20>
+  fprintf (__stdoutp.2_11, "%02X", _13);
+  j_45 = j_18 + 1;
+
+  <bb 11> :
+  # j_18 = PHI <j_41(9), j_45(10)>
+  # .MEM_20 = PHI <.MEM_40(9), .MEM_44(10)>
+  if (j_18 <= 15)
+    goto <bb 10>; [INV]
+  else
+    goto <bb 12>; [INV]
+
+  <bb 12> :
+  # VUSE <.MEM_20>
+  __stdoutp.3_14 = __stdoutp;
+  # .MEM_42 = VDEF <.MEM_20>
+  fputc (10, __stdoutp.3_14);
+  i_43 = i_17 + 1;
+
+  <bb 13> :
+  # i_17 = PHI <i_33(8), i_43(12)>
+  # .MEM_21 = PHI <.MEM_28(8), .MEM_42(12)>
+  if (i_17 < planes_16)
+    goto <bb 9>; [INV]
+  else
+    goto <bb 14>; [INV]
+
+  <bb 14> :
+  # VUSE <.MEM_21>
+  __stdoutp.4_15 = __stdoutp;
+  # .MEM_34 = VDEF <.MEM_21>
+  fputc (10, __stdoutp.4_15);
+  _35 = 0;
+  # .MEM_36 = VDEF <.MEM_34>
+  cs ={v} {CLOBBER(eos)};
+
+  <bb 15> :
+<L13>:
+  # VUSE <.MEM_36>
+  return _35;
+
+}
+
+
+
+;; Function run (run, funcdef_no=2, decl_uid=4946, cgraph_uid=3, symbol_order=2)
+
+int run (struct Fr * f, void * md5, int planar, int channels, int n)
+{
+  int k;
+  int err;
+  int D.4967;
+  int _17;
+
+  <bb 2> :
+  err_6 = 0;
+  k_7 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  # .MEM_14 = VDEF <.MEM_4>
+  err_15 = process (f_10(D), md5_11(D), planar_12(D), channels_13(D));
+  if (err_15 < 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  goto <bb 7>; [INV]
+
+  <bb 5> :
+  k_16 = k_3 + 1;
+
+  <bb 6> :
+  # err_1 = PHI <err_6(2), err_15(5)>
+  # k_3 = PHI <k_7(2), k_16(5)>
+  # .MEM_4 = PHI <.MEM_8(D)(2), .MEM_14(5)>
+  if (k_3 < n_9(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  # err_2 = PHI <err_15(4), err_1(6)>
+  # .MEM_5 = PHI <.MEM_14(4), .MEM_4(6)>
+  _17 = err_2;
+
+  <bb 8> :
+<L5>:
+  # VUSE <.MEM_5>
+  return _17;
+
+}
+
+

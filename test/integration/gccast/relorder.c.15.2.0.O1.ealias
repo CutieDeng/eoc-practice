@@ -1,0 +1,154 @@
+
+;; Function process (process, funcdef_no=1, decl_uid=4925, cgraph_uid=2, symbol_order=1)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int process (struct Fr * f, void * md5, int planar, int channels)
+{
+  int j;
+  int i;
+  unsigned char cs[16];
+  int plane_size;
+  int b;
+  int planes;
+  int _1;
+  int _2;
+  int _3;
+  unsigned char * * _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  unsigned char * * _7;
+  unsigned char * _8;
+  long unsigned int _9;
+  struct FILE * __stdoutp.1_10;
+  struct FILE * __stdoutp.2_11;
+  unsigned char _12;
+  int _13;
+  struct FILE * __stdoutp.3_14;
+  struct FILE * __stdoutp.4_15;
+  int iftmp.0_19;
+
+  <bb 2> :
+  if (planar_22(D) != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+
+  <bb 4> :
+  # planes_16 = PHI <channels_24(D)(2), 1(3)>
+  _1 = f_27(D)->format;
+  b_29 = bps (_1);
+  _2 = f_27(D)->nb;
+  _3 = _2 * b_29;
+  if (planar_22(D) == 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+
+  <bb 6> :
+  # iftmp.0_19 = PHI <channels_24(D)(4), 1(5)>
+  plane_size_32 = _3 * iftmp.0_19;
+  goto <bb 11>; [INV]
+
+  <bb 7> :
+  md5_init (md5_37(D));
+  _4 = f_27(D)->ext;
+  _5 = (long unsigned int) i_17;
+  _6 = _5 * 8;
+  _7 = _4 + _6;
+  _8 = *_7;
+  _9 = (long unsigned int) plane_size_32;
+  md5_sum (&cs, _8, _9);
+  __stdoutp.1_10 = __stdoutp;
+  __builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.1_10);
+  goto <bb 9>; [INV]
+
+  <bb 8> :
+  __stdoutp.2_11 = __stdoutp;
+  _12 = cs[j_18];
+  _13 = (int) _12;
+  fprintf (__stdoutp.2_11, "%02X", _13);
+  j_45 = j_18 + 1;
+
+  <bb 9> :
+  # j_18 = PHI <0(7), j_45(8)>
+  if (j_18 <= 15)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 10> :
+  __stdoutp.3_14 = __stdoutp;
+  fputc (10, __stdoutp.3_14);
+  i_43 = i_17 + 1;
+
+  <bb 11> :
+  # i_17 = PHI <0(6), i_43(10)>
+  if (planes_16 > i_17)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 12>; [INV]
+
+  <bb 12> :
+  __stdoutp.4_15 = __stdoutp;
+  fputc (10, __stdoutp.4_15);
+  cs ={v} {CLOBBER(eos)};
+  return 0;
+
+}
+
+
+
+;; Function run (run, funcdef_no=2, decl_uid=4946, cgraph_uid=3, symbol_order=2)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int run (struct Fr * f, void * md5, int planar, int channels, int n)
+{
+  int k;
+  int err;
+
+  <bb 2> :
+  goto <bb 5>; [INV]
+
+  <bb 3> :
+  err_15 = process (f_10(D), md5_11(D), planar_12(D), channels_13(D));
+  if (err_15 < 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+  k_16 = k_3 + 1;
+
+  <bb 5> :
+  # err_1 = PHI <0(2), err_15(4)>
+  # k_3 = PHI <0(2), k_16(4)>
+  if (k_3 < n_9(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  # err_2 = PHI <err_15(3), err_1(5)>
+  return err_2;
+
+}
+
+

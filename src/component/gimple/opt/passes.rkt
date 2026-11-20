@@ -106,12 +106,26 @@
     [else
      (define after (live-versions cfg1))
      (define queued (ssa-free-queue st2))
-     ;; the CFG cleanup's releases (merged PHIs, removed blocks) follow the
-     ;; pass's own; a version is released once
+     ;; the CFG cleanup's releases (merged PHIs, removed blocks) and the
+     ;; pass's own, in the order they happened (FREE_SSANAMES_QUEUE); a
+     ;; version is released once
      (define cleanup-released
        (for/fold ([acc '()] #:result (reverse acc)) ([v (in-list (reverse (hash-ref (unbox log) 'released '())))])
          (if (or (memv v queued) (memv v acc) (hash-ref after v #f)) acc (cons v acc))))
-     (define st2b (for/fold ([st st2]) ([v (in-list cleanup-released)]) (ssa-queue-release st v)))
+     ;; a queued version takes the place of its queueing (a removed
+     ;; statement's definition registered for the SSA update is released
+     ;; by update_ssa), a cleanup-only one that of its removal
+     (define wanted (append (reverse queued) cleanup-released))
+     (define ordered
+       (let* ([chrono (for/fold ([acc '()] #:result (reverse acc)) ([ev (in-list (reverse (hash-ref (unbox log) 'events '())))])
+                        (define v (cdr ev))
+                        (if (and (not (memv v acc))
+                                 (if (eq? (car ev) 'queued) (memv v queued) (memv v cleanup-released)))
+                            (cons v acc)
+                            acc))])
+         (append chrono (for/list ([v (in-list wanted)] #:unless (memv v chrono)) v))))
+     (define st2b (for/fold ([st (set-decl-flag st2 decl 'ssa-free-queue '())]) ([v (in-list ordered)])
+                    (parameterize ([ssa-pass-log #f]) (ssa-queue-release st v))))
      (define queued2 (ssa-free-queue st2b))
      ;; names that disappeared without being recorded, the ones this pass
      ;; created included, in descending order

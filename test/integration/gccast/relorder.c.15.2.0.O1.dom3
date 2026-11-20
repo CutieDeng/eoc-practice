@@ -1,0 +1,209 @@
+
+;; Function run (run, funcdef_no=2, decl_uid=4946, cgraph_uid=3, symbol_order=2)
+
+Created preheader block for loop 1
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 13 3 4 5 6 7 16 8 15 9 14 10 11 12
+;;
+;; Loop 1
+;;  header 3, latch 14
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 17.181820 (unreliable, maybe flat) entry count:429183 (estimated locally, freq 0.9450)
+;;  nodes: 3 14 9 8 4 11 12 7 16 6 15 5
+;;
+;; Loop 2
+;;  header 6, latch 15
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:6944962 (estimated locally, freq 15.2918)
+;;  nodes: 6 15 8 7 16
+;;
+;; Loop 3
+;;  header 7, latch 16
+;;  depth 3, outer 2, finite_p
+;;  upper_bound 15
+;;  likely_upper_bound 15
+;;  estimate 15
+;;  iterations by profile: 15.006804 (unreliable) entry count:63136016 (estimated locally, freq 139.0165)
+;;  nodes: 7 16
+;; 2 succs { 13 10 }
+;; 13 succs { 3 }
+;; 3 succs { 11 12 }
+;; 4 succs { 5 9 }
+;; 5 succs { 6 }
+;; 6 succs { 7 }
+;; 7 succs { 16 8 }
+;; 16 succs { 7 }
+;; 8 succs { 15 9 }
+;; 15 succs { 6 }
+;; 9 succs { 14 10 }
+;; 14 succs { 3 }
+;; 10 succs { 1 }
+;; 11 succs { 4 }
+;; 12 succs { 4 }
+Exporting new  global ranges:
+============================
+Global Exported: k_14 = [irange] int [-2147483646, +INF]
+Global Exported: ivtmp.17_15 = [irange] unsigned long [1, +INF]
+Global Exported: k_49 = [irange] int [-2147483646, 2147483646]
+Global Exported: _62 = [irange] unsigned long [0, 15][17, +INF]
+Global Exported: _65 = [irange] long unsigned int [1, 2147483647] MASK 0x7fffffff VALUE 0x0
+Global Exported: _66 = [irange] long unsigned int [8, 17179869176] MASK 0x3fffffff8 VALUE 0x0
+========= Done =============
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+_4 -> { _58 }
+planes_12 -> { planes_59 }
+planes_18 -> { planes_59 }
+.MEM_23 -> { .MEM_60 }
+.MEM_36 -> { .MEM_60 }
+iftmp.0_40 -> { iftmp.0_19 }
+iftmp.0_52 -> { iftmp.0_19 }
+_53 -> { _58 }
+Incremental SSA update started at block: 3
+Number of blocks in CFG: 18
+Number of blocks to update: 6 ( 33%)
+
+
+Merging blocks 11 and 4
+Merging blocks 12 and 17
+Removing basic block 13
+Removing basic block 14
+Removing basic block 15
+Removing basic block 16
+int run (struct Fr * f, void * md5, int planar, int channels, int n)
+{
+  long unsigned int ivtmp.22;
+  unsigned long ivtmp.17;
+  int planes;
+  int b;
+  int plane_size;
+  unsigned char cs[16];
+  int i;
+  int j;
+  int k;
+  int _2;
+  int _3;
+  int _5;
+  int _13;
+  unsigned char * * _21;
+  long unsigned int _24;
+  unsigned char * * _25;
+  unsigned char * _26;
+  long unsigned int _27;
+  struct FILE * __stdoutp.1_28;
+  struct FILE * __stdoutp.2_29;
+  int _30;
+  unsigned char _31;
+  int _32;
+  struct FILE * __stdoutp.3_34;
+  struct FILE * __stdoutp.4_37;
+  int _38;
+  int iftmp.0_52;
+  int _53;
+  void * _55;
+  unsigned long _61;
+  unsigned long _62;
+  long unsigned int _65;
+  long unsigned int _66;
+
+  <bb 2> [local count: 454162]:
+  if (n_7(D) > 0)
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 3> [local count: 7803328]:
+  # k_49 = PHI <k_14(8), 0(2)>
+  if (planar_10(D) != 0)
+    goto <bb 10>; [50.00%]
+  else
+    goto <bb 11>; [50.00%]
+
+  <bb 4> [local count: 6944962]:
+  # iftmp.0_52 = PHI <1(10), channels_11(D)(11)>
+  # _53 = PHI <_30(10), _5(11)>
+  # planes_18 = PHI <channels_11(D)(10), 1(11)>
+  plane_size_20 = iftmp.0_52 * _53;
+  _65 = (long unsigned int) planes_18;
+  _66 = _65 * 8;
+
+  <bb 5> [local count: 63136016]:
+  # ivtmp.22_63 = PHI <ivtmp.22_64(7), 0(4)>
+  md5_init (md5_9(D));
+  _21 = f_8(D)->ext;
+  _24 = ivtmp.22_63;
+  _25 = _21 + ivtmp.22_63;
+  _26 = *_25;
+  _27 = (long unsigned int) plane_size_20;
+  md5_sum (&cs, _26, _27);
+  __stdoutp.1_28 = __stdoutp;
+  __builtin_fwrite ("plane: 0x", 1, 9, __stdoutp.1_28);
+  ivtmp.17_15 = (unsigned long) &cs;
+  _61 = ivtmp.17_15;
+  _62 = ivtmp.17_15 + 16;
+
+  <bb 6> [local count: 1010605808]:
+  # ivtmp.17_17 = PHI <ivtmp.17_16(6), ivtmp.17_15(5)>
+  __stdoutp.2_29 = __stdoutp;
+  _55 = (void *) ivtmp.17_17;
+  _31 = MEM[(unsigned char *)_55];
+  _32 = (int) _31;
+  fprintf (__stdoutp.2_29, "%02X", _32);
+  ivtmp.17_16 = ivtmp.17_17 + 1;
+  if (ivtmp.17_16 != _62)
+    goto <bb 6>; [93.75%]
+  else
+    goto <bb 7>; [6.25%]
+
+  <bb 7> [local count: 63136016]:
+  __stdoutp.3_34 = __stdoutp;
+  fputc (10, __stdoutp.3_34);
+  ivtmp.22_64 = ivtmp.22_63 + 8;
+  if (ivtmp.22_64 != _66)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 7803328]:
+  __stdoutp.4_37 = __stdoutp;
+  fputc (10, __stdoutp.4_37);
+  cs ={v} {CLOBBER(eos)};
+  k_14 = k_49 + 1;
+  if (k_14 != n_7(D))
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 9> [local count: 454162]:
+  return 0;
+
+  <bb 10> [local count: 3901664]:
+  _3 = f_8(D)->format;
+  b_22 = bps (_3);
+  _38 = f_8(D)->nb;
+  _30 = b_22 * _38;
+  if (channels_11(D) > 0)
+    goto <bb 4>; [78.00%]
+  else
+    goto <bb 8>; [22.00%]
+
+  <bb 11> [local count: 3901664]:
+  _2 = f_8(D)->format;
+  b_1 = bps (_2);
+  _13 = f_8(D)->nb;
+  _5 = b_1 * _13;
+  goto <bb 4>; [100.00%]
+
+}
+
+
