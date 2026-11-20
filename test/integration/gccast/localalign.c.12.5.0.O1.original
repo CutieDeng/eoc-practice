@@ -1,0 +1,53 @@
+
+;; Function arr (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char a[16];
+
+    unsigned char a[16];
+  use ((void *) &a);
+  sink ((long unsigned int) &a & 7);
+  sink ((long unsigned int) &a[3] & 7);
+}
+
+
+;; Function rec (null)
+;; enabled by -tree-original
+
+
+{
+  struct S s;
+
+    struct S s;
+  use ((void *) &s);
+  sink ((long unsigned int) &s & 7);
+}
+
+
+;; Function uni (null)
+;; enabled by -tree-original
+
+
+{
+  union U u;
+
+    union U u;
+  use ((void *) &u);
+  sink ((long unsigned int) &u & 7);
+}
+
+
+;; Function scalar (null)
+;; enabled by -tree-original
+
+
+{
+  char c;
+
+    char c;
+  use ((void *) &c);
+  sink ((long unsigned int) &c & 7);
+}
+

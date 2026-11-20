@@ -156,20 +156,55 @@
   (define type (tree-type expr))
   (define prec (type-prec c type))
   (define obj (tree-operand expr 0))
-  ;; get_object_alignment_2: a STRING_CST has TYPE_ALIGN raised by
+  (define (cv t) (and t (Tree? t) (eq? (tree-code t) 'integer_cst) (integer-cst-value t)))
+  (define (pow2-factor n) (if (and n (positive? n)) (bitwise-and n (- n)) 1))
+  ;; the base object's alignment: a STRING_CST has TYPE_ALIGN raised by
   ;; targetm.constant_alignment (aarch64_constant_alignment: at least
-  ;; BITS_PER_WORD, 64, unless optimize_size)
-  (define align-bits
+  ;; BITS_PER_WORD, 64, unless optimize_size); a declaration DECL_ALIGN
+  ;; (pass_adjust_alignment's 'align flag, else TYPE_ALIGN)
+  (define (base-align b)
     (cond
-      [(and obj (eq? (tree-code obj) 'string_cst))
-       (max (or (type-attr st (tree-type obj) 'align #f) 8) 64)]
-      [(and obj (decl-p st obj) (tree-type obj)) (or (type-attr st (tree-type obj) 'align #f) 8)]
+      [(eq? (tree-code b) 'string_cst) (max (or (type-attr st (tree-type b) 'align #f) 8) 64)]
+      [(and (decl-p st b) (tree-type b)) (or (decl-flag st b 'align #f) (type-attr st (tree-type b) 'align #f) 8)]
       [else 8]))
+  ;; get_object_alignment_2 through get_inner_reference: constant field
+  ;; and element offsets add to BITPOS, a variable index limits the
+  ;; alignment to its element size's power-of-two factor; a MEM_REF base
+  ;; other than &DECL (pointer alignment info) is not ported
+  (define-values (align-bits bitpos)
+    (let loop ([e obj] [bitpos 0] [factor #f])
+      (define (finish align)
+        (define a (if factor (min align (* 8 factor)) align))
+        (values a (modulo bitpos a)))
+      (case (and e (tree-code e))
+        [(component_ref)
+         (define f (tree-operand e 1))
+         (define off (cv (tree-attr f 'offset #f))) (define boff (cv (tree-attr f 'bit-offset #f)))
+         (if (and off boff)
+             (loop (tree-operand e 0) (+ bitpos (* 8 off) boff) factor)
+             (values 8 0))]
+        [(array_ref)
+         (define idx (cv (tree-operand e 1)))
+         (define esz (cv (type-attr st (tree-type e) 'size-unit #f)))
+         (define dom (type-attr st (tree-type (tree-operand e 0)) 'domain #f))
+         (define low (or (and dom (cv (type-attr st dom 'min #f))) 0))
+         (cond
+           [(not esz) (values 8 0)]
+           [idx (loop (tree-operand e 0) (+ bitpos (* 8 esz (- idx low))) factor)]
+           [else (loop (tree-operand e 0) bitpos (let ([p (pow2-factor esz)]) (if factor (min factor p) p)))])]
+        [(mem_ref)
+         (define p (tree-operand e 0))
+         (define off (cv (tree-operand e 1)))
+         (if (and off (eq? (tree-code p) 'addr_expr))
+             (loop (tree-operand p 0) (+ bitpos (* 8 off)) factor)
+             (values 8 0))]
+        [(string_cst) (finish (base-align e))]
+        [else (if (and e (decl-p st e)) (finish (base-align e)) (values 8 0))])))
   (define mask (bit-and-not (if (or (pointer-type-p st type) (type-uns? c type)) (mask-low prec) -1)
                             (sub1 (quotient align-bits 8))))
   (if (= (sext mask prec) -1)
       (varying)
-      (lv 'constant (build-int-cst st type 0) mask)))
+      (lv 'constant (build-int-cst st type (quotient bitpos 8)) mask)))
 
 ;; get_value_for_expr
 (define (get-value-for-expr c expr for-bits?)

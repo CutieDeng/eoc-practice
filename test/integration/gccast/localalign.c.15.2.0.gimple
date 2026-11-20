@@ -1,0 +1,75 @@
+void arr ()
+{
+  unsigned char a[16];
+
+  try
+    {
+      use (&a);
+      a.0_1 = (long unsigned int) &a;
+      _2 = a.0_1 & 7;
+      sink (_2);
+      _3 = (long unsigned int) &a[3];
+      _4 = _3 & 7;
+      sink (_4);
+    }
+  finally
+    {
+      a = {CLOBBER(eos)};
+    }
+}
+
+
+void rec ()
+{
+  struct S s;
+
+  try
+    {
+      use (&s);
+      s.1_1 = (long unsigned int) &s;
+      _2 = s.1_1 & 7;
+      sink (_2);
+    }
+  finally
+    {
+      s = {CLOBBER(eos)};
+    }
+}
+
+
+void uni ()
+{
+  union U u;
+
+  try
+    {
+      use (&u);
+      u.2_1 = (long unsigned int) &u;
+      _2 = u.2_1 & 7;
+      sink (_2);
+    }
+  finally
+    {
+      u = {CLOBBER(eos)};
+    }
+}
+
+
+void scalar ()
+{
+  char c;
+
+  try
+    {
+      use (&c);
+      c.3_1 = (long unsigned int) &c;
+      _2 = c.3_1 & 7;
+      sink (_2);
+    }
+  finally
+    {
+      c = {CLOBBER(eos)};
+    }
+}
+
+

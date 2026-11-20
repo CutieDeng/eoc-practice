@@ -135,6 +135,34 @@
      (define st3 (for/fold ([st st2b]) ([v (in-list unrecorded)]) (ssa-queue-release st v)))
      (values cfg1 (ssa-flush-free st3))]))
 
+;; pass_adjust_alignment (12.5 and 15.2): every automatic local's
+;; DECL_ALIGN raised to LOCAL_ALIGNMENT (under !flag_conserve_stack),
+;; kept as the 'align declaration flag (the import has no DECL_ALIGN:
+;; TYPE_ALIGN stands for it).  12.5 AARCH64_EXPAND_ALIGNMENT: an array,
+;; union or record type aligned below 64 bits gets 64; 15.2
+;; aarch64_stack_alignment: an aggregate of at most 32 bits aligned below
+;; 32 gets 32, otherwise one aligned below 64 gets 64
+(define (adjust-alignment-pass st fndecl cfg)
+  (define locals (decl-flag st fndecl 'local-decls (pvector-empty)))
+  (values (cfg-clear-messages cfg)
+          (for/fold ([st st]) ([v (in-pvector locals)])
+            (cond
+              [(not (eq? (tree-code v) 'var_decl)) st]
+              [(or (tree-attr v 'static #f) (tree-attr v 'external #f)) st]   ; is_global_var
+              [else
+               (define ty (tree-type v))
+               (define align (or (decl-flag st v 'align #f) (type-attr st ty 'align #f) 8))
+               (define size (let ([z (type-attr st ty 'size #f)]) (if (and z (eq? (tree-code z) 'integer_cst)) (integer-cst-value z) 0)))
+               (define new
+                 (cond
+                   [(< (gcc-major-version st) 13)
+                    (if (and (memq (type-code st ty) '(array_type union_type record_type)) (< align 64)) 64 align)]
+                   [(not (memq (type-code st ty) '(array_type union_type record_type qual_union_type))) align]
+                   [(and (< align 32) (<= size 32)) 32]
+                   [(< align 64) 64]
+                   [else align]))
+               (if (> new align) (set-decl-flag st v 'align new) st)]))))
+
 ;; a pass without effect: a fresh dump_file, nothing else
 (define (identity-pass st fndecl cfg) (values (cfg-clear-messages cfg) st))
 
@@ -200,7 +228,7 @@
   (define (has-loops? st decl cfg) (or (function-has-loops? cfg) (decl-flag st decl 'had-loops #f)))
   (define (ccp2 st fndecl cfg) (ccp st fndecl cfg #:nonzero? #t))
   (append
-   (list (p 'fixup_cfg3 fixup-cfg-pass) (p 'adjust_alignment identity-pass)
+   (list (p 'fixup_cfg3 fixup-cfg-pass) (p 'adjust_alignment adjust-alignment-pass)
          ;; pass_all_optimizations: pass_strip_predict_hints (late, no dump file) before ccp2
          (p 'strip_predict_hints2 strip-predict-hints-late)
          (p 'ccp2 (todo-address-taken ccp2)) (p 'objsz1 objsz-pass)
