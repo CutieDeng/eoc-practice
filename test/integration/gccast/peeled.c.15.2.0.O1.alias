@@ -1,0 +1,61 @@
+
+;; Function f_scan (f_scan, funcdef_no=0, decl_uid=4482, cgraph_uid=1, symbol_order=0)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void f_scan (struct side * sd)
+{
+  const struct mv * mv;
+  int i;
+  const struct mv * mvs;
+  long unsigned int _1;
+  int _2;
+  unsigned char _3;
+  int _4;
+  int _5;
+  short unsigned int _6;
+  int _7;
+  long unsigned int _8;
+  int _9;
+  long unsigned int _10;
+  long unsigned int _11;
+
+  <bb 2> [local count: 118111600]:
+  mvs_16 = sd_15(D)->data;
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = _8 * 40;
+  mv_17 = mvs_16 + _1;
+  _2 = mv_17->source;
+  _3 = mv_17->w;
+  _4 = (int) _3;
+  _5 = mv_17->mx;
+  _6 = mv_17->scale;
+  _7 = (int) _6;
+  show (_2, _4, _5, _7);
+  i_19 = i_12 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_12 = PHI <0(2), i_19(3)>
+  _8 = (long unsigned int) i_12;
+  _9 = sd_15(D)->size;
+  _10 = (long unsigned int) _9;
+  _11 = _10 / 40;
+  if (_8 < _11)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

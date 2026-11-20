@@ -1,0 +1,55 @@
+
+;; Function f_scan (f_scan, funcdef_no=0, decl_uid=4482, cgraph_uid=1, symbol_order=0)
+
+void f_scan (struct side * sd)
+{
+  const struct mv * mv;
+  int i;
+  const struct mv * mvs;
+  long unsigned int _1;
+  long unsigned int _2;
+  int _3;
+  unsigned char _4;
+  int _5;
+  int _6;
+  short unsigned int _7;
+  int _8;
+  long unsigned int _9;
+  int _10;
+  long unsigned int _11;
+  long unsigned int _12;
+
+  <bb 2> :
+  mvs_17 = sd_16(D)->data;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = (long unsigned int) i_13;
+  _2 = _1 * 40;
+  mv_19 = mvs_17 + _2;
+  _3 = mv_19->source;
+  _4 = mv_19->w;
+  _5 = (int) _4;
+  _6 = mv_19->mx;
+  _7 = mv_19->scale;
+  _8 = (int) _7;
+  show (_3, _5, _6, _8);
+  i_21 = i_13 + 1;
+
+  <bb 4> :
+  # i_13 = PHI <0(2), i_21(3)>
+  _9 = (long unsigned int) i_13;
+  _10 = sd_16(D)->size;
+  _11 = (long unsigned int) _10;
+  _12 = _11 / 40;
+  if (_9 < _12)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return;
+
+}
+
+

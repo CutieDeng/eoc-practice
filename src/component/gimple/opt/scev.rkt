@@ -33,7 +33,7 @@
 ;; chrec_fold_multiply neither swaps a chrec into the first operand nor
 ;; checks the step product for overflow.
 ;;
-;; Not ported: peeled chrecs (simplify_peeled_chrec), condition PHIs
+;; Not ported: condition PHIs
 ;; with a back edge, inner loop PHIs (multi-level nests), ADDR_EXPR and
 ;; BIT_AND_EXPR evolutions, the TDF_SCEV dumps, number_of_iterations_ne
 ;; with a non-unit step, the bit-count / popcount niters, simplification
@@ -52,6 +52,7 @@
          (only-in "../gimplify.rkt" is-gimple-min-invariant)
          "ssa-ops.rkt"
          (only-in "mfn.rkt" stmt-def-names)
+         (only-in "tree-affine.rkt" tree->aff-expand aff-add aff-scale aff-zero?)
          (only-in "range-info.rkt" gimple-range-global)
          (only-in "irange.rkt" ir-varying? ir-undefined? ir-lower ir-upper)
          (only-in "loop-bounds.rkt" loop-bound lbnd-upper)
@@ -795,8 +796,40 @@
                   'dont-know e))
             (values r e2)]
            [else (values 'false 'dont-know)]))
-       ;; peeled chrecs are not built (simplify_peeled_chrec not ported)
-       (loop (cdr as) (chrec-merge ef (if (eq? res 'true) ev 'dont-know)))])))
+       ;; a latch value that does not lead back to the PHI: a peeled
+       ;; chrec (INIT, ARG), recognized as a polynomial one when possible
+       ;; (simplify_peeled_chrec, not re-entered while it runs)
+       (define ev* (cond
+                     [(eq? res 'true) ev]
+                     [(and (simplify-peeled?) (Tree? arg) (eq? (tree-code arg) 'ssa_name))
+                      (parameterize ([simplify-peeled? #f]) (simplify-peeled-chrec l arg init))]
+                     [else 'dont-know]))
+       (loop (cdr as) (chrec-merge ef ev*))])))
+
+;; simplify_peeled_chrec (12.5 / 15.2): ARG's evolution {LEFT, +, RIGHT};
+;; when LEFT equals INIT + RIGHT (operand_equal_p, else the affine
+;; combinations with the SSA definitions expanded) the PHI is
+;; {INIT, +, RIGHT}
+(define simplify-peeled? (make-parameter #t))
+(define (simplify-peeled-chrec l arg init)
+  (define ev (instantiate-parameters l (analyze-scalar-evolution l arg)))
+  (cond
+    [(not (and (poly? ev) (Tree? init))) 'dont-know]
+    [else
+     (define left (chrec-left ev)) (define right (chrec-right ev))
+     (define type (tree-type left))
+     (define step-val (chrec-fold-plus type init right))
+     (define (result) (build-polynomial-chrec (loop-num l) init right))
+     (cond
+       [(and (Tree? step-val) (operand-equal? left step-val)) (result)]
+       [(not (or (integral-type-p (gs) type) (pointer-type-p (gs) type))) 'dont-know]
+       [(not (Tree? step-val)) 'dont-know]
+       [else
+        (define cache (make-hasheqv))
+        (define (def-of n) (let ([g (def-stmt-of n)]) (and (gassign? g) g)))
+        (define a1 (tree->aff-expand left type def-of cache))
+        (define a2 (tree->aff-expand step-val type def-of cache))
+        (if (aff-zero? (aff-add a1 (aff-scale a2 -1))) (result) 'dont-know)])]))
 
 ;; scev_dfs: (values t_bool evolution); t_bool 'true / 'false / 'dont-know
 (define param-scev-max-expr-complexity 10)

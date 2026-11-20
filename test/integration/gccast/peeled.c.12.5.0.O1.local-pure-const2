@@ -1,0 +1,101 @@
+
+;; Function f_scan (f_scan, funcdef_no=0, decl_uid=3625, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of f_scan/0
+   scanning: mvs_16 = sd_15(D)->data;
+    Indirect ref read is not const
+  scanning: _23 = sd_15(D)->size;
+    Indirect ref read is not const
+  scanning: _24 = (long unsigned int) _23;
+  scanning: if (_24 > 39)
+  scanning: ivtmp.7_20 = (unsigned long) mvs_16;
+  scanning: _22 = (void *) ivtmp.7_12;
+  scanning: _2 = MEM[(int *)_22];
+    Indirect ref read is not const
+  scanning: _3 = MEM[(unsigned char *)_22 + 4B];
+    Indirect ref read is not const
+  scanning: _4 = (int) _3;
+  scanning: _5 = MEM[(int *)_22 + 24B];
+    Indirect ref read is not const
+  scanning: _6 = MEM[(short unsigned int *)_22 + 32B];
+    Indirect ref read is not const
+  scanning: _7 = (int) _6;
+  scanning: show (_2, _4, _5, _7);
+  scanning: _9 = sd_15(D)->size;
+    Indirect ref read is not const
+  scanning: _10 = (long unsigned int) _9;
+  scanning: _11 = _10 / 40;
+  scanning: ivtmp.4_13 = ivtmp.4_25 + 1;
+  scanning: ivtmp.7_21 = ivtmp.7_12 + 40;
+  scanning: if (_11 > ivtmp.4_13)
+  scanning: return;
+Function is locally looping.
+void f_scan (struct side * sd)
+{
+  unsigned long ivtmp.7;
+  unsigned long ivtmp.4;
+  const struct mv * mv;
+  int i;
+  const struct mv * mvs;
+  int _2;
+  unsigned char _3;
+  int _4;
+  int _5;
+  short unsigned int _6;
+  int _7;
+  int _9;
+  long unsigned int _10;
+  long unsigned int _11;
+  void * _22;
+  int _23;
+  long unsigned int _24;
+
+  <bb 2> [local count: 118111600]:
+  mvs_16 = sd_15(D)->data;
+  _23 = sd_15(D)->size;
+  _24 = (long unsigned int) _23;
+  if (_24 > 39)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  ivtmp.7_20 = (unsigned long) mvs_16;
+
+  <bb 4> [local count: 955630225]:
+  # ivtmp.4_25 = PHI <ivtmp.4_13(7), 0(3)>
+  # ivtmp.7_12 = PHI <ivtmp.7_21(7), ivtmp.7_20(3)>
+  _22 = (void *) ivtmp.7_12;
+  _2 = MEM[(int *)_22];
+  _3 = MEM[(unsigned char *)_22 + 4B];
+  _4 = (int) _3;
+  _5 = MEM[(int *)_22 + 24B];
+  _6 = MEM[(short unsigned int *)_22 + 32B];
+  _7 = (int) _6;
+  show (_2, _4, _5, _7);
+  _9 = sd_15(D)->size;
+  _10 = (long unsigned int) _9;
+  _11 = _10 / 40;
+  ivtmp.4_13 = ivtmp.4_25 + 1;
+  ivtmp.7_21 = ivtmp.7_12 + 40;
+  if (_11 > ivtmp.4_13)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510901]:
+  goto <bb 4>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

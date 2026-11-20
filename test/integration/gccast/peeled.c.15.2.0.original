@@ -1,0 +1,28 @@
+
+;; Function f_scan (null)
+;; enabled by -tree-original
+
+
+{
+  const struct mv * mvs = (const struct mv *) sd->data;
+
+    const struct mv * mvs = (const struct mv *) sd->data;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4490>;
+    <D.4489>:;
+    {
+      const struct mv * mv = mvs + (sizetype) ((long unsigned int) i * 40);
+
+            const struct mv * mv = mvs + (sizetype) ((long unsigned int) i * 40);
+      show ((int) mv->source, (int) mv->w, (int) mv->mx, (int) mv->scale);
+    }
+    i++ ;
+    <D.4490>:;
+    if ((long unsigned int) i < (long unsigned int) sd->size / 40) goto <D.4489>; else goto <D.4487>;
+    <D.4487>:;
+  }
+}
+
