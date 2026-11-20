@@ -110,6 +110,11 @@
   ;; copy_loops / copy_loop_info: per inlined call, the callee's loops by
   ;; header with their bounds, and the block map
   (define loop-copies '())
+  ;; copy_cfg_body: new_bb->loop_father = entry_block_map->loop_father
+  ;; for every copy but the copied loops' headers and latches (copy_loops),
+  ;; left for the cleanup's repair_loop_structures: copy -> the header of
+  ;; the call site's loop, or 'root
+  (define stale-father (make-hasheqv))
 
   (define (expand! bb k call)
     (define rec (hash-ref plan (decl-uid (gcall-fndecl call))))
@@ -122,8 +127,15 @@
     (define clocals (vector-ref rec 2))
     (define cdefault-defs (decl-flag st callee 'default-defs '()))
     (set! inlined? #t)
-    ;; split before the call: RB starts with the call
+    ;; the call site's loop_father (stale when BB is itself a copy)
+    (define site-father
+      (or (hash-ref stale-father bb #f)
+          (let-values ([(ls _b) (find-loops cfg (cfg-dom cfg))])
+            (let ([l (loop-of ls bb)]) (if l (Loop-header l) 'root)))))
+    ;; split before the call: RB starts with the call (split_block: RB
+    ;; joins BB's loop_father)
     (define-values (rb c1) (split-block cfg bb k))
+    (when (hash-ref stale-father bb #f) (hash-set! stale-father rb site-father))
     ;; statements_to_fold marks statements: the ones a nested expansion
     ;; moves out of a copied block stay marked
     (when (hash-ref copied-blocks bb #f) (hash-set! copied-blocks rb #t))
@@ -205,8 +217,13 @@
     (define num (prof-count cfg bb))
     (define den (prof-count ccfg ENTRY))
     (define rbs (box '()))                     ; callee return blocks (preds of EXIT)
+    (define-values (cls _cb) (find-loops ccfg (cfg-dom ccfg)))
+    (define kept-father                        ; copy_loops sets these copies' loop_father
+      (for*/hasheqv ([l (in-list cls)]
+                     [b (in-list (cons (Loop-header l) (if (= 1 (length (Loop-latches l))) (Loop-latches l) '())))])
+        (values b #t)))
     (set! loop-copies
-          (cons (cons (let-values ([(ls _b) (find-loops ccfg (cfg-dom ccfg))])
+          (cons (cons (let ([ls cls])
                         (for/list ([l (in-list ls)])
                           (list (Loop-header l) (loop-bound st callee (Loop-num l))
                                 (and (memv (Loop-num l) (decl-flag st callee 'finite-loops '())) #t))))
@@ -216,12 +233,22 @@
       (define-values (nb c) (create-bb cfg (pvector-empty) after))
       (set! cfg c)
       (hash-set! bb-map cb nb)
+      (unless (hash-ref kept-father cb #f) (hash-set! stale-father nb site-father))
       ;; an uninitialized call count (early inlining) leaves the copies uninitialized
       (define cnt (and num (scale-count (prof-count ccfg cb) num den)))
       (when (and cnt (GCfg-profile cfg))
         (define pf (GCfg-profile cfg))
         (set! cfg (cfg-set-profile cfg (GProf (intmap-set (GProf-counts pf) nb cnt) (GProf-probs pf)))))
       nb)
+    ;; copy_loops: a new loop per callee loop, numbered in a preorder walk
+    ;; of the callee's loop tree whose children follow the inner list
+    ;; (flow_loop_tree_node_add prepends: the latest-numbered first)
+    (let walk ([parent #f])
+      (for ([l (in-list (sort (filter (lambda (c) (eqv? (Loop-parent c) parent)) cls) > #:key Loop-num))])
+        (define latch (and (= 1 (length (Loop-latches l))) (hash-ref bb-map (car (Loop-latches l)))))
+        (define-values (_n c) (loops-add cfg (hash-ref bb-map (Loop-header l)) #:latch latch))
+        (set! cfg c)
+        (walk (Loop-num l))))
     ;; ---- tree remapping
     (define (remap-decl d)
       (define uid (decl-uid d))
@@ -411,13 +438,17 @@
      ;; (cleanup_tree_cfg runs the SSA update between its control-flow
      ;; pass and the block merging, before compact_blocks: the new PHIs
      ;; follow the block indices the inlining made)
+     ;; cleanup_tree_cfg ends with repair_loop_structures (LOOPS_NEED_FIXUP
+     ;; from copy_cfg_body): flow_loops_find re-inserts every loop in RPO
      (define-values (cfg2 st2)
-       (cleanup-tree-cfg stb cfg print-cond-rhs
+       (let-values ([(c s) (parameterize ([current-loop-father-override (lambda (b) (hash-ref stale-father b #f))])
+         (cleanup-tree-cfg stb cfg print-cond-rhs
                          #:after-pre
                          (lambda (st c _pre)
                            (define-values (c1 st1) (update-ssa-vars st fndecl c new-vars #:vop fn-vop))
                            (values (if ssa-dump? (ssa-update-messages c1 (append (if marked-vop (list marked-vop) '()) new-vars)) c1)
-                                   st1))))
+                                   st1))))])
+         (values (loops-rerank c) s)))
      ;; GCC 12.5: TODO_rebuild_frequencies (a guessed profile is
      ;; re-estimated from the edge probabilities, every count of the
      ;; function recomputed); GCC 15 no longer requests it here

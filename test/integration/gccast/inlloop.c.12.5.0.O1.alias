@@ -1,0 +1,415 @@
+
+;; Function frames (frames, funcdef_no=1, decl_uid=3637, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+d = &NONLOCAL
+ls = &NONLOCAL
+_10 = x_9
+_12 = y_11
+_13 = _10
+_13 = _12
+_14 = i_1
+_15 = _14
+_15 = &NONLOCAL
+_16 = ls
+_16 = y_11
+_17 = x_9
+_17 = _16
+_18 = _17
+_19 = d
+_20 = _13
+_20 = _15
+*_19 = _20
+x_21 = x_9
+x_21 = &NONLOCAL
+x_9 = x_21
+x_9 = &NULL
+y_22 = y_11
+y_22 = &NONLOCAL
+y_11 = &NULL
+y_11 = y_22
+_24 = y_23
+_25 = i_1
+_26 = _25
+_26 = &NONLOCAL
+_27 = _24
+_27 = _26
+_28 = ls
+_28 = y_23
+_30 = _28
+_30 = x_29
+_31 = _30
+_32 = _31
+_32 = &NONLOCAL
+_33 = d
+_34 = _27
+_34 = &NONLOCAL
+*_33 = _34
+x_35 = x_29
+x_35 = &NONLOCAL
+x_29 = x_35
+x_29 = &NULL
+y_37 = y_23
+y_37 = &NONLOCAL
+y_23 = &NULL
+y_23 = y_37
+callescape(40) = NONLOCAL
+CALLUSED(41) = callescape(40)
+callarg(43) = d
+callarg(43) = callarg(43) + UNKNOWN
+callarg(43) = *callarg(43) + UNKNOWN
+CALLUSED(41) = callarg(43)
+*callarg(43) = callescape(40)
+CALLCLOBBERED(42) = callarg(43)
+callescape(40) = callarg(43)
+ESCAPED = d
+i_8 = i_1
+i_8 = &NONLOCAL
+i_1 = &NULL
+i_1 = i_8
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+d = { NONLOCAL }
+ls = { NONLOCAL } same as d
+_10 = { NULL NONLOCAL }
+x_9 = { NULL NONLOCAL } same as _10
+_12 = { NULL NONLOCAL } same as _10
+y_11 = { NULL NONLOCAL } same as _10
+_13 = { NULL NONLOCAL } same as _10
+_14 = { NULL NONLOCAL } same as _10
+i_1 = { NULL NONLOCAL } same as _10
+_15 = { NULL NONLOCAL } same as _10
+_16 = { NULL NONLOCAL } same as _10
+_17 = { NULL NONLOCAL } same as _10
+_18 = { NULL NONLOCAL } same as _10
+_19 = { NONLOCAL } same as d
+_20 = { NULL NONLOCAL } same as _10
+x_21 = { NULL NONLOCAL } same as _10
+y_22 = { NULL NONLOCAL } same as _10
+_24 = { NULL NONLOCAL } same as _10
+y_23 = { NULL NONLOCAL } same as _10
+_25 = { NULL NONLOCAL } same as _10
+_26 = { NULL NONLOCAL } same as _10
+_27 = { NULL NONLOCAL } same as _10
+_28 = { NULL NONLOCAL } same as _10
+_30 = { NULL NONLOCAL } same as _10
+x_29 = { NULL NONLOCAL } same as _10
+_31 = { NULL NONLOCAL } same as _10
+_32 = { NULL NONLOCAL } same as _10
+_33 = { NONLOCAL } same as d
+_34 = { NULL NONLOCAL } same as _10
+x_35 = { NULL NONLOCAL } same as _10
+y_37 = { NULL NONLOCAL } same as _10
+sink = { }
+callescape(40) = { ESCAPED NONLOCAL }
+CALLUSED(41) = { ESCAPED NONLOCAL } same as callescape(40)
+CALLCLOBBERED(42) = { ESCAPED NONLOCAL } same as callarg(43)
+callarg(43) = { ESCAPED NONLOCAL }
+i_8 = { NULL NONLOCAL } same as _10
+frames = { }
+
+
+Alias information for frames
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+d_4(D), points-to non-local, points-to NULL, points-to vars: { }
+_19, points-to non-local, points-to NULL, points-to vars: { }
+_33, points-to non-local, points-to NULL, points-to vars: { }
+
+int frames (unsigned char * d, int ls)
+{
+  int y;
+  int x;
+  int y;
+  int x;
+  int i;
+  unsigned char _10;
+  unsigned char _12;
+  unsigned char _13;
+  unsigned char _14;
+  unsigned char _15;
+  int _16;
+  int _17;
+  sizetype _18;
+  unsigned char * _19;
+  unsigned char _20;
+  unsigned char _24;
+  unsigned char _25;
+  unsigned char _26;
+  unsigned char _27;
+  int _28;
+  int _30;
+  sizetype _31;
+  sizetype _32;
+  unsigned char * _33;
+  unsigned char _34;
+
+  <bb 2> [local count: 10737416]:
+  goto <bb 12>; [100.00%]
+
+  <bb 3> [local count: 69587326764]:
+  _10 = (unsigned char) x_9;
+  _12 = (unsigned char) y_11;
+  _13 = _10 + _12;
+  _14 = (unsigned char) i_1;
+  _15 = _14 * 3;
+  _16 = ls_5(D) * y_11;
+  _17 = x_9 + _16;
+  _18 = (sizetype) _17;
+  _19 = d_4(D) + _18;
+  _20 = _13 + _15;
+  *_19 = _20;
+  x_21 = x_9 + 1;
+
+  <bb 4> [local count: 78188007466]:
+  # x_9 = PHI <x_21(3), 0(6)>
+  if (x_9 <= 319)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 8600680775]:
+  y_22 = y_11 + 1;
+
+  <bb 6> [local count: 9663686269]:
+  # y_11 = PHI <0(12), y_22(5)>
+  if (y_11 <= 239)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 7> [local count: 69587326764]:
+  _24 = (unsigned char) y_23;
+  _25 = (unsigned char) i_1;
+  _26 = _25 * 2;
+  _27 = _24 + _26;
+  _28 = ls_5(D) * y_23;
+  _30 = _28 + x_29;
+  _31 = (sizetype) _30;
+  _32 = _31 + 4096;
+  _33 = d_4(D) + _32;
+  _34 = _27 + 128;
+  *_33 = _34;
+  x_35 = x_29 + 1;
+
+  <bb 8> [local count: 78188007466]:
+  # x_29 = PHI <x_35(7), 0(10)>
+  if (x_29 <= 159)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 9> [local count: 8600680775]:
+  y_37 = y_23 + 1;
+
+  <bb 10> [local count: 9663686269]:
+  # y_23 = PHI <0(6), y_37(9)>
+  if (y_23 <= 119)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 1063005495]:
+  sink (d_4(D));
+  i_8 = i_1 + 1;
+
+  <bb 12> [local count: 1073742911]:
+  # i_1 = PHI <0(2), i_8(11)>
+  if (i_1 <= 99)
+    goto <bb 6>; [99.00%]
+  else
+    goto <bb 13>; [1.00%]
+
+  <bb 13> [local count: 10737416]:
+  return 0;
+
+}
+
+
+
+;; Function rows (rows, funcdef_no=3, decl_uid=3655, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+m = &NONLOCAL
+n = &NONLOCAL
+_1 = r_3
+_1 = &NONLOCAL
+_2 = _1
+_12 = k_9
+_5 = _2
+_5 = _12
+_18 = _5
+_18 = &NONLOCAL
+_13 = m
+_14 = *_13
+s_16 = _14
+s_16 = s_15
+k_17 = k_9
+k_17 = &NONLOCAL
+s_15 = &NULL
+s_15 = s_16
+k_9 = &NULL
+k_9 = k_17
+callescape(23) = NONLOCAL
+CALLUSED(24) = callescape(23)
+callarg(26) = s_15
+callarg(26) = callarg(26) + UNKNOWN
+callarg(26) = *callarg(26) + UNKNOWN
+CALLUSED(24) = callarg(26)
+*callarg(26) = callescape(23)
+CALLCLOBBERED(25) = callarg(26)
+callescape(23) = callarg(26)
+ESCAPED = s_15
+r_11 = r_3
+r_11 = &NONLOCAL
+r_3 = &NULL
+r_3 = r_11
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+m = { NONLOCAL }
+n = { NONLOCAL } same as m
+_1 = { NULL NONLOCAL }
+r_3 = { NULL NONLOCAL } same as _1
+_2 = { NULL NONLOCAL } same as _1
+_12 = { NULL NONLOCAL } same as _1
+k_9 = { NULL NONLOCAL } same as _1
+_5 = { NULL NONLOCAL } same as _1
+_18 = { NULL NONLOCAL } same as _1
+_13 = { NONLOCAL } same as m
+_14 = { ESCAPED NONLOCAL }
+s_16 = { NULL ESCAPED NONLOCAL }
+s_15 = { NULL ESCAPED NONLOCAL } same as s_16
+k_17 = { NULL NONLOCAL } same as _1
+use = { }
+callescape(23) = { NULL ESCAPED NONLOCAL }
+CALLUSED(24) = { NULL ESCAPED NONLOCAL } same as callescape(23)
+CALLCLOBBERED(25) = { NULL ESCAPED NONLOCAL } same as callarg(26)
+callarg(26) = { NULL ESCAPED NONLOCAL }
+r_11 = { NULL NONLOCAL } same as _1
+
+
+Alias information for rows
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+m_8(D), points-to non-local, points-to NULL, points-to vars: { }
+_13, points-to non-local, points-to NULL, points-to vars: { }
+
+void rows (const int * m, int n)
+{
+  int s;
+  int k;
+  int r;
+  int _1;
+  long unsigned int _2;
+  long unsigned int _5;
+  long unsigned int _12;
+  const int * _13;
+  int _14;
+  long unsigned int _18;
+
+  <bb 2> [local count: 26541933]:
+  goto <bb 7>; [100.00%]
+
+  <bb 3> [local count: 214748368]:
+  _1 = r_3 * 4;
+  _2 = (long unsigned int) _1;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 858993457]:
+  _12 = (long unsigned int) k_9;
+  _5 = _2 + _12;
+  _18 = _5 * 4;
+  _13 = m_8(D) + _18;
+  _14 = *_13;
+  s_16 = _14 + s_15;
+  k_17 = k_9 + 1;
+
+  <bb 5> [local count: 1073741824]:
+  # s_15 = PHI <0(3), s_16(4)>
+  # k_9 = PHI <0(3), k_17(4)>
+  if (k_9 <= 3)
+    goto <bb 4>; [80.00%]
+  else
+    goto <bb 6>; [20.00%]
+
+  <bb 6> [local count: 214748368]:
+  use (s_15);
+  r_11 = r_3 + 1;
+
+  <bb 7> [local count: 241290301]:
+  # r_3 = PHI <0(2), r_11(6)>
+  if (r_3 < n_7(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 26541933]:
+  return;
+
+}
+
+

@@ -1,0 +1,183 @@
+
+;; Function frames (frames, funcdef_no=1, decl_uid=4494, cgraph_uid=2, symbol_order=1)
+
+int frames (unsigned char * d, int ls)
+{
+  int y;
+  int x;
+  int y;
+  int x;
+  int i;
+  unsigned char _10;
+  unsigned char _12;
+  unsigned char _13;
+  unsigned char _14;
+  unsigned char _15;
+  int _16;
+  int _17;
+  sizetype _18;
+  unsigned char * _19;
+  unsigned char _20;
+  unsigned char _24;
+  unsigned char _25;
+  unsigned char _26;
+  unsigned char _27;
+  int _28;
+  int _30;
+  sizetype _31;
+  sizetype _32;
+  unsigned char * _33;
+  unsigned char _34;
+
+  <bb 2> [local count: 10737416]:
+  goto <bb 12>; [100.00%]
+
+  <bb 3> [local count: 69587255551]:
+  _10 = (unsigned char) x_9;
+  _12 = (unsigned char) y_11;
+  _13 = _10 + _12;
+  _14 = (unsigned char) i_1;
+  _15 = _14 * 3;
+  _16 = ls_5(D) * y_11;
+  _17 = x_9 + _16;
+  _18 = (sizetype) _17;
+  _19 = d_4(D) + _18;
+  _20 = _13 + _15;
+  *_19 = _20;
+  x_21 = x_9 + 1;
+
+  <bb 4> [local count: 78187927533]:
+  # x_9 = PHI <x_21(3), 0(17)>
+  if (x_9 <= 319)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 8600671982]:
+  y_22 = y_11 + 1;
+
+  <bb 6> [local count: 9663676390]:
+  # y_11 = PHI <0(16), y_22(5)>
+  if (y_11 <= 239)
+    goto <bb 17>; [89.00%]
+  else
+    goto <bb 14>; [11.00%]
+
+  <bb 17> [local count: 8600671993]:
+  goto <bb 4>; [100.00%]
+
+  <bb 14> [local count: 1063004397]:
+  goto <bb 10>; [100.00%]
+
+  <bb 7> [local count: 69587255551]:
+  _24 = (unsigned char) y_23;
+  _25 = (unsigned char) i_1;
+  _26 = _25 * 2;
+  _27 = _24 + _26;
+  _28 = ls_5(D) * y_23;
+  _30 = _28 + x_29;
+  _31 = (sizetype) _30;
+  _32 = _31 + 4096;
+  _33 = d_4(D) + _32;
+  _34 = _27 + 128;
+  *_33 = _34;
+  x_35 = x_29 + 1;
+
+  <bb 8> [local count: 78187927533]:
+  # x_29 = PHI <x_35(7), 0(15)>
+  if (x_29 <= 159)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 9> [local count: 8600671982]:
+  y_37 = y_23 + 1;
+
+  <bb 10> [local count: 9663676390]:
+  # y_23 = PHI <0(14), y_37(9)>
+  if (y_23 <= 119)
+    goto <bb 15>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 15> [local count: 8600671993]:
+  goto <bb 8>; [100.00%]
+
+  <bb 11> [local count: 1063004408]:
+  sink (d_4(D));
+  i_8 = i_1 + 1;
+
+  <bb 12> [local count: 1073741824]:
+  # i_1 = PHI <0(2), i_8(11)>
+  if (i_1 <= 99)
+    goto <bb 16>; [99.00%]
+  else
+    goto <bb 13>; [1.00%]
+
+  <bb 16> [local count: 1063004408]:
+  goto <bb 6>; [100.00%]
+
+  <bb 13> [local count: 10737416]:
+  return 0;
+
+}
+
+
+
+;; Function rows (rows, funcdef_no=3, decl_uid=4512, cgraph_uid=4, symbol_order=3)
+
+void rows (const int * m, int n)
+{
+  int s;
+  int k;
+  int r;
+  int _1;
+  long unsigned int _2;
+  long unsigned int _5;
+  long unsigned int _12;
+  const int * _13;
+  int _14;
+  long unsigned int _18;
+
+  <bb 2> [local count: 26541933]:
+  goto <bb 7>; [100.00%]
+
+  <bb 3> [local count: 214748368]:
+  _1 = r_3 * 4;
+  _2 = (long unsigned int) _1;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 858993456]:
+  _12 = (long unsigned int) k_9;
+  _18 = _2 + _12;
+  _5 = _18 * 4;
+  _13 = m_8(D) + _5;
+  _14 = *_13;
+  s_16 = _14 + s_15;
+  k_17 = k_9 + 1;
+
+  <bb 5> [local count: 1073741824]:
+  # s_15 = PHI <0(3), s_16(4)>
+  # k_9 = PHI <0(3), k_17(4)>
+  if (k_9 <= 3)
+    goto <bb 4>; [80.00%]
+  else
+    goto <bb 6>; [20.00%]
+
+  <bb 6> [local count: 214748368]:
+  use (s_15);
+  r_11 = r_3 + 1;
+
+  <bb 7> [local count: 241290301]:
+  # r_3 = PHI <0(2), r_11(6)>
+  if (r_3 < n_7(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 26541933]:
+  return;
+
+}
+
+

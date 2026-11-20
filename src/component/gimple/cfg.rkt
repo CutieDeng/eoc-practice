@@ -37,7 +37,7 @@
          "../../driver/dominance/dom.rkt"
          (only-in "gimplify.rkt" tree-swap-operands-p))
 
-(provide stmt-defs-for-release build-cfg cleanup-tree-cfg make-forwarder-block fix-loop-structure loops-move-header loops-move-latch loops-duplicate-block loops-mark-removed loops-add loops-header? loops-num-of cfg-set-loops find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
+(provide stmt-defs-for-release build-cfg cleanup-tree-cfg current-loop-father-override loops-rerank make-forwarder-block fix-loop-structure loops-move-header loops-move-latch loops-duplicate-block loops-mark-removed loops-add loops-header? loops-num-of cfg-set-loops find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
          cfg-set-profile prof-count prof-count-zero? prof-prob split-edge label-to-block make-edge remove-edge create-bb
          EDGE-FALLTHRU EDGE-TRUE-VALUE EDGE-FALSE-VALUE EDGE-COMPLEX
          cfg-bbs cfg-block cfg-succs cfg-preds bb-last-stmt find-fallthru-edge extract-true-false-edges
@@ -1136,7 +1136,11 @@
 (define (loops-num-of-latch c bb)
   (let ([t (GCfg-loops c)])
     (and t bb (for/first ([(n l) (in-hash (GLoops-latches t))] #:when (and (eqv? l bb) (hash-ref (GLoops-live t) n #f))) n))))
-(define (loops-set c live removed next latches) (cfg-set-loops c (GLoops live removed next latches)))
+;; the ranks of the loops still in LIVE
+(define (loops-set c live removed next latches)
+  (define t (GCfg-loops c))
+  (define ranks (if t (for/hasheqv ([(n r) (in-hash (GLoops-ranks t))] #:when (hash-ref live n #f)) (values n r)) (hasheqv)))
+  (cfg-set-loops c (GLoops live removed next latches ranks)))
 ;; loop->header = TO for the loop headed by FROM (#:latch: loop->latch too)
 (define (loops-move-header c from to #:latch [latch 'keep])
   (define t (GCfg-loops c))
@@ -1183,7 +1187,33 @@
   (cond
     [(not t) (values #f c)]
     [else (define n (GLoops-next t))
-          (values n (loops-set c (hash-set (GLoops-live t) n bb) (GLoops-removed t) (add1 n) (hash-set (GLoops-latches t) n latch)))]))
+          (define c1 (loops-set c (hash-set (GLoops-live t) n bb) (GLoops-removed t) (add1 n) (hash-set (GLoops-latches t) n latch)))
+          ;; flow_loop_tree_node_add prepends: after a reordering the new
+          ;; loop takes the largest key
+          (values n (loops-rank-new c1 (list n)))]))
+;; give NUMS (in order) keys above every existing one, when the table has
+;; reordered keys
+(define (loops-rank-new c nums)
+  (define t (GCfg-loops c))
+  (define ranks (GLoops-ranks t))
+  (cond
+    [(hash-empty? ranks) c]
+    [else
+     (define top (for/fold ([m 0]) ([(n r) (in-hash ranks)]) (max m r n)))
+     (define top* (for/fold ([m top]) ([n (in-hash-keys (GLoops-live t))]) (max m n)))
+     (cfg-set-loops c (GLoops (GLoops-live t) (GLoops-removed t) (GLoops-next t) (GLoops-latches t)
+                              (for/fold ([h ranks]) ([n (in-list nums)] [i (in-naturals 1)]) (hash-set h n (+ top* i)))))]))
+;; flow_loops_find rebuilding the loop tree (repair_loop_structures after
+;; copy_cfg_body): the headers are added in RPO, each prepended to its
+;; parent's inner list, so siblings end up in reverse RPO
+(define (loops-rerank c)
+  (define t (GCfg-loops c))
+  (cond
+    [(not t) c]
+    [else
+     (define-values (loops _b) (find-loops c (cfg-dom c)))
+     (cfg-set-loops c (GLoops (GLoops-live t) (GLoops-removed t) (GLoops-next t) (GLoops-latches t)
+                              (for/hasheqv ([l (in-list loops)] [i (in-naturals 1)]) (values (Loop-num l) i))))]))
 (define (cfg-set-loops c v)
   (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c) v))
 
@@ -1199,7 +1229,7 @@
   (define live (for/hasheqv ([l (in-list loops)]) (values (Loop-num l) (Loop-header l))))
   (define latches (for/hasheqv ([l (in-list loops)]) (values (Loop-num l) (and (= 1 (length (Loop-latches l))) (car (Loop-latches l))))))
   (cond
-    [(not t) (cfg-set-loops c (GLoops live (hasheqv) (add1 (length loops)) latches))]
+    [(not t) (cfg-set-loops c (GLoops live (hasheqv) (add1 (length loops)) latches (hasheqv)))]
     [else
      (define old-n (GLoops-next t))
      (define next (for/fold ([m old-n]) ([l (in-list loops)]) (max m (add1 (Loop-num l)))))
@@ -1217,7 +1247,10 @@
             (dump c "fix_loop_structure: header ~a of removed loop ~a is part of the newly discovered loop ~a with header ~a"
                   f (car r) (Loop-num inner) (Loop-header inner))]
            [else c])))
-     (cfg-set-loops c1 (GLoops live (hasheqv) next latches))]))
+     (define ranks (for/hasheqv ([(n r) (in-hash (GLoops-ranks t))] #:when (hash-ref live n #f)) (values n r)))
+     (define c2 (cfg-set-loops c1 (GLoops live (hasheqv) next latches ranks)))
+     ;; the newly discovered loops (in RPO) after the reordered ones
+     (loops-rank-new c2 (for/list ([l (in-list loops)] #:unless (hash-ref (GLoops-live t) (Loop-num l) #f)) (Loop-num l)))]))
 
 ;; dominators over block indices (ENTRY first)
 (define (cfg-dom c)
@@ -1230,7 +1263,8 @@
 ;;                  parent depth) with body an intbits of block indices
 ;;     back-edges : hash (src . dest) -> #t  (dest dominates src)
 ;;   (loop-of loops bb) -> the innermost Loop containing BB or #f
-(struct Loop (num header latches body parent depth) #:transparent)
+;; rank: the order key among siblings (GLoops ranks, else the number)
+(struct Loop (num header latches body parent depth rank) #:transparent)
 
 (define (dominates? dom a b) (dom-dominates? dom (dom-index dom a) (dom-index dom b)))
 
@@ -1272,7 +1306,7 @@
              (define b (car work))
              (loop (append (cdr work) (for/list ([p (in-pvector (cfg-preds cfg b))] #:unless (= p ENTRY)) p))
                    (intbits-set seen b))])))
-      (Loop i h latches body #f 0)))
+      (Loop i h latches body #f 0 i)))
   ;; nesting: the parent is the innermost other loop whose body contains the header
   (define with-parents
     (for/list ([l (in-list loops)])
@@ -1283,12 +1317,13 @@
       (define parent
         (and (pair? candidates)
              (argmin (lambda (o) (intbits-count (Loop-body o))) candidates)))
-      (Loop (Loop-num l) (Loop-header l) (Loop-latches l) (Loop-body l) (and parent (Loop-num parent)) 0)))
+      (Loop (Loop-num l) (Loop-header l) (Loop-latches l) (Loop-body l) (and parent (Loop-num parent)) 0 (Loop-rank l))))
   (define (depth-of l)
     (let loop ([l l] [d 1])
       (if (Loop-parent l) (loop (findf (lambda (o) (= (Loop-num o) (Loop-parent l))) with-parents) (add1 d)) d)))
   (values (for/list ([l (in-list with-parents)])
-            (Loop (Loop-num l) (Loop-header l) (Loop-latches l) (Loop-body l) (Loop-parent l) (depth-of l)))
+            (Loop (Loop-num l) (Loop-header l) (Loop-latches l) (Loop-body l) (Loop-parent l) (depth-of l)
+                  (let ([t (GCfg-loops cfg)]) (if t (hash-ref (GLoops-ranks t) (Loop-num l) (Loop-num l)) (Loop-num l)))))
           back))
 
 (define (loop-inside? l bb) (intbits-ref (Loop-body l) bb))
@@ -1299,6 +1334,10 @@
   (and (pair? cs) (argmax Loop-depth cs)))
 
 
+;; a block -> the header of its stale loop_father (or 'root), #f when
+;; its loop_father is its innermost loop (see loop-protected-forwarder?)
+(define current-loop-father-override (make-parameter #f))
+
 ;; tree_forwarder_block_p's current_loops part: BB (a forwarder to DEST)
 ;; is kept when it is a loop header, a simple latch or a preheader the
 ;; loop state asks for ('loops-state of the function: 'simple-latches,
@@ -1308,12 +1347,18 @@
   (define-values (loops _b) (find-loops c (cfg-dom c)))
   (define (header-of b) (findf (lambda (l) (= (Loop-header l) b)) loops))
   (define (num l) (and l (Loop-num l)))
+  ;; bb->loop_father: a block copy_cfg_body made still has the call
+  ;; site's loop (the header of that loop, or 'root) until the cleanup's
+  ;; repair_loop_structures
+  (define stale (let ([f (current-loop-father-override)]) (and f (f bb))))
   (cond
     [(null? loops) #f]
     [(header-of bb) #t]
     [(header-of dest)
      => (lambda (dl)
-          (define bl (loop-of loops bb))
+          (define bl (cond [(eq? stale 'root) #f]
+                           [(and stale (header-of stale)) => values]
+                           [else (loop-of loops bb)]))
           (cond
             [(eqv? (num bl) (num dl)) (and (memq 'simple-latches state) #t)]
             [(eqv? (num bl) (Loop-parent dl)) (and (memq 'preheaders state) #t)]
@@ -1466,7 +1511,8 @@
       (and t (GLoops (for/hasheqv ([(n h) (in-hash (GLoops-live t))]) (values n (intmap-ref remap h h)))
                      (for/hasheqv ([(n h) (in-hash (GLoops-removed t))]) (values n (and h (intmap-ref remap h #f))))
                      (GLoops-next t)
-                     (for/hasheqv ([(n l) (in-hash (GLoops-latches t))]) (values n (and l (intmap-ref remap l #f))))))))
+                     (for/hasheqv ([(n l) (in-hash (GLoops-latches t))]) (values n (and l (intmap-ref remap l #f))))
+                     (GLoops-ranks t)))))
   (GCfg blocks edges l->bb (GCfg-next-label-uid c) (GCfg-messages c) intbits-empty intbits-empty prof #f loops))
 
 ;; ------------------------------------------------------------

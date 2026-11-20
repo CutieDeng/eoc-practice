@@ -1,0 +1,229 @@
+
+;; Function fill (fill, funcdef_no=0, decl_uid=4470, cgraph_uid=1, symbol_order=0)
+
+void fill (unsigned char * d, int ls, int w, int h, int i)
+{
+  int x;
+  int y;
+  int x;
+  int y;
+  unsigned char _1;
+  unsigned char _2;
+  unsigned char _3;
+  unsigned char _4;
+  unsigned char _5;
+  int _6;
+  int _7;
+  sizetype _8;
+  unsigned char * _9;
+  unsigned char _10;
+  unsigned char _11;
+  unsigned char _12;
+  unsigned char _13;
+  unsigned char _14;
+  int _15;
+  int _16;
+  sizetype _17;
+  sizetype _18;
+  unsigned char * _19;
+  unsigned char _20;
+  int _21;
+  int _22;
+
+  <bb 2> :
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  _1 = (unsigned char) x_24;
+  _2 = (unsigned char) y_23;
+  _3 = _1 + _2;
+  _4 = (unsigned char) i_38(D);
+  _5 = _4 * 3;
+  _6 = y_23 * ls_39(D);
+  _7 = _6 + x_24;
+  _8 = (sizetype) _7;
+  _9 = d_40(D) + _8;
+  _10 = _3 + _5;
+  *_9 = _10;
+  x_46 = x_24 + 1;
+
+  <bb 4> :
+  # x_24 = PHI <0(6), x_46(3)>
+  if (x_24 < w_36(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  y_44 = y_23 + 1;
+
+  <bb 6> :
+  # y_23 = PHI <0(2), y_44(5)>
+  if (y_23 < h_33(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 7> :
+  _11 = (unsigned char) y_25;
+  _12 = (unsigned char) i_38(D);
+  _13 = _12 * 2;
+  _14 = _11 + _13;
+  _15 = y_25 * ls_39(D);
+  _16 = _15 + x_26;
+  _17 = (sizetype) _16;
+  _18 = _17 + 4096;
+  _19 = d_40(D) + _18;
+  _20 = _14 + 128;
+  *_19 = _20;
+  x_42 = x_26 + 1;
+
+  <bb 8> :
+  # x_26 = PHI <0(10), x_42(7)>
+  _21 = w_36(D) / 2;
+  if (_21 > x_26)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  y_37 = y_25 + 1;
+
+  <bb 10> :
+  # y_25 = PHI <0(6), y_37(9)>
+  _22 = h_33(D) / 2;
+  if (_22 > y_25)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  return;
+
+}
+
+
+
+;; Function sum4 (sum4, funcdef_no=2, decl_uid=4502, cgraph_uid=3, symbol_order=2)
+
+int sum4 (const int * p)
+{
+  int k;
+  int s;
+  long unsigned int _1;
+  long unsigned int _2;
+  const int * _3;
+  int _4;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = (long unsigned int) k_6;
+  _2 = _1 * 4;
+  _3 = p_11(D) + _2;
+  _4 = *_3;
+  s_12 = _4 + s_5;
+  k_13 = k_6 + 1;
+
+  <bb 4> :
+  # s_5 = PHI <0(2), s_12(3)>
+  # k_6 = PHI <0(2), k_13(3)>
+  if (k_6 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return s_5;
+
+}
+
+
+
+;; Function frames (frames, funcdef_no=1, decl_uid=4494, cgraph_uid=2, symbol_order=1)
+
+int frames (unsigned char * d, int ls)
+{
+  int i;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  fill (d_6(D), ls_7(D), 320, 240, i_1);
+  sink (d_6(D));
+  i_10 = i_1 + 1;
+
+  <bb 4> :
+  # i_1 = PHI <0(2), i_10(3)>
+  if (i_1 <= 99)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return 0;
+
+}
+
+
+
+;; Function rows (rows, funcdef_no=3, decl_uid=4512, cgraph_uid=4, symbol_order=3)
+
+void rows (const int * m, int n)
+{
+  int s;
+  int k;
+  int D.4534;
+  int r;
+  int _1;
+  long unsigned int _2;
+  long unsigned int _8;
+  long unsigned int _15;
+  const int * _17;
+  int _18;
+  long unsigned int _22;
+
+  <bb 2> :
+  goto <bb 7>; [INV]
+
+  <bb 3> :
+  _1 = r_6 * 4;
+  _2 = (long unsigned int) _1;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> :
+  _15 = (long unsigned int) k_12;
+  _22 = _2 + _15;
+  _8 = _22 * 4;
+  _17 = m_11(D) + _8;
+  _18 = *_17;
+  s_20 = _18 + s_19;
+  k_21 = k_12 + 1;
+
+  <bb 5> :
+  # s_19 = PHI <0(3), s_20(4)>
+  # k_12 = PHI <0(3), k_21(4)>
+  if (k_12 <= 3)
+    goto <bb 4>; [80.00%]
+  else
+    goto <bb 6>; [20.00%]
+
+  <bb 6> :
+  use (s_19);
+  r_14 = r_6 + 1;
+
+  <bb 7> :
+  # r_6 = PHI <0(2), r_14(6)>
+  if (r_6 < n_10(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 8> :
+  return;
+
+}
+
+

@@ -1,0 +1,244 @@
+
+;; Function frames (frames, funcdef_no=1, decl_uid=3637, cgraph_uid=2, symbol_order=1)
+
+int frames (unsigned char * d, int ls)
+{
+  unsigned char ivtmp.60;
+  unsigned char ivtmp.57;
+  unsigned long ivtmp.49;
+  unsigned char ivtmp.48;
+  unsigned int ivtmp.47;
+  unsigned long ivtmp.39;
+  unsigned long ivtmp.30;
+  unsigned char ivtmp.28;
+  unsigned int ivtmp.27;
+  unsigned long ivtmp.16;
+  int y;
+  int x;
+  int y;
+  int x;
+  int i;
+  unsigned char _15;
+  int _16;
+  unsigned char _20;
+  int _28;
+  unsigned char _34;
+  unsigned long _39;
+  void * _40;
+  unsigned int _46;
+  unsigned int ivtmp_49;
+  unsigned int ivtmp_51;
+  unsigned long _70;
+  unsigned long _72;
+  unsigned long _74;
+  unsigned char _84;
+  unsigned char _85;
+  void * _86;
+  unsigned long _88;
+  unsigned int _93;
+  sizetype _96;
+  unsigned char _97;
+  unsigned char _98;
+  unsigned long _100;
+  unsigned char _101;
+  unsigned long _104;
+  unsigned long _106;
+  unsigned long _107;
+  unsigned long _113;
+  unsigned char _114;
+  unsigned long _115;
+  unsigned char _116;
+
+  <bb 2> [local count: 10737416]:
+  _113 = (unsigned long) d_4(D);
+  _114 = (unsigned char) _113;
+  ivtmp.60_112 = -_114;
+  goto <bb 10>; [100.00%]
+
+  <bb 17> [local count: 61932720861]:
+
+  <bb 3> [local count: 69587326764]:
+  # ivtmp.39_75 = PHI <ivtmp.39_76(17), ivtmp.39_77(5)>
+  _84 = ivtmp.48_94;
+  _85 = (unsigned char) ivtmp.39_75;
+  _20 = _84 + _85;
+  _86 = (void *) ivtmp.39_75;
+  MEM[(unsigned char *)_86] = _20;
+  ivtmp.39_76 = ivtmp.39_75 + 1;
+  if (ivtmp.39_76 != ivtmp.49_102)
+    goto <bb 17>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 8600680785]:
+  ivtmp_49 = ivtmp_51 - 1;
+  ivtmp.47_92 = ivtmp.47_91 + _93;
+  ivtmp.48_95 = ivtmp.48_94 + _98;
+  ivtmp.49_103 = ivtmp.49_102 + _104;
+  if (ivtmp_49 != 0)
+    goto <bb 16>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 12> [local count: 946074881]:
+  _46 = (unsigned int) ls_5(D);
+  ivtmp.28_67 = ivtmp.57_108 + 136;
+  _70 = (unsigned long) ls_5(D);
+  _72 = (unsigned long) d_4(D);
+  ivtmp.30_71 = _72 + 4256;
+  goto <bb 8>; [100.00%]
+
+  <bb 16> [local count: 7654605904]:
+
+  <bb 5> [local count: 8600680785]:
+  # ivtmp_51 = PHI <ivtmp_49(16), 240(10)>
+  # ivtmp.47_91 = PHI <ivtmp.47_92(16), 0(10)>
+  # ivtmp.48_94 = PHI <ivtmp.48_95(16), ivtmp.48_99(10)>
+  # ivtmp.49_102 = PHI <ivtmp.49_103(16), ivtmp.49_105(10)>
+  _16 = (int) ivtmp.47_91;
+  _107 = ivtmp.49_102 + 18446744073709551296;
+  ivtmp.39_77 = _107;
+  _88 = (unsigned long) d_4(D);
+  goto <bb 3>; [100.00%]
+
+  <bb 15> [local count: 61932720861]:
+
+  <bb 6> [local count: 69587326764]:
+  # ivtmp.16_2 = PHI <ivtmp.16_1(15), ivtmp.16_42(8)>
+  _40 = (void *) ivtmp.16_2;
+  MEM[(unsigned char *)_40] = _34;
+  ivtmp.16_1 = ivtmp.16_2 + 1;
+  if (ivtmp.16_1 != ivtmp.30_68)
+    goto <bb 15>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 8600680785]:
+  ivtmp.27_48 = ivtmp.27_50 + _46;
+  ivtmp.28_38 = ivtmp.28_6 + 1;
+  ivtmp.30_69 = ivtmp.30_68 + _70;
+  if (ivtmp.28_38 != ivtmp.57_108)
+    goto <bb 14>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 14> [local count: 7654605904]:
+
+  <bb 8> [local count: 8600680785]:
+  # ivtmp.27_50 = PHI <ivtmp.27_48(14), 0(12)>
+  # ivtmp.28_6 = PHI <ivtmp.28_38(14), ivtmp.28_67(12)>
+  # ivtmp.30_68 = PHI <ivtmp.30_69(14), ivtmp.30_71(12)>
+  _28 = (int) ivtmp.27_50;
+  _34 = ivtmp.28_6;
+  _74 = ivtmp.30_68 + 18446744073709551456;
+  ivtmp.16_42 = _74;
+  _39 = (unsigned long) d_4(D);
+  goto <bb 6>; [100.00%]
+
+  <bb 9> [local count: 1063005495]:
+  sink (d_4(D));
+  ivtmp.57_109 = ivtmp.57_108 + 2;
+  ivtmp.60_111 = ivtmp.60_110 + 3;
+  if (ivtmp.57_109 != 192)
+    goto <bb 13>; [99.00%]
+  else
+    goto <bb 11>; [1.00%]
+
+  <bb 13> [local count: 1052375442]:
+
+  <bb 10> [local count: 1063005484]:
+  # ivtmp.57_108 = PHI <ivtmp.57_109(13), 248(2)>
+  # ivtmp.60_110 = PHI <ivtmp.60_111(13), ivtmp.60_112(2)>
+  _115 = (unsigned long) d_4(D);
+  _116 = (unsigned char) _115;
+  _15 = ivtmp.60_110 + _116;
+  _93 = (unsigned int) ls_5(D);
+  _96 = (sizetype) ls_5(D);
+  _97 = (unsigned char) _96;
+  _98 = 1 - _97;
+  _100 = (unsigned long) d_4(D);
+  _101 = (unsigned char) _100;
+  ivtmp.48_99 = ivtmp.60_110;
+  _104 = (unsigned long) ls_5(D);
+  _106 = (unsigned long) d_4(D);
+  ivtmp.49_105 = _106 + 320;
+  goto <bb 5>; [100.00%]
+
+  <bb 11> [local count: 10737416]:
+  return 0;
+
+}
+
+
+
+;; Function rows (rows, funcdef_no=3, decl_uid=3655, cgraph_uid=4, symbol_order=3)
+
+void rows (const int * m, int n)
+{
+  unsigned long ivtmp.76;
+  long unsigned int ivtmp.75;
+  unsigned long ivtmp.66;
+  int s;
+  int k;
+  int r;
+  long unsigned int _2;
+  int _14;
+  const int * _22;
+  long unsigned int _33;
+  long unsigned int _34;
+
+  <bb 2> [local count: 26541933]:
+  if (n_7(D) > 0)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 7> [local count: 23622320]:
+  ivtmp.76_32 = (unsigned long) m_8(D);
+  _33 = (long unsigned int) n_7(D);
+  _34 = _33 * 4;
+
+  <bb 3> [local count: 214748368]:
+  # ivtmp.75_19 = PHI <ivtmp.75_29(8), 0(7)>
+  # ivtmp.76_30 = PHI <ivtmp.76_31(8), ivtmp.76_32(7)>
+  _2 = ivtmp.75_19;
+
+  <bb 4> [local count: 858993457]:
+  # s_27 = PHI <s_16(9), 0(3)>
+  # ivtmp.66_9 = PHI <ivtmp.66_15(9), 0(3)>
+  _22 = (const int *) ivtmp.76_30;
+  _14 = MEM[(const int *)_22 + ivtmp.66_9 * 4];
+  s_16 = _14 + s_27;
+  ivtmp.66_15 = ivtmp.66_9 + 1;
+  if (ivtmp.66_15 != 4)
+    goto <bb 9>; [80.00%]
+  else
+    goto <bb 5>; [20.00%]
+
+  <bb 9> [local count: 687194763]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 214748368]:
+  # s_28 = PHI <s_16(4)>
+  use (s_28);
+  ivtmp.75_29 = ivtmp.75_19 + 4;
+  ivtmp.76_31 = ivtmp.76_30 + 16;
+  if (ivtmp.75_29 != _34)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 23622320]:
+  goto <bb 6>; [100.00%]
+
+  <bb 8> [local count: 191126048]:
+  goto <bb 3>; [100.00%]
+
+  <bb 10> [local count: 2919613]:
+
+  <bb 6> [local count: 26541933]:
+  return;
+
+}
+
+

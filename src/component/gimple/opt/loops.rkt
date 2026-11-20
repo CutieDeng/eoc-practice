@@ -48,7 +48,7 @@
 ;;   loops-preorder       : loops_list (fn, 0), a loop before its sons
 ;;   loops-innermost-first: loops_list (fn, LI_FROM_INNERMOST), postorder
 (define (loop-sons loops parent)
-  (sort (for/list ([l (in-list loops)] #:when (eqv? (Loop-parent l) parent)) l) > #:key Loop-num))
+  (sort (for/list ([l (in-list loops)] #:when (eqv? (Loop-parent l) parent)) l) > #:key Loop-rank))
 (define (loops-preorder loops)
   (let walk ([p #f])
     (apply append (for/list ([l (in-list (loop-sons loops p))]) (cons l (walk (Loop-num l)))))))

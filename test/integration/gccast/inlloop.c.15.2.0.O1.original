@@ -1,0 +1,120 @@
+
+;; Function fill (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int y = 0;
+
+        int y = 0;
+    goto <D.4483>;
+    <D.4482>:;
+    {
+      int x = 0;
+
+            int x = 0;
+      goto <D.4481>;
+      <D.4480>:;
+      *(d + (sizetype) (y * ls + x)) = ((unsigned char) x + (unsigned char) y) + (unsigned char) i * 3;
+      x++ ;
+      <D.4481>:;
+      if (x < w) goto <D.4480>; else goto <D.4478>;
+      <D.4478>:;
+    }
+    y++ ;
+    <D.4483>:;
+    if (y < h) goto <D.4482>; else goto <D.4476>;
+    <D.4476>:;
+  }
+  {
+    int y = 0;
+
+        int y = 0;
+    goto <D.4491>;
+    <D.4490>:;
+    {
+      int x = 0;
+
+            int x = 0;
+      goto <D.4489>;
+      <D.4488>:;
+      *(d + ((sizetype) (y * ls + x) + 4096)) = ((unsigned char) y + (unsigned char) i * 2) + 128;
+      x++ ;
+      <D.4489>:;
+      if (w / 2 > x) goto <D.4488>; else goto <D.4486>;
+      <D.4486>:;
+    }
+    y++ ;
+    <D.4491>:;
+    if (h / 2 > y) goto <D.4490>; else goto <D.4484>;
+    <D.4484>:;
+  }
+}
+
+
+;; Function frames (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4500>;
+    <D.4499>:;
+    fill (d, ls, 320, 240, i);
+    sink (d);
+    i++ ;
+    <D.4500>:;
+    if (i <= 99) goto <D.4499>; else goto <D.4497>;
+    <D.4497>:;
+  }
+  return 0;
+}
+
+
+;; Function sum4 (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int k = 0;
+
+        int k = 0;
+    goto <D.4509>;
+    <D.4508>:;
+    s = (int) *(p + (sizetype) ((long unsigned int) k * 4)) + s;
+    k++ ;
+    <D.4509>:;
+    if (k <= 3) goto <D.4508>; else goto <D.4506>;
+    <D.4506>:;
+  }
+  return s;
+}
+
+
+;; Function rows (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int r = 0;
+
+        int r = 0;
+    goto <D.4518>;
+    <D.4517>:;
+    use (sum4 (m + (sizetype) ((long unsigned int) (r * 4) * 4)));
+    r++ ;
+    <D.4518>:;
+    if (r < n) goto <D.4517>; else goto <D.4515>;
+    <D.4515>:;
+  }
+}
+
