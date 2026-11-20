@@ -1,0 +1,120 @@
+
+;; Function f_outer (f_outer, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
+
+Removing basic block 3
+Removing basic block 4
+void f_outer (int n, unsigned int h, int w)
+{
+  int x;
+  unsigned int y;
+  int i;
+  unsigned int i.0_1;
+  unsigned int _2;
+  int _3;
+
+  <bb 2> :
+  goto <bb 8>; [INV]
+
+  <bb 3> :
+  i.0_1 = (unsigned int) i_4;
+  _2 = y_5 + i.0_1;
+  _3 = (int) _2;
+  work (x_6, _3);
+  x_20 = x_6 + 1;
+
+  <bb 4> :
+  # x_6 = PHI <0(6), x_20(3)>
+  if (x_6 < w_17(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  y_18 = y_5 + 1;
+
+  <bb 6> :
+  # y_5 = PHI <0(8), y_18(5)>
+  if (y_5 < h_14(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  i_15 = i_4 + 1;
+
+  <bb 8> :
+  # i_4 = PHI <0(2), i_15(7)>
+  if (i_4 < n_12(D))
+    goto <bb 6>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  return;
+
+}
+
+
+
+;; Function f_two (f_two, funcdef_no=1, decl_uid=4487, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 3
+Removing basic block 4
+void f_two (int n, unsigned int h, unsigned int w)
+{
+  unsigned int x;
+  unsigned int y;
+  int i;
+  unsigned int i.1_1;
+  unsigned int _2;
+  int _3;
+  unsigned int i.2_4;
+  unsigned int _5;
+  int _6;
+
+  <bb 2> :
+  goto <bb 8>; [INV]
+
+  <bb 3> :
+  i.1_1 = (unsigned int) i_7;
+  _2 = x_9 + i.1_1;
+  _3 = (int) _2;
+  i.2_4 = (unsigned int) i_7;
+  _5 = y_8 + i.2_4;
+  _6 = (int) _5;
+  work (_3, _6);
+  x_23 = x_9 + 1;
+
+  <bb 4> :
+  # x_9 = PHI <0(6), x_23(3)>
+  if (x_9 < w_20(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  y_21 = y_8 + 1;
+
+  <bb 6> :
+  # y_8 = PHI <0(8), y_21(5)>
+  if (y_8 < h_17(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  i_18 = i_7 + 1;
+
+  <bb 8> :
+  # i_7 = PHI <0(2), i_18(7)>
+  if (i_7 < n_15(D))
+    goto <bb 6>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  return;
+
+}
+
+

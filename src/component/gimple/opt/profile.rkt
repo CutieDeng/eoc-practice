@@ -64,7 +64,7 @@
          (rename-in "niter.rkt" [simple-iv simple-iv*])
          (only-in "fnspec.rkt" builtin-code))
 
-(provide profile-estimate rebuild-frequencies)
+(provide profile-estimate rebuild-frequencies record-count-max)
 
 (define (icst? t) (and (Tree? t) (eq? (tree-code t) 'integer_cst)))
 (define BASE REG-BR-PROB-BASE)
@@ -1076,6 +1076,17 @@
 ;; the pass
 ;; ------------------------------------------------------------
 
+;; cfun->cfg->count_max, the largest block count (ENTRY and EXIT
+;; included), as estimate_bb_frequencies, rebuild_frequencies and
+;; update_max_bb_count leave it; later passes do not update it.  Kept as
+;; the decl flag 'count-max (#f: uninitialized).  -> st
+(define (record-count-max st fndecl cfg)
+  (define pf (GCfg-profile cfg))
+  (define m (and pf (for/fold ([m #f]) ([(k v) (in-intmap (GProf-counts pf))])
+                      (define n (if (eq? v 'zero) 0 v))
+                      (if (exact-integer? n) (if m (max m n) n) m))))
+  (set-decl-flag st fndecl 'count-max m))
+
 (define (profile-estimate st fndecl cfg0)
   (parameterize ([current-major (gcc-major-version st)])
     (profile-estimate* st fndecl cfg0)))
@@ -1105,7 +1116,7 @@
   (define cfg1 (for/fold ([c (cfg-set-profile cfg (GProf counts probs))]) ([mm (in-list (reverse (P-msgs p)))]) (cfg-add-message c mm)))
   ;; the bounds predict_loops estimated (without TDF_DETAILS, only for
   ;; single-exit loops whose exit count is not a constant)
-  (values cfg1 (P-st p)))
+  (values cfg1 (record-count-max (P-st p) fndecl cfg1)))
 
 ;; ------------------------------------------------------------
 ;; pass_rebuild_frequencies (GCC >= 14, predict.cc rebuild_frequencies):
@@ -1122,6 +1133,11 @@
 ;; estimate_bb_frequencies (true) runs unconditionally on the existing
 ;; edge probabilities.  #:force? selects it.
 (define (rebuild-frequencies st0 fndecl cfg0 #:force? [force? #f])
+  ;; both versions recompute count_max (estimate_bb_frequencies or the
+  ;; consistency walk)
+  (define-values (c st1) (rebuild-frequencies* st0 fndecl cfg0 force?))
+  (values c (if (GCfg-profile c) (record-count-max st1 fndecl c) st1)))
+(define (rebuild-frequencies* st0 fndecl cfg0 force?)
   (define st (gs-set-fndecl st0 fndecl))
   (define cfg (cfg-clear-messages cfg0))
   (define pf (GCfg-profile cfg))

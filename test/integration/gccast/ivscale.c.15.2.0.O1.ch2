@@ -1,0 +1,278 @@
+
+;; Function f_outer (f_outer, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
+
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 11 7 8 10 9
+;;
+;; Loop 1
+;;  header 8, latch 7
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483647
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:1804255 (estimated locally, freq 1.0000)
+;;  nodes: 8 7 6 10 5 4 11 3
+;;
+;; Loop 2
+;;  header 6, latch 5
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 4294967295
+;;  likely_upper_bound 4294967295
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:14598063 (estimated locally, freq 8.0909)
+;;  nodes: 6 5 4 11 3
+;;
+;; Loop 3
+;;  header 4, latch 3
+;;  depth 3, outer 2, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483647
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:118111600 (estimated locally, freq 65.4628)
+;;  nodes: 4 3
+;; 2 succs { 8 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 6 }
+;; 6 succs { 11 7 }
+;; 11 succs { 4 }
+;; 7 succs { 8 }
+;; 8 succs { 10 9 }
+;; 10 succs { 6 }
+;; 9 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+i_18 -> { i_4 }
+.MEM_19 -> { .MEM_9 }
+y_20 -> { y_5 }
+.MEM_21 -> { .MEM_8 }
+x_22 -> { x_6 }
+.MEM_23 -> { .MEM_7 }
+i_24 -> { i_4 }
+y_25 -> { y_5 }
+x_26 -> { x_6 }
+.MEM_27 -> { .MEM_7 }
+.MEM_28 -> { .MEM_7 }
+.MEM_29 -> { .MEM_8 }
+.MEM_30 -> { .MEM_8 }
+.MEM_31 -> { .MEM_9 }
+.MEM_32 -> { .MEM_9 }
+Incremental SSA update started at block: 12
+Number of blocks in CFG: 18
+Number of blocks to update: 15 ( 83%)
+
+
+Merging blocks 2 and 12
+Merging blocks 3 and 4
+Merging blocks 5 and 6
+Merging blocks 7 and 8
+Merging blocks 10 and 14
+Merging blocks 11 and 16
+Removing basic block 13
+Removing basic block 15
+Removing basic block 17
+void f_outer (int n, unsigned int h, int w)
+{
+  int x;
+  unsigned int y;
+  int i;
+  unsigned int i.0_1;
+  unsigned int _2;
+  int _3;
+
+  <bb 2> [local count: 1804255]:
+  if (n_11(D) > 0)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 3> [local count: 955630225]:
+  # x_26 = PHI <x_17(3), 0(5)>
+  i.0_1 = (unsigned int) i_24;
+  _2 = i.0_1 + y_25;
+  _3 = (int) _2;
+  work (x_26, _3);
+  x_17 = x_26 + 1;
+  if (w_14(D) > x_17)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  y_15 = y_25 + 1;
+  if (h_12(D) > y_15)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  # y_25 = PHI <y_15(4), 0(7)>
+  if (w_14(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 6> [local count: 14598063]:
+  i_13 = i_24 + 1;
+  if (n_11(D) > i_13)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 14598063]:
+  # i_24 = PHI <i_13(6), 0(2)>
+  if (h_12(D) != 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 8> [local count: 1804255]:
+  return;
+
+}
+
+
+
+;; Function f_two (f_two, funcdef_no=1, decl_uid=4487, cgraph_uid=2, symbol_order=1)
+
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 11 7 8 10 9
+;;
+;; Loop 1
+;;  header 8, latch 7
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483647
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:1804255 (estimated locally, freq 1.0000)
+;;  nodes: 8 7 6 10 5 4 11 3
+;;
+;; Loop 2
+;;  header 6, latch 5
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 4294967295
+;;  likely_upper_bound 4294967295
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:14598063 (estimated locally, freq 8.0909)
+;;  nodes: 6 5 4 11 3
+;;
+;; Loop 3
+;;  header 4, latch 3
+;;  depth 3, outer 2, finite_p
+;;  upper_bound 4294967295
+;;  likely_upper_bound 4294967295
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:118111600 (estimated locally, freq 65.4628)
+;;  nodes: 4 3
+;; 2 succs { 8 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 6 }
+;; 6 succs { 11 7 }
+;; 11 succs { 4 }
+;; 7 succs { 8 }
+;; 8 succs { 10 9 }
+;; 10 succs { 6 }
+;; 9 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+i_20 -> { i_6 }
+.MEM_21 -> { .MEM_11 }
+y_22 -> { y_7 }
+.MEM_23 -> { .MEM_10 }
+x_24 -> { x_8 }
+.MEM_25 -> { .MEM_9 }
+i_26 -> { i_6 }
+y_27 -> { y_7 }
+x_28 -> { x_8 }
+.MEM_29 -> { .MEM_9 }
+.MEM_30 -> { .MEM_9 }
+.MEM_31 -> { .MEM_10 }
+.MEM_32 -> { .MEM_10 }
+.MEM_33 -> { .MEM_11 }
+.MEM_34 -> { .MEM_11 }
+Incremental SSA update started at block: 12
+Number of blocks in CFG: 18
+Number of blocks to update: 15 ( 83%)
+
+
+Merging blocks 2 and 12
+Merging blocks 3 and 4
+Merging blocks 5 and 6
+Merging blocks 7 and 8
+Merging blocks 10 and 14
+Merging blocks 11 and 16
+Removing basic block 13
+Removing basic block 15
+Removing basic block 17
+void f_two (int n, unsigned int h, unsigned int w)
+{
+  unsigned int x;
+  unsigned int y;
+  int i;
+  unsigned int i.1_1;
+  unsigned int _2;
+  int _3;
+  unsigned int _4;
+  int _5;
+
+  <bb 2> [local count: 1804255]:
+  if (n_13(D) > 0)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 3> [local count: 955630225]:
+  # x_28 = PHI <x_19(3), 0(5)>
+  i.1_1 = (unsigned int) i_26;
+  _2 = i.1_1 + x_28;
+  _3 = (int) _2;
+  _4 = i.1_1 + y_27;
+  _5 = (int) _4;
+  work (_3, _5);
+  x_19 = x_28 + 1;
+  if (w_16(D) > x_19)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  y_17 = y_27 + 1;
+  if (h_14(D) > y_17)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  # y_27 = PHI <y_17(4), 0(7)>
+  if (w_16(D) != 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 6> [local count: 14598063]:
+  i_15 = i_26 + 1;
+  if (n_13(D) > i_15)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 14598063]:
+  # i_26 = PHI <i_15(6), 0(2)>
+  if (h_14(D) != 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 8> [local count: 1804255]:
+  return;
+
+}
+
+

@@ -1,0 +1,158 @@
+
+;; Function f_outer (f_outer, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of f_outer/1
+   scanning: i.0_1 = (unsigned int) i_4;
+  scanning: _2 = i.0_1 + y_5;
+  scanning: _3 = (int) _2;
+  scanning: work (x_6, _3);
+  scanning: x_20 = x_6 + 1;
+  scanning: if (x_6 < w_17(D))
+  scanning: y_18 = y_5 + 1;
+  scanning: if (y_5 < h_14(D))
+  scanning: i_15 = i_4 + 1;
+  scanning: if (i_4 < n_12(D))
+  scanning: return;
+Function is locally looping.
+void f_outer (int n, unsigned int h, int w)
+{
+  int x;
+  unsigned int y;
+  int i;
+  unsigned int i.0_1;
+  unsigned int _2;
+  int _3;
+
+  <bb 2> [local count: 1804255]:
+  goto <bb 8>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  i.0_1 = (unsigned int) i_4;
+  _2 = i.0_1 + y_5;
+  _3 = (int) _2;
+  work (x_6, _3);
+  x_20 = x_6 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # x_6 = PHI <0(11), x_20(3)>
+  if (x_6 < w_17(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  y_18 = y_5 + 1;
+
+  <bb 6> [local count: 132709663]:
+  # y_5 = PHI <0(10), y_18(5)>
+  if (y_5 < h_14(D))
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 11> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 7> [local count: 14598063]:
+  i_15 = i_4 + 1;
+
+  <bb 8> [local count: 16402318]:
+  # i_4 = PHI <0(2), i_15(7)>
+  if (i_4 < n_12(D))
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 10> [local count: 14598063]:
+  goto <bb 6>; [100.00%]
+
+  <bb 9> [local count: 1804255]:
+  return;
+
+}
+
+
+
+;; Function f_two (f_two, funcdef_no=1, decl_uid=4487, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of f_two/2
+   scanning: i.1_1 = (unsigned int) i_7;
+  scanning: _2 = i.1_1 + x_9;
+  scanning: _3 = (int) _2;
+  scanning: _5 = i.1_1 + y_8;
+  scanning: _6 = (int) _5;
+  scanning: work (_3, _6);
+  scanning: x_23 = x_9 + 1;
+  scanning: if (x_9 < w_20(D))
+  scanning: y_21 = y_8 + 1;
+  scanning: if (y_8 < h_17(D))
+  scanning: i_18 = i_7 + 1;
+  scanning: if (i_7 < n_15(D))
+  scanning: return;
+Function is locally looping.
+void f_two (int n, unsigned int h, unsigned int w)
+{
+  unsigned int x;
+  unsigned int y;
+  int i;
+  unsigned int i.1_1;
+  unsigned int _2;
+  int _3;
+  unsigned int _5;
+  int _6;
+
+  <bb 2> [local count: 1804255]:
+  goto <bb 8>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  i.1_1 = (unsigned int) i_7;
+  _2 = i.1_1 + x_9;
+  _3 = (int) _2;
+  _5 = i.1_1 + y_8;
+  _6 = (int) _5;
+  work (_3, _6);
+  x_23 = x_9 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # x_9 = PHI <0(11), x_23(3)>
+  if (x_9 < w_20(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  y_21 = y_8 + 1;
+
+  <bb 6> [local count: 132709663]:
+  # y_8 = PHI <0(10), y_21(5)>
+  if (y_8 < h_17(D))
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 11> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 7> [local count: 14598063]:
+  i_18 = i_7 + 1;
+
+  <bb 8> [local count: 16402318]:
+  # i_7 = PHI <0(2), i_18(7)>
+  if (i_7 < n_15(D))
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 10> [local count: 14598063]:
+  goto <bb 6>; [100.00%]
+
+  <bb 9> [local count: 1804255]:
+  return;
+
+}
+
+

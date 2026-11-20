@@ -1,0 +1,236 @@
+
+;; Function f_outer (f_outer, funcdef_no=0, decl_uid=3610, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of f_outer/0
+   scanning: if (n_11(D) > 0)
+  scanning: _3 = (int) ivtmp.16_23;
+  scanning: work (x_26, _3);
+  scanning: x_17 = x_26 + 1;
+  scanning: if (w_14(D) != x_17)
+  scanning: ivtmp.16_21 = ivtmp.16_23 + 1;
+  scanning: if (ivtmp.20_5 != ivtmp.16_21)
+  scanning: if (w_14(D) > 0)
+  scanning: i_13 = i_24 + 1;
+  scanning: ivtmp.20_7 = ivtmp.20_5 + 1;
+  scanning: if (n_11(D) != i_13)
+  scanning: if (h_12(D) != 0)
+  scanning: _6 = (unsigned int) i_24;
+  scanning: return;
+Function is locally looping.
+void f_outer (int n, unsigned int h, int w)
+{
+  unsigned int ivtmp.20;
+  unsigned int ivtmp.16;
+  int x;
+  unsigned int y;
+  int i;
+  int _3;
+  unsigned int _6;
+
+  <bb 2> [local count: 1804255]:
+  if (n_11(D) > 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 10> [local count: 1605787]:
+  goto <bb 7>; [100.00%]
+
+  <bb 12> [local count: 850510902]:
+
+  <bb 3> [local count: 955630226]:
+  # x_26 = PHI <x_17(12), 0(16)>
+  _3 = (int) ivtmp.16_23;
+  work (x_26, _3);
+  x_17 = x_26 + 1;
+  if (w_14(D) != x_17)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 105119324]:
+
+  <bb 4> [local count: 118111600]:
+  ivtmp.16_21 = ivtmp.16_23 + 1;
+  if (ivtmp.20_5 != ivtmp.16_21)
+    goto <bb 14>; [89.00%]
+  else
+    goto <bb 15>; [11.00%]
+
+  <bb 14> [local count: 105119324]:
+
+  <bb 5> [local count: 118111600]:
+  # ivtmp.16_23 = PHI <ivtmp.16_21(14), _6(8)>
+  if (w_14(D) > 0)
+    goto <bb 16>; [89.00%]
+  else
+    goto <bb 17>; [11.00%]
+
+  <bb 17> [local count: 12992276]:
+  goto <bb 4>; [100.00%]
+
+  <bb 16> [local count: 105119324]:
+  goto <bb 3>; [100.00%]
+
+  <bb 15> [local count: 12992276]:
+
+  <bb 6> [local count: 14598063]:
+  i_13 = i_24 + 1;
+  ivtmp.20_7 = ivtmp.20_5 + 1;
+  if (n_11(D) != i_13)
+    goto <bb 18>; [89.00%]
+  else
+    goto <bb 19>; [11.00%]
+
+  <bb 19> [local count: 1605787]:
+  goto <bb 9>; [100.00%]
+
+  <bb 18> [local count: 12992276]:
+
+  <bb 7> [local count: 14598063]:
+  # i_24 = PHI <i_13(18), 0(10)>
+  # ivtmp.20_5 = PHI <ivtmp.20_7(18), h_12(D)(10)>
+  if (h_12(D) != 0)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 20>; [11.00%]
+
+  <bb 20> [local count: 1605787]:
+  goto <bb 6>; [100.00%]
+
+  <bb 8> [local count: 12992276]:
+  _6 = (unsigned int) i_24;
+  goto <bb 5>; [100.00%]
+
+  <bb 11> [local count: 198468]:
+
+  <bb 9> [local count: 1804255]:
+  return;
+
+}
+
+
+
+;; Function f_two (f_two, funcdef_no=1, decl_uid=3630, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of f_two/1
+   scanning: if (n_13(D) > 0)
+  scanning: _3 = (int) ivtmp.28_25;
+  scanning: _5 = (int) ivtmp.32_7;
+  scanning: work (_3, _5);
+  scanning: ivtmp.28_23 = ivtmp.28_25 + 1;
+  scanning: if (ivtmp.28_23 != ivtmp.37_35)
+  scanning: ivtmp.32_9 = ivtmp.32_7 + 1;
+  scanning: if (ivtmp.32_9 != ivtmp.36_22)
+  scanning: if (w_16(D) != 0)
+  scanning: i_15 = i_26 + 1;
+  scanning: ivtmp.36_20 = ivtmp.36_22 + 1;
+  scanning: ivtmp.37_36 = ivtmp.37_35 + 1;
+  scanning: if (n_13(D) != i_15)
+  scanning: if (h_14(D) != 0)
+  scanning: _37 = (unsigned int) i_26;
+  scanning: return;
+Function is locally looping.
+void f_two (int n, unsigned int h, unsigned int w)
+{
+  unsigned int ivtmp.37;
+  unsigned int ivtmp.36;
+  unsigned int ivtmp.32;
+  unsigned int ivtmp.28;
+  unsigned int x;
+  unsigned int y;
+  int i;
+  int _3;
+  int _5;
+  unsigned int _37;
+
+  <bb 2> [local count: 1804255]:
+  if (n_13(D) > 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 10> [local count: 1605787]:
+  goto <bb 7>; [100.00%]
+
+  <bb 12> [local count: 850510902]:
+
+  <bb 3> [local count: 955630226]:
+  # ivtmp.28_25 = PHI <ivtmp.28_23(12), _37(16)>
+  _3 = (int) ivtmp.28_25;
+  _5 = (int) ivtmp.32_7;
+  work (_3, _5);
+  ivtmp.28_23 = ivtmp.28_25 + 1;
+  if (ivtmp.28_23 != ivtmp.37_35)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 105119324]:
+
+  <bb 4> [local count: 118111600]:
+  ivtmp.32_9 = ivtmp.32_7 + 1;
+  if (ivtmp.32_9 != ivtmp.36_22)
+    goto <bb 14>; [89.00%]
+  else
+    goto <bb 15>; [11.00%]
+
+  <bb 14> [local count: 105119324]:
+
+  <bb 5> [local count: 118111600]:
+  # ivtmp.32_7 = PHI <ivtmp.32_9(14), _37(8)>
+  if (w_16(D) != 0)
+    goto <bb 16>; [89.00%]
+  else
+    goto <bb 17>; [11.00%]
+
+  <bb 17> [local count: 12992276]:
+  goto <bb 4>; [100.00%]
+
+  <bb 16> [local count: 105119324]:
+  goto <bb 3>; [100.00%]
+
+  <bb 15> [local count: 12992276]:
+
+  <bb 6> [local count: 14598063]:
+  i_15 = i_26 + 1;
+  ivtmp.36_20 = ivtmp.36_22 + 1;
+  ivtmp.37_36 = ivtmp.37_35 + 1;
+  if (n_13(D) != i_15)
+    goto <bb 18>; [89.00%]
+  else
+    goto <bb 19>; [11.00%]
+
+  <bb 19> [local count: 1605787]:
+  goto <bb 9>; [100.00%]
+
+  <bb 18> [local count: 12992276]:
+
+  <bb 7> [local count: 14598063]:
+  # i_26 = PHI <i_15(18), 0(10)>
+  # ivtmp.36_22 = PHI <ivtmp.36_20(18), h_14(D)(10)>
+  # ivtmp.37_35 = PHI <ivtmp.37_36(18), w_16(D)(10)>
+  if (h_14(D) != 0)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 20>; [11.00%]
+
+  <bb 20> [local count: 1605787]:
+  goto <bb 6>; [100.00%]
+
+  <bb 8> [local count: 12992276]:
+  _37 = (unsigned int) i_26;
+  goto <bb 5>; [100.00%]
+
+  <bb 11> [local count: 198468]:
+
+  <bb 9> [local count: 1804255]:
+  return;
+
+}
+
+

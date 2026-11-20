@@ -1550,9 +1550,50 @@
         (define cost4 (if (and comp-inv (not (integer-zerop comp-inv))) (c+ cost3 (cc (add-cost speed (tmode utype)))) cost3))
         (values (scaled-cost at cost4) ivs e)])]))
 
-;; get_scaled_computation_cost_at: the body blocks are not scaled on the
-;; fixtures (determine_scaling_factor)
-(define (scaled-cost at cost) cost)
+;; determine_scaling_factor (12.5 / 15.2): with the header's frequency
+;; LFREQ > 0 (profile_count::to_frequency: the count against count_max in
+;; REG_BR_PROB_BASE units), every body block more frequent than the header
+;; gets FACTOR * BFREQ / DIVISOR, where the divisor is LFREQ, or the
+;; largest body frequency with factor COST_SCALING_FACTOR_BOUND (20) when
+;; the ratio exceeds 20; the others 1.  -> hasheqv bb -> factor
+(define cur-scale (make-parameter #f))
+(define (to-frequency c cmax)
+  (define maxp 134217728)                       ; profile_probability::max_probability
+  (define (rdiv x y) (quotient (+ x (quotient y 2)) y))
+  (cond
+    [(not c) 10000]
+    [(zero? c) 0]
+    [(or (not cmax) (zero? cmax)) 10000]
+    [(> c cmax) 10000]
+    [else (rdiv (* (rdiv (* c maxp) cmax) 10000) maxp)]))
+(define (determine-scaling-factor l body)
+  (define cfg (ctx-cfg))
+  (define cmax (decl-flag (gs) (GS-fndecl (gs)) 'count-max #f))
+  (define (freq bb) (to-frequency (prof-count cfg bb) cmax))
+  (define lfreq (freq (Loop-header l)))
+  (define h (make-hasheqv))
+  (when (> lfreq 0)
+    (for ([bb (in-list body)]) (hash-set! h bb 1))
+    (define max-freq (for/fold ([m lfreq]) ([bb (in-list body)]) (max m (freq bb))))
+    (when (> max-freq lfreq)
+      (define-values (divisor factor) (if (> (quotient max-freq lfreq) 20) (values max-freq 20) (values lfreq 1)))
+      (for ([bb (in-list body)])
+        (define bf (freq bb))
+        (when (> bf lfreq) (hash-set! h bb (quotient (* factor bf) divisor))))))
+  h)
+
+;; get_scaled_computation_cost_at: COST (but its scratch part) times the
+;; factor of the block of AT
+(define (scaled-cost at cost)
+  (define h (cur-scale))
+  (define f (if (and h (exact-integer? (ccost-cost cost))) (hash-ref h (stmt-bb at) 1) 1))
+  (cond
+    [(= f 1) cost]
+    [else
+     (define scaled (+ (ccost-scratch cost) (* (- (ccost-cost cost) (ccost-scratch cost)) f)))
+     (dbg "Scaling cost based on bb prob by ~a: ~a (scratch: ~a) -> ~a\n"
+          (real->decimal-string f 2) (ccost-cost cost) (ccost-scratch cost) scaled)
+     (ccost scaled (ccost-complexity cost) (ccost-scratch cost))]))
 
 ;; determine_group_iv_cost_generic
 (define (determine-group-iv-cost-generic! g c)
@@ -2818,7 +2859,7 @@
   (define exit (let ([e (single-exit l)]) (and e (just-once-each-iteration? l (car e)) e)))
   (define d (D l #t (make-hasheqv) (make-hasheqv) '() '() '() 0 0 '() 0 0 body
                (loop-body-includes-call? body) (and exit (loop-only-exit? l body exit)) #t #f #f toremove))
-  (parameterize ([cur-data d] [common-cands (box '())])
+  (parameterize ([cur-data d] [common-cands (box '())] [cur-scale #f])
     (index-statements! body)
     (dbg "Processing loop ~a\n" (Loop-num l))
     (cond
@@ -2828,6 +2869,7 @@
        (cond
          [(> (length (D-groups d)) 250) #f]
          [else
+          (cur-scale (determine-scaling-factor l body))
           (dbg "Predict doloop failure due to target specific checks.\n")
           (find-iv-candidates!)
           (determine-iv-costs!)

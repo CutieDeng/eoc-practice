@@ -1,0 +1,84 @@
+
+;; Function f_outer (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4483>;
+    <D.4482>:;
+    {
+      unsigned int y = 0;
+
+            unsigned int y = 0;
+      goto <D.4481>;
+      <D.4480>:;
+      {
+        int x = 0;
+
+                int x = 0;
+        goto <D.4479>;
+        <D.4478>:;
+        work (x, (int) (y + (unsigned int) i));
+        x++ ;
+        <D.4479>:;
+        if (x < w) goto <D.4478>; else goto <D.4476>;
+        <D.4476>:;
+      }
+      y++ ;
+      <D.4481>:;
+      if (y < h) goto <D.4480>; else goto <D.4474>;
+      <D.4474>:;
+    }
+    i++ ;
+    <D.4483>:;
+    if (i < n) goto <D.4482>; else goto <D.4472>;
+    <D.4472>:;
+  }
+}
+
+
+;; Function f_two (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4503>;
+    <D.4502>:;
+    {
+      unsigned int y = 0;
+
+            unsigned int y = 0;
+      goto <D.4501>;
+      <D.4500>:;
+      {
+        unsigned int x = 0;
+
+                unsigned int x = 0;
+        goto <D.4499>;
+        <D.4498>:;
+        work ((int) (x + (unsigned int) i), (int) (y + (unsigned int) i));
+        x++ ;
+        <D.4499>:;
+        if (x < w) goto <D.4498>; else goto <D.4496>;
+        <D.4496>:;
+      }
+      y++ ;
+      <D.4501>:;
+      if (y < h) goto <D.4500>; else goto <D.4494>;
+      <D.4494>:;
+    }
+    i++ ;
+    <D.4503>:;
+    if (i < n) goto <D.4502>; else goto <D.4492>;
+    <D.4492>:;
+  }
+}
+

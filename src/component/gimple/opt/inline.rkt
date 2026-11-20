@@ -51,7 +51,7 @@
          "../print.rkt"
          "ssa-ops.rkt"
          (only-in "simplify.rkt" fold-stmt-no-follow)
-         (only-in "profile.rkt" rebuild-frequencies)
+         (only-in "profile.rkt" rebuild-frequencies record-count-max)
          (only-in "loop-bounds.rkt" loop-bound lbnd lbnd-upper lbnd-likely lbnd-estimate copy-loop-bound))
 
 (provide inline-calls)
@@ -442,7 +442,8 @@
                                                                [else v])))
                                        (GProf-probs pf)))]
          [else cfg3]))
-     (values cfg4 locals st3)]))
+     ;; update_max_bb_count after the inlining (and after the rescaling)
+     (values cfg4 locals (if (GCfg-profile cfg4) (record-count-max st3 fndecl cfg4) st3))]))
 
 ;; update_ssa's dump with symbols to rename: every block of the dominator
 ;; tree from ENTRY is updated
