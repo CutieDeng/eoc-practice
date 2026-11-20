@@ -1,0 +1,66 @@
+
+;; Function f_fill (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3638>;
+    <D.3637>:;
+    {
+      int y = 0;
+
+            int y = 0;
+      goto <D.3628>;
+      <D.3627>:;
+      {
+        int x = 0;
+
+                int x = 0;
+        goto <D.3626>;
+        <D.3625>:;
+        *(f->d0 + (sizetype) (f->l0 * y + x)) = ((unsigned char) x + (unsigned char) y) + (unsigned char) i * 3;
+        x++ ;
+        <D.3626>:;
+        if (x < w) goto <D.3625>; else goto <D.3623>;
+        <D.3623>:;
+      }
+      y++ ;
+      <D.3628>:;
+      if (y < h) goto <D.3627>; else goto <D.3621>;
+      <D.3621>:;
+    }
+    {
+      int y = 0;
+
+            int y = 0;
+      goto <D.3636>;
+      <D.3635>:;
+      {
+        int x = 0;
+
+                int x = 0;
+        goto <D.3634>;
+        <D.3633>:;
+        *(f->d1 + (sizetype) (f->l1 * y + x)) = ((unsigned char) y + (unsigned char) i * 2) + 128;
+        *(f->d1 + ((sizetype) (f->l1 * y + x) + 1)) = ((unsigned char) x + (unsigned char) i * 5) + 64;
+        x++ ;
+        <D.3634>:;
+        if (w / 2 > x) goto <D.3633>; else goto <D.3631>;
+        <D.3631>:;
+      }
+      y++ ;
+      <D.3636>:;
+      if (h / 2 > y) goto <D.3635>; else goto <D.3629>;
+      <D.3629>:;
+    }
+    i++ ;
+    <D.3638>:;
+    if (i <= 24) goto <D.3637>; else goto <D.3619>;
+    <D.3619>:;
+  }
+}
+

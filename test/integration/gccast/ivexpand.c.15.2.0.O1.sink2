@@ -1,0 +1,240 @@
+
+;; Function f_fill (f_fill, funcdef_no=0, decl_uid=4469, cgraph_uid=1, symbol_order=0)
+
+;; 6 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 21 5 20 6 7 15 8 9 19 10 18 11 12 17 13 16 14
+;;
+;; Loop 1
+;;  header 13, latch 17
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 24
+;;  likely_upper_bound 24
+;;  estimate 24
+;;  iterations by profile: 23.974018 (unreliable) entry count:584530 (estimated locally, freq 1.0000)
+;;  nodes: 13 17 12 10 7 5 4 6 20 16 21 3 9 11 18 15 19 8
+;;
+;; Loop 3
+;;  header 11, latch 18
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:12992276 (estimated locally, freq 22.2269)
+;;  nodes: 11 18 10 9 19 8
+;;
+;; Loop 4
+;;  header 9, latch 19
+;;  depth 3, outer 3, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 179.8356)
+;;  nodes: 9 19
+;;
+;; Loop 2
+;;  header 6, latch 20
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:12992276 (estimated locally, freq 22.2269)
+;;  nodes: 6 20 5 4 21 3
+;;
+;; Loop 5
+;;  header 4, latch 21
+;;  depth 3, outer 2, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 179.8356)
+;;  nodes: 4 21
+;; 2 succs { 13 }
+;; 3 succs { 4 }
+;; 4 succs { 21 5 }
+;; 21 succs { 4 }
+;; 5 succs { 20 7 }
+;; 20 succs { 6 }
+;; 6 succs { 3 5 }
+;; 7 succs { 15 12 }
+;; 15 succs { 11 }
+;; 8 succs { 9 }
+;; 9 succs { 19 10 }
+;; 19 succs { 9 }
+;; 10 succs { 18 12 }
+;; 18 succs { 11 }
+;; 11 succs { 8 10 }
+;; 12 succs { 17 14 }
+;; 17 succs { 13 }
+;; 13 succs { 16 12 }
+;; 16 succs { 6 }
+;; 14 succs { 1 }
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+Removing basic block 18
+Removing basic block 19
+Removing basic block 20
+Removing basic block 21
+Removing basic block 22
+Removing basic block 23
+Removing basic block 24
+Removing basic block 25
+Removing basic block 26
+Removing basic block 27
+Removing basic block 28
+void f_fill (struct frame * f, int h, int w)
+{
+  unsigned char ivtmp.34;
+  unsigned char ivtmp.33;
+  unsigned char ivtmp.32;
+  int x;
+  int y;
+  int x;
+  int y;
+  unsigned char * _6;
+  int _7;
+  int _8;
+  int _9;
+  sizetype _10;
+  unsigned char * _11;
+  unsigned char _12;
+  unsigned char * _17;
+  int _18;
+  int _19;
+  int _20;
+  sizetype _21;
+  unsigned char * _22;
+  unsigned char _23;
+  unsigned char _26;
+  unsigned char * _27;
+  int _28;
+  int _29;
+  int _30;
+  sizetype _31;
+  sizetype _32;
+  unsigned char * _33;
+  unsigned char _34;
+  unsigned char _36;
+  unsigned char _37;
+  unsigned char _38;
+  unsigned char _41;
+  unsigned char _60;
+  int _63;
+  int _66;
+  unsigned char _68;
+
+  <bb 2> [local count: 584530]:
+  _63 = h_48(D) / 2;
+  _66 = w_50(D) / 2;
+  goto <bb 13>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  _60 = (unsigned char) y_72;
+  _36 = _60 + ivtmp.32_69;
+
+  <bb 4> [local count: 955630224]:
+  # x_73 = PHI <x_58(4), 0(3)>
+  _6 = f_52(D)->d0;
+  _7 = f_52(D)->l0;
+  _8 = _7 * y_72;
+  _9 = _8 + x_73;
+  _10 = (sizetype) _9;
+  _11 = _6 + _10;
+  _38 = (unsigned char) x_73;
+  _12 = _36 + _38;
+  *_11 = _12;
+  x_58 = x_73 + 1;
+  if (w_50(D) != x_58)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  y_56 = y_72 + 1;
+  if (h_48(D) != y_56)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  # y_72 = PHI <y_56(5), 0(13)>
+  if (w_50(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 7> [local count: 12992276]:
+  if (y_56 > 1)
+    goto <bb 11>; [100.00%]
+  else
+    goto <bb 12>; [0.00%]
+
+  <bb 8> [local count: 105119324]:
+  _41 = (unsigned char) y_74;
+  _68 = ivtmp.34_59 + 128;
+  _23 = _41 + _68;
+
+  <bb 9> [local count: 955630224]:
+  # x_75 = PHI <x_55(9), 0(8)>
+  _17 = f_52(D)->d1;
+  _18 = f_52(D)->l1;
+  _19 = _18 * y_74;
+  _20 = _19 + x_75;
+  _21 = (sizetype) _20;
+  _22 = _17 + _21;
+  *_22 = _23;
+  _27 = f_52(D)->d1;
+  _28 = f_52(D)->l1;
+  _29 = _28 * y_74;
+  _30 = _29 + x_75;
+  _31 = (sizetype) _30;
+  _32 = _31 + 1;
+  _33 = _27 + _32;
+  _37 = (unsigned char) x_75;
+  _26 = ivtmp.33_64 + 64;
+  _34 = _26 + _37;
+  *_33 = _34;
+  x_55 = x_75 + 1;
+  if (x_55 < _66)
+    goto <bb 9>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 10> [local count: 118111600]:
+  y_51 = y_74 + 1;
+  if (y_51 < _63)
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 11> [local count: 118111600]:
+  # y_74 = PHI <y_51(10), 0(7)>
+  if (w_50(D) > 1)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 12> [local count: 14598063]:
+  ivtmp.32_67 = ivtmp.32_69 + 3;
+  ivtmp.33_61 = ivtmp.33_64 + 5;
+  ivtmp.34_86 = ivtmp.34_59 + 2;
+  if (ivtmp.32_67 != 75)
+    goto <bb 13>; [96.00%]
+  else
+    goto <bb 14>; [4.00%]
+
+  <bb 13> [local count: 14598063]:
+  # ivtmp.32_69 = PHI <ivtmp.32_67(12), 0(2)>
+  # ivtmp.33_64 = PHI <ivtmp.33_61(12), 0(2)>
+  # ivtmp.34_59 = PHI <ivtmp.34_86(12), 0(2)>
+  if (h_48(D) > 0)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 14> [local count: 584530]:
+  return;
+
+}
+
+

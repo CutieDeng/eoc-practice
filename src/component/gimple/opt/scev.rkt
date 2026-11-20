@@ -1628,9 +1628,11 @@
           [else
            (case code
              [(nop_expr convert_expr) (gf-build1 code (tree-type e) (expand-simple-operations r1 stop))]
+             ;; MULT_EXPR by an invariant: GCC >= 13 (12.5 has only
+             ;; PLUS / MINUS / POINTER_PLUS)
              [(plus_expr minus_expr mult_expr pointer_plus_expr)
               (define r2 (gassign-rhs2 g))
-              (if (min-invariant? r2)
+              (if (and (min-invariant? r2) (or (not (eq? code 'mult_expr)) (>= (gcc-major-version (gs)) 13)))
                   (gf-build2 code (tree-type e) (expand-simple-operations r1 stop) r2)
                   e)]
              [else e])])])]))

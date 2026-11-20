@@ -1,0 +1,164 @@
+
+;; Function f_fill (f_fill, funcdef_no=0, decl_uid=3612, cgraph_uid=1, symbol_order=0)
+
+void f_fill (struct frame * f, int h, int w)
+{
+  int x;
+  int y;
+  int x;
+  int y;
+  int i;
+  unsigned char _1;
+  unsigned char _2;
+  unsigned char _3;
+  unsigned char _4;
+  unsigned char _5;
+  unsigned char * _6;
+  int _7;
+  int _8;
+  int _9;
+  sizetype _10;
+  unsigned char * _11;
+  unsigned char _12;
+  unsigned char _13;
+  unsigned char _14;
+  unsigned char _15;
+  unsigned char _16;
+  unsigned char * _17;
+  int _18;
+  int _19;
+  int _20;
+  sizetype _21;
+  unsigned char * _22;
+  unsigned char _23;
+  unsigned char _24;
+  unsigned char _25;
+  unsigned char _26;
+  unsigned char _27;
+  unsigned char * _28;
+  int _29;
+  int _30;
+  int _31;
+  sizetype _32;
+  sizetype _33;
+  unsigned char * _34;
+  unsigned char _35;
+  int _36;
+  int _37;
+
+  <bb 2> :
+  i_48 = 0;
+  goto <bb 16>; [INV]
+
+  <bb 3> :
+  y_50 = 0;
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+  x_61 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  _1 = (unsigned char) x_40;
+  _2 = (unsigned char) y_39;
+  _3 = _1 + _2;
+  _4 = (unsigned char) i_38;
+  _5 = _4 * 3;
+  _6 = f_57(D)->d0;
+  _7 = f_57(D)->l0;
+  _8 = y_39 * _7;
+  _9 = x_40 + _8;
+  _10 = (sizetype) _9;
+  _11 = _6 + _10;
+  _12 = _3 + _5;
+  *_11 = _12;
+  x_64 = x_40 + 1;
+
+  <bb 6> :
+  # x_40 = PHI <x_61(4), x_64(5)>
+  if (x_40 < w_55(D))
+    goto <bb 5>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  y_62 = y_39 + 1;
+
+  <bb 8> :
+  # y_39 = PHI <y_50(3), y_62(7)>
+  if (y_39 < h_51(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  y_52 = 0;
+  goto <bb 14>; [INV]
+
+  <bb 10> :
+  x_54 = 0;
+  goto <bb 12>; [INV]
+
+  <bb 11> :
+  _13 = (unsigned char) y_41;
+  _14 = (unsigned char) i_38;
+  _15 = _14 * 2;
+  _16 = _13 + _15;
+  _17 = f_57(D)->d1;
+  _18 = f_57(D)->l1;
+  _19 = y_41 * _18;
+  _20 = x_42 + _19;
+  _21 = (sizetype) _20;
+  _22 = _17 + _21;
+  _23 = _16 + 128;
+  *_22 = _23;
+  _24 = (unsigned char) x_42;
+  _25 = (unsigned char) i_38;
+  _26 = _25 * 5;
+  _27 = _24 + _26;
+  _28 = f_57(D)->d1;
+  _29 = f_57(D)->l1;
+  _30 = y_41 * _29;
+  _31 = x_42 + _30;
+  _32 = (sizetype) _31;
+  _33 = _32 + 1;
+  _34 = _28 + _33;
+  _35 = _27 + 64;
+  *_34 = _35;
+  x_60 = x_42 + 1;
+
+  <bb 12> :
+  # x_42 = PHI <x_54(10), x_60(11)>
+  _36 = w_55(D) / 2;
+  if (x_42 < _36)
+    goto <bb 11>; [INV]
+  else
+    goto <bb 13>; [INV]
+
+  <bb 13> :
+  y_56 = y_41 + 1;
+
+  <bb 14> :
+  # y_41 = PHI <y_52(9), y_56(13)>
+  _37 = h_51(D) / 2;
+  if (y_41 < _37)
+    goto <bb 10>; [INV]
+  else
+    goto <bb 15>; [INV]
+
+  <bb 15> :
+  i_53 = i_38 + 1;
+
+  <bb 16> :
+  # i_38 = PHI <i_48(2), i_53(15)>
+  if (i_38 <= 24)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 17>; [INV]
+
+  <bb 17> :
+  return;
+
+}
+
+
