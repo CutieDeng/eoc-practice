@@ -272,8 +272,9 @@
 ;;                                block or #f (mark_loop_for_removal; the
 ;;                                block deleted since: #f)
 ;;                      next    : the next loop number (larray length)
+;;                      latches : num -> loop->latch (#f: several latches)
 (struct GCfg (blocks edges label->bb next-label-uid messages altered touched profile last-bb loops) #:prefab)   ; last-bb: last_basic_block (never decreases before compact_blocks); #f = max index + 1
 (struct GProf (counts probs) #:prefab)
-(struct GLoops (live removed next) #:prefab)
+(struct GLoops (live removed next latches) #:prefab)   ; latches: num -> the single latch block (loop->latch) or #f
 (struct GBlock (index phis stmts prev next preds) #:prefab)
 (struct GEdge (dest flags goto-locus) #:prefab)

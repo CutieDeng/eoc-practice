@@ -1,0 +1,76 @@
+
+;; Function f_hdr (f_hdr, funcdef_no=0, decl_uid=3612, cgraph_uid=1, symbol_order=0)
+
+void f_hdr (int c, int d)
+{
+  int x;
+  int _1;
+
+  <bb 2> :
+  if (c_5(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  x_9 = 1;
+  goto <bb 7>; [INV]
+
+  <bb 4> :
+  if (d_6(D) != 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  x_8 = 2;
+  goto <bb 7>; [INV]
+
+  <bb 6> :
+  x_7 = 3;
+
+  <bb 7> :
+  # x_2 = PHI <x_9(3), x_8(5), x_7(6)>
+  if (x_2 == 2)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  # .MEM_11 = VDEF <.MEM_10(D)>
+  g1 ();
+
+  <bb 9> :
+  # .MEM_3 = PHI <.MEM_10(D)(7), .MEM_11(8), .MEM_12(13)>
+  if (x_2 == 2)
+    goto <bb 10>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 10> :
+  goto <bb 14>; [INV]
+
+  <bb 11> :
+  # .MEM_12 = VDEF <.MEM_3>
+  _1 = g2 ();
+  if (_1 != 0)
+    goto <bb 12>; [INV]
+  else
+    goto <bb 13>; [INV]
+
+  <bb 12> :
+  goto <bb 14>; [INV]
+
+  <bb 13> :
+  goto <bb 9>; [INV]
+
+  <bb 14> :
+  # .MEM_4 = PHI <.MEM_3(10), .MEM_12(12)>
+  # .MEM_13 = VDEF <.MEM_4>
+  g3 ();
+  # VUSE <.MEM_13>
+  return;
+
+}
+
+

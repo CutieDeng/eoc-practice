@@ -88,6 +88,8 @@
 ;; remove_forwarder_block_with_phi -> (values cfg st)
 (define (remove-forwarder-block-with-phi st c0 bb)
   (define dest (single-succ c0 bb))
+  ;; BB's single predecessor, recorded before the redirections
+  (define pred0 (and (= 1 (pvector-length (cfg-preds c0 bb))) (pvector-ref (cfg-preds c0 bb) 0)))
   (define loops+ (let-values ([(loops _b) (find-loops c0 (cfg-dom c0))]) loops))
   (define (loop-header? b) (for/or ([l (in-list loops+)]) (= (Loop-header l) b)))
   (define first-dest (let ([s (GBlock-stmts (cfg-block c0 dest))]) (and (not (pvector-empty? s)) (pvector-first s))))
@@ -99,7 +101,8 @@
      (let loop ([c c0] [st st])
        (cond
          [(pvector-empty? (cfg-preds c bb))
-          (values (delete-basic-block c bb) st)]
+          ;; "Adjust latch infomation of BB's parent loop": loop->latch = pred
+          (values (delete-basic-block (loops-move-latch c bb pred0) bb) st)]
          [else
           (define src (pvector-first (cfg-preds c bb)))
           (cond

@@ -1,0 +1,61 @@
+
+;; Function f_hdr (f_hdr, funcdef_no=0, decl_uid=4469, cgraph_uid=1, symbol_order=0)
+
+void f_hdr (int c, int d)
+{
+  int x;
+  int _1;
+
+  <bb 2> :
+  if (c_5(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  x_9 = 1;
+  goto <bb 7>; [INV]
+
+  <bb 4> :
+  if (d_6(D) != 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  x_8 = 2;
+  goto <bb 7>; [INV]
+
+  <bb 6> :
+  x_7 = 3;
+
+  <bb 7> :
+  # x_2 = PHI <x_9(3), x_8(5), x_7(6)>
+  if (x_2 == 2)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  g1 ();
+
+  <bb 9> :
+  if (x_2 == 2)
+    goto <bb 11>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 10> :
+  _1 = g2 ();
+  if (_1 != 0)
+    goto <bb 11>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 11> :
+  g3 ();
+  return;
+
+}
+
+

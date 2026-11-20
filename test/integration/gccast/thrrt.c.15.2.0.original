@@ -1,0 +1,42 @@
+
+;; Function f_hdr (null)
+;; enabled by -tree-original
+
+
+{
+  int x;
+
+    int x;
+  if (c != 0)
+    {
+      x = 1;
+    }
+  else
+    {
+      if (d != 0)
+        {
+          x = 2;
+        }
+      else
+        {
+          x = 3;
+        }
+    }
+  if (x == 2)
+    {
+      g1 ();
+    }
+  <D.4474>:;
+  if (x == 2)
+    {
+      goto <D.4472>;
+    }
+  if (g2 () != 0)
+    {
+      goto <D.4472>;
+    }
+  goto <D.4474>;
+  <D.4472>:;
+  g3 ();
+}
+

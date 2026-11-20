@@ -438,7 +438,7 @@
     (void))
 
   ;; thread_block_1
-  (define (thread-block-1! bb joiners?)
+  (define (thread-block-1! bb joiners? #:noloop? [noloop? #t])
     ;; local_info.duplicate_blocks lives for one thread_block_1 call
     (hash-clear! duplicate-blocks)
     (define rds (htab-new (length (succ-dests bb)) (lambda (rd) (rd-hash (rd-path rd)))))
@@ -459,13 +459,13 @@
                        (let ([g (pvector-ref ss 0)]) (not (or (gcond? g) (ggoto? g) (gswitch? g)))))))
            (hash-remove! aux e)]
           ;; noloop_only: a loop header buried in the path
-          [(and (not (eq? l (loop-father (car e2))))
+          [(and noloop? (not (eq? l (loop-father (car e2))))
                 (or (not (loop-exit-edge? (loop-father (car e2)) e2)) (nested? l (loop-father (cdr e2)))))
            (hash-remove! aux e)]
           ;; through our own loop header: thread_through_loop_header
-          [(for/or ([pe (in-list (cdr path))])
+          [(and noloop? (for/or ([pe (in-list (cdr path))])
              (and (= (car pe) (loop-header l))
-                  (or (not (loop-exit-edge? l e2)) (eq? (type-of (cadr path)) 'copy-joiner))))
+                  (or (not (loop-exit-edge? l e2)) (eq? (type-of (cadr path)) 'copy-joiner)))))
            (void)]
           [else
            ;; lookup_redirection_data (e, INSERT)
@@ -560,6 +560,11 @@
       (when (and (eqv? tgt latch) (empty-block? latch)) (return (fail!)))
       (case (bb-domination-status l tgt)
         [(nondominating) (fail!)]
+        ;; the loop ceases to exist: mark it removed and thread through its
+        ;; original header (thread_block (header, false))
+        [(loop-broken)
+         (set! cfg (loops-mark-removed cfg header))
+         (let* ([a (thread-block-1! header #f #:noloop? #f)] [b (thread-block-1! header #t #:noloop? #f)]) (or a b))]
         [else (error 'thread-through-all-blocks "threading through the header of loop ~a into bb ~a: the header peeling of thread_through_loop_header is not ported"
                      (Loop-num l) tgt)])))
 

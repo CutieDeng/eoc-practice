@@ -37,7 +37,7 @@
          "../../driver/dominance/dom.rkt"
          (only-in "gimplify.rkt" tree-swap-operands-p))
 
-(provide stmt-defs-for-release build-cfg cleanup-tree-cfg make-forwarder-block fix-loop-structure loops-move-header loops-mark-removed loops-add loops-header? loops-num-of cfg-set-loops find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
+(provide stmt-defs-for-release build-cfg cleanup-tree-cfg make-forwarder-block fix-loop-structure loops-move-header loops-move-latch loops-mark-removed loops-add loops-header? loops-num-of cfg-set-loops find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
          cfg-set-profile prof-count prof-count-zero? prof-prob split-edge label-to-block make-edge remove-edge create-bb
          EDGE-FALLTHRU EDGE-TRUE-VALUE EDGE-FALSE-VALUE EDGE-COMPLEX
          cfg-bbs cfg-block cfg-succs cfg-preds bb-last-stmt find-fallthru-edge extract-true-false-edges
@@ -601,7 +601,7 @@
   (let* ([c (dump c "Removing basic block ~a" i)]
          ;; delete_basic_block: a removed header marks its loop for removal
          ;; (the block is gone, so fix_loop_structure prints nothing for it)
-         [c (loops-forget-block (loops-mark-removed c i) i)]
+         [c (loops-forget-block (loops-delete-block c i) i)]
          [c (set-stmts c i (pvector-empty))]
          [c (for/fold ([c c]) ([src (in-pvector (cfg-preds c i))]) (remove-edge c src i))]
          [c (for/fold ([c c]) ([e (in-pvector (cfg-succs c i))]) (remove-edge c i (GEdge-dest e)))])
@@ -931,10 +931,12 @@
       (replace-uses-by st c (gphi-result ph) (cdr (pvector-first (gphi-args ph))))))
   ;; cfghooks merge_blocks: two headers merged kill B's loop; a header
   ;; merged into its predecessor moves to it
-  (define c0* (cond
+  (define c0h (cond
                 [(not (loops-header? c0 b)) c0]
                 [(loops-header? c0 a) (loops-forget-block (loops-mark-removed c0 b) b)]
                 [else (loops-move-header c0 b a)]))
+  ;; a latch merged into its predecessor: loop->latch = A
+  (define c0* (loops-move-latch c0h b a))
   (define c1 (link-block (unlink-block (set-block c0* (block-set-phis (cfg-block c0* b) (pvector-empty))) b) b a))
   ;; B's labels are dropped (a FORCED_LABEL moves to the start of A)
   (define-values (c2 kept)
@@ -1033,6 +1035,11 @@
 ;; SRC -> DEST, placed after split_edge_bb_loc; DEST's PHI arguments keep
 ;; their slot (the new edge takes the old one).  (values new-bb cfg)
 (define (split-edge c src dest)
+  (define-values (nb c*) (split-edge* c src dest))
+  ;; cfghooks split_edge: splitting the latch edge makes the new block the latch
+  (define n (loops-num-of-latch c* src))
+  (values nb (if (and n (eqv? (hash-ref (GLoops-live (GCfg-loops c*)) n #f) dest)) (loops-move-latch c* src nb) c*)))
+(define (split-edge* c src dest)
   (define dest-prev (bb-prev c dest))
   (define after
     (if (and dest-prev (let ([e (find-edge c dest-prev dest)]) (and e (not (edge-flag? e EDGE-COMPLEX)))))
@@ -1126,29 +1133,50 @@
   (let ([t (GCfg-loops c)]) (and t (for/or ([(n h) (in-hash (GLoops-live t))]) (eqv? h bb)))))
 (define (loops-num-of c bb)
   (let ([t (GCfg-loops c)]) (and t (for/first ([(n h) (in-hash (GLoops-live t))] #:when (eqv? h bb)) n))))
-;; loop->header = TO for the loop headed by FROM
-(define (loops-move-header c from to)
+(define (loops-num-of-latch c bb)
+  (let ([t (GCfg-loops c)])
+    (and t bb (for/first ([(n l) (in-hash (GLoops-latches t))] #:when (and (eqv? l bb) (hash-ref (GLoops-live t) n #f))) n))))
+(define (loops-set c live removed next latches) (cfg-set-loops c (GLoops live removed next latches)))
+;; loop->header = TO for the loop headed by FROM (#:latch: loop->latch too)
+(define (loops-move-header c from to #:latch [latch 'keep])
   (define t (GCfg-loops c))
   (define n (loops-num-of c from))
-  (if n (cfg-set-loops c (GLoops (hash-set (GLoops-live t) n to) (GLoops-removed t) (GLoops-next t))) c))
+  (if n
+      (loops-set c (hash-set (GLoops-live t) n to) (GLoops-removed t) (GLoops-next t)
+                 (if (eq? latch 'keep) (GLoops-latches t) (hash-set (GLoops-latches t) n latch)))
+      c))
+;; loop->latch = TO for the loop whose latch is FROM
+(define (loops-move-latch c from to)
+  (define t (GCfg-loops c))
+  (define n (loops-num-of-latch c from))
+  (if n (loops-set c (GLoops-live t) (GLoops-removed t) (GLoops-next t) (hash-set (GLoops-latches t) n to)) c))
+;; mark_loop_for_removal of loop N (former header: its header)
+(define (loops-mark-removed-num c n)
+  (define t (GCfg-loops c))
+  (define h (hash-ref (GLoops-live t) n))
+  (loops-set c (hash-remove (GLoops-live t) n) (hash-set (GLoops-removed t) n h) (GLoops-next t) (hash-remove (GLoops-latches t) n)))
 ;; mark_loop_for_removal of the loop headed by BB
 (define (loops-mark-removed c bb)
-  (define t (GCfg-loops c))
   (define n (loops-num-of c bb))
-  (if n (cfg-set-loops c (GLoops (hash-remove (GLoops-live t) n) (hash-set (GLoops-removed t) n bb) (GLoops-next t))) c))
+  (if n (loops-mark-removed-num c n) c))
+;; delete_basic_block: the loop whose header or latch is BB is marked
+(define (loops-delete-block c bb)
+  (define n (or (loops-num-of c bb) (loops-num-of-latch c bb)))
+  (if n (loops-mark-removed-num c n) c))
 ;; BB is deleted: a removed loop's former header no longer exists
 (define (loops-forget-block c bb)
   (define t (GCfg-loops c))
   (if (and t (for/or ([(n h) (in-hash (GLoops-removed t))]) (eqv? h bb)))
-      (cfg-set-loops c (GLoops (GLoops-live t) (for/hasheqv ([(n h) (in-hash (GLoops-removed t))]) (values n (if (eqv? h bb) #f h))) (GLoops-next t)))
+      (loops-set c (GLoops-live t) (for/hasheqv ([(n h) (in-hash (GLoops-removed t))]) (values n (if (eqv? h bb) #f h)))
+                 (GLoops-next t) (GLoops-latches t))
       c))
 ;; alloc_loop + place_new_loop for a new loop headed by BB -> (values num cfg)
-(define (loops-add c bb)
+(define (loops-add c bb #:latch [latch #f])
   (define t (GCfg-loops c))
   (cond
     [(not t) (values #f c)]
     [else (define n (GLoops-next t))
-          (values n (cfg-set-loops c (GLoops (hash-set (GLoops-live t) n bb) (GLoops-removed t) (add1 n))))]))
+          (values n (loops-set c (hash-set (GLoops-live t) n bb) (GLoops-removed t) (add1 n) (hash-set (GLoops-latches t) n latch)))]))
 (define (cfg-set-loops c v)
   (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c) v))
 
@@ -1157,13 +1185,14 @@
 ;; loop whose header no longer heads a loop is removed, a header without
 ;; a loop gets a new number; for each removed loop (number order) whose
 ;; former header still exists the dump says whether it was rediscovered
-;; or became part of a new loop.
+;; or became part of a new loop.  loop->latch is the single latch.
 (define (fix-loop-structure c)
   (define t (GCfg-loops c))
   (define-values (loops _b) (find-loops c (cfg-dom c)))
   (define live (for/hasheqv ([l (in-list loops)]) (values (Loop-num l) (Loop-header l))))
+  (define latches (for/hasheqv ([l (in-list loops)]) (values (Loop-num l) (and (= 1 (length (Loop-latches l))) (car (Loop-latches l))))))
   (cond
-    [(not t) (cfg-set-loops c (GLoops live (hasheqv) (add1 (length loops))))]
+    [(not t) (cfg-set-loops c (GLoops live (hasheqv) (add1 (length loops)) latches))]
     [else
      (define old-n (GLoops-next t))
      (define next (for/fold ([m old-n]) ([l (in-list loops)]) (max m (add1 (Loop-num l)))))
@@ -1181,7 +1210,7 @@
             (dump c "fix_loop_structure: header ~a of removed loop ~a is part of the newly discovered loop ~a with header ~a"
                   f (car r) (Loop-num inner) (Loop-header inner))]
            [else c])))
-     (cfg-set-loops c1 (GLoops live (hasheqv) next))]))
+     (cfg-set-loops c1 (GLoops live (hasheqv) next latches))]))
 
 ;; dominators over block indices (ENTRY first)
 (define (cfg-dom c)
@@ -1306,6 +1335,9 @@
     [else
      (define locus (GEdge-goto-locus (single-succ-edge c i)))
      (define dest (single-succ c i))
+     ;; remove_forwarder_block: BB's single predecessor, taken before the
+     ;; redirections (NULL with several)
+     (define pred0 (and (single-pred-p c i) (single-pred c i)))
      (cond
        [(for/or ([src (in-pvector (cfg-preds c i))])
           (define e (find-edge c src i))
@@ -1370,6 +1402,9 @@
                [c (set-stmts c dest (pvector-append moved (stmts c dest)))]
                [c (set-stmts c i (pvector-filter-not (stmts c i) (lambda (g) (pvector-index-of moved g))))]
                [c (altered c dest)]
+               ;; "Adjust latch infomation of BB's parent loop": the forwarder
+               ;; latch hands loop->latch to its predecessor before deletion
+               [c (loops-move-latch c i pred0)]
                [c (delete-basic-block c i)])
           (values #t c st1))])]))
 
@@ -1423,7 +1458,8 @@
     (let ([t (GCfg-loops c)])
       (and t (GLoops (for/hasheqv ([(n h) (in-hash (GLoops-live t))]) (values n (intmap-ref remap h h)))
                      (for/hasheqv ([(n h) (in-hash (GLoops-removed t))]) (values n (and h (intmap-ref remap h #f))))
-                     (GLoops-next t)))))
+                     (GLoops-next t)
+                     (for/hasheqv ([(n l) (in-hash (GLoops-latches t))]) (values n (and l (intmap-ref remap l #f))))))))
   (GCfg blocks edges l->bb (GCfg-next-label-uid c) (GCfg-messages c) intbits-empty intbits-empty prof #f loops))
 
 ;; ------------------------------------------------------------
@@ -1581,7 +1617,9 @@
 ;; (GCC: dominance when available, else EDGE_DFS_BACK; the same on
 ;; reducible loops).  (values cfg st)
 (define (ensure-single-loop-entries st c0)
-  (define-values (loops _b) (find-loops c0 (cfg-dom c0)))
+  ;; only with loop structures (current_loops): not in build_cfg's cleanup,
+  ;; which runs before loop_optimizer_init (the loop array is #f until then)
+  (define-values (loops _b) (if (GCfg-loops c0) (find-loops c0 (cfg-dom c0)) (values '() #f)))
   (for/fold ([c c0] [st st]) ([l (in-list loops)])
     (define h (Loop-header l))
     (cond
@@ -1594,9 +1632,11 @@
                            (let ([e (find-edge c p h)]) (and e (not (zero? (bitwise-and (GEdge-flags e) EDGE-ABNORMAL)))))))
        (define n (for/sum ([p (in-list preds)] #:unless (latch? p)) 1))
        (if (and (ormap latch? preds) (not abnormal?) (> n 1))
-           (let-values ([(_d nb c* st*) (make-forwarder-block st c h (lambda (src) (not (latch? src))))])
-             ;; loop->header = fallthru->dest
-             (values (loops-move-header c* h nb) st*))
+           (let-values ([(_d nb c* st*) (let ([entries (filter (lambda (p) (not (latch? p))) preds)])
+                                           (make-forwarder-block st c h (lambda (src) (and (memv src entries) #t))))])
+             ;; loop->header = fallthru->dest (a self-loop's latch edge now
+             ;; leaves the new block)
+             (values (loops-move-header c* h nb #:latch (if (memv h preds) nb 'keep)) st*))
            (values c st))])))
 
 (define (cleanup-tree-cfg st0 c cond->string #:after-pre [after-pre #f])

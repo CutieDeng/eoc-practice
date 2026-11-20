@@ -547,7 +547,7 @@
       (let-values ([(_nb c) (split-edge cfg last-bb new-header)]) (set! cfg c)))
     (set! copied-regions (cons (list (hash-ref copies header) new-header l) copied-regions))
     ;; loop->header = the new header (the loop keeps its number)
-    (set! cfg (loops-move-header cfg header new-header))
+    (set! cfg (loops-move-header cfg header new-header #:latch #f))
     ;; GCC >= 14: we possibly decreased the number of iterations by 1
     (when (>= major 14)
       ;; the loop as it is after the copy (the split latch and header

@@ -1,0 +1,60 @@
+
+;; Function f_hdr (f_hdr, funcdef_no=0, decl_uid=4469, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of f_hdr/1
+   scanning: if (c_4(D) != 0)
+  scanning: if (d_5(D) != 0)
+  scanning: g1 ();
+  scanning: _1 = g2 ();
+  scanning: if (_1 != 0)
+  scanning: g3 ();
+  scanning: return;
+Function is locally looping.
+void f_hdr (int c, int d)
+{
+  int _1;
+
+  <bb 2> [local count: 114863530]:
+  if (c_4(D) != 0)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 3> [local count: 57431765]:
+  if (d_5(D) != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 9>; [67.00%]
+
+  <bb 9> [local count: 38479283]:
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 18952482]:
+  g1 ();
+  goto <bb 7>; [100.00%]
+
+  <bb 8> [local count: 57431765]:
+
+  <bb 5> [local count: 95911048]:
+
+  <bb 6> [local count: 1014686025]:
+  _1 = g2 ();
+  if (_1 != 0)
+    goto <bb 10>; [5.50%]
+  else
+    goto <bb 11>; [94.50%]
+
+  <bb 11> [local count: 958878294]:
+  goto <bb 6>; [100.00%]
+
+  <bb 10> [local count: 55807731]:
+
+  <bb 7> [local count: 114863531]:
+  g3 ();
+  return;
+
+}
+
+
