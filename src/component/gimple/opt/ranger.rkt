@@ -72,7 +72,7 @@
          (only-in "fold.rkt" type-precision* type-unsigned?*)
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent))
 
-(provide ranger-evrp-phis? make-ranger rg-range-of-expr rg-range-of-expr-global rg-range-of-stmt rg-range-on-edge rg-range-on-entry
+(provide ranger-evrp-phis? ranger-loop-info make-ranger rg-range-of-expr rg-range-of-expr-global rg-range-of-stmt rg-range-on-edge rg-range-on-entry
          rg-export-global-ranges range-ssa? stmt-range-type rg-gori-exports rg-gori-imports
          rg-path-range-of-cond rg-path-query gimple-range-ssa-names
          (struct-out R))
@@ -596,6 +596,72 @@
 ;; of the ranger do not apply; the conditions the walk has pushed are not
 ;; modelled)
 (define ranger-evrp-phis? (make-parameter #f))
+
+;; range_of_phi's SCEV refinement (scev_initialized_p: the strlen pass):
+;; #f, or NAME -> #f or (vector init step dir nit) from the pass's SCEV
+;; (get_scev_info: the PHI's evolution in its innermost loop, an affine
+;; one that does not wrap, DIR 'grows / 'decreases, NIT the loop's
+;; max_loop_iterations or #f)
+(define ranger-loop-info (make-parameter #f))
+
+;; induction_variable_may_overflow_p
+(define (iv-may-overflow? t step nit)
+  (define m (* step nit))
+  (or (< m (ti-min t)) (> m (ti-max t))
+      (and (not (ti-uns t)) (not (eq? (> m 0) (> step 0))))))
+;; the loop range of a PHI (fold_using_range::range_of_ssa_name_with_loop_info):
+;; 15.2 range_of_var_in_loop, 12.5 bounds_of_var_in_loop; #f for varying
+(define (phi-loop-range st t info opnd v15?)
+  (define-values (init step dir nit) (values (vector-ref info 0) (vector-ref info 1) (vector-ref info 2) (vector-ref info 3)))
+  (define (wrap v) (if (ti-uns t) (modulo v (add1 (ti-max t))) v))
+  (define (fits? v) (and (>= v (ti-min t)) (<= v (ti-max t))))
+  (define rinit (opnd init))
+  (define rstep (opnd step))
+  (cond
+    [(not (and rinit rstep (irange? rinit) (irange? rstep))) #f]
+    ;; 12.5: an invariant evolution is its value
+    [(eq? dir 'const) (and (ir-singleton rinit) rinit)]
+    [v15?
+     (define i0 (ir-singleton rinit)) (define s0 (ir-singleton rstep))
+     (define end
+       (cond
+         [(and i0 s0 nit (not (iv-may-overflow? t s0 nit)))
+          (define v (+ i0 (* nit s0)))
+          (cond [(fits? v) (ir-const t v)]
+                [(ti-uns t) (ir-const t (wrap v))]
+                [else (ir-varying t)])]
+         [else (ir-varying t)]))
+     ;; range_from_loop_direction
+     (cond
+       [(or (ir-undefined? rinit) (ir-undefined? end)) #f]
+       [(eq? dir 'grows) (if (> (ir-lower rinit) (ir-upper end)) #f (ir-set t (ir-lower rinit) (ir-upper end)))]
+       [else (if (> (ir-lower end) (ir-upper rinit)) #f (ir-set t (ir-lower end) (ir-upper rinit)))])]
+    [else
+     ;; bounds_of_var_in_loop: INIT / STEP replaced by a singleton range,
+     ;; a symbolic STEP gives up; the estimated iteration count bounds the
+     ;; far end when INIT is a constant or has a single range
+     (define s0 (ir-singleton rstep))
+     (define init-single? (and (not (ir-undefined? rinit)) (not (ir-varying? rinit)) (= 1 (ir-num-pairs rinit))))
+     (cond
+       [(not s0) #f]
+       [else
+        (define-values (tmin tmax)
+          (let ()
+            (cond
+              [(and nit init-single?
+                    (let ([w (* s0 nit)]) (and (fits? w) (or (ti-uns t) (eq? (> w 0) (> s0 0))))))
+               (define w (* s0 nit))
+               (define lo (+ (ir-lower rinit) w)) (define hi (+ (ir-upper rinit) w))
+               (cond
+                 [(not (and (fits? lo) (fits? hi))) (values (ti-min t) (ti-max t))]
+                 [(and (eq? dir 'decreases) (>= lo (ir-lower rinit))) (values #f #f)]
+                 [(and (eq? dir 'grows) (<= hi (ir-upper rinit))) (values #f #f)]
+                 [else (values lo hi)])]
+              [else (values (ti-min t) (ti-max t))])))
+        (cond
+          [(not tmin) #f]
+          [(eq? dir 'decreases) (if (> tmin (ir-upper rinit)) #f (ir-set t tmin (ir-upper rinit)))]
+          [else (if (> (ir-lower rinit) tmax) #f (ir-set t (ir-lower rinit) tmax))])])]))
 (define (range-of-phi r sid g src)
   (if (ranger-evrp-phis?) (range-of-phi/evrp r sid g) (range-of-phi* r sid g src)))
 (define (range-of-phi/evrp r sid g)
@@ -618,6 +684,18 @@
                        [else (or (tree-range st arg) (ir-varying t))]))
           (if (or (not ar) (ir-undefined? ar)) acc (let-values ([(u _c) (ir-union acc (ir-cast-type ar t))]) u)))])]))
 (define (range-of-phi* r sid g src)
+  (define st (st-of r))
+  (define def (gphi-result g))
+  (define type (tree-type def))
+  (define base (range-of-phi-args r sid g src))
+  ;; SCEV: intersect with the loop range (non-pointer PHIs in a loop)
+  (define info (let ([f (ranger-loop-info)]) (and f base (irange? base) (not (pointer-type-p st type)) (f def))))
+  (cond
+    [(not info) base]
+    [else
+     (define lr (phi-loop-range st (tinfo st type) info (lambda (x) ((src-q-operand src) x)) (>= (major r) 13)))
+     (if lr (let-values ([(y _c) (ir-intersect base lr)]) y) base)]))
+(define (range-of-phi-args r sid g src)
   (define st (st-of r))
   (define def (gphi-result g))
   (define type (tree-type def))

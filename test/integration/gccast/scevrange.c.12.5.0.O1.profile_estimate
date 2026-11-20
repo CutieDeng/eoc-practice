@@ -1,0 +1,226 @@
+
+;; Function up (up, funcdef_no=1, decl_uid=4055, cgraph_uid=2, symbol_order=1)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  call heuristics of edge 4->3 (ignored): 33.00%
+  loop exit heuristics of edge 4->5: 11.00%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+cyclic probability of bb 4 is 0.890000; turning freq 1.000000 to 9.090909
+void up (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  printf ("plane %d\n", i_1);
+  i_7 = i_1 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_1 = PHI <0(2), i_7(3)>
+  if (i_1 < n_5(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function down (down, funcdef_no=2, decl_uid=4063, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  opcode values positive (on trees) heuristics of edge 4->3 (ignored): 59.00%
+  call heuristics of edge 4->3 (ignored): 33.00%
+  loop exit heuristics of edge 4->5: 11.00%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+cyclic probability of bb 4 is 0.890000; turning freq 1.000000 to 9.090909
+void down (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  printf ("%d,", i_1);
+  i_7 = i_1 + -1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_1 = PHI <n_3(D)(2), i_7(3)>
+  if (i_1 > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function counted (counted, funcdef_no=3, decl_uid=4071, cgraph_uid=4, symbol_order=3)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  first match heuristics: 99.00%
+  combined heuristics: 99.00%
+  call heuristics of edge 4->3 (ignored): 33.00%
+  loop iterations heuristics of edge 4->5: 1.00%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+cyclic probability of bb 4 is 0.990000; turning freq 1.000000 to 100.000021
+void counted ()
+{
+  int i;
+
+  <bb 2> [local count: 10737416]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 1063004409]:
+  printf ("%d;", i_1);
+  i_6 = i_1 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_1 = PHI <0(2), i_6(3)>
+  if (i_1 <= 99)
+    goto <bb 3>; [99.00%]
+  else
+    goto <bb 5>; [1.00%]
+
+  <bb 5> [local count: 10737416]:
+  return;
+
+}
+
+
+
+;; Function conv (conv, funcdef_no=4, decl_uid=4080, cgraph_uid=5, symbol_order=4)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  call heuristics of edge 4->3 (ignored): 33.00%
+  loop exit heuristics of edge 4->5: 11.00%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+cyclic probability of bb 4 is 0.890000; turning freq 1.000000 to 9.090909
+void conv (long int * a, int n)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  long int * _3;
+  long int _4;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  _1 = (long unsigned int) i_9;
+  _2 = _1 * 8;
+  _3 = a_14(D) + _2;
+  _4 = get (i_9);
+  *_3 = _4;
+  printf ("%d:%ld\n", i_9, _4);
+  i_18 = i_9 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_9 = PHI <0(2), i_18(3)>
+  if (i_9 < n_13(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

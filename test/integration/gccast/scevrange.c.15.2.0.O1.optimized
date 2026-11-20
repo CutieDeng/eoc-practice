@@ -1,0 +1,129 @@
+
+;; Function up (up, funcdef_no=1, decl_uid=4912, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 5
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+void up (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_4(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630224]:
+  # i_9 = PHI <i_6(3), 0(2)>
+  printf ("plane %d\n", i_9);
+  i_6 = i_9 + 1;
+  if (n_4(D) != i_6)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function down (down, funcdef_no=2, decl_uid=4920, cgraph_uid=3, symbol_order=2)
+
+Removing basic block 5
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+void down (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_3(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630224]:
+  # i_9 = PHI <i_6(3), n_3(D)(2)>
+  printf ("%d,", i_9);
+  i_6 = i_9 + -1;
+  if (i_6 != 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function counted (counted, funcdef_no=3, decl_uid=4928, cgraph_uid=4, symbol_order=3)
+
+Removing basic block 5
+void counted ()
+{
+  int i;
+
+  <bb 2> [local count: 10737416]:
+
+  <bb 3> [local count: 1063004408]:
+  # i_8 = PHI <i_5(3), 0(2)>
+  printf ("%d;", i_8);
+  i_5 = i_8 + 1;
+  if (i_5 != 100)
+    goto <bb 3>; [98.99%]
+  else
+    goto <bb 4>; [1.01%]
+
+  <bb 4> [local count: 10737416]:
+  return;
+
+}
+
+
+
+;; Function conv (conv, funcdef_no=4, decl_uid=4937, cgraph_uid=5, symbol_order=4)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+void conv (long int * a, int n)
+{
+  unsigned long ivtmp.28;
+  int i;
+  long int _4;
+  unsigned long _19;
+
+  <bb 2> [local count: 118111600]:
+  if (n_8(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _19 = (unsigned long) n_8(D);
+
+  <bb 4> [local count: 955630224]:
+  # ivtmp.28_5 = PHI <ivtmp.28_15(4), 0(3)>
+  i_16 = (int) ivtmp.28_5;
+  _4 = get (i_16);
+  MEM[(long int *)a_9(D) + ivtmp.28_5 * 8] = _4;
+  printf ("%d:%ld\n", i_16, _4);
+  ivtmp.28_15 = ivtmp.28_5 + 1;
+  if (ivtmp.28_15 != _19)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

@@ -1,0 +1,177 @@
+
+;; Function up (up, funcdef_no=1, decl_uid=4055, cgraph_uid=2, symbol_order=1)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+void up (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  printf ("plane %d\n", i_1);
+  i_6 = i_1 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_1 = PHI <0(2), i_6(3)>
+  if (i_1 < n_4(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function down (down, funcdef_no=2, decl_uid=4063, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+void down (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  printf ("%d,", i_1);
+  i_6 = i_1 + -1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_1 = PHI <n_3(D)(2), i_6(3)>
+  if (i_1 > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function counted (counted, funcdef_no=3, decl_uid=4071, cgraph_uid=4, symbol_order=3)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+void counted ()
+{
+  int i;
+
+  <bb 2> [local count: 10737416]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 1063004409]:
+  printf ("%d;", i_1);
+  i_5 = i_1 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_1 = PHI <0(2), i_5(3)>
+  if (i_1 <= 99)
+    goto <bb 3>; [99.00%]
+  else
+    goto <bb 5>; [1.00%]
+
+  <bb 5> [local count: 10737416]:
+  return;
+
+}
+
+
+
+;; Function conv (conv, funcdef_no=4, decl_uid=4080, cgraph_uid=5, symbol_order=4)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+void conv (long int * a, int n)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  long int * _3;
+  long int _4;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  _1 = (long unsigned int) i_5;
+  _2 = _1 * 8;
+  _3 = a_9(D) + _2;
+  _4 = get (i_5);
+  *_3 = _4;
+  printf ("%d:%ld\n", i_5, _4);
+  i_13 = i_5 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_5 = PHI <0(2), i_13(3)>
+  if (i_5 < n_8(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

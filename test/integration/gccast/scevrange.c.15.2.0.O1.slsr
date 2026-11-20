@@ -1,0 +1,189 @@
+
+;; Function up (up, funcdef_no=1, decl_uid=4912, cgraph_uid=2, symbol_order=1)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;;
+;; Loop 1
+;;  header 3, latch 3
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 3
+;; 2 succs { 3 4 }
+;; 3 succs { 3 4 }
+;; 4 succs { 1 }
+void up (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_4(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630224]:
+  # i_9 = PHI <i_6(3), 0(2)>
+  printf ("plane %d\n", i_9);
+  i_6 = i_9 + 1;
+  if (i_6 != n_4(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function down (down, funcdef_no=2, decl_uid=4920, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;;
+;; Loop 1
+;;  header 3, latch 3
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 3
+;; 2 succs { 3 4 }
+;; 3 succs { 3 4 }
+;; 4 succs { 1 }
+void down (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_3(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 955630224]:
+  # i_9 = PHI <i_6(3), n_3(D)(2)>
+  printf ("%d,", i_9);
+  i_6 = i_9 + -1;
+  if (i_6 != 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function counted (counted, funcdef_no=3, decl_uid=4928, cgraph_uid=4, symbol_order=3)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;;
+;; Loop 1
+;;  header 3, latch 3
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 99
+;;  likely_upper_bound 99
+;;  estimate 99
+;;  iterations by profile: 98.000021 (unreliable) entry count:10737416 (estimated locally, freq 1.0000)
+;;  nodes: 3
+;; 2 succs { 3 }
+;; 3 succs { 3 4 }
+;; 4 succs { 1 }
+void counted ()
+{
+  int i;
+
+  <bb 2> [local count: 10737416]:
+
+  <bb 3> [local count: 1063004408]:
+  # i_8 = PHI <i_5(3), 0(2)>
+  printf ("%d;", i_8);
+  i_5 = i_8 + 1;
+  if (i_5 != 100)
+    goto <bb 3>; [98.99%]
+  else
+    goto <bb 4>; [1.01%]
+
+  <bb 4> [local count: 10737416]:
+  return;
+
+}
+
+
+
+;; Function conv (conv, funcdef_no=4, decl_uid=4937, cgraph_uid=5, symbol_order=4)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 4
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 4
+;; 2 succs { 3 5 }
+;; 3 succs { 4 }
+;; 4 succs { 4 5 }
+;; 5 succs { 1 }
+void conv (long int * a, int n)
+{
+  unsigned long ivtmp.28;
+  int i;
+  long int _4;
+  unsigned int _14;
+  unsigned long _19;
+
+  <bb 2> [local count: 118111600]:
+  if (n_8(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _19 = (unsigned long) n_8(D);
+
+  <bb 4> [local count: 955630224]:
+  # ivtmp.28_5 = PHI <ivtmp.28_15(4), 0(3)>
+  _14 = (unsigned int) ivtmp.28_5;
+  i_16 = (int) _14;
+  _4 = get (i_16);
+  MEM[(long int *)a_9(D) + ivtmp.28_5 * 8] = _4;
+  printf ("%d:%ld\n", i_16, _4);
+  ivtmp.28_15 = ivtmp.28_5 + 1;
+  if (ivtmp.28_15 != _19)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

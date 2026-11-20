@@ -1,0 +1,216 @@
+
+;; Function up (up, funcdef_no=1, decl_uid=4912, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'up/2' (ipa=0)
+Analyzing flags of ssa name: n_5(D)
+  Analyzing stmt: if (i_1 < n_5(D))
+  current flags of n_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name n_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4, 5
+ - Analyzing call:printf ("plane %d\n", i_1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: printf
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void up (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  printf ("plane %d\n", i_1);
+  i_7 = i_1 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_1 = PHI <0(2), i_7(3)>
+  if (i_1 < n_5(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function down (down, funcdef_no=2, decl_uid=4920, cgraph_uid=3, symbol_order=2)
+
+
+
+modref analyzing 'down/3' (ipa=0)
+Analyzing flags of ssa name: n_3(D)
+  Analyzing stmt: i_1 = PHI <n_3(D)(2), i_7(3)>
+    Analyzing flags of ssa name: i_1
+      Analyzing stmt: i_7 = i_1 + -1;
+        Analyzing flags of ssa name: i_7
+          Analyzing stmt: i_1 = PHI <n_3(D)(2), i_7(3)>
+            Cycle in SSA graph
+            Will propgate from ssa_name 1 to 7
+          current flags of i_7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name i_7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        Will propgate from ssa_name 7 to 1
+      current flags of i_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: printf ("%d,", i_1);
+      current flags of i_1
+    flags of ssa name i_1
+    Will propgate from ssa_name 1 to 3
+  current flags of n_3(D)
+flags of ssa name n_3(D)
+Propagating EAF flags
+ iteration 1
+  Visiting ssa name 1
+   Propagating flags of ssa name 1 to 7
+   New lattice: 
+   Propagating flags of ssa name 1 to 3
+  Visiting ssa name 7
+   Propagating flags of ssa name 7 to 1
+ iteration 2
+EAF flags propagated in 2 iterations
+Always executed bbbs (assuming return or EH): 2, 4, 5
+ - Analyzing call:printf ("%d,", i_1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: printf
+ - modref done with result: tracked.
+void down (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  printf ("%d,", i_1);
+  i_7 = i_1 + -1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_1 = PHI <n_3(D)(2), i_7(3)>
+  if (i_1 > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function counted (counted, funcdef_no=3, decl_uid=4928, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'counted/4' (ipa=0)
+Always executed bbbs (assuming return or EH): 2, 4, 5
+ - Analyzing call:printf ("%d;", i_1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: printf
+ - modref done with result: tracked.
+void counted ()
+{
+  int i;
+
+  <bb 2> [local count: 10737416]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 1063004408]:
+  printf ("%d;", i_1);
+  i_6 = i_1 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_1 = PHI <0(2), i_6(3)>
+  if (i_1 <= 99)
+    goto <bb 3>; [99.00%]
+  else
+    goto <bb 5>; [1.00%]
+
+  <bb 5> [local count: 10737416]:
+  return;
+
+}
+
+
+
+;; Function conv (conv, funcdef_no=4, decl_uid=4937, cgraph_uid=5, symbol_order=4)
+
+
+
+modref analyzing 'conv/5' (ipa=0)
+Analyzing flags of ssa name: a_14(D)
+  Analyzing stmt: _3 = a_14(D) + _2;
+    Analyzing flags of ssa name: _3
+      Analyzing stmt: *_3 = _4;
+      current flags of _3 no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _3 no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of a_14(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name a_14(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: n_13(D)
+  Analyzing stmt: if (i_9 < n_13(D))
+  current flags of n_13(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name n_13(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4, 5
+ - Analyzing call:_4 = get (i_9);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing store: *_3
+   - Recording base_set=0 ref_set=0  Parm 0
+ - Analyzing call:printf ("%d:%ld\n", i_9, _4);
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: printf
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void conv (long int * a, int n)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  long int * _3;
+  long int _4;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = (long unsigned int) i_9;
+  _2 = _1 * 8;
+  _3 = a_14(D) + _2;
+  _4 = get (i_9);
+  *_3 = _4;
+  printf ("%d:%ld\n", i_9, _4);
+  i_18 = i_9 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_9 = PHI <0(2), i_18(3)>
+  if (i_9 < n_13(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

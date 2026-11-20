@@ -1,0 +1,238 @@
+
+;; Function up (up, funcdef_no=1, decl_uid=4055, cgraph_uid=2, symbol_order=1)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 5 3 6 4
+;;
+;; Loop 1
+;;  header 3, latch 6
+;;  depth 1, outer 0
+;;  nodes: 3 6
+;; 2 succs { 5 4 }
+;; 5 succs { 3 }
+;; 3 succs { 6 4 }
+;; 6 succs { 3 }
+;; 4 succs { 1 }
+scevrange.c:13: printf: objsize = 9223372036854775807, fmtstr = "plane %d
+"
+  Directive 1 at offset 0: "plane ", length = 6
+    Result: 6, 6, 6, 6 (6, 6, 6, 6)
+  Directive 2 at offset 6: "%d"
+    Result: 1, 10, 10, 10 (7, 16, 16, 16)
+  Directive 3 at offset 8: "
+", length = 1
+    Result: 1, 1, 1, 1 (8, 17, 17, 17)
+  Directive 4 at offset 9: "", length = 1
+
+void up (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_4(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # i_9 = PHI <i_6(6), 0(5)>
+  printf ("plane %d\n", i_9);
+  i_6 = i_9 + 1;
+  if (i_6 != n_4(D))
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function down (down, funcdef_no=2, decl_uid=4063, cgraph_uid=3, symbol_order=2)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 5 3 6 4
+;;
+;; Loop 1
+;;  header 3, latch 6
+;;  depth 1, outer 0
+;;  nodes: 3 6
+;; 2 succs { 5 4 }
+;; 5 succs { 3 }
+;; 3 succs { 6 4 }
+;; 6 succs { 3 }
+;; 4 succs { 1 }
+scevrange.c:19: printf: objsize = 9223372036854775807, fmtstr = "%d,"
+  Directive 1 at offset 0: "%d"
+    Result: 1, 11, 11, 11 (1, 11, 11, 11)
+  Directive 2 at offset 2: ",", length = 1
+    Result: 1, 1, 1, 1 (2, 12, 12, 12)
+  Directive 3 at offset 3: "", length = 1
+
+void down (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_3(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # i_9 = PHI <i_6(6), n_3(D)(5)>
+  printf ("%d,", i_9);
+  i_6 = i_9 + -1;
+  if (i_6 != 0)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function counted (counted, funcdef_no=3, decl_uid=4071, cgraph_uid=4, symbol_order=3)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 5 4
+;;
+;; Loop 1
+;;  header 3, latch 5
+;;  depth 1, outer 0
+;;  nodes: 3 5
+;; 2 succs { 3 }
+;; 3 succs { 5 4 }
+;; 5 succs { 3 }
+;; 4 succs { 1 }
+scevrange.c:25: printf: objsize = 9223372036854775807, fmtstr = "%d;"
+  Directive 1 at offset 0: "%d"
+    Result: 1, 2, 2, 2 (1, 2, 2, 2)
+  Directive 2 at offset 2: ";", length = 1
+    Result: 1, 1, 1, 1 (2, 3, 3, 3)
+  Directive 3 at offset 3: "", length = 1
+
+void counted ()
+{
+  int i;
+
+  <bb 2> [local count: 10737416]:
+
+  <bb 3> [local count: 1063004409]:
+  # i_8 = PHI <i_5(5), 0(2)>
+  printf ("%d;", i_8);
+  i_5 = i_8 + 1;
+  if (i_5 != 100)
+    goto <bb 5>; [99.00%]
+  else
+    goto <bb 4>; [1.00%]
+
+  <bb 5> [local count: 1052374367]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 10737416]:
+  return;
+
+}
+
+
+
+;; Function conv (conv, funcdef_no=4, decl_uid=4080, cgraph_uid=5, symbol_order=4)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 6 5
+;;
+;; Loop 1
+;;  header 4, latch 6
+;;  depth 1, outer 0
+;;  nodes: 4 6
+;; 2 succs { 3 5 }
+;; 3 succs { 4 }
+;; 4 succs { 6 5 }
+;; 6 succs { 4 }
+;; 5 succs { 1 }
+scevrange.c:33: printf: objsize = 9223372036854775807, fmtstr = "%d:%ld
+"
+  Directive 1 at offset 0: "%d"
+    Result: 1, 10, 10, 10 (1, 10, 10, 10)
+  Directive 2 at offset 2: ":", length = 1
+    Result: 1, 1, 1, 1 (2, 11, 11, 11)
+  Directive 3 at offset 3: "%ld"
+    Result: 1, 1, 20, 20 (3, 12, 31, 31)
+  Directive 4 at offset 6: "
+", length = 1
+    Result: 1, 1, 1, 1 (4, 13, 32, 32)
+  Directive 5 at offset 7: "", length = 1
+
+void conv (long int * a, int n)
+{
+  unsigned long ivtmp.28;
+  int i;
+  long int _4;
+  unsigned long _14;
+  unsigned int _15;
+
+  <bb 2> [local count: 118111600]:
+  if (n_8(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  _14 = (unsigned long) n_8(D);
+
+  <bb 4> [local count: 955630225]:
+  # ivtmp.28_6 = PHI <ivtmp.28_5(6), 0(3)>
+  _15 = (unsigned int) ivtmp.28_6;
+  i_16 = (int) _15;
+  _4 = get (i_16);
+  MEM[(long int *)a_9(D) + ivtmp.28_6 * 8] = _4;
+  printf ("%d:%ld\n", i_16, _4);
+  ivtmp.28_5 = ivtmp.28_6 + 1;
+  if (ivtmp.28_5 != _14)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

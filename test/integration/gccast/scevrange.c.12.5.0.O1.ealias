@@ -1,0 +1,464 @@
+
+;; Function up (up, funcdef_no=1, decl_uid=4055, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+n = &NONLOCAL
+callescape(10) = NONLOCAL
+CALLUSED(11) = callescape(10)
+callarg(13) = &STRING
+callarg(13) = callarg(13) + UNKNOWN
+callarg(13) = *callarg(13) + UNKNOWN
+CALLUSED(11) = callarg(13)
+*callarg(13) = callescape(10)
+CALLCLOBBERED(12) = callarg(13)
+callescape(10) = callarg(13)
+ESCAPED = &STRING
+callarg(14) = i_1
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(11) = callarg(14)
+*callarg(14) = callescape(10)
+CALLCLOBBERED(12) = callarg(14)
+callescape(10) = callarg(14)
+ESCAPED = i_1
+i_7 = i_1
+i_7 = &NONLOCAL
+i_1 = &NULL
+i_1 = i_7
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL STRING ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+n = { NONLOCAL }
+printf = { }
+callescape(10) = { NULL STRING ESCAPED NONLOCAL }
+CALLUSED(11) = { NULL STRING ESCAPED NONLOCAL } same as callescape(10)
+CALLCLOBBERED(12) = { NULL STRING ESCAPED NONLOCAL }
+callarg(13) = { STRING }
+callarg(14) = { NULL ESCAPED NONLOCAL }
+i_1 = { NULL NONLOCAL }
+i_7 = { NULL NONLOCAL } same as i_1
+
+
+Alias information for up
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+void up (int n)
+{
+  int i;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  printf ("plane %d\n", i_1);
+  i_7 = i_1 + 1;
+
+  <bb 4> :
+  # i_1 = PHI <0(2), i_7(3)>
+  if (i_1 < n_5(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return;
+
+}
+
+
+
+;; Function down (down, funcdef_no=2, decl_uid=4063, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+n = &NONLOCAL
+callescape(10) = NONLOCAL
+CALLUSED(11) = callescape(10)
+callarg(13) = &STRING
+callarg(13) = callarg(13) + UNKNOWN
+callarg(13) = *callarg(13) + UNKNOWN
+CALLUSED(11) = callarg(13)
+*callarg(13) = callescape(10)
+CALLCLOBBERED(12) = callarg(13)
+callescape(10) = callarg(13)
+ESCAPED = &STRING
+callarg(14) = i_1
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(11) = callarg(14)
+*callarg(14) = callescape(10)
+CALLCLOBBERED(12) = callarg(14)
+callescape(10) = callarg(14)
+ESCAPED = i_1
+i_7 = i_1
+i_7 = &NONLOCAL
+i_1 = n
+i_1 = i_7
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { STRING ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+n = { NONLOCAL }
+printf = { }
+callescape(10) = { STRING ESCAPED NONLOCAL }
+CALLUSED(11) = { STRING ESCAPED NONLOCAL } same as callescape(10)
+CALLCLOBBERED(12) = { STRING ESCAPED NONLOCAL }
+callarg(13) = { STRING }
+callarg(14) = { ESCAPED NONLOCAL }
+i_1 = { NONLOCAL } same as n
+i_7 = { NONLOCAL } same as n
+
+
+Alias information for down
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+void down (int n)
+{
+  int i;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  printf ("%d,", i_1);
+  i_7 = i_1 + -1;
+
+  <bb 4> :
+  # i_1 = PHI <n_3(D)(2), i_7(3)>
+  if (i_1 > 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return;
+
+}
+
+
+
+;; Function counted (counted, funcdef_no=3, decl_uid=4071, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+callescape(9) = NONLOCAL
+CALLUSED(10) = callescape(9)
+callarg(12) = &STRING
+callarg(12) = callarg(12) + UNKNOWN
+callarg(12) = *callarg(12) + UNKNOWN
+CALLUSED(10) = callarg(12)
+*callarg(12) = callescape(9)
+CALLCLOBBERED(11) = callarg(12)
+callescape(9) = callarg(12)
+ESCAPED = &STRING
+callarg(13) = i_1
+callarg(13) = callarg(13) + UNKNOWN
+callarg(13) = *callarg(13) + UNKNOWN
+CALLUSED(10) = callarg(13)
+*callarg(13) = callescape(9)
+CALLCLOBBERED(11) = callarg(13)
+callescape(9) = callarg(13)
+ESCAPED = i_1
+i_6 = i_1
+i_6 = &NONLOCAL
+i_1 = &NULL
+i_1 = i_6
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL STRING ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+printf = { }
+callescape(9) = { NULL STRING ESCAPED NONLOCAL }
+CALLUSED(10) = { NULL STRING ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(11) = { NULL STRING ESCAPED NONLOCAL }
+callarg(12) = { STRING }
+callarg(13) = { NULL ESCAPED NONLOCAL }
+i_1 = { NULL NONLOCAL }
+i_6 = { NULL NONLOCAL } same as i_1
+
+
+Alias information for counted
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+void counted ()
+{
+  int i;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  printf ("%d;", i_1);
+  i_6 = i_1 + 1;
+
+  <bb 4> :
+  # i_1 = PHI <0(2), i_6(3)>
+  if (i_1 <= 99)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return;
+
+}
+
+
+
+;; Function conv (conv, funcdef_no=4, decl_uid=4080, cgraph_uid=5, symbol_order=4)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+n = &NONLOCAL
+_1 = i_9
+_2 = _1
+_2 = &NONLOCAL
+_3 = a
+callescape(15) = NONLOCAL
+CALLUSED(16) = callescape(15)
+callarg(18) = i_9
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(16) = callarg(18)
+*callarg(18) = callescape(15)
+CALLCLOBBERED(17) = callarg(18)
+callescape(15) = callarg(18)
+ESCAPED = i_9
+_4 = NONLOCAL
+_4 = callarg(18)
+*_3 = _4
+_5 = i_9
+_6 = _5
+_6 = &NONLOCAL
+_7 = a
+_8 = *_7
+callescape(25) = NONLOCAL
+CALLUSED(26) = callescape(25)
+callarg(28) = &STRING
+callarg(28) = callarg(28) + UNKNOWN
+callarg(28) = *callarg(28) + UNKNOWN
+CALLUSED(26) = callarg(28)
+*callarg(28) = callescape(25)
+CALLCLOBBERED(27) = callarg(28)
+callescape(25) = callarg(28)
+ESCAPED = &STRING
+callarg(29) = i_9
+callarg(29) = callarg(29) + UNKNOWN
+callarg(29) = *callarg(29) + UNKNOWN
+CALLUSED(26) = callarg(29)
+*callarg(29) = callescape(25)
+CALLCLOBBERED(27) = callarg(29)
+callescape(25) = callarg(29)
+ESCAPED = i_9
+callarg(30) = _8
+callarg(30) = callarg(30) + UNKNOWN
+callarg(30) = *callarg(30) + UNKNOWN
+CALLUSED(26) = callarg(30)
+*callarg(30) = callescape(25)
+CALLCLOBBERED(27) = callarg(30)
+callescape(25) = callarg(30)
+ESCAPED = _8
+i_18 = i_9
+i_18 = &NONLOCAL
+i_9 = &NULL
+i_9 = i_18
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL STRING ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+n = { NONLOCAL } same as a
+_1 = { NULL NONLOCAL }
+i_9 = { NULL NONLOCAL } same as _1
+_2 = { NULL NONLOCAL } same as _1
+_3 = { NONLOCAL } same as a
+get = { }
+callescape(15) = { NULL ESCAPED NONLOCAL }
+CALLUSED(16) = { NULL ESCAPED NONLOCAL } same as callescape(15)
+CALLCLOBBERED(17) = { NULL ESCAPED NONLOCAL } same as callarg(18)
+callarg(18) = { NULL ESCAPED NONLOCAL }
+_4 = { NULL ESCAPED NONLOCAL } same as callescape(15)
+_5 = { NULL NONLOCAL } same as _1
+_6 = { NULL NONLOCAL } same as _1
+_7 = { NONLOCAL } same as a
+_8 = { ESCAPED NONLOCAL }
+printf = { }
+callescape(25) = { NULL STRING ESCAPED NONLOCAL }
+CALLUSED(26) = { NULL STRING ESCAPED NONLOCAL } same as callescape(25)
+CALLCLOBBERED(27) = { NULL STRING ESCAPED NONLOCAL }
+callarg(28) = { STRING }
+callarg(29) = { NULL ESCAPED NONLOCAL }
+callarg(30) = { ESCAPED NONLOCAL }
+i_18 = { NULL NONLOCAL } same as _1
+
+
+Alias information for conv
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_3, points-to non-local, points-to NULL, points-to vars: { }
+_7, points-to non-local, points-to NULL, points-to vars: { }
+a_14(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void conv (long int * a, int n)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  long int * _3;
+  long int _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  long int * _7;
+  long int _8;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = (long unsigned int) i_9;
+  _2 = _1 * 8;
+  _3 = a_14(D) + _2;
+  _4 = get (i_9);
+  *_3 = _4;
+  _5 = (long unsigned int) i_9;
+  _6 = _5 * 8;
+  _7 = a_14(D) + _6;
+  _8 = *_7;
+  printf ("%d:%ld\n", i_9, _8);
+  i_18 = i_9 + 1;
+
+  <bb 4> :
+  # i_9 = PHI <0(2), i_18(3)>
+  if (i_9 < n_13(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return;
+
+}
+
+

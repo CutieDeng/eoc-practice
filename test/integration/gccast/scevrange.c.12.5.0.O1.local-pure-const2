@@ -1,0 +1,192 @@
+
+;; Function up (up, funcdef_no=1, decl_uid=4055, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of up/1
+   scanning: if (n_4(D) > 0)
+  scanning: printf ("plane %d\n", i_9);
+  scanning: i_6 = i_9 + 1;
+  scanning: if (n_4(D) != i_6)
+  scanning: return;
+Function is locally looping.
+Function can locally free.
+void up (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_4(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # i_9 = PHI <i_6(7), 0(5)>
+  printf ("plane %d\n", i_9);
+  i_6 = i_9 + 1;
+  if (n_4(D) != i_6)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function down (down, funcdef_no=2, decl_uid=4063, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of down/2
+   scanning: if (n_3(D) > 0)
+  scanning: printf ("%d,", i_9);
+  scanning: i_6 = i_9 + -1;
+  scanning: if (i_6 != 0)
+  scanning: return;
+Function is locally looping.
+Function can locally free.
+void down (int n)
+{
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (n_3(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # i_9 = PHI <i_6(7), n_3(D)(5)>
+  printf ("%d,", i_9);
+  i_6 = i_9 + -1;
+  if (i_6 != 0)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function counted (counted, funcdef_no=3, decl_uid=4071, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of counted/3
+   scanning: printf ("%d;", i_8);
+  scanning: i_5 = i_8 + 1;
+  scanning: if (i_5 != 100)
+  scanning: return;
+Function is locally looping.
+Function can locally free.
+void counted ()
+{
+  int i;
+
+  <bb 2> [local count: 10737416]:
+
+  <bb 3> [local count: 1063004409]:
+  # i_8 = PHI <i_5(5), 0(2)>
+  printf ("%d;", i_8);
+  i_5 = i_8 + 1;
+  if (i_5 != 100)
+    goto <bb 5>; [99.00%]
+  else
+    goto <bb 4>; [1.00%]
+
+  <bb 5> [local count: 1052374367]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 10737416]:
+  return;
+
+}
+
+
+
+;; Function conv (conv, funcdef_no=4, decl_uid=4080, cgraph_uid=5, symbol_order=4)
+
+
+
+ local analysis of conv/4
+   scanning: if (n_8(D) > 0)
+  scanning: _14 = (unsigned long) n_8(D);
+  scanning: i_16 = (int) ivtmp.28_6;
+  scanning: _4 = get (i_16);
+  scanning: MEM[(long int *)a_9(D) + ivtmp.28_6 * 8] = _4;
+    Indirect ref write is not const/pure
+  scanning: printf ("%d:%ld\n", i_16, _4);
+  scanning: ivtmp.28_5 = ivtmp.28_6 + 1;
+  scanning: if (ivtmp.28_5 != _14)
+  scanning: return;
+Function is locally looping.
+Function can locally free.
+void conv (long int * a, int n)
+{
+  unsigned long ivtmp.28;
+  int i;
+  long int _4;
+  unsigned long _14;
+
+  <bb 2> [local count: 118111600]:
+  if (n_8(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 12992276]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  _14 = (unsigned long) n_8(D);
+
+  <bb 4> [local count: 955630225]:
+  # ivtmp.28_6 = PHI <ivtmp.28_5(7), 0(3)>
+  i_16 = (int) ivtmp.28_6;
+  _4 = get (i_16);
+  MEM[(long int *)a_9(D) + ivtmp.28_6 * 8] = _4;
+  printf ("%d:%ld\n", i_16, _4);
+  ivtmp.28_5 = ivtmp.28_6 + 1;
+  if (ivtmp.28_5 != _14)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 850510901]:
+  goto <bb 4>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+

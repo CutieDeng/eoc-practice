@@ -1,0 +1,97 @@
+
+;; Function __sputc (null)
+;; enabled by -tree-original
+
+
+{
+  if ( --_p->_w >= 0 || _p->_w >= _p->_lbfsize && (signed char) _c != 10)
+    {
+      return (int) (*_p->_p++  = (unsigned char) _c);
+    }
+  else
+    {
+      return __swbuf (_c, _p);
+    }
+}
+
+
+;; Function up (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4061>;
+    <D.4060>:;
+    printf ((const char * restrict) "plane %d\n", i);
+    i++ ;
+    <D.4061>:;
+    if (i < n) goto <D.4060>; else goto <D.4058>;
+    <D.4058>:;
+  }
+}
+
+
+;; Function down (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = n;
+
+        int i = n;
+    goto <D.4069>;
+    <D.4068>:;
+    printf ((const char * restrict) "%d,", i);
+    i-- ;
+    <D.4069>:;
+    if (i > 0) goto <D.4068>; else goto <D.4066>;
+    <D.4066>:;
+  }
+}
+
+
+;; Function counted (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4077>;
+    <D.4076>:;
+    printf ((const char * restrict) "%d;", i);
+    i++ ;
+    <D.4077>:;
+    if (i <= 99) goto <D.4076>; else goto <D.4074>;
+    <D.4074>:;
+  }
+}
+
+
+;; Function conv (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4086>;
+    <D.4085>:;
+    *(a + (sizetype) ((long unsigned int) i * 8)) = get (i);
+    printf ((const char * restrict) "%d:%ld\n", i, *(a + (sizetype) ((long unsigned int) i * 8)));
+    i++ ;
+    <D.4086>:;
+    if (i < n) goto <D.4085>; else goto <D.4083>;
+    <D.4083>:;
+  }
+}
+

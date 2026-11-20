@@ -51,7 +51,11 @@
          "ranger.rkt"
          "range-info.rkt"
          (only-in "fnspec.rkt" call-builtin-code)
-         (only-in "../builtin-fold.rkt" fold-sprintf-to-copy c-getstr string-arg))
+         (only-in "../builtin-fold.rkt" fold-sprintf-to-copy c-getstr string-arg)
+         (only-in "../gimplify.rkt" is-gimple-min-invariant)
+         (only-in "scev.rkt" with-loops bb-loop loop-num poly? analyze-scalar-evolution instantiate-parameters
+                  initial-condition-in-loop-num evolution-part-in-loop-num scev-probably-wraps?)
+         (only-in "niter-bounds.rkt" estimate-numbers-of-iterations! max-loop-iterations))
 
 (provide printf-pass)
 
@@ -526,7 +530,63 @@
         g))
     (cond
       [(null? calls) (values cfg st0)]
-      [else (run st0 fndecl cfg)])))
+      ;; loop_optimizer_init (LOOPS_NORMAL) + scev_initialize: the ranger's
+      ;; PHI ranges take the loop information
+      [else (parameterize ([ranger-loop-info (scev-loop-info st0 fndecl cfg)]) (run st0 fndecl cfg))])))
+
+;; get_scev_info for every integral PHI inside a loop (its innermost one),
+;; with the loop's max_loop_iterations (estimate_numbers_of_iterations
+;; first; the estimate's records are not kept).  scev_probably_wraps_p's
+;; loop_exits_before_overflow with the loop's upper bound is added to
+;; scev.rkt's check.  -> NAME -> #f or (vector init step dir nit)
+(define (scev-loop-info st0 fndecl cfg)
+  (define v15? (>= (gcc-major-version st0) 13))
+  (define (sign-bit? c prec) (let ([v (integer-cst-value c)]) (or (< v 0) (>= v (expt 2 (sub1 prec))))))
+  (define (prec-of st t) (type-attr st t 'precision 64))
+  ;; loop_exits_before_overflow by max_loop_iterations (constant base and step)
+  (define (exits-before-overflow? st base step nit)
+    (and nit (eq? (tree-code base) 'integer_cst) (eq? (tree-code step) 'integer_cst)
+         (let* ([t (tree-type step)] [prec (prec-of st t)] [mod (expt 2 prec)]
+                [uns? (type-attr st t 'unsigned #f)]
+                [hi (if uns? (sub1 mod) (sub1 (expt 2 (sub1 prec))))]
+                [lo (if uns? 0 (expt 2 (sub1 prec)))]
+                [ub (modulo (integer-cst-value base) mod)]
+                [sv (modulo (integer-cst-value step) mod)]
+                [neg (sign-bit? step prec)]
+                [delta (if neg (modulo (- ub lo) mod) (modulo (- hi ub) mod))]
+                [step-abs (if neg (modulo (- sv) mod) sv)])
+           (and (> step-abs 0) (< nit mod) (> (quotient delta step-abs) nit)))))
+  (define-values (tbl _st)
+    (with-loops st0 fndecl cfg
+      (lambda ()
+        (define st (gs-set-fndecl st0 fndecl))
+        (define h (make-hasheqv))
+        (for* ([bb (in-pvector (cfg-bbs cfg))]
+               [ph (in-pvector (GBlock-phis (cfg-block cfg bb)))])
+          (define name (gphi-result ph))
+          (define l (bb-loop bb))
+          (when (and l (not (ssa-virtual? name)) (integral-type-p st (tree-type name)))
+            (define ev (instantiate-parameters l (analyze-scalar-evolution l name)))
+            (define info
+              (cond
+                ;; 12.5: a constant evolution is the range itself
+                [(and (not v15?) (Tree? ev) (eq? (tree-code ev) 'integer_cst)) (vector ev (build-int-cst st (tree-type ev) 0) 'const #f)]
+                [(not (poly? ev)) #f]
+                [else
+                 (define init (initial-condition-in-loop-num ev (loop-num l)))
+                 (define step (evolution-part-in-loop-num ev (loop-num l)))
+                 (cond
+                   [(not (and init step (eq? (tree-code step) 'integer_cst))) #f]
+                   [else
+                    (define dir (if (sign-bit? step (prec-of st (tree-type step))) 'decreases 'grows))
+                    (estimate-numbers-of-iterations! l)
+                    (define nit (max-loop-iterations l))
+                    (if (and (scev-probably-wraps? #f init step ph l #t) (not (exits-before-overflow? st init step nit)))
+                        #f
+                        (vector init step dir nit))])]))
+            (when info (hash-set! h (ssa-name-version name) info))))
+        h)))
+  (lambda (name) (hash-ref tbl (ssa-name-version name) #f)))
 
 (define (run st0 fndecl cfg)
   (define st (gs-set-fndecl st0 fndecl))
