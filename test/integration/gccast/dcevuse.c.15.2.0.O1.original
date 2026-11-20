@@ -1,0 +1,23 @@
+
+;; Function f_pass (null)
+;; enabled by -tree-original
+
+
+{
+  take (q);
+}
+
+
+;; Function f_twice (null)
+;; enabled by -tree-original
+
+
+{
+  struct rat r = make (k);
+
+  take (q);
+    struct rat r = make (k);
+  take (r);
+  return q.num + r.den;
+}
+

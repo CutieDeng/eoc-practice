@@ -94,7 +94,6 @@
   ;; propagate_necessity (aggressive = false)
   (define (mark-aliased-reaching-defs! g ref)
     (define r (make-ao-ref st0 ref))
-    (define bb (mfn-bb m (mfn-def m (stmt-vuse g))))
     (walk-aliased-vdefs st0 m r (stmt-vuse g)
                         (lambda (vdef)
                           (define did (mfn-def m vdef))

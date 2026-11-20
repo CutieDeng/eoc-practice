@@ -1,0 +1,28 @@
+void f_pass (struct rat q)
+{
+  take (q);
+}
+
+
+int f_twice (struct rat q, int k)
+{
+  int D.4477;
+  struct rat r;
+
+  try
+    {
+      take (q);
+      r = make (k);
+      take (r);
+      _1 = q.num;
+      _2 = r.den;
+      D.4477 = _1 + _2;
+      return D.4477;
+    }
+  finally
+    {
+      r = {CLOBBER(eos)};
+    }
+}
+
+

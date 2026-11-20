@@ -173,7 +173,18 @@
     (define e2 (cons src new))
     (cond
       [merged? (values e2 #f)]
-      [else (append-phi-slot! new src) (values e2 #t)]))
+      [else (append-phi-slot! new src) (retarget-paths! src old new) (values e2 #t)]))
+  ;; ssa_redirect_edge moves the edge itself (e->dest = NEW): the registered
+  ;; paths holding the edge SRC -> OLD (as an element or as the incoming
+  ;; edge whose aux they are) now hold SRC -> NEW
+  (define (retarget-paths! src old new)
+    (define (fix-pe pe) (if (and (= (car pe) src) (= (cadr pe) old)) (list src new (caddr pe)) pe))
+    (for ([(k p) (in-hash (hash-copy aux))])
+      (define p2 (map fix-pe p))
+      (define k2 (if (equal? k (cons src old)) (cons src new) k))
+      (unless (and (equal? k k2) (equal? p p2))
+        (hash-remove! aux k)
+        (hash-set! aux k2 p2))))
   ;; remove_ctrl_stmt_and_useless_edges
   (define (remove-ctrl-stmt-and-useless-edges! bb dest-bb)
     (define g (bb-last-stmt cfg bb))
