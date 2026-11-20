@@ -44,6 +44,7 @@
 ;; ============================================================
 
 (require racket/list
+         (only-in "hotness.rkt" optimize-bb-for-speed?)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../../../driver/dominance/dom.rkt"
@@ -69,7 +70,6 @@
 (define MAX-SPREAD 16)
 (define MAX-INCR-VEC-LEN 16)
 (define PARAM-MAX-SLSR-CAND-SCAN 50)
-(define PARAM-HOT-BB-FREQUENCY-FRACTION 1000)
 
 ;; slsr_cand_d; KIND is 'mult 'add 'ref or 'phi; SID / GEN the statement
 (struct cand (num kind base stride index ctype stype def-phi
@@ -127,27 +127,7 @@
     (cons bb (append* (for/list ([k (in-pvector (dom-children-nodes dom bb))]) (preorder k)))))
 
   ;; optimize_bb_for_speed_p: maybe_hot_bb_p with a guessed profile
-  (define attrs (let ([a (tree-attr fndecl 'attributes #f)]) (if (list? a) a '())))
-  (define frequency
-    (cond
-      [(member "cold" attrs) 'unlikely]
-      [(member "hot" attrs) 'hot]
-      [(not (zero? (bitwise-and (decl-ecf-flags st fndecl) ECF-NORETURN))) 'once]
-      [(equal? (tree-attr fndecl 'name #f) "main") 'once]
-      [else 'normal]))
-  (define entry-count (prof-count cfg ENTRY))
-  (define (maybe-hot-bb? bb)
-    (define count (prof-count cfg bb))
-    (cond
-      [(not count) #t]
-      [(prof-count-zero? cfg bb) #f]
-      [(eq? frequency 'unlikely) #f]
-      [(eq? frequency 'hot) #t]
-      [(and (eq? frequency 'once) entry-count (< count (quotient (+ (* entry-count 2) 1) 3))) #f]
-      [(and entry-count (< (* count PARAM-HOT-BB-FREQUENCY-FRACTION) entry-count)) #f]
-      [else #t]))
-  (define (speed-bb? bb)
-    (and (not (eq? frequency 'unlikely)) (not (prof-count-zero? cfg bb)) (maybe-hot-bb? bb)))
+  (define (speed-bb? bb) (optimize-bb-for-speed? st fndecl cfg bb))
 
   ;; ---- statements ---------------------------------------------------
   (define gens (make-hasheqv))                  ; sid -> generation

@@ -1,0 +1,202 @@
+
+;; Function hot_loop (hot_loop, funcdef_no=3, decl_uid=5481, cgraph_uid=4, symbol_order=3)
+
+Iterations: 0
+int hot_loop (int n)
+{
+  int i;
+  int s;
+  int _8;
+  int _10;
+
+  <bb 2> :
+  s_4 = 0;
+  i_5 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _10 = get (i_2);
+  s_11 = _10 + s_1;
+  i_12 = i_2 + 1;
+
+  <bb 4> :
+  # s_1 = PHI <s_4(2), s_11(3)>
+  # i_2 = PHI <i_5(2), i_12(3)>
+  if (i_2 < n_7(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _8 = s_1;
+  return _8;
+
+}
+
+
+
+;; Function main (main, funcdef_no=4, decl_uid=5491, cgraph_uid=5, symbol_order=4)
+
+Iterations: 0
+int main (int argc, char * * argv)
+{
+  int i;
+  int err;
+  int n;
+  char * * _1;
+  char * _2;
+  int _3;
+  int _4;
+  int _5;
+  int _6;
+  int _7;
+  int _10;
+  int _35;
+  int _36;
+  int _37;
+  int _38;
+  int _39;
+  int _40;
+
+  <bb 2> :
+  _1 = argv_16(D) + 8;
+  _2 = *_1;
+  n_19 = atoi (_2);
+  err_20 = 0;
+  if (argc_21(D) <= 1)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _40 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 26>; [INV]
+
+  <bb 4> :
+  _3 = get (-1);
+  if (_3 < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _39 = 2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 26>; [INV]
+
+  <bb 6> :
+  _4 = get (-2);
+  if (_4 < 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  _38 = 3;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 26>; [INV]
+
+  <bb 8> :
+  _5 = get (-3);
+  if (_5 < 0)
+    goto <bb 9>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 9> :
+  _37 = 4;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 26>; [INV]
+
+  <bb 10> :
+  i_25 = 0;
+  goto <bb 23>; [INV]
+
+  <bb 11> :
+  err_27 = get (i_9);
+  if (err_27 < 0)
+    goto <bb 12>; [INV]
+  else
+    goto <bb 13>; [INV]
+
+  <bb 12> :
+  // predicted unlikely by goto predictor.
+  goto <bb 25>; [INV]
+
+  <bb 13> :
+  _6 = i_9 + 1;
+  err_29 = get (_6);
+  if (err_29 < 0)
+    goto <bb 14>; [INV]
+  else
+    goto <bb 16>; [INV]
+
+  <bb 14> :
+  // predicted unlikely by goto predictor.
+  goto <bb 25>; [INV]
+
+  <bb 15> :
+  put (err_31);
+
+  <bb 16> :
+  _7 = i_9 + 2;
+  err_31 = get (_7);
+  if (err_31 >= 0)
+    goto <bb 15>; [INV]
+  else
+    goto <bb 17>; [INV]
+
+  <bb 17> :
+  if (err_31 == -35)
+    goto <bb 18>; [INV]
+  else
+    goto <bb 19>; [INV]
+
+  <bb 18> :
+  // predicted unlikely by continue predictor.
+  goto <bb 22>; [INV]
+
+  <bb 19> :
+  if (err_31 == -541478725)
+    goto <bb 24>; [INV]
+  else
+    goto <bb 20>; [INV]
+
+  <bb 20> :
+  if (err_31 < 0)
+    goto <bb 21>; [INV]
+  else
+    goto <bb 22>; [INV]
+
+  <bb 21> :
+  // predicted unlikely by goto predictor.
+  goto <bb 25>; [INV]
+
+  <bb 22> :
+  i_32 = i_9 + 1;
+
+  <bb 23> :
+  # i_9 = PHI <i_25(10), i_32(22)>
+  if (i_9 < n_19)
+    goto <bb 11>; [INV]
+  else
+    goto <bb 24>; [INV]
+
+  <bb 24> :
+  _36 = 0;
+  goto <bb 26>; [INV]
+
+  <bb 25> :
+  # err_8 = PHI <err_27(12), err_29(14), err_31(21)>
+fail:
+  put (err_8);
+  _35 = 1;
+
+  <bb 26> :
+  # _10 = PHI <_40(3), _39(5), _38(7), _37(9), _36(24), _35(25)>
+  return _10;
+
+}
+
+

@@ -50,6 +50,7 @@
 ;; ============================================================
 
 (require racket/list racket/string
+         (only-in "hotness.rkt" optimize-bb-for-speed?)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
@@ -1581,7 +1582,9 @@
   (define (freq bb) (to-frequency (prof-count cfg bb) cmax))
   (define lfreq (freq (Loop-header l)))
   (define h (make-hasheqv))
-  (when (> lfreq 0)
+  ;; only when the loop is optimized for speed (data->speed); without it
+  ;; get_scaled_computation_cost_at does not scale either
+  (when (and (D-speed (data)) (> lfreq 0))
     (for ([bb (in-list body)]) (hash-set! h bb 1))
     (define max-freq (for/fold ([m lfreq]) ([bb (in-list body)]) (max m (freq bb))))
     (when (> max-freq lfreq)
@@ -2866,7 +2869,8 @@
 (define (optimize-loop l toremove)
   (define body (get-loop-body l))
   (define exit (let ([e (single-exit l)]) (and e (just-once-each-iteration? l (car e)) e)))
-  (define d (D l #t (make-hasheqv) (make-hasheqv) '() '() '() 0 0 '() 0 0 body
+  ;; data->speed = optimize_loop_for_speed_p (the header's hotness)
+  (define d (D l (optimize-bb-for-speed? (gs) (GS-fndecl (gs)) (ctx-cfg) (Loop-header l)) (make-hasheqv) (make-hasheqv) '() '() '() 0 0 '() 0 0 body
                (loop-body-includes-call? body) (and exit (loop-only-exit? l body exit)) #t #f #f toremove))
   (parameterize ([cur-data d] [common-cands (box '())] [cur-scale #f])
     (index-statements! body)

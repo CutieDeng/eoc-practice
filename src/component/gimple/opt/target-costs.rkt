@@ -95,7 +95,7 @@
 (define (symbol-cost speed) (if speed 25 13))
 (define (address-const-cost speed) 5)
 (define (target-spill-cost speed) (if speed 16 4))
-(define (target-reg-cost speed) (if speed 4 (unmeasured "target_reg_cost (size)")))
+(define (target-reg-cost speed) 4)   ; speed and size alike (the ivopts dumps of a loop optimized for size print 4)
 (define (target-avail-regs) 29)
 (define (target-clobbered-regs) 19)
 (define (target-res-regs) 3)

@@ -1,0 +1,161 @@
+
+;; Function _OSSwapInt16 (null)
+;; enabled by -tree-original
+
+
+{
+  return (__uint16_t) ((signed short) _data << 8 | (signed short) ((short unsigned int) _data >> 8));
+}
+
+
+;; Function _OSSwapInt32 (null)
+;; enabled by -tree-original
+
+
+{
+  _data = (_data r<< 16 ^ _data) >> 8 & 16711935 ^ _data r<< 24;
+  return _data;
+}
+
+
+;; Function _OSSwapInt64 (null)
+;; enabled by -tree-original
+
+
+{
+  typedef union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } unionunion 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  };
+  union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+
+    union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+  _u._ul[0] = (__uint32_t) (_data >> 32);
+  _u._ul[1] = (__uint32_t) _data;
+  _u._ul[0] = _OSSwapInt32 (_u._ul[0]);
+  _u._ul[1] = _OSSwapInt32 (_u._ul[1]);
+  return _u._ull;
+}
+
+
+;; Function hot_loop (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.5488>;
+    <D.5487>:;
+    SAVE_EXPR <get (i)>, s = SAVE_EXPR <get (i)> + s;
+    i++ ;
+    <D.5488>:;
+    if (i < n) goto <D.5487>; else goto <D.5485>;
+    <D.5485>:;
+  }
+  return s;
+}
+
+
+;; Function main (null)
+;; enabled by -tree-original
+
+
+{
+  int n = atoi ((const char *) *(argv + 8));
+  int err = 0;
+  void fail = <<< error >>>;
+
+    int n = atoi ((const char *) *(argv + 8));
+    int err = 0;
+  if (argc <= 1)
+    {
+      return 1;
+    }
+  if (get (-1) < 0)
+    {
+      return 2;
+    }
+  if (get (-2) < 0)
+    {
+      return 3;
+    }
+  if (get (-3) < 0)
+    {
+      return 4;
+    }
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.5503>;
+    <D.5502>:;
+    err = get (i);
+    if (err < 0)
+      {
+        // predicted unlikely by goto predictor.;
+        goto fail;
+      }
+    err = get (i + 1);
+    if (err < 0)
+      {
+        // predicted unlikely by goto predictor.;
+        goto fail;
+      }
+    goto <D.5500>;
+    <D.5501>:;
+    put (err);
+    <D.5500>:;
+    if ((err = get (i + 2)) >= 0) goto <D.5501>; else goto <D.5499>;
+    <D.5499>:;
+    if (err == -35)
+      {
+        // predicted unlikely by continue predictor.;
+        goto <D.5498>;
+      }
+    else
+      {
+        if (err == -541478725)
+          {
+            goto <D.5497>;
+          }
+        else
+          {
+            if (err < 0)
+              {
+                // predicted unlikely by goto predictor.;
+                goto fail;
+              }
+          }
+      }
+    <D.5498>:;
+    i++ ;
+    <D.5503>:;
+    if (i < n) goto <D.5502>; else goto <D.5497>;
+    <D.5497>:;
+  }
+  return 0;
+  fail:;
+  put (err);
+  return 1;
+}
+return 0;
+
