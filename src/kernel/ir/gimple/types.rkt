@@ -63,7 +63,7 @@
          (struct-out gtry) (struct-out gphi)
          stmt-loc stmt-flags stmt-set-loc stmt-flag stmt-set-flag stmt-has-location?
          ;; state and cfg records
-         (struct-out GS) (struct-out GCfg) (struct-out GBlock) (struct-out GEdge) (struct-out GProf))
+         (struct-out GS) (struct-out GCfg) (struct-out GBlock) (struct-out GEdge) (struct-out GProf) (struct-out GLoops))
 
 ;; ------------------------------------------------------------
 ;; Tree
@@ -264,7 +264,16 @@
 ;; an edge is identified by (src, dest) and stored once, in `edges`.
 ;; GBlock phis is the pvector of gphi (empty until pass_build_ssa).
 
-(struct GCfg (blocks edges label->bb next-label-uid messages altered touched profile last-bb) #:prefab)   ; last-bb: last_basic_block (never decreases before compact_blocks); #f = max index + 1
+;;   loops          : #f before the first loop discovery, else a GLoops, the
+;;                    loop array kept across passes (loop->num stays with
+;;                    its loop while passes move headers):
+;;                      live    : immutable hasheqv num -> header block
+;;                      removed : immutable hasheqv num -> former header
+;;                                block or #f (mark_loop_for_removal; the
+;;                                block deleted since: #f)
+;;                      next    : the next loop number (larray length)
+(struct GCfg (blocks edges label->bb next-label-uid messages altered touched profile last-bb loops) #:prefab)   ; last-bb: last_basic_block (never decreases before compact_blocks); #f = max index + 1
 (struct GProf (counts probs) #:prefab)
+(struct GLoops (live removed next) #:prefab)
 (struct GBlock (index phis stmts prev next preds) #:prefab)
 (struct GEdge (dest flags goto-locus) #:prefab)

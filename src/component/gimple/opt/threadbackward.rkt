@@ -722,6 +722,9 @@
       [else
        (define entry-src (ed-src entry)) (define entry-dest (ed-dest entry))
        (define exit-src (ed-src exit)) (define exit-dest (ed-dest exit))
+       ;; "Redirect the entry": threading into the loop's header removes the loop
+       (when (and (Loop? loop0) (= (Loop-header loop0) entry-dest))
+         (set! cfg (loops-mark-removed cfg entry-dest)))
        ;; split_edge_bb_loc (entry)
        (define after0
          (let ([dp (bb-prev cfg entry-dest)])

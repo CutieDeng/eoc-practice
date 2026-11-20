@@ -161,18 +161,24 @@
           [(not latch) (values cfg st)]
           [else
            (define c (cfg-add-message cfg (format "Found latch edge ~a -> ~a using iv structure." latch h0)))
-           (define-values (_d _nb c* st*) (make-forwarder-block st c h0 (lambda (src) (not (= src latch)))))
-           (loop c* st*)])))
+           (define-values (_d nb c* st*) (make-forwarder-block st c h0 (lambda (src) (not (= src latch)))))
+           ;; form_subloop: the loop keeps its header, a new loop (the next
+           ;; number) is headed by the new block
+           (define-values (_n c**) (loops-add c* nb))
+           (loop c** st*)])))
     ;; merge_latch_edges
     (define latches (latch-srcs cfg3 (dom-of cfg3) h0))
     (cond
       [(<= (length latches) 1) (values cfg3 st3)]
       [else
        (define c (cfg-add-message cfg3 (format "Merged latch edges of loop ~a" (Loop-num l))))
-       (define-values (_d _nb c* st*) (make-forwarder-block st3 c h0 (lambda (src) (memv src latches))))
-       (values c* st*)])))
+       (define-values (_d nb c* st*) (make-forwarder-block st3 c h0 (lambda (src) (memv src latches))))
+       ;; loop->header = latch->dest
+       (values (loops-move-header c* h0 nb) st*)])))
 
-(define (normalize-loops/dom/st st00 cfg00)
+(define (normalize-loops/dom/st st00 cfg000)
+  ;; loop_optimizer_init: fix_loop_structure first
+  (define cfg00 (fix-loop-structure cfg000))
   (define-values (cfg0 st0) (disambiguate-latches st00 cfg00))
   (define-values (loops _back) (find-loops cfg0 (dom-of cfg0)))
   ;; create_preheaders (CP_SIMPLE_PREHEADERS), loops_list (cfun, 0)
@@ -189,7 +195,9 @@
          ;; latch stays on the old header, which becomes the preheader
          (define latch (car (Loop-latches l)))
          (define one-succ-pred (for/last ([p (in-list entries)] #:when (= 1 (pvector-length (cfg-succs cfg p)))) p))
-         (define-values (dummy _nb c st*) (make-forwarder-block st cfg h (lambda (src) (not (= src latch)))))
+         (define-values (dummy nb c00 st*) (make-forwarder-block st cfg h (lambda (src) (not (= src latch)))))
+         ;; split_block's hook: the latch edge left DUMMY, the new block heads the loop
+         (define c (loops-move-header c00 h nb))
          (define c1
            (if latch-ft?
                (let ([after (or one-succ-pred (pvector-ref (cfg-preds c dummy) 0))])

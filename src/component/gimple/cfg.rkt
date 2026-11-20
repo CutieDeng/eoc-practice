@@ -37,7 +37,7 @@
          "../../driver/dominance/dom.rkt"
          (only-in "gimplify.rkt" tree-swap-operands-p))
 
-(provide stmt-defs-for-release build-cfg cleanup-tree-cfg make-forwarder-block find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
+(provide stmt-defs-for-release build-cfg cleanup-tree-cfg make-forwarder-block fix-loop-structure loops-move-header loops-mark-removed loops-add loops-header? loops-num-of cfg-set-loops find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
          cfg-set-profile prof-count prof-count-zero? prof-prob split-edge label-to-block make-edge remove-edge create-bb
          EDGE-FALLTHRU EDGE-TRUE-VALUE EDGE-FALSE-VALUE EDGE-COMPLEX
          cfg-bbs cfg-block cfg-succs cfg-preds bb-last-stmt find-fallthru-edge extract-true-false-edges
@@ -68,19 +68,19 @@
 ;; GCfg field updates
 ;; ------------------------------------------------------------
 
-(define (cfg-set-blocks c v) (GCfg v (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c)))
-(define (cfg-set-edges c v) (GCfg (GCfg-blocks c) v (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c)))
-(define (cfg-set-label->bb c v) (GCfg (GCfg-blocks c) (GCfg-edges c) v (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c)))
-(define (cfg-set-next-label-uid c v) (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) v (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c)))
-(define (cfg-set-altered c v) (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) v (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c)))
-(define (cfg-set-touched c v) (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) v (GCfg-profile c) (GCfg-last-bb c)))
+(define (cfg-set-blocks c v) (GCfg v (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c) (GCfg-loops c)))
+(define (cfg-set-edges c v) (GCfg (GCfg-blocks c) v (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c) (GCfg-loops c)))
+(define (cfg-set-label->bb c v) (GCfg (GCfg-blocks c) (GCfg-edges c) v (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c) (GCfg-loops c)))
+(define (cfg-set-next-label-uid c v) (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) v (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c) (GCfg-loops c)))
+(define (cfg-set-altered c v) (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) v (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c) (GCfg-loops c)))
+(define (cfg-set-touched c v) (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) v (GCfg-profile c) (GCfg-last-bb c) (GCfg-loops c)))
 (define (dump c fmt . args)
   (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c)
-        (pvector-cons-right (GCfg-messages c) (apply format fmt args)) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c)))
+        (pvector-cons-right (GCfg-messages c) (apply format fmt args)) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c) (GCfg-loops c)))
 
 (define (altered c i) (cfg-set-altered c (intbits-set (GCfg-altered c) i)))
 (define (cfg-add-message c m) (dump c "~a" m))
-(define (cfg-set-profile c pf) (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) pf (GCfg-last-bb c)))
+(define (cfg-set-profile c pf) (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) pf (GCfg-last-bb c) (GCfg-loops c)))
 ;; a block count is an integer (a guessed local count) or 'zero, the
 ;; precise profile_count::zero () (determine_unlikely_bbs), printed
 ;; "[count: 0]"; prof-count reads 'zero as 0
@@ -109,7 +109,7 @@
     [else c]))
 ;; a pass starts with an empty dump_file: the messages belong to one pass
 (define (cfg-clear-messages c)
-  (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (pvector-empty) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c)))
+  (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (pvector-empty) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c) (GCfg-loops c)))
 
 ;; ------------------------------------------------------------
 ;; Blocks and the chain
@@ -130,7 +130,7 @@
 ;; is kept once a block is created after a deletion (#f: maximum index + 1)
 (define (last-basic-block c) (max (add1 (car (intmap-max-entry (GCfg-blocks c)))) (or (GCfg-last-bb c) 0)))
 (define (cfg-set-last-bb c v)
-  (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) v))
+  (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) v (GCfg-loops c)))
 
 ;; FOR_EACH_BB_FN: the chain between ENTRY and EXIT, as indices
 (define (cfg-bbs c)
@@ -599,6 +599,9 @@
   (for* ([g (in-list (reverse (pvector->list (stmts c i))))] [d (in-list (stmt-defs-for-release g))]) (log-ssa-release! (ssa-name-version d)))
   (for ([ph (in-pvector (GBlock-phis (cfg-block c i)))]) (log-ssa-release! (ssa-name-version (gphi-result ph))))
   (let* ([c (dump c "Removing basic block ~a" i)]
+         ;; delete_basic_block: a removed header marks its loop for removal
+         ;; (the block is gone, so fix_loop_structure prints nothing for it)
+         [c (loops-forget-block (loops-mark-removed c i) i)]
          [c (set-stmts c i (pvector-empty))]
          [c (for/fold ([c c]) ([src (in-pvector (cfg-preds c i))]) (remove-edge c src i))]
          [c (for/fold ([c c]) ([e (in-pvector (cfg-succs c i))]) (remove-edge c i (GEdge-dest e)))])
@@ -926,7 +929,13 @@
     (for/fold ([c (dump c "Merging blocks ~a and ~a" a b)]) ([ph (in-pvector (GBlock-phis (cfg-block c b)))])
       (log-ssa-release! (ssa-name-version (gphi-result ph)))
       (replace-uses-by st c (gphi-result ph) (cdr (pvector-first (gphi-args ph))))))
-  (define c1 (link-block (unlink-block (set-block c0 (block-set-phis (cfg-block c0 b) (pvector-empty))) b) b a))
+  ;; cfghooks merge_blocks: two headers merged kill B's loop; a header
+  ;; merged into its predecessor moves to it
+  (define c0* (cond
+                [(not (loops-header? c0 b)) c0]
+                [(loops-header? c0 a) (loops-forget-block (loops-mark-removed c0 b) b)]
+                [else (loops-move-header c0 b a)]))
+  (define c1 (link-block (unlink-block (set-block c0* (block-set-phis (cfg-block c0* b) (pvector-empty))) b) b a))
   ;; B's labels are dropped (a FORCED_LABEL moves to the start of A)
   (define-values (c2 kept)
     (for/fold ([c c1] [acc (pvector-empty)] #:result (values c acc)) ([g (in-pvector (stmts c1 b))])
@@ -1112,6 +1121,68 @@
 
 ;; ---- natural loops ----------------------------------------------------------
 
+;; ---- the kept loop array (GCfg-loops) ----
+(define (loops-header? c bb)
+  (let ([t (GCfg-loops c)]) (and t (for/or ([(n h) (in-hash (GLoops-live t))]) (eqv? h bb)))))
+(define (loops-num-of c bb)
+  (let ([t (GCfg-loops c)]) (and t (for/first ([(n h) (in-hash (GLoops-live t))] #:when (eqv? h bb)) n))))
+;; loop->header = TO for the loop headed by FROM
+(define (loops-move-header c from to)
+  (define t (GCfg-loops c))
+  (define n (loops-num-of c from))
+  (if n (cfg-set-loops c (GLoops (hash-set (GLoops-live t) n to) (GLoops-removed t) (GLoops-next t))) c))
+;; mark_loop_for_removal of the loop headed by BB
+(define (loops-mark-removed c bb)
+  (define t (GCfg-loops c))
+  (define n (loops-num-of c bb))
+  (if n (cfg-set-loops c (GLoops (hash-remove (GLoops-live t) n) (hash-set (GLoops-removed t) n bb) (GLoops-next t))) c))
+;; BB is deleted: a removed loop's former header no longer exists
+(define (loops-forget-block c bb)
+  (define t (GCfg-loops c))
+  (if (and t (for/or ([(n h) (in-hash (GLoops-removed t))]) (eqv? h bb)))
+      (cfg-set-loops c (GLoops (GLoops-live t) (for/hasheqv ([(n h) (in-hash (GLoops-removed t))]) (values n (if (eqv? h bb) #f h))) (GLoops-next t)))
+      c))
+;; alloc_loop + place_new_loop for a new loop headed by BB -> (values num cfg)
+(define (loops-add c bb)
+  (define t (GCfg-loops c))
+  (cond
+    [(not t) (values #f c)]
+    [else (define n (GLoops-next t))
+          (values n (cfg-set-loops c (GLoops (hash-set (GLoops-live t) n bb) (GLoops-removed t) (add1 n))))]))
+(define (cfg-set-loops c v)
+  (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c) v))
+
+;; fix_loop_structure (loop-init.cc, 12.5 / 15.2; also the first
+;; flow_loops_find when the array is #f): the loops are found again; a
+;; loop whose header no longer heads a loop is removed, a header without
+;; a loop gets a new number; for each removed loop (number order) whose
+;; former header still exists the dump says whether it was rediscovered
+;; or became part of a new loop.
+(define (fix-loop-structure c)
+  (define t (GCfg-loops c))
+  (define-values (loops _b) (find-loops c (cfg-dom c)))
+  (define live (for/hasheqv ([l (in-list loops)]) (values (Loop-num l) (Loop-header l))))
+  (cond
+    [(not t) (cfg-set-loops c (GLoops live (hasheqv) (add1 (length loops))))]
+    [else
+     (define old-n (GLoops-next t))
+     (define next (for/fold ([m old-n]) ([l (in-list loops)]) (max m (add1 (Loop-num l)))))
+     (define removed
+       (append (for/list ([(n h) (in-hash (GLoops-removed t))]) (cons n h))
+               (for/list ([(n h) (in-hash (GLoops-live t))] #:unless (hash-ref live n #f)) (cons n h))))
+     (define c1
+       (for/fold ([c c]) ([r (in-list (sort removed < #:key car))])
+         (define f (cdr r))
+         (define headed (and f (cfg-block c f) (findf (lambda (l) (eqv? (Loop-header l) f)) loops)))
+         (define inner (and f (cfg-block c f) (not headed) (loop-of loops f)))
+         (cond
+           [headed (dump c "fix_loop_structure: rediscovered removed loop ~a as loop ~a with old header ~a" (car r) (Loop-num headed) f)]
+           [(and inner (>= (Loop-num inner) old-n))
+            (dump c "fix_loop_structure: header ~a of removed loop ~a is part of the newly discovered loop ~a with header ~a"
+                  f (car r) (Loop-num inner) (Loop-header inner))]
+           [else c])))
+     (cfg-set-loops c1 (GLoops live (hasheqv) next))]))
+
 ;; dominators over block indices (ENTRY first)
 (define (cfg-dom c)
   (compute-dom (pvector-cons-left (pvector-cons-left (cfg-bbs c) EXIT) ENTRY) ENTRY
@@ -1136,8 +1207,21 @@
                #:when (for/or ([src (in-pvector (cfg-preds cfg bb))])
                         (and (not (= src ENTRY)) (dom-reachable? dom src) (dominates? dom bb src))))
       bb))
+  ;; flow_loops_find on the kept loop array: a header that still heads its
+  ;; loop keeps the number, a new one takes the next free number (RPO)
+  (define nums
+    (let ([t (GCfg-loops cfg)])
+      (cond
+        [(not t) (for/list ([h (in-list headers)] [i (in-naturals 1)]) i)]
+        [else
+         (define by-header (for/hasheqv ([(n h) (in-hash (GLoops-live t))]) (values h n)))
+         (let loop ([hs headers] [next (GLoops-next t)] [acc '()])
+           (cond
+             [(null? hs) (reverse acc)]
+             [(hash-ref by-header (car hs) #f) => (lambda (n) (loop (cdr hs) next (cons n acc)))]
+             [else (loop (cdr hs) (add1 next) (cons next acc))]))])))
   (define loops
-    (for/list ([h (in-list headers)] [i (in-naturals 1)])
+    (for/list ([h (in-list headers)] [i (in-list nums)])
       (define latches (for/list ([src (in-pvector (cfg-preds cfg h))]
                                  #:when (and (not (= src ENTRY)) (dom-reachable? dom src) (dominates? dom h src)))
                         (hash-set! back (cons src h) #t)
@@ -1334,7 +1418,13 @@
                   (for/fold ([h (hash)]) ([(k v) (in-hash (GProf-probs pf))])
                     (define a (intmap-ref remap (car k) #f)) (define b (intmap-ref remap (cdr k) #f))
                     (if (and a b) (hash-set h (cons a b) v) h))))))
-  (GCfg blocks edges l->bb (GCfg-next-label-uid c) (GCfg-messages c) intbits-empty intbits-empty prof #f))
+  ;; the loop array's blocks follow the renumbering
+  (define loops
+    (let ([t (GCfg-loops c)])
+      (and t (GLoops (for/hasheqv ([(n h) (in-hash (GLoops-live t))]) (values n (intmap-ref remap h h)))
+                     (for/hasheqv ([(n h) (in-hash (GLoops-removed t))]) (values n (and h (intmap-ref remap h #f))))
+                     (GLoops-next t)))))
+  (GCfg blocks edges l->bb (GCfg-next-label-uid c) (GCfg-messages c) intbits-empty intbits-empty prof #f loops))
 
 ;; ------------------------------------------------------------
 ;; The dominator tree as cleanup_tree_cfg leaves it (son order).
@@ -1504,8 +1594,9 @@
                            (let ([e (find-edge c p h)]) (and e (not (zero? (bitwise-and (GEdge-flags e) EDGE-ABNORMAL)))))))
        (define n (for/sum ([p (in-list preds)] #:unless (latch? p)) 1))
        (if (and (ormap latch? preds) (not abnormal?) (> n 1))
-           (let-values ([(_d _nb c* st*) (make-forwarder-block st c h (lambda (src) (not (latch? src))))])
-             (values c* st*))
+           (let-values ([(_d nb c* st*) (make-forwarder-block st c h (lambda (src) (not (latch? src))))])
+             ;; loop->header = fallthru->dest
+             (values (loops-move-header c* h nb) st*))
            (values c st))])))
 
 (define (cleanup-tree-cfg st0 c cond->string #:after-pre [after-pre #f])
@@ -1562,7 +1653,8 @@
   ;; the function's dominator son order (newest first), for update_ssa's walk
   (define fn (GS-fndecl st3))
   (define st4 (if fn (set-decl-flag st3 fn 'dom-sons (and dt* (domtrack-sons dt*))) st3))
-  (values (if scev? c4 (compact-blocks c4)) st4))
+  ;; repair_loop_structures
+  (values (fix-loop-structure (if scev? c4 (compact-blocks c4))) st4))
 
 ;; ------------------------------------------------------------
 ;; Entry point: execute_build_cfg: (values cfg st)
@@ -1572,7 +1664,7 @@
   (define st0 (gs-set-fndecl st fndecl))
   (define blocks (intmap-set (intmap-set intmap-empty ENTRY (GBlock ENTRY (pvector-empty) (pvector-empty) #f EXIT (pvector-empty)))
                              EXIT (GBlock EXIT (pvector-empty) (pvector-empty) ENTRY #f (pvector-empty))))
-  (define c0 (GCfg blocks intmap-empty intmap-empty 0 (pvector-empty) intbits-empty intbits-empty #f #f))
+  (define c0 (GCfg blocks intmap-empty intmap-empty 0 (pvector-empty) intbits-empty intbits-empty #f #f #f))
   (define-values (c1 st1) (make-blocks st0 c0 body))
   (define c2 (if (= (bb-next c1 ENTRY) EXIT) (let-values ([(_i c) (create-bb c1 (pvector-empty) ENTRY)]) c) c1))
   (let* ([c (cleanup-dead-labels st1 c2)]

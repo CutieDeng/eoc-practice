@@ -1,0 +1,122 @@
+
+;; Function f_thread (null)
+;; enabled by -tree-original
+
+
+{
+  int ret = recv ();
+
+    int ret = recv ();
+  if (ret < 0)
+    {
+      return ret;
+    }
+  goto <D.4484>;
+  <D.4489>:;
+  ret = recv ();
+  if (ret == -35 || ret == -541478725)
+    {
+      goto <D.4483>;
+    }
+  else
+    {
+      if (ret < 0)
+        {
+          return ret;
+        }
+    }
+  if (ret >= 0)
+    {
+      {
+        void * sd = side ();
+
+                void * sd = side ();
+        if (sd != 0B)
+          {
+            {
+              int i = 0;
+
+                            int i = 0;
+              goto <D.4488>;
+              <D.4487>:;
+              show (sd, i);
+              i++ ;
+              <D.4488>:;
+              if (count (sd) > i) goto <D.4487>; else goto <D.4485>;
+              <D.4485>:;
+            }
+          }
+        unref ();
+      }
+    }
+  <D.4484>:;
+  if (ret >= 0) goto <D.4489>; else goto <D.4483>;
+  <D.4483>:;
+  return 0;
+}
+
+
+;; Function f_ch (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4521>;
+    <D.4520>:;
+    {
+      int y = 0;
+
+            int y = 0;
+      goto <D.4511>;
+      <D.4510>:;
+      {
+        int x = 0;
+
+                int x = 0;
+        goto <D.4509>;
+        <D.4508>:;
+        work (x, y);
+        x++ ;
+        <D.4509>:;
+        if (p->w > x) goto <D.4508>; else goto <D.4506>;
+        <D.4506>:;
+      }
+      y++ ;
+      <D.4511>:;
+      if (p->h > y) goto <D.4510>; else goto <D.4504>;
+      <D.4504>:;
+    }
+    {
+      int y = 0;
+
+            int y = 0;
+      goto <D.4519>;
+      <D.4518>:;
+      {
+        int x = 0;
+
+                int x = 0;
+        goto <D.4517>;
+        <D.4516>:;
+        work (y, x);
+        x++ ;
+        <D.4517>:;
+        if (p->w / 2 > x) goto <D.4516>; else goto <D.4514>;
+        <D.4514>:;
+      }
+      y++ ;
+      <D.4519>:;
+      if (p->h / 2 > y) goto <D.4518>; else goto <D.4512>;
+      <D.4512>:;
+    }
+    i++ ;
+    <D.4521>:;
+    if (i < n) goto <D.4520>; else goto <D.4502>;
+    <D.4502>:;
+  }
+}
+
