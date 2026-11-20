@@ -1,0 +1,263 @@
+
+;; Function c_full (c_full, funcdef_no=0, decl_uid=3641, cgraph_uid=1, symbol_order=0)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int c_full (struct L * dst)
+{
+  struct L D.3643;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  D.3643 = *lC0;
+  _5 = copy (dst_3(D), &D.3643);
+  D.3643 ={v} {CLOBBER(eol)};
+  return _5;
+
+}
+
+
+
+;; Function c_small (c_small, funcdef_no=1, decl_uid=3645, cgraph_uid=2, symbol_order=1)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int c_small (struct S * dst)
+{
+  struct S D.3647;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  D.3647 = {};
+  D.3647.u.c = 120;
+  _6 = copy (dst_4(D), &D.3647);
+  D.3647 ={v} {CLOBBER(eol)};
+  return _6;
+
+}
+
+
+
+;; Function c_dimode (c_dimode, funcdef_no=2, decl_uid=3649, cgraph_uid=3, symbol_order=2)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int c_dimode (struct D * dst)
+{
+  struct D D.3651;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  D.3651 = {};
+  D.3651.u.c = 121;
+  _6 = copy (dst_4(D), &D.3651);
+  D.3651 ={v} {CLOBBER(eol)};
+  return _6;
+
+}
+
+
+
+;; Function c_empty (c_empty, funcdef_no=3, decl_uid=3653, cgraph_uid=4, symbol_order=3)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int c_empty (struct E * dst)
+{
+  struct E D.3655;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  D.3655 = {};
+  D.3655.a = 5;
+  _6 = copy (dst_4(D), &D.3655);
+  D.3655 ={v} {CLOBBER(eol)};
+  return _6;
+
+}
+
+
+
+;; Function c_local (c_local, funcdef_no=4, decl_uid=3657, cgraph_uid=5, symbol_order=4)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+void c_local ()
+{
+  struct L l;
+
+  <bb 2> [local count: 1073741824]:
+  l = *lC1;
+  use (&l);
+  l ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+
+
+;; Function caller (caller, funcdef_no=6, decl_uid=3674, cgraph_uid=7, symbol_order=6)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int caller (const struct L * const * codecs, struct L * dst, int n)
+{
+  unsigned long ivtmp.25;
+  const struct L * p;
+  const struct L * best;
+  int nb;
+  struct L D.3732;
+  int i;
+  int r;
+  const struct L * _4;
+  unsigned long _12;
+  int _16;
+  int _17;
+  unsigned long _19;
+  void * _21;
+  int _22;
+  int _23;
+  unsigned long _35;
+  int _36;
+  int _42;
+
+  <bb 2> [local count: 118111600]:
+  if (n_9(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 12992276]:
+  goto <bb 12>; [100.00%]
+
+  <bb 3> [local count: 105119324]:
+  ivtmp.25_18 = (unsigned long) codecs_10(D);
+  _19 = (unsigned long) n_9(D);
+  _12 = _19 * 8;
+  _35 = _12 + ivtmp.25_18;
+
+  <bb 4> [local count: 955630200]:
+  # r_37 = PHI <r_14(19), 0(3)>
+  # ivtmp.25_6 = PHI <ivtmp.25_5(19), ivtmp.25_18(3)>
+  _21 = (void *) ivtmp.25_6;
+  _4 = MEM[(const struct L * const *)_21];
+  if (_4 == 0B)
+    goto <bb 6>; [9.81%]
+  else
+    goto <bb 5>; [90.19%]
+
+  <bb 5> [local count: 861882878]:
+  _36 = _4->nb;
+  if (_36 != 0)
+    goto <bb 14>; [89.00%]
+  else
+    goto <bb 15>; [11.00%]
+
+  <bb 15> [local count: 94807116]:
+  goto <bb 10>; [100.00%]
+
+  <bb 6> [local count: 93747324]:
+  D.3732 = *lC0;
+  _16 = copy (dst_11(D), &D.3732);
+  D.3732 ={v} {CLOBBER(eol)};
+  goto <bb 11>; [100.00%]
+
+  <bb 14> [local count: 767075762]:
+
+  <bb 7> [local count: 6973416052]:
+  # _42 = PHI <_17(17), _36(14)>
+  # nb_43 = PHI <nb_25(17), 0(14)>
+  # p_44 = PHI <p_20(17), _4(14)>
+  # best_45 = PHI <best_24(17), best_26(D)(14)>
+  if (_42 > nb_43)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 16>; [50.00%]
+
+  <bb 16> [local count: 3486708026]:
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 3486708026]:
+
+  <bb 9> [local count: 6973416052]:
+  # best_24 = PHI <best_45(16), p_44(8)>
+  # nb_25 = PHI <nb_43(16), _42(8)>
+  p_20 = p_44 + 24;
+  _17 = MEM[(int *)p_20 + 4B];
+  if (_17 != 0)
+    goto <bb 17>; [89.00%]
+  else
+    goto <bb 18>; [11.00%]
+
+  <bb 17> [local count: 6206340290]:
+  goto <bb 7>; [100.00%]
+
+  <bb 18> [local count: 767075762]:
+
+  <bb 10> [local count: 861882877]:
+  # best_46 = PHI <best_24(18), best_26(D)(15)>
+  _22 = copy (dst_11(D), best_46);
+
+  <bb 11> [local count: 955630200]:
+  # _23 = PHI <_16(6), _22(10)>
+  r_14 = _23 + r_37;
+  ivtmp.25_5 = ivtmp.25_6 + 8;
+  if (ivtmp.25_5 != _35)
+    goto <bb 19>; [89.00%]
+  else
+    goto <bb 20>; [11.00%]
+
+  <bb 19> [local count: 850510879]:
+  goto <bb 4>; [100.00%]
+
+  <bb 20> [local count: 105119321]:
+
+  <bb 12> [local count: 118111600]:
+  # r_38 = PHI <r_14(20), 0(13)>
+  return r_38;
+
+}
+
+

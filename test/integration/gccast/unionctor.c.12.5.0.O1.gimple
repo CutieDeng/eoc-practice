@@ -1,0 +1,165 @@
+int c_full (struct L * dst)
+{
+  int D.3683;
+  struct L D.3643;
+
+  try
+    {
+      D.3643 = *lC0;
+      D.3683 = copy (dst, &D.3643);
+      return D.3683;
+    }
+  finally
+    {
+      D.3643 = {CLOBBER(eol)};
+    }
+}
+
+
+int c_small (struct S * dst)
+{
+  int D.3687;
+  struct S D.3647;
+
+  try
+    {
+      D.3647 = {};
+      D.3647.u.c = 120;
+      D.3687 = copy (dst, &D.3647);
+      return D.3687;
+    }
+  finally
+    {
+      D.3647 = {CLOBBER(eol)};
+    }
+}
+
+
+int c_dimode (struct D * dst)
+{
+  int D.3690;
+  struct D D.3651;
+
+  try
+    {
+      D.3651 = {};
+      D.3651.u.c = 121;
+      D.3690 = copy (dst, &D.3651);
+      return D.3690;
+    }
+  finally
+    {
+      D.3651 = {CLOBBER(eol)};
+    }
+}
+
+
+int c_empty (struct E * dst)
+{
+  int D.3693;
+  struct E D.3655;
+
+  try
+    {
+      D.3655 = {};
+      D.3655.a = 5;
+      D.3693 = copy (dst, &D.3655);
+      return D.3693;
+    }
+  finally
+    {
+      D.3655 = {CLOBBER(eol)};
+    }
+}
+
+
+void c_local ()
+{
+  struct L l;
+
+  try
+    {
+      l = *lC1;
+      use (&l);
+    }
+  finally
+    {
+      l = {CLOBBER(eol)};
+    }
+}
+
+
+int caller (const struct L * const * codecs, struct L * dst, int n)
+{
+  int D.3697;
+  int D.3698;
+  int r;
+
+  r = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.3681>;
+    <D.3680>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 8;
+    _3 = codecs + _2;
+    _4 = *_3;
+    D.3697 = pick (_4, dst);
+    r = D.3697 + r;
+    i = i + 1;
+    <D.3681>:
+    if (i < n) goto <D.3680>; else goto <D.3678>;
+    <D.3678>:
+  }
+  D.3698 = r;
+  return D.3698;
+}
+
+
+int pick (const struct L * codec, struct L * dst)
+{
+  int D.3702;
+  const struct L * p;
+  const struct L * best;
+  int nb;
+
+  nb = 0;
+  if (codec == 0B) goto <D.3700>; else goto <D.3701>;
+  <D.3700>:
+  {
+    struct L D.3667;
+
+    try
+      {
+        D.3667 = *lC0;
+        D.3702 = copy (dst, &D.3667);
+        // predicted unlikely by early return (on trees) predictor.
+        return D.3702;
+      }
+    finally
+      {
+        D.3667 = {CLOBBER(eol)};
+      }
+  }
+  <D.3701>:
+  p = codec;
+  goto <D.3669>;
+  <D.3670>:
+  _1 = p->nb;
+  if (nb < _1) goto <D.3703>; else goto <D.3704>;
+  <D.3703>:
+  best = p;
+  nb = p->nb;
+  <D.3704>:
+  p = p + 24;
+  <D.3669>:
+  _2 = p->nb;
+  if (_2 != 0) goto <D.3670>; else goto <D.3668>;
+  <D.3668>:
+  D.3702 = copy (dst, best);
+  return D.3702;
+}
+
+

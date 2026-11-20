@@ -280,8 +280,16 @@
                  (make-ssa-name st (remap-decl var))]
                 [else (make-ssa-name st (tree-type t) #:name (tree-attr t 'identifier #f))]))
             (set! st st1)
-            (hash-set! name-map v n)
-            n])]
+            ;; remap_ssa_name: a default definition stays one in the caller
+            ;; (set_ssa_default_def; the zero initialization of a name in
+            ;; an abnormal PHI is not ported)
+            (define dd? (and (ssa-name-var n) (for/or ([p (in-list cdefault-defs)]) (eqv? (ssa-name-version (cdr p)) v))))
+            (define n* (if dd? (tree-set-attr n 'default-def #t) n))
+            (when dd?
+              (set! st (set-decl-flag st fndecl 'default-defs
+                                      (append (decl-flag st fndecl 'default-defs '()) (list (cons (decl-uid (ssa-name-var n*)) n*))))))
+            (hash-set! name-map v n*)
+            n*])]
         [(decl-p st t) (remap-decl t)]
         [(pvector-empty? (tree-ops t)) t]
         [else (tree-set-ops t (for/pvector ([o (in-pvector (tree-ops t))]) (remap o)))]))

@@ -1,0 +1,171 @@
+
+;; Function caller (caller, funcdef_no=6, decl_uid=4531, cgraph_uid=7, symbol_order=6)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 12 3 4 5 13 6 18 7 8 19 15 17 9 10 20 14 16 11
+;;
+;; Loop 1
+;;  header 3, latch 14
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 3 14 10 5 9 19 17 4 8 18 7 6 15 13
+;;
+;; Loop 2
+;;  header 6, latch 15
+;;  depth 2, outer 1
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:767075782 (estimated locally, freq 6.4945)
+;;  nodes: 6 15 8 18 7
+;; 2 succs { 12 16 }
+;; 12 succs { 3 }
+;; 3 succs { 5 4 }
+;; 4 succs { 13 17 }
+;; 5 succs { 10 }
+;; 13 succs { 6 }
+;; 6 succs { 7 18 }
+;; 18 succs { 8 }
+;; 7 succs { 8 }
+;; 8 succs { 15 19 }
+;; 19 succs { 9 }
+;; 15 succs { 6 }
+;; 17 succs { 9 }
+;; 9 succs { 10 }
+;; 10 succs { 14 20 }
+;; 20 succs { 11 }
+;; 14 succs { 3 }
+;; 16 succs { 11 }
+;; 11 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+best_5 -> { best_24 }
+.MEM_6 -> { .MEM_27 }
+r_7 -> { r_14 }
+Incremental SSA update started at block: 2
+Number of blocks in CFG: 21
+Number of blocks to update: 10 ( 48%)
+
+
+int caller (const struct L * const * codecs, struct L * dst, int n)
+{
+  const struct L * p;
+  const struct L * best;
+  int nb;
+  struct L D.4589;
+  int i;
+  int r;
+  long unsigned int _1;
+  long unsigned int _2;
+  const struct L * const * _3;
+  const struct L * _4;
+  int _16;
+  int _17;
+  int _22;
+  int _23;
+  int _36;
+  int _42;
+
+  <bb 2> [local count: 118111600]:
+  if (n_9(D) > 0)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 16>; [11.00%]
+
+  <bb 12> [local count: 105119324]:
+
+  <bb 3> [local count: 955630224]:
+  # r_37 = PHI <r_14(14), 0(12)>
+  # i_39 = PHI <i_15(14), 0(12)>
+  _1 = (long unsigned int) i_39;
+  _2 = _1 * 8;
+  _3 = codecs_10(D) + _2;
+  _4 = *_3;
+  if (_4 == 0B)
+    goto <bb 5>; [9.81%]
+  else
+    goto <bb 4>; [90.19%]
+
+  <bb 4> [local count: 861882900]:
+  _36 = _4->nb;
+  if (_36 != 0)
+    goto <bb 13>; [89.00%]
+  else
+    goto <bb 17>; [11.00%]
+
+  <bb 5> [local count: 93747326]:
+  D.4589 = *lC0;
+  _16 = copy (dst_11(D), &D.4589);
+  D.4589 ={v} {CLOBBER(eos)};
+  goto <bb 10>; [100.00%]
+
+  <bb 13> [local count: 767075782]:
+
+  <bb 6> [local count: 6973416218]:
+  # _42 = PHI <_17(15), _36(13)>
+  # nb_43 = PHI <nb_25(15), 0(13)>
+  # p_44 = PHI <p_20(15), _4(13)>
+  # best_45 = PHI <best_24(15), best_26(D)(13)>
+  if (_42 > nb_43)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 18>; [50.00%]
+
+  <bb 18> [local count: 3486708109]:
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 3486708109]:
+
+  <bb 8> [local count: 6973416218]:
+  # best_24 = PHI <best_45(18), p_44(7)>
+  # nb_25 = PHI <nb_43(18), _42(7)>
+  p_20 = p_44 + 24;
+  _17 = p_20->nb;
+  if (_17 != 0)
+    goto <bb 15>; [89.00%]
+  else
+    goto <bb 19>; [11.00%]
+
+  <bb 19> [local count: 767075780]:
+  # best_5 = PHI <best_24(8)>
+  goto <bb 9>; [100.00%]
+
+  <bb 15> [local count: 6206340438]:
+  goto <bb 6>; [100.00%]
+
+  <bb 17> [local count: 94807118]:
+
+  <bb 9> [local count: 861882898]:
+  # best_46 = PHI <best_5(19), best_26(D)(17)>
+  _22 = copy (dst_11(D), best_46);
+
+  <bb 10> [local count: 955630224]:
+  # _23 = PHI <_16(5), _22(9)>
+  r_14 = _23 + r_37;
+  i_15 = i_39 + 1;
+  if (n_9(D) > i_15)
+    goto <bb 14>; [89.00%]
+  else
+    goto <bb 20>; [11.00%]
+
+  <bb 20> [local count: 105119324]:
+  # r_7 = PHI <r_14(10)>
+  goto <bb 11>; [100.00%]
+
+  <bb 14> [local count: 850510900]:
+  goto <bb 3>; [100.00%]
+
+  <bb 16> [local count: 12992276]:
+
+  <bb 11> [local count: 118111600]:
+  # r_38 = PHI <r_7(20), 0(16)>
+  return r_38;
+
+}
+
+

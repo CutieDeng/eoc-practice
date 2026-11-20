@@ -1,0 +1,111 @@
+
+;; Function caller (caller, funcdef_no=6, decl_uid=3674, cgraph_uid=7, symbol_order=6)
+
+Removing basic block 7
+Removing basic block 13
+Removing basic block 14
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+Removing basic block 19
+Removing basic block 20
+int caller (const struct L * const * codecs, struct L * dst, int n)
+{
+  unsigned long ivtmp.25;
+  const struct L * p;
+  const struct L * best;
+  int nb;
+  struct L D.3732;
+  int i;
+  int r;
+  const struct L * _4;
+  unsigned long _12;
+  int _16;
+  int _17;
+  unsigned long _19;
+  void * _21;
+  int _22;
+  int _23;
+  unsigned long _34;
+  unsigned long _35;
+  int _36;
+  int _42;
+
+  <bb 2> [local count: 118111600]:
+  if (n_9(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  ivtmp.25_18 = (unsigned long) codecs_10(D);
+  _19 = (unsigned long) n_9(D);
+  _12 = _19 * 8;
+  _34 = (unsigned long) codecs_10(D);
+  _35 = _12 + _34;
+
+  <bb 4> [local count: 955630200]:
+  # r_37 = PHI <r_14(11), 0(3)>
+  # ivtmp.25_6 = PHI <ivtmp.25_5(11), ivtmp.25_18(3)>
+  _21 = (void *) ivtmp.25_6;
+  _4 = MEM[(const struct L * const *)_21];
+  if (_4 == 0B)
+    goto <bb 6>; [9.81%]
+  else
+    goto <bb 5>; [90.19%]
+
+  <bb 5> [local count: 861882878]:
+  _36 = _4->nb;
+  if (_36 != 0)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 6> [local count: 93747324]:
+  D.3732 = *lC0;
+  _16 = copy (dst_11(D), &D.3732);
+  D.3732 ={v} {CLOBBER(eol)};
+  goto <bb 11>; [100.00%]
+
+  <bb 7> [local count: 6973416052]:
+  # _42 = PHI <_17(9), _36(5)>
+  # nb_43 = PHI <nb_25(9), 0(5)>
+  # p_44 = PHI <p_20(9), _4(5)>
+  # best_45 = PHI <best_24(9), best_26(D)(5)>
+  if (_42 > nb_43)
+    goto <bb 9>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 8> [local count: 3486708026]:
+
+  <bb 9> [local count: 6973416052]:
+  # best_24 = PHI <best_45(8), p_44(7)>
+  # nb_25 = PHI <nb_43(8), _42(7)>
+  p_20 = p_44 + 24;
+  _17 = MEM[(int *)p_20 + 4B];
+  if (_17 != 0)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 10> [local count: 861882877]:
+  # best_46 = PHI <best_24(9), best_26(D)(5)>
+  _22 = copy (dst_11(D), best_46);
+
+  <bb 11> [local count: 955630200]:
+  # _23 = PHI <_16(6), _22(10)>
+  r_14 = _23 + r_37;
+  ivtmp.25_5 = ivtmp.25_6 + 8;
+  if (ivtmp.25_5 != _35)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 12> [local count: 118111600]:
+  # r_38 = PHI <r_14(11), 0(2)>
+  return r_38;
+
+}
+
+

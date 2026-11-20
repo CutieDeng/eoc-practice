@@ -1,0 +1,121 @@
+
+;; Function c_full (null)
+;; enabled by -tree-original
+
+
+{
+  struct L D.4500 = {.order=1, .nb=2, .u={.mask=3}, .opaque=0B};
+
+  return copy ((void *) dst, (const void *) &<<< Unknown tree: compound_literal_expr
+        struct L D.4500 = {.order=1, .nb=2, .u={.mask=3}, .opaque=0B}; >>>);
+}
+
+
+;; Function c_small (null)
+;; enabled by -tree-original
+
+
+{
+  struct S D.4504 = {.z0=0, .u={.c=120}, .z1=0};
+
+  return copy ((void *) dst, (const void *) &<<< Unknown tree: compound_literal_expr
+        struct S D.4504 = {.z0=0, .u={.c=120}, .z1=0}; >>>);
+}
+
+
+;; Function c_dimode (null)
+;; enabled by -tree-original
+
+
+{
+  struct D D.4508 = {.k=0, .u={.c=121}};
+
+  return copy ((void *) dst, (const void *) &<<< Unknown tree: compound_literal_expr
+        struct D D.4508 = {.k=0, .u={.c=121}}; >>>);
+}
+
+
+;; Function c_empty (null)
+;; enabled by -tree-original
+
+
+{
+  struct E D.4512 = {.u={}, .a=5, .v={}};
+
+  return copy ((void *) dst, (const void *) &<<< Unknown tree: compound_literal_expr
+        struct E D.4512 = {.u={}, .a=5, .v={}}; >>>);
+}
+
+
+;; Function c_local (null)
+;; enabled by -tree-original
+
+
+{
+  struct L l = {.order=5, .nb=6, .u={.mask=7}, .opaque=0B};
+
+    struct L l = {.order=5, .nb=6, .u={.mask=7}, .opaque=0B};
+  use ((void *) &l);
+}
+
+
+;; Function pick (null)
+;; enabled by -tree-original
+
+
+{
+  const struct L * p;
+  const struct L * best;
+  int nb = 0;
+
+    const struct L * p;
+    const struct L * best;
+    int nb = 0;
+  if (codec == 0B)
+    {
+      {
+        struct L D.4524 = {.order=1, .nb=2, .u={.mask=3}, .opaque=0B};
+
+        return copy ((void *) dst, (const void *) &<<< Unknown tree: compound_literal_expr
+                    struct L D.4524 = {.order=1, .nb=2, .u={.mask=3}, .opaque=0B}; >>>);
+      }
+    }
+  p = codec;
+  goto <D.4526>;
+  <D.4527>:;
+  if ((int) p->nb > nb)
+    {
+      best = p;
+      nb = (int) p->nb;
+    }
+  p++ ;
+  <D.4526>:;
+  if (p->nb != 0) goto <D.4527>; else goto <D.4525>;
+  <D.4525>:;
+  return copy ((void *) dst, (const void *) best);
+}
+
+
+;; Function caller (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 0;
+
+    int r = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4538>;
+    <D.4537>:;
+    SAVE_EXPR <pick ((const struct L *) *(codecs + (sizetype) ((long unsigned int) i * 8)), dst)>, r = SAVE_EXPR <pick ((const struct L *) *(codecs + (sizetype) ((long unsigned int) i * 8)), dst)> + r;
+    i++ ;
+    <D.4538>:;
+    if (i < n) goto <D.4537>; else goto <D.4535>;
+    <D.4535>:;
+  }
+  return r;
+}
+

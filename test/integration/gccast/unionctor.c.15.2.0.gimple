@@ -1,0 +1,166 @@
+int c_full (struct L * dst)
+{
+  int D.4540;
+  struct L D.4500;
+
+  try
+    {
+      D.4500 = *lC0;
+      D.4540 = copy (dst, &D.4500);
+      return D.4540;
+    }
+  finally
+    {
+      D.4500 = {CLOBBER(eos)};
+    }
+}
+
+
+int c_small (struct S * dst)
+{
+  int D.4544;
+  struct S D.4504;
+
+  try
+    {
+      D.4504.z0 = 0;
+      D.4504.u.c = 120;
+      D.4504.z1 = 0;
+      D.4544 = copy (dst, &D.4504);
+      return D.4544;
+    }
+  finally
+    {
+      D.4504 = {CLOBBER(eos)};
+    }
+}
+
+
+int c_dimode (struct D * dst)
+{
+  int D.4547;
+  struct D D.4508;
+
+  try
+    {
+      D.4508.k = 0;
+      D.4508.u.c = 121;
+      D.4547 = copy (dst, &D.4508);
+      return D.4547;
+    }
+  finally
+    {
+      D.4508 = {CLOBBER(eos)};
+    }
+}
+
+
+int c_empty (struct E * dst)
+{
+  int D.4550;
+  struct E D.4512;
+
+  try
+    {
+      D.4512 = {};
+      D.4512.a = 5;
+      D.4550 = copy (dst, &D.4512);
+      return D.4550;
+    }
+  finally
+    {
+      D.4512 = {CLOBBER(eos)};
+    }
+}
+
+
+void c_local ()
+{
+  struct L l;
+
+  try
+    {
+      l = *lC1;
+      use (&l);
+    }
+  finally
+    {
+      l = {CLOBBER(eos)};
+    }
+}
+
+
+int pick (const struct L * codec, struct L * dst)
+{
+  int D.4556;
+  const struct L * p;
+  const struct L * best;
+  int nb;
+
+  nb = 0;
+  if (codec == 0B) goto <D.4554>; else goto <D.4555>;
+  <D.4554>:
+  {
+    struct L D.4524;
+
+    try
+      {
+        D.4524 = *lC0;
+        D.4556 = copy (dst, &D.4524);
+        // predicted unlikely by early return (on trees) predictor.
+        return D.4556;
+      }
+    finally
+      {
+        D.4524 = {CLOBBER(eos)};
+      }
+  }
+  <D.4555>:
+  p = codec;
+  goto <D.4526>;
+  <D.4527>:
+  _1 = p->nb;
+  if (nb < _1) goto <D.4557>; else goto <D.4558>;
+  <D.4557>:
+  best = p;
+  nb = p->nb;
+  <D.4558>:
+  p = p + 24;
+  <D.4526>:
+  _2 = p->nb;
+  if (_2 != 0) goto <D.4527>; else goto <D.4525>;
+  <D.4525>:
+  D.4556 = copy (dst, best);
+  return D.4556;
+}
+
+
+int caller (const struct L * const * codecs, struct L * dst, int n)
+{
+  int D.4561;
+  int D.4562;
+  int r;
+
+  r = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4538>;
+    <D.4537>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 8;
+    _3 = codecs + _2;
+    _4 = *_3;
+    D.4561 = pick (_4, dst);
+    r = D.4561 + r;
+    i = i + 1;
+    <D.4538>:
+    if (i < n) goto <D.4537>; else goto <D.4535>;
+    <D.4535>:
+  }
+  D.4562 = r;
+  return D.4562;
+}
+
+

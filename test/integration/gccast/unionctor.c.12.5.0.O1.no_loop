@@ -1,0 +1,87 @@
+
+;; Function c_full (c_full, funcdef_no=0, decl_uid=3641, cgraph_uid=1, symbol_order=0)
+
+int c_full (struct L * dst)
+{
+  struct L D.3643;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  D.3643 = *lC0;
+  _5 = copy (dst_3(D), &D.3643);
+  D.3643 ={v} {CLOBBER(eol)};
+  return _5;
+
+}
+
+
+
+;; Function c_small (c_small, funcdef_no=1, decl_uid=3645, cgraph_uid=2, symbol_order=1)
+
+int c_small (struct S * dst)
+{
+  struct S D.3647;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  D.3647 = {};
+  D.3647.u.c = 120;
+  _6 = copy (dst_4(D), &D.3647);
+  D.3647 ={v} {CLOBBER(eol)};
+  return _6;
+
+}
+
+
+
+;; Function c_dimode (c_dimode, funcdef_no=2, decl_uid=3649, cgraph_uid=3, symbol_order=2)
+
+int c_dimode (struct D * dst)
+{
+  struct D D.3651;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  D.3651 = {};
+  D.3651.u.c = 121;
+  _6 = copy (dst_4(D), &D.3651);
+  D.3651 ={v} {CLOBBER(eol)};
+  return _6;
+
+}
+
+
+
+;; Function c_empty (c_empty, funcdef_no=3, decl_uid=3653, cgraph_uid=4, symbol_order=3)
+
+int c_empty (struct E * dst)
+{
+  struct E D.3655;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  D.3655 = {};
+  D.3655.a = 5;
+  _6 = copy (dst_4(D), &D.3655);
+  D.3655 ={v} {CLOBBER(eol)};
+  return _6;
+
+}
+
+
+
+;; Function c_local (c_local, funcdef_no=4, decl_uid=3657, cgraph_uid=5, symbol_order=4)
+
+void c_local ()
+{
+  struct L l;
+
+  <bb 2> [local count: 1073741824]:
+  l = *lC1;
+  use (&l);
+  l ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+

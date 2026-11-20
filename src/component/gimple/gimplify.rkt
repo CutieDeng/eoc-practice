@@ -1224,6 +1224,15 @@
 
 ;; type_has_padding_at_level_p for a record: a gap between fields or after
 ;; the last
+;; type_has_padding_at_level_p of a union: a field whose type is smaller
+;; than the union, or no field and a nonzero size
+(define (union-has-padding? st ty)
+  (define (bits t) (let ([z (and t (type-attr st t 'size #f))]) (and z (eq? (tree-code z) 'integer_cst) (integer-cst-value z))))
+  (define fs (for/list ([f (in-pvector (type-attr st ty 'fields (pvector-empty)))] #:when (eq? (tree-code f) 'field_decl)) f))
+  (cond
+    [(for/or ([f (in-list fs)]) (not (eqv? (bits (tree-type f)) (bits ty)))) #t]
+    [(null? fs) (not (eqv? (bits ty) 0))]
+    [else #f]))
 (define (record-has-padding? st ty)
   (define fields (for/list ([f (in-pvector (type-attr st ty 'fields (pvector-empty)))] #:when (eq? (tree-code f) 'field_decl)) f))
   (define (cv t) (and t (eq? (tree-code t) 'integer_cst) (integer-cst-value t)))
@@ -1263,6 +1272,10 @@
            (values (+ n len) (+ nz len) (+ unz len) complete)]
           [else (values (add1 n) (add1 nz) (add1 unz) complete)])))
     (define count (pvector-length (constructor-elts c)))
+    (define (union-member-fills? uty)
+      (define last-v (cdr (pvector-ref (constructor-elts c) (sub1 count))))
+      (define (bits t) (let ([z (and t (type-attr st t 'size #f))]) (and z (eq? (tree-code z) 'integer_cst) (integer-cst-value z))))
+      (let ([a (bits uty)] [b (bits (tree-type last-v))]) (and a b (= a b))))
     (define level-complete
       (case (type-code st ty)
         [(record_type)
@@ -1272,11 +1285,29 @@
          (define mx (and dom (type-attr st dom 'max #f))) (define mn (and dom (type-attr st dom 'min #f)))
          (and mx mn (eq? (tree-code mx) 'integer_cst) (eq? (tree-code mn) 'integer_cst)
               (= count (add1 (- (integer-cst-value mx) (integer-cst-value mn)))))]
+        ;; complete_ctor_at_level_p for a union: 12.5 compares the size of
+        ;; the initialized member's type (the last element's) with the
+        ;; union's; 15.2 (-fzero-init-padding-bits=standard) takes one
+        ;; element as complete, no element as incomplete when the union
+        ;; has a field
+        [(union_type qual_union_type)
+         (cond
+           [(zero? count)
+            (and (>= major 15)
+                 (not (for/or ([f (in-pvector (type-attr st ty 'fields (pvector-empty)))]) (eq? (tree-code f) 'field_decl))))]
+           [(>= major 15) #t]
+           [else (union-member-fills? ty)])]
         [else #f]))
+    (define union? (memq (type-code st ty) '(union_type qual_union_type)))
     (values n nz unz
             (cond
               [(and (not (eqv? complete 0)) (not level-complete)) 0]
-              [(and (>= major 13) (eqv? complete 1) (eq? (type-code st ty) 'record_type) (record-has-padding? st ty)) -1]
+              ;; GCC 15: a member smaller than the union is padding (-1); a
+              ;; union without elements has padding unless every field
+              ;; fills it (type_has_padding_at_level_p)
+              [(and (>= major 15) union? (eqv? complete 1))
+               (if (if (zero? count) (union-has-padding? st ty) (not (union-member-fills? ty))) -1 complete)]
+              [(and (>= major 15) (eqv? complete 1) (eq? (type-code st ty) 'record_type) (record-has-padding? st ty)) -1]
               [else complete])))
   (cond
     [(pvector-empty? (constructor-elts ctor))
@@ -1316,15 +1347,21 @@
                                                             (tree-set-attr (make-tree 'constructor #:type (tree-type ctor)) 'elts (pvector-empty)))
                                                  pre)
                                (values pre st))])
-            (let/st st ([pre (for/fold ([pre pre] [st st] #:result (values pre st))
-                                       ([p (in-pvector (constructor-elts ctor))] #:unless (cleared-elt? (cdr p)))
-                               (define index (car p)) (define val (cdr p))
-                               (define lhs
-                                 (cond
-                                   [(and index (eq? (tree-code index) 'field_decl)) (build3 st 'component_ref (tree-type index) obj index #f)]
-                                   [index (build4 st 'array_ref (tree-type val) obj index #f #f)]
-                                   [else (error 'gimplify-init-constructor "unsupported CONSTRUCTOR element")]))
-                               (gimplify-and-add st (build2 st 'modify_expr (tree-type lhs) lhs val) pre))])
+            ;; gimplify_init_ctor_eval: a nested CONSTRUCTOR (not of a vector
+            ;; type) is evaluated element-wise into its reference, with the
+            ;; same CLEARED
+            (let/st st ([pre (let eval ([obj obj] [c ctor] [pre pre] [st st])
+                               (for/fold ([pre pre] [st st] #:result (values pre st))
+                                         ([p (in-pvector (constructor-elts c))] #:unless (cleared-elt? (cdr p)))
+                                 (define index (car p)) (define val (cdr p))
+                                 (define lhs
+                                   (cond
+                                     [(and index (eq? (tree-code index) 'field_decl)) (build3 st 'component_ref (tree-type index) obj index #f)]
+                                     [index (build4 st 'array_ref (tree-type val) obj index #f #f)]
+                                     [else (error 'gimplify-init-constructor "unsupported CONSTRUCTOR element")]))
+                                 (if (and (eq? (tree-code val) 'constructor) (not (eq? (type-code st (tree-type val)) 'vector_type)))
+                                     (eval lhs val pre st)
+                                     (gimplify-and-add st (build2 st 'modify_expr (tree-type lhs) lhs val) pre))))])
               (if want-value
                   (values object GS-OK pre post st)
                   (values #f GS-ALL-DONE pre post st)))))])]))

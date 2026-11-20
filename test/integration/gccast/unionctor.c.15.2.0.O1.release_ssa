@@ -1,0 +1,193 @@
+
+;; Function pick (pick, funcdef_no=5, decl_uid=4519, cgraph_uid=6, symbol_order=5)
+
+Released 5 names, 25.00%, removed 5 holes
+int pick (const struct L * codec, struct L * dst)
+{
+  struct L D.4524;
+  int nb;
+  const struct L * best;
+  const struct L * p;
+  int _1;
+  int _7;
+  int _14;
+  int _18;
+
+  <bb 2> [local count: 130958643]:
+  if (codec_9(D) == 0B)
+    goto <bb 3>; [9.81%]
+  else
+    goto <bb 7>; [90.19%]
+
+  <bb 3> [local count: 12847043]:
+  D.4524 = *lC0;
+  _18 = copy (dst_12(D), &D.4524);
+  D.4524 ={v} {CLOBBER(eos)};
+  goto <bb 9>; [100.00%]
+
+  <bb 4> [local count: 955630224]:
+  if (_1 > nb_6)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 5> [local count: 477815112]:
+
+  <bb 6> [local count: 955630224]:
+  # best_3 = PHI <best_4(4), p_2(5)>
+  # nb_5 = PHI <nb_6(4), _1(5)>
+  p_15 = p_2 + 24;
+
+  <bb 7> [local count: 1073741824]:
+  # p_2 = PHI <codec_9(D)(2), p_15(6)>
+  # best_4 = PHI <best_10(D)(2), best_3(6)>
+  # nb_6 = PHI <0(2), nb_5(6)>
+  _1 = p_2->nb;
+  if (_1 != 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 118111600]:
+  _14 = copy (dst_12(D), best_4);
+
+  <bb 9> [local count: 130958643]:
+  # _7 = PHI <_18(3), _14(8)>
+  return _7;
+
+}
+
+
+
+;; Function c_full (c_full, funcdef_no=0, decl_uid=4498, cgraph_uid=1, symbol_order=0)
+
+Released 0 names, 0.00%, removed 0 holes
+int c_full (struct L * dst)
+{
+  struct L D.4500;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  D.4500 = *lC0;
+  _5 = copy (dst_3(D), &D.4500);
+  D.4500 ={v} {CLOBBER(eos)};
+  return _5;
+
+}
+
+
+
+;; Function c_small (c_small, funcdef_no=1, decl_uid=4502, cgraph_uid=2, symbol_order=1)
+
+Released 0 names, 0.00%, removed 0 holes
+int c_small (struct S * dst)
+{
+  struct S D.4504;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  D.4504.z0 = 0;
+  D.4504.u.c = 120;
+  D.4504.z1 = 0;
+  _7 = copy (dst_5(D), &D.4504);
+  D.4504 ={v} {CLOBBER(eos)};
+  return _7;
+
+}
+
+
+
+;; Function c_dimode (c_dimode, funcdef_no=2, decl_uid=4506, cgraph_uid=3, symbol_order=2)
+
+Released 0 names, 0.00%, removed 0 holes
+int c_dimode (struct D * dst)
+{
+  struct D D.4508;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  D.4508 = {};
+  D.4508.u.c = 121;
+  _6 = copy (dst_4(D), &D.4508);
+  D.4508 ={v} {CLOBBER(eos)};
+  return _6;
+
+}
+
+
+
+;; Function c_empty (c_empty, funcdef_no=3, decl_uid=4510, cgraph_uid=4, symbol_order=3)
+
+Released 0 names, 0.00%, removed 0 holes
+int c_empty (struct E * dst)
+{
+  struct E D.4512;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  D.4512 = {};
+  D.4512.a = 5;
+  _6 = copy (dst_4(D), &D.4512);
+  D.4512 ={v} {CLOBBER(eos)};
+  return _6;
+
+}
+
+
+
+;; Function c_local (c_local, funcdef_no=4, decl_uid=4514, cgraph_uid=5, symbol_order=4)
+
+Released 0 names, 0.00%, removed 0 holes
+void c_local ()
+{
+  struct L l;
+
+  <bb 2> [local count: 1073741824]:
+  l = *lC1;
+  use (&l);
+  l ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+
+
+;; Function caller (caller, funcdef_no=6, decl_uid=4531, cgraph_uid=7, symbol_order=6)
+
+Released 3 names, 18.75%, removed 3 holes
+int caller (const struct L * const * codecs, struct L * dst, int n)
+{
+  int i;
+  int r;
+  long unsigned int _1;
+  long unsigned int _2;
+  const struct L * const * _3;
+  const struct L * _4;
+  int _13;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = (long unsigned int) i_6;
+  _2 = _1 * 8;
+  _3 = codecs_10(D) + _2;
+  _4 = *_3;
+  _13 = pick (_4, dst_11(D));
+  r_14 = r_5 + _13;
+  i_15 = i_6 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # r_5 = PHI <0(2), r_14(3)>
+  # i_6 = PHI <0(2), i_15(3)>
+  if (i_6 < n_9(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return r_5;
+
+}
+
+
