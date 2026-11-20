@@ -741,6 +741,8 @@
              [(null? bbs) (reverse acc)]
              [else
               (define bb (car bbs))
+              ;; copy_bbs -> duplicate_block's loop update
+              (set! cfg (loops-duplicate-block cfg bb))
               (define new-phis (for/pvector ([ph (in-pvector (phis bb))])
                                  (gphi (gphi-loc ph) (hasheq 'arg-stamps (pvector-empty)) (gphi-var ph) (new-def-for! (gphi-result ph)) (pvector-empty))))
               (define new-stmts (for/pvector ([g (in-pvector (GBlock-stmts (block bb)))] #:unless (glabel? g)) (copy-stmt g)))

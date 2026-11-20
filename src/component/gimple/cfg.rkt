@@ -37,7 +37,7 @@
          "../../driver/dominance/dom.rkt"
          (only-in "gimplify.rkt" tree-swap-operands-p))
 
-(provide stmt-defs-for-release build-cfg cleanup-tree-cfg make-forwarder-block fix-loop-structure loops-move-header loops-move-latch loops-mark-removed loops-add loops-header? loops-num-of cfg-set-loops find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
+(provide stmt-defs-for-release build-cfg cleanup-tree-cfg make-forwarder-block fix-loop-structure loops-move-header loops-move-latch loops-duplicate-block loops-mark-removed loops-add loops-header? loops-num-of cfg-set-loops find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
          cfg-set-profile prof-count prof-count-zero? prof-prob split-edge label-to-block make-edge remove-edge create-bb
          EDGE-FALLTHRU EDGE-TRUE-VALUE EDGE-FALSE-VALUE EDGE-COMPLEX
          cfg-bbs cfg-block cfg-succs cfg-preds bb-last-stmt find-fallthru-edge extract-true-false-edges
@@ -1150,6 +1150,13 @@
   (define t (GCfg-loops c))
   (define n (loops-num-of-latch c from))
   (if n (loops-set c (GLoops-live t) (GLoops-removed t) (GLoops-next t) (hash-set (GLoops-latches t) n to)) c))
+;; duplicate_block without copying the loop (cfghooks): a copied header
+;; marks its loop for removal, a copied latch clears loop->latch
+(define (loops-duplicate-block c bb)
+  (cond
+    [(loops-num-of c bb) (loops-mark-removed c bb)]
+    [(loops-num-of-latch c bb) (loops-move-latch c bb #f)]
+    [else c]))
 ;; mark_loop_for_removal of loop N (former header: its header)
 (define (loops-mark-removed-num c n)
   (define t (GCfg-loops c))

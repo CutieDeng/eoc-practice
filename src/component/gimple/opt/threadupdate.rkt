@@ -385,6 +385,8 @@
       (set-phi-arg! (cdr tgt-e) (car tgt-e) k (phi-arg sph (car src-e)))))
   ;; create_block_for_threading (duplicate_block without an edge)
   (define (create-block-for-threading! bb)
+    ;; duplicate_block's loop update
+    (set! cfg (loops-duplicate-block cfg bb))
     (define after (bb-prev cfg EXIT))
     (define-values (nb c) (create-bb cfg (pvector-empty) after))
     (set! cfg c)

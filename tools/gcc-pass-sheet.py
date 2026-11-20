@@ -28,7 +28,7 @@ FIX=os.path.join(REPO,'gccast-plugin','tests','struct.c')
 # the o1-test.rkt fixtures (gccast-plugin/tests/<name>.c)
 FIXTURES=['basic','calls','struct','ccp','thread','sink','audit','nonnull','slsr','factor','vnneg','ethread','lim','reassoc','subtract','vnconv','rpar','rauid','prange','mneg','vnshl','xplusx','mulrule','cpsu','ccpsu','ccpcond','ccpfga','constagg','ehlower','noret','addrtk','sccopy','domord','domord2','aexec','divmod','divrng','nullret','boolnot','shared','analyze','used','ipaloop','callheur','fnspec','ptrquery','latches','phiopt','phiminmax','phiabs','phifactor','inlvop','inltopo','uselist','ccpalloc','inlparm','chstatic','inlcnt','strlenrng','initcond','cdtor','cdtor2','cdtor3','cdtor4','cdtor5','deadloop','unrolldia','ivfixed','complit','stdiofold','stdiokeep','einl','fresz','remuxpat','ipainl','chkfold','vrphi','objsize','attrs','userfmt','swtree','memfold','constpool','ctorclear','fwaddr','negsub','domload','strphi','dom12thr','useorder','clobrm','memchk','memal','objsz','cmpmerge','loopsib','loopnum','ivscale','domrng','ivexpand','peeled','lcvirt','dcevuse','thrrt']
 # fixtures compared only up to a pass that reaches an unported case
-FIXTURE_STOP={'ctorclear':'dse1','thrrt':'dom3'}
+FIXTURE_STOP={'ctorclear':'dse1'}
 STOP_WHY={'ctorclear':'DSE 对清零存储的部分死区裁剪未移植'}
 def run(cmd, out):
     with open(out,'w') as f: subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, check=False)
