@@ -1,0 +1,183 @@
+
+;; Function f_arr (f_arr, funcdef_no=3, decl_uid=5711, cgraph_uid=7, symbol_order=6)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_arr (int * p)
+{
+  int l[4];
+
+  <bb 2> [local count: 1073741824]:
+  arr4 (&l, &g4);
+  arr4 (&MEM <int[8]> [(void *)&g8 + 4B], p_3(D));
+  arr4 (p_3(D), p_3(D));
+  sink (&l);
+  l ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+
+
+;; Function f_static (f_static, funcdef_no=4, decl_uid=5715, cgraph_uid=8, symbol_order=7)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_static (int n)
+{
+  int * m;
+  long unsigned int _1;
+  long unsigned int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = (long unsigned int) n_3(D);
+  _2 = _1 * 4;
+  m_6 = malloc (_2);
+  arrs (n_3(D), m_6);
+  arrs (n_3(D), &g8);
+  vla (n_3(D), m_6);
+  vla (3, &MEM <int[8]> [(void *)&g8 + 8B]);
+  unb (m_6);
+  free (m_6);
+  return;
+
+}
+
+
+
+;; Function f_attr (f_attr, funcdef_no=5, decl_uid=5720, cgraph_uid=9, symbol_order=8)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 4 3 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+void f_attr (int c, const char * s)
+{
+  char * p;
+  char * _1;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_3(D) != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+
+  <bb 4> [local count: 1073741824]:
+  # p_2 = PHI <&MEM <char[32]> [(void *)&gbuf + 4B](2), &MEM <char[32]> [(void *)&gbuf + 12B](3)>
+  rd (p_2, 8);
+  wr (1, p_2);
+  rw (p_2, 4, s_7(D));
+  _1 = p_2 + 1;
+  rw (&gbuf, c_3(D), _1);
+  none (p_2);
+  none (0B);
+  rd (0B, 0);
+  return;
+
+}
+
+
+
+;; Function f_ind (f_ind, funcdef_no=6, decl_uid=5725, cgraph_uid=10, symbol_order=9)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_ind (void (*arrfn) (int *, int *) fp, int * q)
+{
+  int * _1;
+
+  <bb 2> [local count: 1073741824]:
+  fp_3(D) (&g4, q_4(D));
+  _1 = q_4(D) + 8;
+  fp_3(D) (q_4(D), _1);
+  return;
+
+}
+
+
+
+;; Function f_ind2 (f_ind2, funcdef_no=7, decl_uid=5730, cgraph_uid=11, symbol_order=10)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 4 3 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+void f_ind2 (void (*<T893>) (const void *, long unsigned int) fp, const char * s, int c)
+{
+  const char * p;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_2(D) != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+
+  <bb 4> [local count: 1073741824]:
+  # p_1 = PHI <s_3(D)(2), &MEM <char[32]> [(void *)&gbuf + 2B](3)>
+  fp_5(D) (p_1, 4);
+  fp_5(D) (&MEM <char[32]> [(void *)&gbuf + 2B], 8);
+  fp_5(D) (s_3(D), 1);
+  return;
+
+}
+
+
+
+;; Function f_str (f_str, funcdef_no=8, decl_uid=5736, cgraph_uid=12, symbol_order=11)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void f_str (char * d, const char * s, long unsigned int n)
+{
+  char * t;
+  long unsigned int _1;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  t_7 = malloc (n_5(D));
+  _1 = strlen (s_8(D));
+  rd (s_8(D), _1);
+  rd (t_7, n_5(D));
+  __builtin_memcpy (d_11(D), t_7, n_5(D));
+  _3 = (int) n_5(D);
+  rw (d_11(D), _3, t_7);
+  free (t_7);
+  return;
+
+}
+
+

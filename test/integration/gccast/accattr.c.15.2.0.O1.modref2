@@ -1,0 +1,339 @@
+
+;; Function f_arr (f_arr, funcdef_no=3, decl_uid=5711, cgraph_uid=7, symbol_order=6)
+
+
+
+modref analyzing 'f_arr/7' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: p_3(D)
+  Analyzing stmt: arr4 (&MEM <int[8]> [(void *)&g8 + 4B], p_3(D));
+  current flags of p_3(D)
+flags of ssa name p_3(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:arr4 (&l, &g4);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f_arr (int * p)
+{
+  int l[4];
+
+  <bb 2> [local count: 1073741824]:
+  arr4 (&l, &g4);
+  arr4 (&MEM <int[8]> [(void *)&g8 + 4B], p_3(D));
+  arr4 (p_3(D), p_3(D));
+  sink (&l);
+  l ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+
+
+;; Function f_static (f_static, funcdef_no=4, decl_uid=5715, cgraph_uid=8, symbol_order=7)
+
+
+
+modref analyzing 'f_static/8' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Writes errno
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: n_3(D)
+  Analyzing stmt: vla (n_3(D), m_6);
+  current flags of n_3(D)
+flags of ssa name n_3(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:m_6 = malloc (_2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:arrs (n_3(D), m_6);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f_static (int n)
+{
+  int * m;
+  long unsigned int _1;
+  long unsigned int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = (long unsigned int) n_3(D);
+  _2 = _1 * 4;
+  m_6 = malloc (_2);
+  arrs (n_3(D), m_6);
+  arrs (n_3(D), &g8);
+  vla (n_3(D), m_6);
+  vla (3, &MEM <int[8]> [(void *)&g8 + 8B]);
+  unb (m_6);
+  free (m_6);
+  return;
+
+}
+
+
+
+;; Function f_attr (f_attr, funcdef_no=5, decl_uid=5720, cgraph_uid=9, symbol_order=8)
+
+
+
+modref analyzing 'f_attr/9' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: c_3(D)
+  Analyzing stmt: rw (&gbuf, c_3(D), _1);
+  current flags of c_3(D)
+flags of ssa name c_3(D)
+Analyzing flags of ssa name: s_7(D)
+  Analyzing stmt: rw (p_2, 4, s_7(D));
+  current flags of s_7(D)
+flags of ssa name s_7(D)
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:rd (p_2, 8);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f_attr (int c, const char * s)
+{
+  char * p;
+  char * _1;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_3(D) != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536870912]:
+
+  <bb 4> [local count: 1073741824]:
+  # p_2 = PHI <&MEM <char[32]> [(void *)&gbuf + 4B](5), &MEM <char[32]> [(void *)&gbuf + 12B](3)>
+  rd (p_2, 8);
+  wr (1, p_2);
+  rw (p_2, 4, s_7(D));
+  _1 = p_2 + 1;
+  rw (&gbuf, c_3(D), _1);
+  none (p_2);
+  none (0B);
+  rd (0B, 0);
+  return;
+
+}
+
+
+
+;; Function f_ind (f_ind, funcdef_no=6, decl_uid=5725, cgraph_uid=10, symbol_order=9)
+
+
+
+modref analyzing 'f_ind/10' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: fp_3(D)
+  Analyzing stmt: fp_3(D) (q_4(D), _1);
+  current flags of fp_3(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: fp_3(D) (&g4, q_4(D));
+  current flags of fp_3(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name fp_3(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: q_4(D)
+  Analyzing stmt: fp_3(D) (q_4(D), _1);
+  current flags of q_4(D)
+flags of ssa name q_4(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:fp_3(D) (&g4, q_4(D));
+ - Indirect call.
+ - Analyzing call:fp_3(D) (q_4(D), _1);
+ - Indirect call.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void f_ind (void (*arrfn) (int *, int *) fp, int * q)
+{
+  int * _1;
+
+  <bb 2> [local count: 1073741824]:
+  fp_3(D) (&g4, q_4(D));
+  _1 = q_4(D) + 8;
+  fp_3(D) (q_4(D), _1);
+  return;
+
+}
+
+
+
+;; Function f_ind2 (f_ind2, funcdef_no=7, decl_uid=5730, cgraph_uid=11, symbol_order=10)
+
+
+
+modref analyzing 'f_ind2/11' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  parm 2 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: fp_5(D)
+  Analyzing stmt: fp_5(D) (&MEM <char[32]> [(void *)&gbuf + 2B], 8);
+  current flags of fp_5(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: fp_5(D) (s_3(D), 1);
+  current flags of fp_5(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: fp_5(D) (p_1, 4);
+  current flags of fp_5(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name fp_5(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: s_3(D)
+  Analyzing stmt: p_1 = PHI <s_3(D)(5), &MEM <char[32]> [(void *)&gbuf + 2B](3)>
+    Analyzing flags of ssa name: p_1
+      Analyzing stmt: fp_5(D) (p_1, 4);
+      current flags of p_1
+    flags of ssa name p_1
+  current flags of s_3(D)
+flags of ssa name s_3(D)
+Analyzing flags of ssa name: c_2(D)
+  Analyzing stmt: if (c_2(D) != 0)
+  current flags of c_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name c_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:fp_5(D) (p_1, 4);
+ - Indirect call.
+ - Analyzing call:fp_5(D) (&MEM <char[32]> [(void *)&gbuf + 2B], 8);
+ - Indirect call.
+ - Analyzing call:fp_5(D) (s_3(D), 1);
+ - Indirect call.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  parm 2 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void f_ind2 (void (*<T893>) (const void *, long unsigned int) fp, const char * s, int c)
+{
+  const char * p;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_2(D) != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536870912]:
+
+  <bb 4> [local count: 1073741824]:
+  # p_1 = PHI <s_3(D)(5), &MEM <char[32]> [(void *)&gbuf + 2B](3)>
+  fp_5(D) (p_1, 4);
+  fp_5(D) (&MEM <char[32]> [(void *)&gbuf + 2B], 8);
+  fp_5(D) (s_3(D), 1);
+  return;
+
+}
+
+
+
+;; Function f_str (f_str, funcdef_no=8, decl_uid=5736, cgraph_uid=12, symbol_order=11)
+
+
+
+modref analyzing 'f_str/12' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Writes errno
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: d_11(D)
+  Analyzing stmt: __builtin_memcpy (d_11(D), t_7, n_5(D));
+  current flags of d_11(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+  Analyzing stmt: rw (d_11(D), _3, t_7);
+  current flags of d_11(D)
+flags of ssa name d_11(D)
+Analyzing flags of ssa name: s_8(D)
+  Analyzing stmt: _1 = strlen (s_8(D));
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: rd (s_8(D), _1);
+      current flags of _1
+    flags of ssa name _1
+  current flags of s_8(D)
+flags of ssa name s_8(D)
+Analyzing flags of ssa name: n_5(D)
+  Analyzing stmt: __builtin_memcpy (d_11(D), t_7, n_5(D));
+  current flags of n_5(D)
+flags of ssa name n_5(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:t_7 = malloc (n_5(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:_1 = strlen (s_8(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:rd (s_8(D), _1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f_str (char * d, const char * s, long unsigned int n)
+{
+  char * t;
+  long unsigned int _1;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  t_7 = malloc (n_5(D));
+  _1 = strlen (s_8(D));
+  rd (s_8(D), _1);
+  rd (t_7, n_5(D));
+  __builtin_memcpy (d_11(D), t_7, n_5(D));
+  _3 = (int) n_5(D);
+  rw (d_11(D), _3, t_7);
+  free (t_7);
+  return;
+
+}
+
+

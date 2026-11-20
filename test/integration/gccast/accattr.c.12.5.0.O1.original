@@ -1,0 +1,142 @@
+
+;; Function _OSSwapInt16 (null)
+;; enabled by -tree-original
+
+
+{
+  return (__uint16_t) ((signed short) ((int) _data << 8) | (signed short) ((short unsigned int) _data >> 8));
+}
+
+
+;; Function _OSSwapInt32 (null)
+;; enabled by -tree-original
+
+
+{
+  _data = (_data r<< 16 ^ _data) >> 8 & 16711935 ^ _data r<< 24;
+  return _data;
+}
+
+
+;; Function _OSSwapInt64 (null)
+;; enabled by -tree-original
+
+
+{
+  typedef union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } unionunion 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  };
+  union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+
+    union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+  _u._ul[0] = (unsigned int) (_data >> 32);
+  _u._ul[1] = (unsigned int) _data;
+  _u._ul[0] = _OSSwapInt32 (_u._ul[0]);
+  _u._ul[1] = _OSSwapInt32 (_u._ul[1]);
+  return _u._ull;
+}
+
+
+;; Function f_arr (null)
+;; enabled by -tree-original
+
+
+{
+  int l[4];
+
+    int l[4];
+  arr4 ((int *) &l, (int *) &g4);
+  arr4 ((int *) &g8 + 4, p);
+  arr4 (p, p);
+  sink ((void *) &l);
+}
+
+
+;; Function f_static (null)
+;; enabled by -tree-original
+
+
+{
+  int * m = (int *) malloc ((long unsigned int) n * 4);
+
+    int * m = (int *) malloc ((long unsigned int) n * 4);
+  arrs (n, m);
+  arrs (n, (int *) &g8);
+  vla (n, m);
+  vla (3, (int *) &g8 + 8);
+  unb (m);
+  free ((void *) m);
+}
+
+
+;; Function f_attr (null)
+;; enabled by -tree-original
+
+
+{
+  char * p = c != 0 ? (char *) &gbuf + 4 : (char *) &gbuf + 12;
+
+    char * p = c != 0 ? (char *) &gbuf + 4 : (char *) &gbuf + 12;
+  rd ((const void *) p, 8);
+  wr (1, p);
+  rw (p, 4, s);
+  rw ((char *) &gbuf, c, (const char *) (p + 1));
+  none ((void *) p);
+  none (0B);
+  rd (0B, 0);
+}
+
+
+;; Function f_ind (null)
+;; enabled by -tree-original
+
+
+{
+  fp ((int *) &g4, q);
+  fp (q, q + 8);
+}
+
+
+;; Function f_ind2 (null)
+;; enabled by -tree-original
+
+
+{
+  const char * p = c != 0 ? s : (const char *) &gbuf + 2;
+
+    const char * p = c != 0 ? s : (const char *) &gbuf + 2;
+  fp ((const void *) p, 4);
+  fp ((const void *) &gbuf + 2, 8);
+  fp ((const void *) s, 1);
+}
+
+
+;; Function f_str (null)
+;; enabled by -tree-original
+
+
+{
+  char * t = (char *) malloc (n);
+
+    char * t = (char *) malloc (n);
+  rd ((const void *) s, strlen (s));
+  rd ((const void *) t, n);
+  __builtin___memcpy_chk ((void *) d, (const void *) t, n, __builtin_object_size ((const void *) d, 0));
+  rw (d, (int) n, (const char *) t);
+  free ((void *) t);
+}
+

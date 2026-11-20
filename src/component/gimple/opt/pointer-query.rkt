@@ -17,10 +17,19 @@
 ;;     check_strcat / check_stxcpy / check_stxncpy (source, then
 ;;     destination), check_strncat (destination), check_strncmp (both,
 ;;     unless both lengths are constant or the bound may be 0);
+;;   check_call_access / maybe_check_access_sizes: each pointer
+;;     argument an "access" specification of the call's function type
+;;     names (attribute access, array and VLA parameters), in the order
+;;     of the rdwr_map hash table (ostype 1);
 ;;   maybe_check_dealloc_call: the pointer free / realloc release
 ;;     (ostype 0).
-;; check_pointer_uses, check_call_access, check_stmt and
-;; check_nonstring_args make no query on the cases the port handles.
+;; check_pointer_uses, check_stmt and check_nonstring_args make no query
+;; on the cases the port handles.  The warnings that make
+;; maybe_check_access_sizes skip a query (a negative size, a null pointer
+;; with a size) are errors, since whether they are issued depends on -w;
+;; a size argument's range is taken to be nonnegative (GCC asks the
+;; ranger), and a statement a warning suppressed in an earlier instance
+;; is not modelled.
 ;;
 ;; The cache is GCC's, quirks included: put_ref stores a new entry at
 ;; access_refs[indices[idx]] after setting indices[idx] to the old length
@@ -44,8 +53,8 @@
 ;;
 ;; Not ported (an error): realloc (check_pointer_uses' pointers_related_p
 ;; queries), the atomic builtins (check_atomic_builtin), and the
-;; attributes the import has without their arguments: "access" on a
-;; function type (check_call_access, gimple_parm_array_size), "*dealloc"
+;; attributes the import has without their arguments: "access" on the
+;; function's own type (gimple_parm_array_size), "*dealloc"
 ;; (fndecl_dealloc_argno), "alloc_size" on a callee that is not a known
 ;; allocation builtin.
 ;; ============================================================
@@ -446,6 +455,76 @@
 (define (constant-string? t)
   (and (Tree? t) (eq? (tree-code t) 'addr_expr) (eq? (tree-code (tree-operand t 0)) 'string_cst)))
 
+;; ---------------- check_call_access
+;; init_attr_rdwr_indices (attribs.cc): an entry per pointer operand of an
+;; "access" specification and per size operand.  The import has each
+;; specification as print_generic_expr text: the STRING_CST, then for an
+;; array parameter the (reset) VLA bounds.
+(struct rdwr (mode ptrarg sizarg minsize internal? static? [ptr #:mutable] [size #:mutable]))
+
+(define (access-spec-string v)
+  (define m (and (string? v) (regexp-match #rx"^\"([^\"\\\\]*)\"" v)))
+  (and m (cadr m)))
+
+;; the hash_map<int_hash<int,-1>, attr_access> of GCC: 13 slots, a key's
+;; slot is key mod 13, a collision steps by 1 + key mod 11; iteration
+;; walks the slots (no table here grows past 9 entries)
+(define (make-rdwr-map) (make-vector 13 #f))
+(define (rdwr-slot tbl key)
+  (let loop ([i (modulo key 13)])
+    (define e (vector-ref tbl i))
+    (if (or (not e) (= (car e) key)) i (loop (modulo (+ i 1 (modulo key 11)) 13)))))
+(define (rdwr-get tbl key) (let ([e (vector-ref tbl (rdwr-slot tbl key))]) (and e (cdr e))))
+(define (rdwr-put! tbl key v)
+  (when (>= (for/sum ([e (in-vector tbl)]) (if e 1 0)) 10)
+    (error 'waccess "pointer_query: an rdwr_map of more than 9 entries (hash_table expansion) is not ported"))
+  (vector-set! tbl (rdwr-slot tbl key) (cons key v)))
+(define (rdwr-entries tbl) (for/list ([e (in-vector tbl)] #:when e) (cdr e)))
+
+(define (parse-access-spec! tbl s)
+  (define n (string-length s))
+  (define (ch i) (if (and (>= i 0) (< i n)) (string-ref s i) #\nul))
+  (define (digits-end i) (if (char-numeric? (ch i)) (digits-end (add1 i)) i))
+  (define (num i j) (if (= i j) 0 (string->number (substring s i j))))
+  (let loop ([m 0])
+    (when (< m n)
+      (define m1 (if (char=? (ch m) #\+) (add1 m) m))
+      (define mode (case (ch m1) [(#\-) 'none] [(#\r) 'read-only] [(#\w) 'write-only] [(#\x) 'read-write]
+                     [(#\^) 'deferred] [else (error 'waccess "pointer_query: access mode ~s" s)]))
+      (define m2 (digits-end (add1 m1)))
+      (define ptrarg (num (add1 m1) m2))
+      (define-values (m3 minsize internal? static?)
+        (cond
+          [(char=? (ch m2) #\[)
+           (define end (let find ([i m2]) (if (char=? (ch i) #\]) i (find (add1 i)))))
+           (define p (let back ([p end]) (if (char-numeric? (ch (sub1 p))) (back (sub1 p)) p)))
+           (cond
+             [(char-numeric? (ch p)) (values (add1 end) (num p end) #t (char=? (ch (sub1 p)) #\s))]
+             [(char=? (ch (sub1 p)) #\space) (values (add1 end) 0 #t #f)]
+             [(memv (ch (sub1 p)) '(#\* #\$)) (values (add1 end) 'm1 #t (char=? (ch (- p 2)) #\s))]
+             [else (values (add1 end) 0 #t #f)])]
+          [else (values m2 0 #f #f)]))
+      (define-values (m4 sizarg)
+        (cond
+          [(char=? (ch m3) #\,)
+           (let more ([m (add1 m3)] [sizarg #f])
+             (define m* (if (char=? (ch m) #\$) (add1 m) m))
+             (define-values (m** sz)
+               (if (char-numeric? (ch m*))
+                   (let ([e (digits-end m*)]) (values e (or sizarg (num m* e))))
+                   (values m* sizarg)))
+             (if (char=? (ch m**) #\$) (more m** sz) (values m** sz)))]
+          [else (values m3 #f)]))
+      (define acc (rdwr mode ptrarg sizarg minsize internal? static? #f #f))
+      (define old (rdwr-get tbl ptrarg))
+      (rdwr-put! tbl ptrarg
+                 (if old
+                     (rdwr (if (eq? mode 'none) (rdwr-mode old) mode) (rdwr-ptrarg old) (or sizarg (rdwr-sizarg old))
+                           (if (eq? minsize 'm1) 'm1 (rdwr-minsize old)) (rdwr-internal? old) (rdwr-static? old) #f #f)
+                     acc))
+      (when sizarg (rdwr-put! tbl sizarg (struct-copy rdwr acc)))
+      (loop m4))))
+
 ;; ---------------- the pass: (values dump-lines st)
 (define (waccess-pointer-query st fndecl cfg)
   (define major (gcc-major-version st))
@@ -454,15 +533,69 @@
   (define m (gcfg->mfn cfg))
   (define q (make-query st fndecl m p))
   (define (int-cst t) (and (Tree? t) (eq? (tree-code t) 'integer_cst) (integer-cst-value t)))
+  ;; check_call_access / maybe_check_access_sizes: compute_objsize
+  ;; (ostype 1) of each pointer argument an "access" entry names, in the
+  ;; rdwr_map's order.  Cases where GCC warns and skips the query (whether
+  ;; the warning is issued depends on -w and system headers) are errors.
+  (define (fntype-argno-type fntype argno)
+    (and (type-attr st fntype 'prototype #f)
+         (let loop ([l (type-attr st fntype 'arg-types #f)] [i argno])
+           (cond [(not l) #f] [(zero? i) (tree-value l)] [else (loop (tree-chain l) (sub1 i))]))))
+  (define (check-call-access! g)
+    ;; gimple_call_fntype: the statement keeps the function pointer type
+    (define fntype (let ([t (and (not (gcall-internal? g)) (gcall-fntype g))])
+                     (if (and t (pointer-type-p st t)) (type-type st t) t)))
+    (define names (let ([a (and fntype (type-attr st fntype 'attributes #f))]) (if (list? a) a '())))
+    (when (member "access" names)
+      (define vals (type-attr st fntype 'attribute-values #f))
+      (unless (and (list? vals) (= (length vals) (length names)))
+        (not-ported "attribute access without its arguments"))
+      (define tbl (make-rdwr-map))
+      (let loop ([ns names] [vs vals])
+        (when (pair? ns)
+          (cond
+            [(not (equal? (car ns) "access")) (loop (cdr ns) (cdr vs))]
+            [(not (car vs)) (void)]                       ; no mode: init_attr_rdwr_indices returns
+            [else
+             (define spec (access-spec-string (car vs)))
+             (when spec (parse-access-spec! tbl spec))
+             (loop (cdr ns) (cdr vs))])))
+      (define args (gcall-args g))
+      (for ([i (in-range (pvector-length args))])
+        (define e (rdwr-get tbl i))
+        (when e
+          (define a (pvector-ref args i))
+          (if (pointer-type-p st (tree-type a)) (set-rdwr-ptr! e a) (set-rdwr-size! e a))))
+      (let/ec return
+        (for ([e (in-list (rdwr-entries tbl))] #:when (rdwr-ptr e))
+          (define ptrtype (fntype-argno-type fntype (rdwr-ptrarg e)))
+          (unless ptrtype (return (void)))
+          (define sizidx (rdwr-sizarg e))
+          (define nelts
+            (cond
+              [(not sizidx)
+               (define ms (rdwr-minsize e))
+               (cond [(and (exact-integer? ms) (positive? ms)) ms]
+                     [(and (void-type-p st (type-type st ptrtype)) (eq? (rdwr-mode e) 'none)) 0]
+                     [else 1])]
+              [else
+               (define se (rdwr-get tbl sizidx))
+               (or (and se (rdwr-size se)) (not-ported "attribute access with a missing size argument"))]))
+          (define lo (cond [(exact-integer? nelts) nelts] [(int-cst nelts) => values] [else #f]))
+          (when (and lo (negative? lo)) (not-ported "attribute access with a negative size (a warning)"))
+          (define ptr (rdwr-ptr e))
+          (when (integer-zerop ptr)
+            (when (and sizidx (or (< major 13) (not (rdwr-internal? e))) (not (eqv? lo 0)))
+              (not-ported "attribute access with a null pointer and a size (a warning)"))
+            (when (and (< major 13) (rdwr-static? e))
+              (not-ported "a null [static N] array argument (a warning)")))
+          (q ptr 1)))))
   (define (check-call! g)
     (define d (call-fndecl g))
     (define code (builtin-code d))
     (define args (gcall-args g))
     (define (arg i) (pvector-ref args i))
     (define (in? . codes) (and code (member code codes)))
-    ;; check_call_access
-    (when (and d (member "access" (let ([a (type-attr st (tree-type d) 'attributes #f)]) (if (list? a) a '()))))
-      (not-ported "attribute access on a callee's type"))
     ;; check_builtin
     (cond
       [(in? "BUILT_IN_EXECL" "BUILT_IN_EXECLE" "BUILT_IN_EXECLP" "BUILT_IN_EXECV" "BUILT_IN_EXECVE" "BUILT_IN_EXECVP"
@@ -486,6 +619,7 @@
       [(in? "BUILT_IN_REALLOC" "BUILT_IN_GOMP_REALLOC") (not-ported "realloc (check_pointer_uses)")]
       [(and code (regexp-match? #rx"^BUILT_IN_(ATOMIC|SYNC)_" code)) (not-ported "the atomic builtins")]
       [else (void)])
+    (check-call-access! g)
     ;; maybe_check_dealloc_call (fndecl_dealloc_argno)
     (when (and d (member "*dealloc" (let ([a (tree-attr d 'attributes #f)]) (if (list? a) a '()))))
       (not-ported "attribute *dealloc"))

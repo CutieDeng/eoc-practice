@@ -1,0 +1,212 @@
+
+;; Function f_arr (f_arr, funcdef_no=3, decl_uid=4854, cgraph_uid=4, symbol_order=6)
+
+
+
+ local analysis of f_arr/6
+   scanning: arr4 (&l, &g4);
+  scanning: arr4 (&MEM <int[8]> [(void *)&g8 + 4B], p_4(D));
+  scanning: arr4 (p_4(D), p_4(D));
+  scanning: sink (&l);
+  scanning: l ={v} {CLOBBER(eol)};
+  scanning: return;
+Function is locally looping.
+void f_arr (int * p)
+{
+  int l[4];
+
+  <bb 2> [local count: 1073741824]:
+  arr4 (&l, &g4);
+  arr4 (&MEM <int[8]> [(void *)&g8 + 4B], p_4(D));
+  arr4 (p_4(D), p_4(D));
+  sink (&l);
+  l ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+
+
+;; Function f_static (f_static, funcdef_no=4, decl_uid=4858, cgraph_uid=5, symbol_order=7)
+
+
+
+ local analysis of f_static/7
+   scanning: _1 = (long unsigned int) n_4(D);
+  scanning: _2 = _1 * 4;
+  scanning: m_7 = malloc (_2);
+  scanning: arrs (n_4(D), m_7);
+  scanning: arrs (n_4(D), &g8);
+  scanning: vla (n_4(D), m_7);
+  scanning: vla (3, &MEM <int[8]> [(void *)&g8 + 8B]);
+  scanning: unb (m_7);
+  scanning: free (m_7);
+  scanning: return;
+Function is locally looping.
+Function can locally free.
+void f_static (int n)
+{
+  int * m;
+  long unsigned int _1;
+  long unsigned int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = (long unsigned int) n_4(D);
+  _2 = _1 * 4;
+  m_7 = malloc (_2);
+  arrs (n_4(D), m_7);
+  arrs (n_4(D), &g8);
+  vla (n_4(D), m_7);
+  vla (3, &MEM <int[8]> [(void *)&g8 + 8B]);
+  unb (m_7);
+  free (m_7);
+  return;
+
+}
+
+
+
+;; Function f_attr (f_attr, funcdef_no=5, decl_uid=4863, cgraph_uid=6, symbol_order=8)
+
+
+
+ local analysis of f_attr/8
+   scanning: if (c_3(D) != 0)
+  scanning: rd (iftmp.0_2, 8);
+  scanning: wr (1, iftmp.0_2);
+  scanning: rw (iftmp.0_2, 4, s_10(D));
+  scanning: _1 = iftmp.0_2 + 1;
+  scanning: rw (&gbuf, c_3(D), _1);
+  scanning: none (iftmp.0_2);
+  scanning: none (0B);
+  scanning: rd (0B, 0);
+  scanning: return;
+Function is locally looping.
+void f_attr (int c, const char * s)
+{
+  char * p;
+  char * _1;
+  char * iftmp.0_2;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_3(D) != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 3> [local count: 536870913]:
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.0_2 = PHI <&MEM <char[32]> [(void *)&gbuf + 4B](2), &MEM <char[32]> [(void *)&gbuf + 12B](3)>
+  rd (iftmp.0_2, 8);
+  wr (1, iftmp.0_2);
+  rw (iftmp.0_2, 4, s_10(D));
+  _1 = iftmp.0_2 + 1;
+  rw (&gbuf, c_3(D), _1);
+  none (iftmp.0_2);
+  none (0B);
+  rd (0B, 0);
+  return;
+
+}
+
+
+
+;; Function f_ind (f_ind, funcdef_no=6, decl_uid=4868, cgraph_uid=7, symbol_order=9)
+
+
+
+ local analysis of f_ind/9
+   scanning: fp_3(D) (&g4, q_4(D));
+  scanning: _1 = q_4(D) + 8;
+  scanning: fp_3(D) (q_4(D), _1);
+  scanning: return;
+Function is locally looping.
+void f_ind (void (*arrfn) (int *, int *) fp, int * q)
+{
+  int * _1;
+
+  <bb 2> [local count: 1073741824]:
+  fp_3(D) (&g4, q_4(D));
+  _1 = q_4(D) + 8;
+  fp_3(D) (q_4(D), _1);
+  return;
+
+}
+
+
+
+;; Function f_ind2 (f_ind2, funcdef_no=7, decl_uid=4873, cgraph_uid=8, symbol_order=10)
+
+
+
+ local analysis of f_ind2/10
+   scanning: if (c_3(D) != 0)
+  scanning: fp_9(D) (iftmp.1_2, 4);
+  scanning: fp_9(D) (&MEM <char[32]> [(void *)&gbuf + 2B], 8);
+  scanning: fp_9(D) (s_5(D), 1);
+  scanning: return;
+Function is locally looping.
+void f_ind2 (void (*<T7c8>) (const void *, long unsigned int) fp, const char * s, int c)
+{
+  const char * p;
+  const char * iftmp.1_2;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_3(D) != 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 3> [local count: 536870913]:
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.1_2 = PHI <s_5(D)(2), &MEM <char[32]> [(void *)&gbuf + 2B](3)>
+  fp_9(D) (iftmp.1_2, 4);
+  fp_9(D) (&MEM <char[32]> [(void *)&gbuf + 2B], 8);
+  fp_9(D) (s_5(D), 1);
+  return;
+
+}
+
+
+
+;; Function f_str (f_str, funcdef_no=8, decl_uid=4879, cgraph_uid=9, symbol_order=11)
+
+
+
+ local analysis of f_str/11
+   scanning: t_7 = malloc (n_5(D));
+  scanning: _1 = strlen (s_8(D));
+  scanning: rd (s_8(D), _1);
+  scanning: rd (t_7, n_5(D));
+  scanning: _2 = __builtin_object_size (d_11(D), 0);
+  scanning: __builtin___memcpy_chk (d_11(D), t_7, n_5(D), _2);
+  scanning: _3 = (int) n_5(D);
+  scanning: rw (d_11(D), _3, t_7);
+  scanning: free (t_7);
+  scanning: return;
+Function is locally looping.
+Function can locally free.
+void f_str (char * d, const char * s, long unsigned int n)
+{
+  char * t;
+  long unsigned int _1;
+  long unsigned int _2;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  t_7 = malloc (n_5(D));
+  _1 = strlen (s_8(D));
+  rd (s_8(D), _1);
+  rd (t_7, n_5(D));
+  _2 = __builtin_object_size (d_11(D), 0);
+  __builtin___memcpy_chk (d_11(D), t_7, n_5(D), _2);
+  _3 = (int) n_5(D);
+  rw (d_11(D), _3, t_7);
+  free (t_7);
+  return;
+
+}
+
+

@@ -1,0 +1,155 @@
+
+;; Function f_arr (f_arr, funcdef_no=3, decl_uid=5711, cgraph_uid=7, symbol_order=6)
+
+void f_arr (int * p)
+{
+  int l[4];
+  int * _1;
+
+  <bb 2> :
+  arr4 (&l, &g4);
+  _1 = &g8 + 4;
+  arr4 (_1, p_4(D));
+  arr4 (p_4(D), p_4(D));
+  sink (&l);
+  l ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+
+
+;; Function f_static (f_static, funcdef_no=4, decl_uid=5715, cgraph_uid=8, symbol_order=7)
+
+void f_static (int n)
+{
+  int * m;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+
+  <bb 2> :
+  _1 = (long unsigned int) n_4(D);
+  _2 = _1 * 4;
+  m_7 = malloc (_2);
+  arrs (n_4(D), m_7);
+  arrs (n_4(D), &g8);
+  vla (n_4(D), m_7);
+  _3 = &g8 + 8;
+  vla (3, _3);
+  unb (m_7);
+  free (m_7);
+  return;
+
+}
+
+
+
+;; Function f_attr (f_attr, funcdef_no=5, decl_uid=5720, cgraph_uid=9, symbol_order=8)
+
+void f_attr (int c, const char * s)
+{
+  char * p;
+  char * _1;
+
+  <bb 2> :
+  if (c_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  p_5 = &gbuf + 4;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  p_4 = &gbuf + 12;
+
+  <bb 5> :
+  # p_2 = PHI <p_5(3), p_4(4)>
+  rd (p_2, 8);
+  wr (1, p_2);
+  rw (p_2, 4, s_9(D));
+  _1 = p_2 + 1;
+  rw (&gbuf, c_3(D), _1);
+  none (p_2);
+  none (0B);
+  rd (0B, 0);
+  return;
+
+}
+
+
+
+;; Function f_ind (f_ind, funcdef_no=6, decl_uid=5725, cgraph_uid=10, symbol_order=9)
+
+void f_ind (void (*arrfn) (int *, int *) fp, int * q)
+{
+  int * _1;
+
+  <bb 2> :
+  fp_3(D) (&g4, q_4(D));
+  _1 = q_4(D) + 8;
+  fp_3(D) (q_4(D), _1);
+  return;
+
+}
+
+
+
+;; Function f_ind2 (f_ind2, funcdef_no=7, decl_uid=5730, cgraph_uid=11, symbol_order=10)
+
+void f_ind2 (void (*<T893>) (const void *, long unsigned int) fp, const char * s, int c)
+{
+  const char * p;
+  const void * _1;
+
+  <bb 2> :
+  if (c_3(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  p_6 = s_5(D);
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  p_4 = &gbuf + 2;
+
+  <bb 5> :
+  # p_2 = PHI <p_6(3), p_4(4)>
+  fp_8(D) (p_2, 4);
+  _1 = &gbuf + 2;
+  fp_8(D) (_1, 8);
+  fp_8(D) (s_5(D), 1);
+  return;
+
+}
+
+
+
+;; Function f_str (f_str, funcdef_no=8, decl_uid=5736, cgraph_uid=12, symbol_order=11)
+
+void f_str (char * d, const char * s, long unsigned int n)
+{
+  char * t;
+  long unsigned int _1;
+  long unsigned int _2;
+  int _3;
+
+  <bb 2> :
+  t_7 = malloc (n_5(D));
+  _1 = strlen (s_8(D));
+  rd (s_8(D), _1);
+  rd (t_7, n_5(D));
+  _2 = __builtin_object_size (d_11(D), 0);
+  __builtin___memcpy_chk (d_11(D), t_7, n_5(D), _2);
+  _3 = (int) n_5(D);
+  rw (d_11(D), _3, t_7);
+  free (t_7);
+  return;
+
+}
+
+
