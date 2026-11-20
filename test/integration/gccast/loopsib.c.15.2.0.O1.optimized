@@ -1,0 +1,94 @@
+
+;; Function f_sib (f_sib, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+Removing basic block 12
+Removing basic block 13
+Removing basic block 14
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+void f_sib ()
+{
+  int k;
+  int k;
+  int j;
+  int i;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _5;
+  int _6;
+  int _7;
+  unsigned int _32;
+  unsigned int _33;
+  unsigned int _37;
+  unsigned int _39;
+
+  <bb 2> [local count: 1429150]:
+
+  <bb 3> [local count: 12992276]:
+  # i_8 = PHI <0(2), i_29(10)>
+
+  <bb 4> [local count: 118111600]:
+  # j_9 = PHI <0(3), j_22(6)>
+
+  <bb 5> [local count: 1073741824]:
+  # k_11 = PHI <0(4), k_20(5)>
+  work (i_8, j_9, k_11);
+  k_20 = k_11 + 1;
+  _1 = more (k_20);
+  if (_1 != 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  j_22 = j_9 + 1;
+  _2 = more (j_22);
+  if (_2 != 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  # j_10 = PHI <_2(6), j_27(9)>
+
+  <bb 8> [local count: 1073741824]:
+  # k_12 = PHI <_2(7), k_25(8)>
+  work (j_10, k_12, i_8);
+  k_25 = k_12 + 1;
+  _33 = (unsigned int) k_12;
+  _37 = _33 + 2;
+  _3 = (int) _37;
+  _4 = more (_3);
+  if (_4 != 0)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 9> [local count: 118111600]:
+  j_27 = j_10 + 1;
+  _32 = (unsigned int) j_10;
+  _39 = _32 + 2;
+  _5 = (int) _39;
+  _6 = more (_5);
+  if (_6 != 0)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 10> [local count: 12992276]:
+  i_29 = i_8 + 1;
+  _7 = more (i_29);
+  if (_7 != 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 1429150]:
+  return;
+
+}
+
+

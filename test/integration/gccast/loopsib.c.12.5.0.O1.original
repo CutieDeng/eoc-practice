@@ -1,0 +1,49 @@
+
+;; Function f_sib (null)
+;; enabled by -tree-original
+
+
+{
+  int i = 0;
+
+    int i = 0;
+  <D.3631>:;
+  {
+    int j = 0;
+
+        int j = 0;
+    <D.3624>:;
+    {
+      int k = 0;
+
+            int k = 0;
+      <D.3623>:;
+      work (i, j, k);
+      k++ ;
+      if (more (k) != 0) goto <D.3623>; else goto <D.3621>;
+      <D.3621>:;
+      j++ ;
+    }
+    if (more (j) != 0) goto <D.3624>; else goto <D.3619>;
+    <D.3619>:;
+    j = 0;
+    <D.3630>:;
+    {
+      int k = 0;
+
+            int k = 0;
+      <D.3629>:;
+      work (j, k, i);
+      k++ ;
+      if (more (k + 1) != 0) goto <D.3629>; else goto <D.3627>;
+      <D.3627>:;
+      j++ ;
+    }
+    if (more (j + 1) != 0) goto <D.3630>; else goto <D.3625>;
+    <D.3625>:;
+    i++ ;
+  }
+  if (more (i) != 0) goto <D.3631>; else goto <D.3617>;
+  <D.3617>:;
+}
+

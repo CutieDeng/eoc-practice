@@ -1035,14 +1035,12 @@
                (if (zero? (hash-ref npred d)) (append acc (list d)) acc)]
               [else acc])))
         (loop (append (cdr queue) new) visit1))))
-  ;; estimate_loops: inner loops first, then the whole function
-  (define loops (P-loops p))
-  (define (at-level ls)
-    (for ([l (in-list ls)])
-      (at-level (filter (lambda (o) (eqv? (Loop-parent o) (Loop-num l))) loops))
-      (hash-set! back-edge (cons (car (Loop-latches l)) (Loop-header l)) #t)
-      (propagate-freq! (Loop-header l) (Loop-body l))))
-  (at-level (filter (lambda (l) (not (Loop-parent l))) loops))
+  ;; estimate_loops: estimate_loops_at_level walks each level's loops
+  ;; in their inner / next list order (descending loop number), a loop's
+  ;; sons before it (loops_list LI_FROM_INNERMOST), then the whole function
+  (for ([l (in-list (loops-innermost-first (P-loops p)))])
+    (hash-set! back-edge (cons (car (Loop-latches l)) (Loop-header l)) #t)
+    (propagate-freq! (Loop-header l) (Loop-body l)))
   (propagate-freq! ENTRY (for/fold ([s intbits-empty]) ([bb (in-list all-bbs)]) (intbits-set s bb)))
   ;; scale to counts
   (define freq-max0
