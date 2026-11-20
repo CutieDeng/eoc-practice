@@ -1,0 +1,51 @@
+
+;; Function f_nest (f_nest, funcdef_no=0, decl_uid=3610, cgraph_uid=1, symbol_order=0)
+
+void f_nest (int n, int h, int w)
+{
+  int x;
+  int y;
+  int i;
+  int _1;
+
+  <bb 2> :
+  goto <bb 8>; [INV]
+
+  <bb 3> :
+  _1 = i_2 + y_3;
+  work (x_4, _1);
+  x_18 = x_4 + 1;
+
+  <bb 4> :
+  # x_4 = PHI <0(6), x_18(3)>
+  if (x_4 < w_15(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  y_16 = y_3 + 1;
+
+  <bb 6> :
+  # y_3 = PHI <0(8), y_16(5)>
+  if (y_3 < h_12(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  i_13 = i_2 + 1;
+
+  <bb 8> :
+  # i_2 = PHI <0(2), i_13(7)>
+  if (i_2 < n_10(D))
+    goto <bb 6>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  return;
+
+}
+
+

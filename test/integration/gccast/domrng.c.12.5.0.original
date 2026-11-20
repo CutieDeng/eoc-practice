@@ -1,0 +1,42 @@
+
+;; Function f_nest (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3626>;
+    <D.3625>:;
+    {
+      int y = 0;
+
+            int y = 0;
+      goto <D.3624>;
+      <D.3623>:;
+      {
+        int x = 0;
+
+                int x = 0;
+        goto <D.3622>;
+        <D.3621>:;
+        work (x, y + i);
+        x++ ;
+        <D.3622>:;
+        if (x < w) goto <D.3621>; else goto <D.3619>;
+        <D.3619>:;
+      }
+      y++ ;
+      <D.3624>:;
+      if (y < h) goto <D.3623>; else goto <D.3617>;
+      <D.3617>:;
+    }
+    i++ ;
+    <D.3626>:;
+    if (i < n) goto <D.3625>; else goto <D.3615>;
+    <D.3615>:;
+  }
+}
+

@@ -1244,12 +1244,20 @@
     (define parent (idom bb))
     (define p (and (not (= bb ENTRY)) (single-pred-ignoring-loop-edges bb)))
     (when (and p (eqv? p parent)) (record-temporary-equivalences! p bb))
+    ;; GCC 12: evrp_range_analyzer::enter -> record_ranges_from_phis
+    (when (< major 13)
+      (for ([pid (in-list (mfn-phis m bb))]) (evrp-record! pid (gphi-result (mfn-stmt m pid)))))
     (record-equivalences-from-phis! bb)
     (avail-push-marker!)
-    (for ([pid (in-list (mfn-phis m bb))]) (eliminate-redundant-computations! pid))
+    (for ([pid (in-list (mfn-phis m bb))] #:when (mfn-live? m pid)) (eliminate-redundant-computations! pid))
     (avail-pop-to-marker!)
     (define taken
       (for/fold ([taken #f]) ([id (in-list (if (= bb ENTRY) '() (mfn-stmts m bb)))])
+        ;; GCC 12: record_ranges_from_stmt before optimize_stmt
+        (when (< major 13)
+          (define g (mfn-stmt m id))
+          (define lhs (and (or (gassign? g) (gcall? g)) (stmt-ssa-lhs g)))
+          (when lhs (evrp-record! id lhs)))
         (optimize-stmt! bb id)))
     (unless (= bb ENTRY)
       (record-edge-info! bb)
@@ -1260,6 +1268,21 @@
     (thread-outgoing-edges! bb)
     (hash-remove! blocks-on-stack bb)
     (avail-pop-to-marker!) (copies-pop-to-marker!))
+  ;; GCC 12: evrp_range_analyzer (update_global_ranges) keeps the range
+  ;; of each statement result and PHI where it is defined in the SSA
+  ;; range info (set_ssa_range_info: an integral range that is not
+  ;; VARYING, as one range or anti-range; a pointer that excludes 0 is
+  ;; nonnull).  The ranger's range at the definition stands in for
+  ;; vr_values, turned into the legacy form (legacy-of).  Not ported: the
+  ;; incoming-edge export (assert_unreachable_fallthru_edge_p).
+  (define evrp-exports '())                     ; (cons name legacy), newest first
+  (define (evrp-record! id name)
+    (define ty (tree-type name))
+    (when (and (not (ssa-virtual? name)) (or (integral-type-p st ty) (pointer-type-p st ty)))
+      (define r (rg-range-of-stmt R id name))
+      (define lr (and r (legacy-of r (tinfo st ty))))
+      (when (and lr (not (memq lr '(varying undefined))))
+        (set! evrp-exports (cons (cons name lr) evrp-exports)))))
   (define (walk bb)
     (cond
       [(not (reachable? bb))
@@ -1272,8 +1295,14 @@
   (for ([bb (in-pvector (cfg-bbs cfg))]) (record-edge-info! bb))
   (walk ENTRY)
 
-  ;; export_global_ranges
-  (define-values (st1 lines) (rg-export-global-ranges R st))
+  ;; export_global_ranges (GCC >= 13); GCC 12: the evrp ranges
+  (define-values (st1 lines)
+    (if (>= major 13)
+        (rg-export-global-ranges R st)
+        (values (for/fold ([st st]) ([e (in-list (reverse evrp-exports))])
+                  (define name (car e))
+                  (let-values ([(st* _l) (set-range-info st fndecl name (lr->ir (cdr e) (tinfo st (tree-type name))))]) st*))
+                '())))
   (when (>= major 15)
     (msg! "Exporting new  global ranges:")
     (msg! "============================")
