@@ -63,7 +63,7 @@
          (only-in "../gimple-fold.rkt" get-addr-base-and-unit-offset maybe-fold-reference fold-gimple-assign-single
                   fold-const-aggregate-ref/valueized fold-build-mem-ref bool-compare-identity))
 
-(provide follow-ssa-edges? simplify-state-box lookup-hook use-count-oracle materialize-hook tree-expr-nonzero? fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide follow-ssa-edges? simplify-state-box def-operand-valueize lookup-hook use-count-oracle materialize-hook tree-expr-nonzero? fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -90,6 +90,11 @@
 ;; (genmatch's gimple_build of a nested result operand, inserted before
 ;; the folded statement); #f: such results are not applied
 (define simplify-state-box (make-parameter #f))
+;; gimple_simplify's second valueization (the operands of a definition
+;; that is looked through), when it differs from the first: CCP's
+;; valueize_op_1 keeps a name whose definition is simulated again.
+;; #f = the same as the first.  Used by combine-comparisons-rule.
+(define def-operand-valueize (make-parameter #f))
 ;; set by fold-stmt: (code type op [op2]) -> the SSA name of a new
 ;; statement; #f inside a result that must not build statements (lseq
 ;; NULL)
@@ -281,6 +286,8 @@
        [(and (memq code '(bit_and_expr bit_ior_expr)) (same-operand? a b)) (val a)]
        ;; (bitop (convert @0) (convert? @1)) -> (convert (bitop @0 (convert @1)))
        [(and (memq code '(bit_and_expr bit_ior_expr bit_xor_expr)) (bitop-hoist-convert st m valueize type code a b defr))]
+       ;; (X cmp1 C1) & / | (X cmp2 C2)
+       [(and (memq code '(bit_and_expr bit_ior_expr)) (combine-comparisons-rule st valueize type code a b defr))]
        ;; X / C1 cmp C2 as a range test
        [(and (comparison-code? st code) (div-compare-rule st m valueize type code a b defr))]
        ;; X op Z cmp Y op Z, Z - X cmp Z - Y (and their minus forms)
@@ -1224,6 +1231,134 @@
       [r (loop (car r) (v (cadr r)) (v (caddr r)) (add1 n) #t)]
       [(or changed swapped?) (list code1 a1 b1)]
       [else #f])))
+
+;; match.pd: two comparisons of the same X combined by BIT_AND_EXPR /
+;; BIT_IOR_EXPR (12.5 2398-2530, 15.2 3612-3860):
+;;   (X ==/!= C1) & (X cmp2 C2), (X ==/!= C1) | (X cmp2 C2) (bit_and:c /
+;;   bit_ior:c): a known value or one of the two comparisons, by
+;;   C1 cmp2 C2;
+;;   (X cmp1 C1) & (X cmp2 C2), (X cmp1 C1) | (X cmp2 C2) for cmp in
+;;   < <= > >=: the more restrictive comparison, X == C / X != C for a
+;;   singleton, false / true for disjoint ranges.
+;; 12.5: INTEGER_CST C1 and C2.  15.2: also bitwise equal C1 / C2 of an
+;; integral or pointer type (cmp = 0), comparisons matched commuted
+;; (code1:c / code2:c), a conversion of X in the second ==/!= group
+;; operand (convert?@c0), and C1 converted to C2's type
+;; (allbits / one_before / one_after cases).  -> result or #f
+(define (combine-comparisons-rule st valueize type code a b defr)
+  (define v15? (>= (gcc-major-version st) 15))
+  ;; the operands of a followed definition: do_valueize with the
+  ;; simplifier's SSA-edge valueization (def-operand-valueize when the
+  ;; caller has one)
+  (define (v x) (if (ssa-name? x) (or ((or (def-operand-valueize) valueize) x) x) x))
+  (define (cmp-of t)
+    (define-values (c x y) (defr t))
+    (and c (memq c '(eq_expr ne_expr lt_expr le_expr gt_expr ge_expr)) (list c (v x) (v y))))
+  ;; the comparison and its commuted form (code:c)
+  (define (forms t commute?)
+    (define c (cmp-of t))
+    (cond
+      [(not c) '()]
+      [commute? (list c (list (swap-tree-comparison (car c)) (caddr c) (cadr c)))]
+      [else (list c)]))
+  (define (consts-ok? c1 c2)
+    (or (and (icst? c1) (icst? c2))
+        (and v15? (let ([ty (tree-type c1)]) (or (integral-type-p st ty) (pointer-type-p st ty)))
+             (same-operand? c1 c2))))
+  (define (true-node) (list 'integer_cst (build-int-cst st type 1) #f #f))
+  (define (false-node) (list 'integer_cst (build-int-cst st type 0) #f #f))
+  (define (val x) (list (tree-code x) x #f #f))
+  ;; X and the conversion-stripped operand of the second comparison
+  (define (strip-convert t)
+    (define-values (c x _y) (if (ssa-name? t) (defr t) (values #f #f #f)))
+    (if (and v15? c (memq c '(nop_expr convert_expr))) (v x) t))
+  (define (eqne-group a b)
+    (for*/or ([f1 (in-list (forms a v15?))] [f2 (in-list (forms b v15?))])
+      (define code1 (car f1)) (define x0 (cadr f1)) (define c1 (caddr f1))
+      (define code2 (car f2)) (define c0 (cadr f2)) (define c2 (caddr f2))
+      (and (memq code1 '(eq_expr ne_expr))
+           (or (same-operand? c0 x0) (same-operand? (strip-convert c0) x0))
+           (consts-ok? c1 c2)
+           (let ()
+             (define consts? (and (icst? c1) (icst? c2)))
+             (define ty2 (and consts? (tree-type c2)))
+             (define prec2 (and ty2 (type-precision* st ty2)))
+             (define (wrap2 n)
+               (define p (bitwise-and n (sub1 (arithmetic-shift 1 prec2))))
+               (if (and (not (type-unsigned?* st ty2)) (bitwise-bit-set? p (sub1 prec2))) (- p (arithmetic-shift 1 prec2)) p))
+             (define t1 (and consts? (if v15? (wrap2 (integer-cst-value c1)) (integer-cst-value c1))))
+             (define t2 (and consts? (integer-cst-value c2)))
+             (define cmp (if consts? (cond [(< t1 t2) -1] [(> t1 t2) 1] [else 0]) 0))
+             (define allbits (or (not v15?) (not consts?) (<= (type-precision* st (tree-type c1)) prec2)))
+             (define one-before (and consts? (< cmp 0) (= t1 (wrap2 (- t2 1)))))
+             (define one-after (and consts? (> cmp 0) (= t1 (wrap2 (+ t2 1)))))
+             (define value
+               (case code2
+                 [(eq_expr) (= cmp 0)] [(ne_expr) (not (= cmp 0))] [(lt_expr) (< cmp 0)]
+                 [(gt_expr) (> cmp 0)] [(le_expr) (<= cmp 0)] [(ge_expr) (>= cmp 0)] [else #f]))
+             (define eq1? (eq? code1 'eq_expr))
+             (define (conv1) (fold-convert st (tree-type c0) c1))
+             (cond
+               [(eq? code 'bit_and_expr)
+                (cond
+                  [(and eq1? value) (val a)]
+                  [(and eq1? (not value)) (false-node)]
+                  [(and (not eq1?) (not value) allbits) (val b)]
+                  [(not v15?) #f]
+                  [(and (not eq1?) (eq? code2 'ge_expr) (= cmp 0) allbits) (list 'gt_expr c0 (conv1) #f)]
+                  [(and (not eq1?) (eq? code2 'le_expr) (= cmp 0) allbits) (list 'lt_expr c0 (conv1) #f)]
+                  [(and (not eq1?) (eq? code2 'gt_expr) one-after allbits) (list 'gt_expr c0 (conv1) #f)]
+                  [(and (not eq1?) (eq? code2 'lt_expr) one-before allbits) (list 'lt_expr c0 (conv1) #f)]
+                  [else #f])]
+               [else
+                (cond
+                  [(and eq1? value) (val b)]
+                  [(and (not eq1?) value allbits) (true-node)]
+                  [(and (not eq1?) (not value) allbits) (val a)]
+                  [(not v15?) #f]
+                  [(and eq1? (eq? code2 'gt_expr) (= cmp 0) allbits) (list 'ge_expr c0 c2 #f)]
+                  [(and eq1? (eq? code2 'lt_expr) (= cmp 0) allbits) (list 'le_expr c0 c2 #f)]
+                  [(and eq1? (eq? code2 'ge_expr) one-before allbits) (list 'ge_expr c0 (conv1) #f)]
+                  [(and eq1? (eq? code2 'le_expr) one-after allbits) (list 'le_expr c0 (conv1) #f)]
+                  [else #f])])))))
+  (define (order-group)
+    ;; bit_and with code1:c / code2:c; bit_ior without
+    (define commute? (eq? code 'bit_and_expr))
+    (for*/or ([f1 (in-list (forms a commute?))] [f2 (in-list (forms b commute?))])
+      (define code1 (car f1)) (define code2 (car f2))
+      (define x1 (cadr f1)) (define x2 (cadr f2)) (define c1 (caddr f1)) (define c2 (caddr f2))
+      (and (memq code1 '(lt_expr le_expr gt_expr ge_expr)) (memq code2 '(lt_expr le_expr gt_expr ge_expr))
+           (same-operand? x1 x2)
+           (if v15?
+               (or (and (icst? c1) (icst? c2))
+                   (and (let ([ty (tree-type c1)]) (or (integral-type-p st ty) (pointer-type-p st ty))) (same-operand? c1 c2)))
+               (and (icst? c1) (icst? c2)))
+           (let ()
+             (define cmp (if (and (icst? c1) (icst? c2))
+                             (let ([p (integer-cst-value c1)] [q (integer-cst-value c2)]) (cond [(< p q) -1] [(> p q) 1] [else 0]))
+                             0))
+             (define less1 (memq code1 '(lt_expr le_expr))) (define less2 (memq code2 '(lt_expr le_expr)))
+             (define and? (eq? code 'bit_and_expr))
+             (cond
+               [(and less1 less2)
+                (if (or (< cmp 0) (and (= cmp 0) (eq? code1 'lt_expr))) (val (if and? a b)) (val (if and? b a)))]
+               [(and (not less1) (not less2))
+                (if (or (> cmp 0) (and (= cmp 0) (eq? code1 'gt_expr))) (val (if and? a b)) (val (if and? b a)))]
+               [and?
+                (cond
+                  [(and (= cmp 0) (or (and (eq? code1 'le_expr) (eq? code2 'ge_expr)) (and (eq? code1 'ge_expr) (eq? code2 'le_expr))))
+                   (list 'eq_expr x1 c1 #f)]
+                  [(and (<= cmp 0) less1 (not less2)) (false-node)]
+                  [(and (>= cmp 0) (not less1) less2) (false-node)]
+                  [else #f])]
+               [else
+                (cond
+                  [(and (= cmp 0) (or (and (eq? code1 'lt_expr) (eq? code2 'gt_expr)) (and (eq? code1 'gt_expr) (eq? code2 'lt_expr))))
+                   (list 'ne_expr x1 c2 #f)]
+                  [(and (>= cmp 0) less1 (not less2)) (true-node)]
+                  [(and (<= cmp 0) (not less1) less2) (true-node)]
+                  [else #f])])))))
+  (or (eqne-group a b) (eqne-group b a) (order-group)))
 
 ;; ------------------------------------------------------------
 ;; fold_stmt_1 (not in place)

@@ -1,0 +1,180 @@
+
+;; Function f_loop (null)
+;; enabled by -tree-original
+
+
+{
+  long unsigned int n;
+  int eof;
+
+    long unsigned int n;
+    int eof;
+  <D.3624>:;
+  n = rd (buf);
+  eof = n == 0;
+  goto <D.3622>;
+  <D.3623>:;
+  {
+    int r = step (buf, n);
+
+        int r = step (buf, n);
+    n = n - (long unsigned int) r;
+    if (ready (buf) != 0)
+      {
+        work (buf);
+      }
+    else
+      {
+        if (eof != 0)
+          {
+            goto <D.3621>;
+          }
+      }
+  }
+  <D.3622>:;
+  if (n != 0 || eof != 0) goto <D.3623>; else goto <D.3621>;
+  <D.3621>:;
+  if (eof == 0) goto <D.3624>; else goto <D.3619>;
+  <D.3619>:;
+}
+
+
+;; Function f_eq_or (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool a = x == 3;
+  _Bool b = x != 3;
+
+    _Bool a = x == 3;
+    _Bool b = x != 3;
+  return (int) (a | b);
+}
+
+
+;; Function f_eq_and (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool a = x == 3;
+  _Bool b = x <= 4;
+
+    _Bool a = x == 3;
+    _Bool b = x <= 4;
+  return (int) a & (int) b;
+}
+
+
+;; Function f_eq_and0 (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool a = x == 3;
+  _Bool b = x > 5;
+
+    _Bool a = x == 3;
+    _Bool b = x > 5;
+  return (int) a & (int) b;
+}
+
+
+;; Function f_ne_and (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool a = x != 3;
+  _Bool b = x > 7;
+
+    _Bool a = x != 3;
+    _Bool b = x > 7;
+  return (int) a & (int) b;
+}
+
+
+;; Function f_ne_or (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool a = x != 3;
+  _Bool b = x == 9;
+
+    _Bool a = x != 3;
+    _Bool b = x == 9;
+  return (int) (a | b);
+}
+
+
+;; Function f_lt_or (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool a = x <= 2;
+  _Bool b = x > 1;
+
+    _Bool a = x <= 2;
+    _Bool b = x > 1;
+  return (int) (a | b);
+}
+
+
+;; Function f_lt_and (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool a = x <= 2;
+  _Bool b = x <= 6;
+
+    _Bool a = x <= 2;
+    _Bool b = x <= 6;
+  return (int) a & (int) b;
+}
+
+
+;; Function f_gt_or (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool a = x > 3;
+  _Bool b = x > 7;
+
+    _Bool a = x > 3;
+    _Bool b = x > 7;
+  return (int) (a | b);
+}
+
+
+;; Function f_disj (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool a = x <= 1;
+  _Bool b = x > 6;
+
+    _Bool a = x <= 1;
+    _Bool b = x > 6;
+  return (int) a & (int) b;
+}
+
+
+;; Function f_conv (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool a = x == 0;
+  _Bool b = x != 0;
+
+    _Bool a = x == 0;
+    _Bool b = x != 0;
+  return (int) (a | b);
+}
+

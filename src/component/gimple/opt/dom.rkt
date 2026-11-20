@@ -731,7 +731,13 @@
                      (useless-type-conversion-p st (tree-type (gassign-lhs g)) (tree-type cached))))
          (replace! id (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (tree-code cached) cached #f #f)))]
       [(gcond? g)
-       (when (icst? cached) (cond-make id (not (integer-zerop cached))))]
+       (cond
+         [(icst? cached) (cond-make id (not (integer-zerop cached)))]
+         ;; propagate_tree_value_into_stmt: the condition becomes NAME != 0
+         [(ssa-name? cached)
+          (replace! id (gcond (gcond-loc g) (gcond-flags g) 'ne_expr cached (build-zero-cst st (tree-type cached))
+                              (gcond-true-label g) (gcond-false-label g)))]
+         [else (void)])]
       [else (void)]))
 
   ;; record_equivalences_from_stmt

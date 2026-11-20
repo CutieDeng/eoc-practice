@@ -1,0 +1,183 @@
+void f_loop (char * buf)
+{
+  long unsigned int n;
+  int eof;
+
+  <D.3624>:
+  n = rd (buf);
+  _1 = n == 0;
+  eof = (int) _1;
+  goto <D.3622>;
+  <D.3623>:
+  {
+    int r;
+
+    r = step (buf, n);
+    _2 = (long unsigned int) r;
+    n = n - _2;
+    _3 = ready (buf);
+    if (_3 != 0) goto <D.3676>; else goto <D.3677>;
+    <D.3676>:
+    work (buf);
+    goto <D.3678>;
+    <D.3677>:
+    if (eof != 0) goto <D.3621>; else goto <D.3679>;
+    <D.3679>:
+    <D.3678>:
+  }
+  <D.3622>:
+  _4 = n != 0;
+  _5 = eof != 0;
+  _6 = _4 | _5;
+  if (_6 != 0) goto <D.3623>; else goto <D.3621>;
+  <D.3621>:
+  if (eof == 0) goto <D.3624>; else goto <D.3619>;
+  <D.3619>:
+}
+
+
+int f_eq_or (int x)
+{
+  int D.3680;
+  _Bool a;
+  _Bool b;
+
+  a = x == 3;
+  b = x != 3;
+  _1 = a | b;
+  D.3680 = (int) _1;
+  return D.3680;
+}
+
+
+int f_eq_and (int x)
+{
+  int D.3682;
+  _Bool a;
+  _Bool b;
+
+  a = x == 3;
+  b = x <= 4;
+  _1 = (int) a;
+  _2 = (int) b;
+  D.3682 = _1 & _2;
+  return D.3682;
+}
+
+
+int f_eq_and0 (int x)
+{
+  int D.3684;
+  _Bool a;
+  _Bool b;
+
+  a = x == 3;
+  b = x > 5;
+  _1 = (int) a;
+  _2 = (int) b;
+  D.3684 = _1 & _2;
+  return D.3684;
+}
+
+
+int f_ne_and (int x)
+{
+  int D.3686;
+  _Bool a;
+  _Bool b;
+
+  a = x != 3;
+  b = x > 7;
+  _1 = (int) a;
+  _2 = (int) b;
+  D.3686 = _1 & _2;
+  return D.3686;
+}
+
+
+int f_ne_or (int x)
+{
+  int D.3688;
+  _Bool a;
+  _Bool b;
+
+  a = x != 3;
+  b = x == 9;
+  _1 = a | b;
+  D.3688 = (int) _1;
+  return D.3688;
+}
+
+
+int f_lt_or (int x)
+{
+  int D.3690;
+  _Bool a;
+  _Bool b;
+
+  a = x <= 2;
+  b = x > 1;
+  _1 = a | b;
+  D.3690 = (int) _1;
+  return D.3690;
+}
+
+
+int f_lt_and (int x)
+{
+  int D.3692;
+  _Bool a;
+  _Bool b;
+
+  a = x <= 2;
+  b = x <= 6;
+  _1 = (int) a;
+  _2 = (int) b;
+  D.3692 = _1 & _2;
+  return D.3692;
+}
+
+
+int f_gt_or (int x)
+{
+  int D.3694;
+  _Bool a;
+  _Bool b;
+
+  a = x > 3;
+  b = x > 7;
+  _1 = a | b;
+  D.3694 = (int) _1;
+  return D.3694;
+}
+
+
+int f_disj (int x)
+{
+  int D.3696;
+  _Bool a;
+  _Bool b;
+
+  a = x <= 1;
+  b = x > 6;
+  _1 = (int) a;
+  _2 = (int) b;
+  D.3696 = _1 & _2;
+  return D.3696;
+}
+
+
+int f_conv (int x)
+{
+  int D.3698;
+  _Bool a;
+  _Bool b;
+
+  a = x == 0;
+  b = x != 0;
+  _1 = a | b;
+  D.3698 = (int) _1;
+  return D.3698;
+}
+
+

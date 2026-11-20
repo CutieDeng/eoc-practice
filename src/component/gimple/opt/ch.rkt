@@ -641,6 +641,12 @@
     (define (value t)
       (define v (and (ssa-name? t) (hash-ref subst (ssa-name-version t) #f)))
       (if v (value v) t))
+    ;; vn_valueize: the value numbers, a kept PHI's included (its uses are
+    ;; not replaced, but folding sees its value)
+    (define valnum (make-hasheqv))
+    (define (vn-value t)
+      (define v (and (ssa-name? t) (or (hash-ref subst (ssa-name-version t) #f) (hash-ref valnum (ssa-name-version t) #f))))
+      (if v (vn-value v) t))
     ;; the names the region defines (rpo_elim: visited)
     (define region-defs
       (for*/fold ([s (hasheqv)]) ([bb (in-list region)]
@@ -651,6 +657,12 @@
     ;; GCC >= 14 falls back to an SSA name defined outside the region;
     ;; GCC <= 13 returns NULL, the PHI stays (and becomes the leader of
     ;; its value)
+    ;; vn_valueize lets match.pd look through every definition
+    (define defs
+      (for*/fold ([h (hasheqv)]) ([bb (in-pvector (cfg-bbs cfg))] [x (in-pvector (block-stmts bb))])
+        (define l (stmt-ssa-lhs x))
+        (if l (hash-set h (ssa-name-version l) x) h)))
+    (define (def-of t) (hash-ref defs (ssa-name-version t) #f))
     (define kept-leaders (make-hasheqv))
     (define (eliminable? v)
       (or (not (ssa-name? v)) (ssa-default-def? v) (hash-ref region-defs (ssa-name-version v) #f) (>= major 14)))
@@ -663,7 +675,8 @@
           [(eliminable? v) (hash-set! subst (ssa-name-version (gphi-result ph)) v)]
           [(hash-ref kept-leaders (ssa-name-version v) #f)
            (error 'ch "region VN: a value whose leader is a kept PHI (GCC <= 13) is not ported")]
-          [else (hash-set! kept-leaders (ssa-name-version v) (gphi-result ph))]))
+          [else (hash-set! kept-leaders (ssa-name-version v) (gphi-result ph))
+                (hash-set! valnum (ssa-name-version (gphi-result ph)) v)]))
       (for ([ph (in-pvector (block-phis bb))] #:when (hash-ref subst (ssa-name-version (gphi-result ph)) #f))
         (set! vn-removed (cons (ssa-name-version (gphi-result ph)) vn-removed)))
       (set-phis! bb (for/pvector ([ph (in-pvector (block-phis bb))] #:unless (hash-ref subst (ssa-name-version (gphi-result ph)) #f)) ph))
@@ -675,8 +688,8 @@
                                    #:unless
                                    (let ([lhs (and (gassign? g) (stmt-ssa-lhs g))])
                                      (and lhs (not (ssa-virtual? lhs)) (not (stmt-vdef g)) (not (stmt-vuse g))
-                                          (let ([c (parameterize ([follow-ssa-edges? #f])
-                                                     (gimple-fold-stmt-to-constant st (lambda (t) #f) (map-uses g value) value))])
+                                          (let ([c (parameterize ([follow-ssa-edges? #t])
+                                                     (gimple-fold-stmt-to-constant st def-of (map-uses g vn-value) vn-value))])
                                             (and c (not (ssa-name? c)) (is-gimple-min-invariant st c)
                                                  (begin (hash-set! subst (ssa-name-version lhs) c)
                                                         (set! vn-removed (cons (ssa-name-version lhs) vn-removed))
