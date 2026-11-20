@@ -72,7 +72,7 @@
          (only-in "fold.rkt" type-precision* type-unsigned?*)
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent))
 
-(provide ranger-evrp-phis? make-ranger rg-range-of-expr rg-range-of-stmt rg-range-on-edge rg-range-on-entry
+(provide ranger-evrp-phis? make-ranger rg-range-of-expr rg-range-of-expr-global rg-range-of-stmt rg-range-on-edge rg-range-on-entry
          rg-export-global-ranges range-ssa? stmt-range-type rg-gori-exports rg-gori-imports
          rg-path-range-of-cond rg-path-query gimple-range-ssa-names
          (struct-out R))
@@ -1081,6 +1081,20 @@
             (or (block-range r bb name #f) g)
             (rg-range-of-stmt r did name))]
        [else (rg-range-on-entry r bb name)])]))
+
+;; gimple_ranger::range_of_expr without a statement (get_range_query
+;; (cfun) while the ranger is enabled, e.g. match.pd's expr_not_equal_to
+;; during DOM): the global range when one is cached, else range_of_stmt
+;; of the definition (a statement or PHI defining NAME); current_bb is
+;; NULL outside gimple_ranger::fold_stmt
+(define (rg-range-of-expr-global r name)
+  (define st (st-of r))
+  (cond
+    [(not (range-ssa? st name)) (tree-range st name)]
+    [else
+     (define-values (x had) (cache-global r name))
+     (define did (def-id r name))
+     (if (or had (not did)) x (rg-range-of-stmt r did name))]))
 
 (define (rg-range-on-entry r bb name)
   (define st (st-of r))

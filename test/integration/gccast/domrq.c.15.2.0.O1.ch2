@@ -1,0 +1,146 @@
+
+;; Function frames (frames, funcdef_no=0, decl_uid=4473, cgraph_uid=1, symbol_order=0)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 10
+;;
+;; Loop 1
+;;  header 9, latch 8
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 200
+;;  likely_upper_bound 200
+;;  estimate 200
+;;  iterations by profile: 99.000039 (unreliable, maybe flat) entry count:1193046 (estimated locally, freq 1.0000)
+;;  nodes: 9 8 7 5 6 3 4
+;;
+;; Loop 2
+;;  header 7, latch 6
+;;  depth 2, outer 1, finite_p
+;;  upper_bound 1073741824
+;;  likely_upper_bound 1073741824
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:118111600 (estimated locally, freq 99.0000)
+;;  nodes: 7 6
+;; 2 succs { 9 }
+;; 3 succs { 4 5 }
+;; 4 succs { 5 }
+;; 5 succs { 7 }
+;; 6 succs { 7 }
+;; 7 succs { 6 8 }
+;; 8 succs { 9 }
+;; 9 succs { 3 10 }
+;; 10 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+t_32 -> { t_14 }
+i_33 -> { i_15 }
+.MEM_34 -> { .MEM_19 }
+t_35 -> { t_13 }
+j_36 -> { j_16 }
+.MEM_37 -> { .MEM_18 }
+_38 -> { _12 }
+t_39 -> { t_13 }
+t_40 -> { t_13 }
+t_41 -> { t_14 }
+i_42 -> { i_15 }
+j_43 -> { j_16 }
+.MEM_44 -> { .MEM_18 }
+.MEM_45 -> { .MEM_18 }
+.MEM_46 -> { .MEM_19 }
+.MEM_47 -> { .MEM_19 }
+Incremental SSA update started at block: 11
+Number of blocks in CFG: 15
+Number of blocks to update: 11 ( 73%)
+
+
+Merging blocks 2 and 11
+Merging blocks 5 and 13
+Merging blocks 6 and 7
+Merging blocks 8 and 9
+Removing basic block 12
+Removing basic block 14
+void frames (struct F * f, float tincr)
+{
+  int j;
+  short int * s;
+  int i;
+  float t;
+  int _1;
+  float _2;
+  int _3;
+  int _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  short int * _7;
+  short int _8;
+  sizetype _9;
+  sizetype _10;
+  short int * _11;
+  int _12;
+  int _38;
+
+  <bb 2> [local count: 1193046]:
+
+  <bb 3> [local count: 118111600]:
+  # t_41 = PHI <t_40(7), 0.0(2)>
+  # i_42 = PHI <i_26(7), 0(2)>
+  _1 = writable (f_21(D));
+  if (_1 < 0)
+    goto <bb 4>; [25.50%]
+  else
+    goto <bb 5>; [74.50%]
+
+  <bb 4> [local count: 30118458]:
+  die ();
+
+  <bb 5> [local count: 118111600]:
+  s_24 = f_21(D)->data;
+  _38 = f_21(D)->n;
+  if (_38 > 0)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 6> [local count: 955630224]:
+  # t_39 = PHI <t_30(6), t_41(5)>
+  # j_43 = PHI <j_31(6), 0(5)>
+  _2 = t_39 * 1.0e+4;
+  _3 = (int) _2;
+  _4 = j_43 * 2;
+  _5 = (long unsigned int) _4;
+  _6 = _5 * 2;
+  _7 = s_24 + _6;
+  _8 = (short int) _3;
+  *_7 = _8;
+  _9 = _5 + 1;
+  _10 = _9 * 2;
+  _11 = s_24 + _10;
+  *_11 = _8;
+  t_30 = t_39 + tincr_29(D);
+  j_31 = j_43 + 1;
+  _12 = f_21(D)->n;
+  if (_12 > j_31)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  # t_40 = PHI <t_30(6), t_41(5)>
+  encode (f_21(D));
+  i_26 = i_42 + 1;
+  if (i_26 <= 199)
+    goto <bb 3>; [98.99%]
+  else
+    goto <bb 8>; [1.01%]
+
+  <bb 8> [local count: 1193046]:
+  return;
+
+}
+
+

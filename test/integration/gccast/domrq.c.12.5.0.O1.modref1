@@ -1,0 +1,131 @@
+
+;; Function frames (frames, funcdef_no=0, decl_uid=3616, cgraph_uid=1, symbol_order=0)
+
+
+
+modref analyzing 'frames/0' (ipa=0)
+Analyzing flags of ssa name: f_30(D)
+  Analyzing stmt: encode (f_30(D));
+  current flags of f_30(D)
+flags of ssa name f_30(D)
+Analyzing flags of ssa name: tincr_39(D)
+  Analyzing stmt: t_40 = t_20 + tincr_39(D);
+    Analyzing flags of ssa name: t_40
+      Analyzing stmt: t_20 = PHI <t_21(5), t_40(6)>
+        Analyzing flags of ssa name: t_20
+          Analyzing stmt: t_40 = t_20 + tincr_39(D);
+            Cycle in SSA graph
+            Will propgate from ssa_name 40 to 20
+          current flags of t_20 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+          Analyzing stmt: _2 = t_20 * 1.0e+4;
+            Analyzing flags of ssa name: _2
+              Analyzing stmt: _3 = (int) _2;
+                Analyzing flags of ssa name: _3
+                  Analyzing stmt: _8 = (short int) _3;
+                    Analyzing flags of ssa name: _8
+                      Analyzing stmt: *_17 = _8;
+                      ssa name saved to memory
+                      current flags of _8
+                    flags of ssa name _8
+                  current flags of _3
+                flags of ssa name _3
+              current flags of _2
+            flags of ssa name _2
+          current flags of t_20
+        flags of ssa name t_20
+        Will propgate from ssa_name 20 to 40
+      current flags of t_40
+    flags of ssa name t_40
+    Will propgate from ssa_name 40 to 39
+  current flags of tincr_39(D)
+flags of ssa name tincr_39(D)
+Propagating EAF flags
+ iteration 1
+  Visiting ssa name 40
+   Propagating flags of ssa name 40 to 20
+   Propagating flags of ssa name 40 to 39
+  Visiting ssa name 20
+   Propagating flags of ssa name 20 to 40
+EAF flags propagated in 1 iterations
+ - Analyzing call:_1 = writable (f_30(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void frames (struct F * f, float tincr)
+{
+  int j;
+  short int * s;
+  int i;
+  float t;
+  int _1;
+  float _2;
+  int _3;
+  int _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  short int * _7;
+  short int _8;
+  sizetype _15;
+  sizetype _16;
+  short int * _17;
+  int _19;
+
+  <bb 2> [local count: 1193046]:
+  goto <bb 9>; [100.00%]
+
+  <bb 3> [local count: 118111600]:
+  _1 = writable (f_30(D));
+  if (_1 < 0)
+    goto <bb 4>; [25.50%]
+  else
+    goto <bb 5>; [74.50%]
+
+  <bb 4> [local count: 30118458]:
+  die ();
+
+  <bb 5> [local count: 118111600]:
+  s_33 = f_30(D)->data;
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 955630225]:
+  _2 = t_20 * 1.0e+4;
+  _3 = (int) _2;
+  _4 = j_23 * 2;
+  _5 = (long unsigned int) _4;
+  _6 = _5 * 2;
+  _7 = s_33 + _6;
+  _8 = (short int) _3;
+  *_7 = _8;
+  _15 = _5 + 1;
+  _16 = _15 * 2;
+  _17 = s_33 + _16;
+  *_17 = _8;
+  t_40 = t_20 + tincr_39(D);
+  j_41 = j_23 + 1;
+
+  <bb 7> [local count: 1073741824]:
+  # t_20 = PHI <t_21(5), t_40(6)>
+  # j_23 = PHI <0(5), j_41(6)>
+  _19 = f_30(D)->n;
+  if (_19 > j_23)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 118111600]:
+  encode (f_30(D));
+  i_36 = i_22 + 1;
+
+  <bb 9> [local count: 119304646]:
+  # t_21 = PHI <0.0(2), t_20(8)>
+  # i_22 = PHI <0(2), i_36(8)>
+  if (i_22 <= 199)
+    goto <bb 3>; [99.00%]
+  else
+    goto <bb 10>; [1.00%]
+
+  <bb 10> [local count: 1193046]:
+  return;
+
+}
+
+

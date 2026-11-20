@@ -84,7 +84,7 @@
          "ssa-ops.rkt"
          "mfn.rkt"
          "loops.rkt"
-         (only-in "simplify.rkt" fold-stmt follow-ssa-edges? gimple-fold-stmt-to-constant may-propagate-copy
+         (only-in "simplify.rkt" fold-stmt follow-ssa-edges? current-range-query tree-expr-nonzero? gimple-fold-stmt-to-constant may-propagate-copy
                   commutative-code? swap-tree-comparison invert-tree-comparison)
          (only-in "fold.rkt" fold-const-compare fold-const-binop type-precision* type-unsigned?*)
          (only-in "ipa.rkt" estimate-num-insns)
@@ -1027,6 +1027,12 @@
         [(and (icst? a) (icst? b)) (fold-const-compare st code bool a b)]
         [(and (ssa-name? a) (ssa-name? b) (ssa-name=? a b) (integral-type-p st (tree-type a)))
          (bool-cst (if (memq code '(eq_expr le_expr ge_expr)) 1 0))]
+        ;; GCC >= 14 match.pd (cmp (nop_convert? @0) integer_zerop) with
+        ;; tree_expr_nonzero_p (@0): expr_not_equal_to asks
+        ;; get_range_query (cfun), the ranger during the walk
+        [(and (>= major 14) (memq code '(eq_expr ne_expr)) (ssa-name? a) (icst? b) (integer-zerop b)
+              (tree-expr-nonzero? st a))
+         (bool-cst (if (eq? code 'ne_expr) 1 0))]
         [else #f]))
     (if (and res (is-gimple-min-invariant st res))
         res
@@ -1293,7 +1299,11 @@
        (after! bb)]))
 
   (for ([bb (in-pvector (cfg-bbs cfg))]) (record-edge-info! bb))
-  (walk ENTRY)
+  ;; GCC >= 13: enable_ranger makes the ranger get_range_query (cfun) for
+  ;; the walk (folding's expr_not_equal_to asks it), until
+  ;; export_global_ranges / disable_ranger
+  (parameterize ([current-range-query (and (>= major 13) (lambda (n) (rg-range-of-expr-global R n)))])
+    (walk ENTRY))
 
   ;; export_global_ranges (GCC >= 13); GCC 12: the evrp ranges
   (define-values (st1 lines)

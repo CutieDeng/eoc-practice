@@ -1,0 +1,85 @@
+
+;; Function frames (frames, funcdef_no=0, decl_uid=3616, cgraph_uid=1, symbol_order=0)
+
+void frames (struct F * f, float tincr)
+{
+  unsigned long ivtmp.7;
+  int j;
+  short int * s;
+  int i;
+  float t;
+  int _1;
+  float _2;
+  int _3;
+  short int _8;
+  int _12;
+  void * _13;
+  unsigned int ivtmp_15;
+  unsigned int ivtmp_19;
+  int _38;
+
+  <bb 2> [local count: 1193046]:
+
+  <bb 3> [local count: 118111600]:
+  # t_41 = PHI <t_40(10), 0.0(2)>
+  # ivtmp_19 = PHI <ivtmp_15(10), 200(2)>
+  _1 = writable (f_21(D));
+  if (_1 < 0)
+    goto <bb 4>; [25.50%]
+  else
+    goto <bb 5>; [74.50%]
+
+  <bb 4> [local count: 30118458]:
+  die ();
+
+  <bb 5> [local count: 118111600]:
+  s_24 = f_21(D)->data;
+  _38 = f_21(D)->n;
+  if (_38 > 0)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 6> [local count: 105119324]:
+  ivtmp.7_16 = (unsigned long) s_24;
+
+  <bb 7> [local count: 955630225]:
+  # t_39 = PHI <t_30(11), t_41(6)>
+  # j_43 = PHI <j_31(11), 0(6)>
+  # ivtmp.7_14 = PHI <ivtmp.7_18(11), ivtmp.7_16(6)>
+  _2 = t_39 * 1.0e+4;
+  _3 = (int) _2;
+  _8 = (short int) _3;
+  _13 = (void *) ivtmp.7_14;
+  MEM[(short int *)_13] = _8;
+  MEM[(short int *)_13 + 2B] = _8;
+  t_30 = tincr_29(D) + t_39;
+  j_31 = j_43 + 1;
+  _12 = f_21(D)->n;
+  ivtmp.7_18 = ivtmp.7_14 + 4;
+  if (_12 > j_31)
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 11> [local count: 850510901]:
+  goto <bb 7>; [100.00%]
+
+  <bb 8> [local count: 118111600]:
+  # t_40 = PHI <t_30(7), t_41(5)>
+  encode (f_21(D));
+  ivtmp_15 = ivtmp_19 - 1;
+  if (ivtmp_15 != 0)
+    goto <bb 10>; [99.00%]
+  else
+    goto <bb 9>; [1.00%]
+
+  <bb 10> [local count: 116930484]:
+  goto <bb 3>; [100.00%]
+
+  <bb 9> [local count: 1193046]:
+  return;
+
+}
+
+

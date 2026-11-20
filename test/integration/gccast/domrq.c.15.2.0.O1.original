@@ -1,0 +1,46 @@
+
+;; Function frames (null)
+;; enabled by -tree-original
+
+
+{
+  float t = 0.0;
+
+    float t = 0.0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4486>;
+    <D.4485>:;
+    {
+      short int * s = f->data;
+
+      if (writable (f) < 0)
+        {
+          die ();
+        }
+            short int * s = f->data;
+      {
+        int j = 0;
+
+                int j = 0;
+        goto <D.4484>;
+        <D.4483>:;
+        *(s + (sizetype) ((long unsigned int) (j * 2) * 2)) = (short int) (int) (t * 1.0e+4);
+        *(s + ((sizetype) (j * 2) + 1) * 2) = *(s + (sizetype) ((long unsigned int) (j * 2) * 2));
+        t = t + tincr;
+        j++ ;
+        <D.4484>:;
+        if (f->n > j) goto <D.4483>; else goto <D.4481>;
+        <D.4481>:;
+      }
+      encode (f);
+    }
+    i++ ;
+    <D.4486>:;
+    if (i <= 199) goto <D.4485>; else goto <D.4479>;
+    <D.4479>:;
+  }
+}
+

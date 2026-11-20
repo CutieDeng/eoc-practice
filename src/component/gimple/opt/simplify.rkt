@@ -63,7 +63,7 @@
          (only-in "../gimple-fold.rkt" get-addr-base-and-unit-offset maybe-fold-reference fold-gimple-assign-single
                   fold-const-aggregate-ref/valueized fold-build-mem-ref bool-compare-identity))
 
-(provide follow-ssa-edges? simplify-state-box def-operand-valueize lookup-hook use-count-oracle materialize-hook tree-expr-nonzero? fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide follow-ssa-edges? simplify-state-box def-operand-valueize current-range-query lookup-hook use-count-oracle materialize-hook tree-expr-nonzero? fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -95,6 +95,9 @@
 ;; valueize_op_1 keeps a name whose definition is simulated again.
 ;; #f = the same as the first.  Used by combine-comparisons-rule.
 (define def-operand-valueize (make-parameter #f))
+;; get_range_query (cfun) for an SSA name without a statement: #f is the
+;; global query (SSA range info); a pass that enables the ranger sets it
+(define current-range-query (make-parameter #f))
 ;; set by fold-stmt: (code type op [op2]) -> the SSA name of a new
 ;; statement; #f inside a result that must not build statements (lseq
 ;; NULL)
@@ -431,7 +434,7 @@
      (define fn (GS-fndecl st))
      (define ti* (tinfo st (tree-type t)))
      (define prec (ti-prec ti*))
-     (define r (gimple-range-global st fn t))
+     (define r (let ([q (current-range-query)]) (or (and q (q t)) (gimple-range-global st fn t))))
      (define info (range-info st fn t))
      (define nz (if (and info (not (ir-undefined? info))) (to-pattern (ir-nonzero-bits info) prec) (to-pattern -1 prec)))
      (or (and (not (ir-undefined? r)) (not (ir-contains? r (from-pattern w ti*))))
