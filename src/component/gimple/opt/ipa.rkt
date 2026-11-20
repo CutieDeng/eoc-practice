@@ -64,6 +64,25 @@
 (define param-uninlined-function-insns 2)
 (define param-inline-functions-called-once-insns 4000)
 (define param-inline-functions-called-once-loop-depth 6)
+(define param-large-stack-frame 256)
+(define param-stack-frame-growth 1000)
+
+;; estimated_stack_frame_size (cfgexpand.cc, 12.5 and 15.2): the local
+;; declarations expand_one_var would put on the stack, summed at their
+;; DECL_SIZE_UNIT (at -O1 a top-level variable is allocated at once, a
+;; large DECL_IGNORED_P one deferred: the sum is the same): an automatic
+;; VAR_DECL that is addressable, of BLKmode or volatile
+;; (use_register_for_decl fails)
+(define (estimated-self-stack-size st locals)
+  (for/sum ([d (in-pvector locals)])
+    (cond
+      [(not (eq? (tree-code d) 'var_decl)) 0]
+      [(or (tree-attr d 'static #f) (tree-attr d 'external #f) (tree-attr d 'register #f)) 0]
+      [(or (decl-flag st d 'addressable #f) (tree-attr d 'volatile #f)
+           (equal? (type-attr st (tree-type d) 'mode #f) "BLK"))
+       (define z (type-attr st (tree-type d) 'size-unit #f))
+       (if (and z (eq? (tree-code z) 'integer_cst)) (integer-cst-value z) 0)]
+      [else 0])))
 
 ;; ------------------------------------------------------------
 ;; estimate_num_insns (eni_size_weights)
@@ -224,6 +243,26 @@
                (ipa-pure-const-summary (gs-set-ssa-version st (vector-ref f 3)) (vector-ref f 0) (vector-ref f 1))))
   (define by-uid (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) f)))
   (define sums (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) (summarize st (vector-ref f 0) (vector-ref f 1)))))
+  ;; estimated_self_stack_size, and estimated_stack_size as inlining grows
+  ;; it (an inlined callee's frame sits after the caller's own: the
+  ;; caller's estimate is the larger of its own and self + the callee's)
+  (define self-stack (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) (estimated-self-stack-size st (vector-ref f 2)))))
+  (define est-stack (make-hasheqv))
+  (for ([(u v) (in-hash self-stack)]) (hash-set! est-stack u v))
+  (define (record-stack! caller-uid callee-uid)
+    (hash-set! est-stack caller-uid (max (hash-ref est-stack caller-uid 0)
+                                         (+ (hash-ref self-stack caller-uid 0) (hash-ref est-stack callee-uid 0)))))
+  ;; caller_growth_limits' stack frame check (the caller not inlined
+  ;; itself: offset 0): #t when it passes
+  (define (stack-ok? caller-uid callee-uid)
+    (define what (hash-ref est-stack callee-uid 0))
+    (cond
+      [(zero? what) #t]
+      [else
+       (define self (hash-ref self-stack caller-uid 0))
+       (define limit (+ self (quotient (* self param-stack-frame-growth) 100)))
+       (define inlined (+ self what))
+       (not (and (> inlined limit) (> inlined (hash-ref est-stack caller-uid 0)) (> inlined param-large-stack-frame)))]))
   ;; callers: callee uid -> list of (vector caller-uid call-size bb)
   (define callers (make-hasheqv))
   (define address-taken (make-hasheqv))
@@ -293,6 +332,8 @@
             (for/and ([c (in-list cs)])
               (define caller (hash-ref by-uid (vector-ref c 0) #f))
               (and caller
+                   ;; can_inline_edge_by_limits_p: the stack frame growth
+                   (stack-ok? (vector-ref c 0) uid)
                    (<= (loop-depth caller (vector-ref c 2)) param-inline-functions-called-once-loop-depth)
                    (<= (+ (fsum-self-size (hash-ref sums (vector-ref c 0))) (- edge-size (vector-ref c 1))) param-inline-functions-called-once-insns)
                    (begin (when (hot-edge? caller (vector-ref c 2)) (set! has-hot #t)) #t))))
@@ -308,8 +349,8 @@
   ;; growth > 0).  The edge heap's badness order is approximated by
   ;; visiting callees before their callers, so a callee's growth counts
   ;; what was inlined into it (the "which now has size" of the dump); the
-  ;; unit / large-function / stack growth limits do not bind on these
-  ;; units and are not ported, nor are hints and big_speedup_p (they only
+  ;; unit / large-function growth limits do not bind on these units and
+  ;; are not ported (the stack frame growth limit is), nor are hints and big_speedup_p (they only
   ;; matter at growth >= 70) or recursive inlining
   (define extra (make-hasheqv))               ; uid -> size the decisions added
   (define (declared-inline? d) (or (tree-attr d 'declared-inline #f) (tree-attr d 'disregard-inline-limits #f)))
@@ -345,6 +386,7 @@
                      (and caller (not (= (vector-ref c 0) uid))
                           (cond
                             [(tree-attr d 'disregard-inline-limits #f) #t]
+                            [(not (stack-ok? (vector-ref c 0) uid)) #f]
                             [(> min-growth 70) #f]
                             [(<= growth 0) #t]
                             [(>= growth 70) #f]
@@ -355,6 +397,7 @@
                             #t))))
           c))
       (for ([c (in-list taken)])
+        (record-stack! (vector-ref c 0) uid)
         (set! decisions (cons (cons (vector-ref c 0) d) decisions))
         (hash-update! plan (vector-ref c 0) (lambda (h) (hash-set h uid f)) (hasheqv)))
       (when (= (length taken) (length cs)) (hash-set! inlined uid #t))))
@@ -363,6 +406,7 @@
     (when (and (not (hash-ref inlined (decl-uid d) #f)) (want-all-callers? d cold))
       (hash-set! inlined (decl-uid d) #t)
       (for ([c (in-list (hash-ref callers (decl-uid d) '()))])
+        (record-stack! (vector-ref c 0) (decl-uid d))
         (set! decisions (cons (cons (vector-ref c 0) d) decisions))
         (hash-update! plan (vector-ref c 0) (lambda (h) (hash-set h (decl-uid d) f)) (hasheqv)))))
   ;; inline_call's modref summary hook, in decision order

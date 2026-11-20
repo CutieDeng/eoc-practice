@@ -1,0 +1,93 @@
+
+;; Function big (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[1024];
+  char b2[64];
+
+    char buf[1024];
+    char b2[64];
+  use ((char *) &buf, a);
+  use ((char *) &b2, a);
+  return (int) buf[0] + (int) b2[1];
+}
+
+
+;; Function small (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[16];
+
+    char buf[16];
+  use ((char *) &buf, a);
+  return (int) buf[0];
+}
+
+
+;; Function caller (null)
+;; enabled by -tree-original
+
+
+{
+  char own[8];
+  int r = small (x);
+
+    char own[8];
+  use ((char *) &own, x);
+    int r = small (x);
+  SAVE_EXPR <big (x)>;, r = SAVE_EXPR <big (x)> + r;;
+  return (int) own[0] + r;
+}
+
+
+;; Function mid (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[300];
+
+    char buf[300];
+  use ((char *) &buf, a);
+  return (int) buf[0];
+}
+
+
+;; Function caller2 (null)
+;; enabled by -tree-original
+
+
+{
+  char own[512];
+
+    char own[512];
+  use ((char *) &own, x);
+  return mid (x) + (int) own[1];
+}
+
+
+;; Function tiny (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[200];
+
+    char buf[200];
+  use ((char *) &buf, a);
+  return (int) buf[2];
+}
+
+
+;; Function caller3 (null)
+;; enabled by -tree-original
+
+
+{
+  return tiny (x) + 1;
+}
+

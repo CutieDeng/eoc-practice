@@ -1,0 +1,138 @@
+int caller (int x)
+{
+  int D.4494;
+  int D.4495;
+  char own[8];
+  int r;
+
+  try
+    {
+      use (&own, x);
+      r = small (x);
+      D.4494 = big (x);
+      r = D.4494 + r;
+      _1 = own[0];
+      _2 = (int) _1;
+      D.4495 = r + _2;
+      return D.4495;
+    }
+  finally
+    {
+      own = {CLOBBER(eos)};
+    }
+}
+
+
+int small (int a)
+{
+  int D.4498;
+  char buf[16];
+
+  try
+    {
+      use (&buf, a);
+      _1 = buf[0];
+      D.4498 = (int) _1;
+      return D.4498;
+    }
+  finally
+    {
+      buf = {CLOBBER(eos)};
+    }
+}
+
+
+int big (int a)
+{
+  int D.4501;
+  char buf[1024];
+  char b2[64];
+
+  try
+    {
+      use (&buf, a);
+      use (&b2, a);
+      _1 = buf[0];
+      _2 = (int) _1;
+      _3 = b2[1];
+      _4 = (int) _3;
+      D.4501 = _2 + _4;
+      return D.4501;
+    }
+  finally
+    {
+      buf = {CLOBBER(eos)};
+      b2 = {CLOBBER(eos)};
+    }
+}
+
+
+int caller2 (int x)
+{
+  int D.4504;
+  char own[512];
+
+  try
+    {
+      use (&own, x);
+      _1 = mid (x);
+      _2 = own[1];
+      _3 = (int) _2;
+      D.4504 = _1 + _3;
+      return D.4504;
+    }
+  finally
+    {
+      own = {CLOBBER(eos)};
+    }
+}
+
+
+int mid (int a)
+{
+  int D.4507;
+  char buf[300];
+
+  try
+    {
+      use (&buf, a);
+      _1 = buf[0];
+      D.4507 = (int) _1;
+      return D.4507;
+    }
+  finally
+    {
+      buf = {CLOBBER(eos)};
+    }
+}
+
+
+int caller3 (int x)
+{
+  int D.4510;
+
+  _1 = tiny (x);
+  D.4510 = _1 + 1;
+  return D.4510;
+}
+
+
+int tiny (int a)
+{
+  int D.4512;
+  char buf[200];
+
+  try
+    {
+      use (&buf, a);
+      _1 = buf[2];
+      D.4512 = (int) _1;
+      return D.4512;
+    }
+  finally
+    {
+      buf = {CLOBBER(eos)};
+    }
+}
+
+

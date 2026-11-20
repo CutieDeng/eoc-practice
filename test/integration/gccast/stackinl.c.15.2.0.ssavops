@@ -1,0 +1,213 @@
+
+;; Function big (big, funcdef_no=0, decl_uid=4465, cgraph_uid=1, symbol_order=0)
+
+int big (int a)
+{
+  char b2[64];
+  char buf[1024];
+  int D.4494;
+  char _1;
+  int _2;
+  char _3;
+  int _4;
+  int _9;
+
+  <bb 2> :
+  # .MEM_7 = VDEF <.MEM_5(D)>
+  use (&buf, a_6(D));
+  # .MEM_8 = VDEF <.MEM_7>
+  use (&b2, a_6(D));
+  # VUSE <.MEM_8>
+  _1 = buf[0];
+  _2 = (int) _1;
+  # VUSE <.MEM_8>
+  _3 = b2[1];
+  _4 = (int) _3;
+  _9 = _2 + _4;
+  # .MEM_10 = VDEF <.MEM_8>
+  buf ={v} {CLOBBER(eos)};
+  # .MEM_11 = VDEF <.MEM_10>
+  b2 ={v} {CLOBBER(eos)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_11>
+  return _9;
+
+}
+
+
+
+;; Function small (small, funcdef_no=1, decl_uid=4470, cgraph_uid=2, symbol_order=1)
+
+int small (int a)
+{
+  char buf[16];
+  int D.4497;
+  char _1;
+  int _5;
+
+  <bb 2> :
+  # .MEM_4 = VDEF <.MEM_2(D)>
+  use (&buf, a_3(D));
+  # VUSE <.MEM_4>
+  _1 = buf[0];
+  _5 = (int) _1;
+  # .MEM_6 = VDEF <.MEM_4>
+  buf ={v} {CLOBBER(eos)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_6>
+  return _5;
+
+}
+
+
+
+;; Function caller (caller, funcdef_no=2, decl_uid=4474, cgraph_uid=3, symbol_order=2)
+
+int caller (int x)
+{
+  int r;
+  char own[8];
+  int D.4501;
+  int D.4500;
+  char _1;
+  int _2;
+  int _9;
+  int _11;
+
+  <bb 2> :
+  # .MEM_5 = VDEF <.MEM_3(D)>
+  use (&own, x_4(D));
+  # .MEM_6 = VDEF <.MEM_5>
+  r_7 = small (x_4(D));
+  # .MEM_8 = VDEF <.MEM_6>
+  _9 = big (x_4(D));
+  r_10 = _9 + r_7;
+  # VUSE <.MEM_8>
+  _1 = own[0];
+  _2 = (int) _1;
+  _11 = r_10 + _2;
+  # .MEM_12 = VDEF <.MEM_8>
+  own ={v} {CLOBBER(eos)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_12>
+  return _11;
+
+}
+
+
+
+;; Function mid (mid, funcdef_no=3, decl_uid=4479, cgraph_uid=4, symbol_order=3)
+
+int mid (int a)
+{
+  char buf[300];
+  int D.4504;
+  char _1;
+  int _5;
+
+  <bb 2> :
+  # .MEM_4 = VDEF <.MEM_2(D)>
+  use (&buf, a_3(D));
+  # VUSE <.MEM_4>
+  _1 = buf[0];
+  _5 = (int) _1;
+  # .MEM_6 = VDEF <.MEM_4>
+  buf ={v} {CLOBBER(eos)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_6>
+  return _5;
+
+}
+
+
+
+;; Function caller2 (caller2, funcdef_no=4, decl_uid=4483, cgraph_uid=5, symbol_order=4)
+
+int caller2 (int x)
+{
+  char own[512];
+  int D.4507;
+  int _1;
+  char _2;
+  int _3;
+  int _8;
+
+  <bb 2> :
+  # .MEM_6 = VDEF <.MEM_4(D)>
+  use (&own, x_5(D));
+  # .MEM_7 = VDEF <.MEM_6>
+  _1 = mid (x_5(D));
+  # VUSE <.MEM_7>
+  _2 = own[1];
+  _3 = (int) _2;
+  _8 = _1 + _3;
+
+  <bb 3> :
+  # .MEM_9 = VDEF <.MEM_7>
+  own ={v} {CLOBBER(eos)};
+
+  <bb 4> :
+<L1>:
+  # VUSE <.MEM_9>
+  return _8;
+
+}
+
+
+
+;; Function tiny (tiny, funcdef_no=5, decl_uid=4487, cgraph_uid=6, symbol_order=5)
+
+int tiny (int a)
+{
+  char buf[200];
+  int D.4510;
+  char _1;
+  int _5;
+
+  <bb 2> :
+  # .MEM_4 = VDEF <.MEM_2(D)>
+  use (&buf, a_3(D));
+  # VUSE <.MEM_4>
+  _1 = buf[2];
+  _5 = (int) _1;
+  # .MEM_6 = VDEF <.MEM_4>
+  buf ={v} {CLOBBER(eos)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_6>
+  return _5;
+
+}
+
+
+
+;; Function caller3 (caller3, funcdef_no=6, decl_uid=4491, cgraph_uid=7, symbol_order=6)
+
+int caller3 (int x)
+{
+  int D.4513;
+  int _1;
+  int _5;
+
+  <bb 2> :
+  # .MEM_4 = VDEF <.MEM_2(D)>
+  _1 = tiny (x_3(D));
+  _5 = _1 + 1;
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_4>
+  return _5;
+
+}
+
+
