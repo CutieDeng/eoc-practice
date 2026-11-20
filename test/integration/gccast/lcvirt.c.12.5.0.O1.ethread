@@ -1,0 +1,70 @@
+
+;; Function main (main, funcdef_no=1, decl_uid=4060, cgraph_uid=2, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7
+;;
+;; Loop 1
+;;  header 5, latch 4
+;;  depth 1, outer 0
+;;  nodes: 5 4
+;; 2 succs { 3 5 }
+;; 3 succs { 7 }
+;; 4 succs { 5 }
+;; 5 succs { 4 6 }
+;; 6 succs { 7 }
+;; 7 succs { 1 }
+int main (int argc, char * * argv)
+{
+  int i;
+  int buf[4];
+  struct FILE * f;
+  const char * name;
+  int _1;
+  void * ctx.0_2;
+  void * ctx.1_3;
+  int _5;
+
+  <bb 2> :
+  name_10 = MEM[(char * *)argv_9(D) + 8B];
+  f_12 = fopen (name_10, "wb");
+  if (f_12 == 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 4> :
+  _1 = i_4 & 3;
+  buf[_1] = i_4;
+  ctx.0_2 = ctx;
+  enc (ctx.0_2, &buf, i_4, f_12);
+  i_19 = i_4 + 1;
+
+  <bb 5> :
+  # i_4 = PHI <0(2), i_19(4)>
+  if (i_4 <= 24)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  ctx.1_3 = ctx;
+  enc (ctx.1_3, 0B, 0, f_12);
+  fclose (f_12);
+
+  <bb 7> :
+  # _5 = PHI <1(3), 0(6)>
+  buf ={v} {CLOBBER(eol)};
+  return _5;
+
+}
+
+

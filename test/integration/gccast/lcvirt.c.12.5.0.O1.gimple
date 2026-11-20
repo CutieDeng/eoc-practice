@@ -1,0 +1,50 @@
+int main (int argc, char * * argv)
+{
+  int D.4073;
+
+  {
+    const char * name;
+    struct FILE * f;
+    int buf[4];
+
+    try
+      {
+        name = MEM[(char * *)argv + 8B];
+        f = fopen (name, "wb");
+        if (f == 0B) goto <D.4071>; else goto <D.4072>;
+        <D.4071>:
+        D.4073 = 1;
+        // predicted unlikely by early return (on trees) predictor.
+        return D.4073;
+        <D.4072>:
+        {
+          int i;
+
+          i = 0;
+          goto <D.4069>;
+          <D.4068>:
+          _1 = i & 3;
+          buf[_1] = i;
+          ctx.0_2 = ctx;
+          enc (ctx.0_2, &buf, i, f);
+          i = i + 1;
+          <D.4069>:
+          if (i <= 24) goto <D.4068>; else goto <D.4066>;
+          <D.4066>:
+        }
+        ctx.1_3 = ctx;
+        enc (ctx.1_3, 0B, 0, f);
+        fclose (f);
+        D.4073 = 0;
+        return D.4073;
+      }
+    finally
+      {
+        buf = {CLOBBER(eol)};
+      }
+  }
+  D.4073 = 0;
+  return D.4073;
+}
+
+

@@ -1,0 +1,84 @@
+
+;; Function main (main, funcdef_no=1, decl_uid=4060, cgraph_uid=2, symbol_order=2) (executed once)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 7 3 4 5 6
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 6 7 }
+;; 7 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+i_19 -> { i_4 }
+.MEM_20 -> { .MEM_6 }
+i_21 -> { i_4 }
+.MEM_22 -> { .MEM_6 }
+.MEM_23 -> { .MEM_6 }
+Incremental SSA update started at block: 8
+Number of blocks in CFG: 11
+Number of blocks to update: 6 ( 55%)
+
+
+Merging blocks 3 and 4
+Removing basic block 7
+Merging blocks 8 and 9
+Removing basic block 10
+int main (int argc, char * * argv)
+{
+  int i;
+  int buf[4];
+  struct FILE * f;
+  const char * name;
+  int _1;
+  void * ctx.0_2;
+  void * ctx.1_3;
+  int _5;
+
+  <bb 2> [local count: 50468885]:
+  name_10 = MEM[(char * *)argv_9(D) + 8B];
+  f_12 = fopen (name_10, "wb");
+  if (f_12 == 0B)
+    goto <bb 6>; [18.09%]
+  else
+    goto <bb 3>; [81.91%]
+
+  <bb 3> [local count: 41339064]:
+
+  <bb 4> [local count: 1032402762]:
+  # i_21 = PHI <i_17(4), 0(3)>
+  _1 = i_21 & 3;
+  buf[_1] = i_21;
+  ctx.0_2 = ctx;
+  enc (ctx.0_2, &buf, i_21, f_12);
+  i_17 = i_21 + 1;
+  if (i_17 <= 24)
+    goto <bb 4>; [96.15%]
+  else
+    goto <bb 5>; [3.85%]
+
+  <bb 5> [local count: 41339064]:
+  ctx.1_3 = ctx;
+  enc (ctx.1_3, 0B, 0, f_12);
+  fclose (f_12);
+
+  <bb 6> [local count: 50468885]:
+  # _5 = PHI <1(2), 0(5)>
+  buf ={v} {CLOBBER(eol)};
+  return _5;
+
+}
+
+

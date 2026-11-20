@@ -216,6 +216,46 @@
                [e (in-pvector (cfg-succs cfg bb))] #:unless (loop-inside? l (GEdge-dest e)))
      (cons bb (GEdge-dest e)))))
 
+;; FOR_EACH_IMM_USE_STMT (stmt, iter, LHS) FOR_EACH_IMM_USE_ON_STMT
+;; SET_USE (use_p, RHS): only the replaced operands move, each to the head
+;; of RHS's list, the uses taken newest first (the oldest ends up most
+;; recent); the statements' other uses keep their places
+(define (set-use-everywhere st cfg lhs rhs)
+  (define v (ssa-name-version lhs))
+  (define (is-lhs? t) (and (ssa-name? t) (= (ssa-name-version t) v)))
+  (define sites
+    (for*/fold ([acc '()]) ([bb (in-pvector (cfg-bbs cfg))])
+      (define b (cfg-block cfg bb))
+      (define acc1
+        (for/fold ([acc acc]) ([ph (in-pvector (GBlock-phis b))] [k (in-naturals)])
+          (define sts (or (phi-arg-stamps ph) (pvector-empty)))
+          (for/fold ([acc acc]) ([a (in-pvector (gphi-args ph))] [j (in-naturals)] #:when (is-lhs? (cdr a)))
+            (cons (list (or (and (< j (pvector-length sts)) (pvector-ref sts j)) 0) 'phi bb k j) acc))))
+      (for/fold ([acc acc1]) ([g (in-pvector (GBlock-stmts b))] [k (in-naturals)]
+                              #:when (for/or ([u (in-list (stmt-use-names g))]) (is-lhs? u)))
+        (cons (list (or (use-stamp-of g lhs) 0) 'stmt bb k) acc))))
+  (define n0 (cfg-next-stamp cfg))
+  (define order (for/hash ([s (in-list (sort sites > #:key car))] [r (in-naturals)]) (values (cdr s) (+ n0 r))))
+  (for/fold ([c cfg]) ([bb (in-pvector (cfg-bbs cfg))])
+    (define b (cfg-block c bb))
+    (define phis*
+      (for/pvector ([ph (in-pvector (GBlock-phis b))] [k (in-naturals)])
+        (define sts0 (or (phi-arg-stamps ph) (for/pvector ([a (in-pvector (gphi-args ph))]) #f)))
+        (define-values (args sts)
+          (for/fold ([args (gphi-args ph)] [sts sts0]) ([a (in-pvector (gphi-args ph))] [j (in-naturals)] #:when (is-lhs? (cdr a)))
+            (values (pvector-set args j (cons (car a) rhs)) (pvector-set sts j (hash-ref order (list 'phi bb k j))))))
+        (if (eq? args (gphi-args ph)) ph (stmt-set-flag (phi-set-args ph args) 'arg-stamps sts))))
+    (define stmts*
+      (for/pvector ([g (in-pvector (GBlock-stmts b))] [k (in-naturals)])
+        (define n (hash-ref order (list 'stmt bb k) #f))
+        (cond
+          [(not n) g]
+          [else
+           (define g1 (stmt-map-uses st g (lambda (t) (if (is-lhs? t) rhs t))))
+           (define g2 (if (is-lhs? (stmt-flag g1 'vuse #f)) (stmt-set-flag g1 'vuse rhs) g1))
+           (relink-changed-uses g g2 n)])))
+    (set-block c (block-set-stmts (block-set-phis b phis*) stmts*))))
+
 ;; clean_up_loop_closed_phi: the loops in loops_list (fn, 0) preorder;
 ;; the single-argument PHIs of the exits with a single predecessor are
 ;; replaced by their argument (replace_uses_by) and removed (their
@@ -235,8 +275,9 @@
                                       #:unless (and keep-virtual? (ssa-virtual? (gphi-result ph))))
          (define rhs (cdr (pvector-ref (gphi-args ph) 0)))
          (define lhs (gphi-result ph))
-         ;; may_propagate_copy: no abnormal PHIs here
-         (define c1 (replace-uses-by st cfg lhs rhs))
+         ;; a virtual PHI: SET_USE on each use (GCC >= 13); else
+         ;; replace_uses_by (may_propagate_copy: no abnormal PHIs here)
+         (define c1 (if (ssa-virtual? lhs) (set-use-everywhere st cfg lhs rhs) (replace-uses-by st cfg lhs rhs)))
          (define b (cfg-block c1 dest))
          (define c2 (set-block c1 (block-set-phis b (for/pvector ([p (in-pvector (GBlock-phis b))]
                                                                   #:unless (= (ssa-name-version (gphi-result p)) (ssa-name-version lhs)))

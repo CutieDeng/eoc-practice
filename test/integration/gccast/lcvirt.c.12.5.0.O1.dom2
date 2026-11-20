@@ -1,0 +1,66 @@
+
+;; Function main (main, funcdef_no=1, decl_uid=4060, cgraph_uid=2, symbol_order=2) (executed once)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 7 5 6
+;;
+;; Loop 1
+;;  header 4, latch 7
+;;  depth 1, outer 0
+;;  nodes: 4 7
+;; 2 succs { 6 3 }
+;; 3 succs { 4 }
+;; 4 succs { 7 5 }
+;; 7 succs { 4 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+Removing basic block 3
+Removing basic block 7
+int main (int argc, char * * argv)
+{
+  int i;
+  int buf[4];
+  struct FILE * f;
+  const char * name;
+  int _1;
+  void * ctx.0_2;
+  void * ctx.1_3;
+  int _5;
+
+  <bb 2> [local count: 50468885]:
+  name_10 = MEM[(char * *)argv_9(D) + 8B];
+  f_12 = fopen (name_10, "wb");
+  if (f_12 == 0B)
+    goto <bb 5>; [18.09%]
+  else
+    goto <bb 3>; [81.91%]
+
+  <bb 3> [local count: 1032402762]:
+  # i_21 = PHI <i_17(3), 0(2)>
+  _1 = i_21 & 3;
+  buf[_1] = i_21;
+  ctx.0_2 = ctx;
+  enc (ctx.0_2, &buf, i_21, f_12);
+  i_17 = i_21 + 1;
+  if (i_17 <= 24)
+    goto <bb 3>; [96.15%]
+  else
+    goto <bb 4>; [3.85%]
+
+  <bb 4> [local count: 41339064]:
+  ctx.1_3 = ctx;
+  enc (ctx.1_3, 0B, 0, f_12);
+  fclose (f_12);
+
+  <bb 5> [local count: 50468885]:
+  # _5 = PHI <1(2), 0(4)>
+  buf ={v} {CLOBBER(eol)};
+  return _5;
+
+}
+
+

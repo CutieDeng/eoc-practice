@@ -1,0 +1,60 @@
+
+;; Function main (main, funcdef_no=1, decl_uid=4917, cgraph_uid=3, symbol_order=2) (executed once)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int main (int argc, char * * argv)
+{
+  int i;
+  int buf[4];
+  struct FILE * f;
+  const char * name;
+  int _1;
+  void * ctx.0_2;
+  void * ctx.1_3;
+  int _5;
+
+  <bb 2> [local count: 50468885]:
+  name_10 = MEM[(char * *)argv_9(D) + 8B];
+  f_12 = fopen (name_10, "wb");
+  if (f_12 == 0B)
+    goto <bb 6>; [18.09%]
+  else
+    goto <bb 7>; [81.91%]
+
+  <bb 7> [local count: 41339064]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 1032402761]:
+  _1 = i_4 & 3;
+  buf[_1] = i_4;
+  ctx.0_2 = ctx;
+  enc (ctx.0_2, &buf, i_4, f_12);
+  i_17 = i_4 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_4 = PHI <0(7), i_17(3)>
+  if (i_4 <= 24)
+    goto <bb 3>; [96.15%]
+  else
+    goto <bb 5>; [3.85%]
+
+  <bb 5> [local count: 41339064]:
+  ctx.1_3 = ctx;
+  enc (ctx.1_3, 0B, 0, f_12);
+  fclose (f_12);
+
+  <bb 6> [local count: 50468885]:
+  # _5 = PHI <1(2), 0(5)>
+  buf ={v} {CLOBBER(eos)};
+  return _5;
+
+}
+
+

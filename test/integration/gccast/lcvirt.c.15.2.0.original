@@ -1,0 +1,52 @@
+
+;; Function __sputc (null)
+;; enabled by -tree-original
+
+
+{
+  if ( --_p->_w >= 0 || _p->_w >= _p->_lbfsize && (signed char) _c != 10)
+    {
+      return (int) (*_p->_p++  = (unsigned char) _c);
+    }
+  else
+    {
+      return __swbuf (_c, _p);
+    }
+}
+
+
+;; Function main (null)
+;; enabled by -tree-original
+
+
+{
+  const char * name = (const char *) *(argv + 8);
+  struct FILE * f = fopen ((const char * restrict) name, (const char * restrict) "wb");
+  int buf[4];
+
+    const char * name = (const char *) *(argv + 8);
+    struct FILE * f = fopen ((const char * restrict) name, (const char * restrict) "wb");
+  if (f == 0B)
+    {
+      return 1;
+    }
+    int buf[4];
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4926>;
+    <D.4925>:;
+    buf[i & 3] = i;
+    enc (ctx, (void *) &buf, i, f);
+    i++ ;
+    <D.4926>:;
+    if (i <= 24) goto <D.4925>; else goto <D.4923>;
+    <D.4923>:;
+  }
+  enc (ctx, 0B, 0, f);
+  fclose (f);
+  return 0;
+}
+return 0;
+
