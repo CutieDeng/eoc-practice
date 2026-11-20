@@ -1498,6 +1498,9 @@
   ;; the state the IPA analysis's finiteness check leaves (the loop
   ;; bounds estimate_numbers_of_iterations records, GCC 15's finite_p)
   (define ipa-st #f)
+  ;; analyze_parms runs before the walk: the IPA summary's arg_flags (here
+  ;; the local analysis's), which keep useful_p (ecf, false) true
+  (define parm-arg-flags #f)
   ;; the IPA-mode summary itself (calls not merged: modref_generate leaves
   ;; them to propagation); the merge after inlining tests usefulness on it
   (define ipa-raw #f)
@@ -1505,8 +1508,11 @@
     (define saved (list summary msgs pending recursive-calls always-executed))
     (set! summary (make-msum)) (set! ipa-mode? #t)
     (walk-statements! (always-executed-list))
-    ;; analyze_function's finiteness check sets side_effects in IPA mode too
-    (unless (msum-side-effects summary)
+    ;; analyze_function's finiteness check sets side_effects in IPA mode
+    ;; too, when the walk kept the summary useful (summary_useful: the walk
+    ;; stops at the first statement after which useful_p (ecf, false) fails,
+    ;; and finite_function_p, which sets the loops' finite_p, is not called)
+    (when (and (not (msum-side-effects summary)) (or (and parm-arg-flags #t) (sum-useful? summary ecf #f major)))
       (define-values (finite? st-f) (finite-function? st0 m cfg fndecl (lambda _ (void))))
       (set! ipa-st st-f)
       (unless finite? (set-msum-side-effects! summary #t)))
@@ -1539,6 +1545,7 @@
   ;; NB: the NULL-deref break above leaves the per-block loop; GCC breaks only the block
   (parameterize ([current-msg! (lambda (s) (msg! "~a" s))])
     (analyze-parms!)
+    (set! parm-arg-flags (msum-arg-flags summary))
     (define st1 (access-analyze!))
     ;; ipa_make_function_const / pure
     (define-values (fixup? st2)

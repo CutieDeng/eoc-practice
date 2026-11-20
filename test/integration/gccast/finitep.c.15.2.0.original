@@ -1,0 +1,152 @@
+
+;; Function frames (null)
+;; enabled by -tree-original
+
+
+{
+  float t = 0.0;
+
+    float t = 0.0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4491>;
+    <D.4490>:;
+    {
+      short int * s = f->data;
+
+      if (writable (f) < 0)
+        {
+          die ();
+        }
+            short int * s = f->data;
+      {
+        int j = 0;
+
+                int j = 0;
+        goto <D.4489>;
+        <D.4488>:;
+        *(s + (sizetype) ((long unsigned int) (j * 2) * 2)) = (short int) (int) (t * 1.0e+4);
+        {
+          int k = 1;
+
+                    int k = 1;
+          goto <D.4487>;
+          <D.4486>:;
+          *(s + (sizetype) ((long unsigned int) (j * 2 + k) * 2)) = *(s + (sizetype) ((long unsigned int) (j * 2) * 2));
+          k++ ;
+          <D.4487>:;
+          if (f->ch > k) goto <D.4486>; else goto <D.4484>;
+          <D.4484>:;
+        }
+        t = t + tincr;
+        j++ ;
+        <D.4489>:;
+        if (f->n > j) goto <D.4488>; else goto <D.4482>;
+        <D.4482>:;
+      }
+      encode (f);
+    }
+    i++ ;
+    <D.4491>:;
+    if (i <= 199) goto <D.4490>; else goto <D.4480>;
+    <D.4480>:;
+  }
+}
+
+
+;; Function zc (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4501>;
+    <D.4500>:;
+    *(p + (sizetype) ((long unsigned int) i * 4)) = 0;
+    g ();
+    i++ ;
+    <D.4501>:;
+    if (i <= 99) goto <D.4500>; else goto <D.4498>;
+    <D.4498>:;
+  }
+}
+
+
+;; Function zf (null)
+;; enabled by -tree-original
+
+
+{
+  int t = 0;
+  short int * s = *pp;
+
+    int t = 0;
+    short int * s = *pp;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4515>;
+    <D.4514>:;
+    t = (int) *(q + (sizetype) ((long unsigned int) i * 4)) + t;
+    *(s + (sizetype) ((long unsigned int) (i * 2) * 2)) = (short int) t;
+    *(s + ((sizetype) (i * 2) + 1) * 2) = *(s + (sizetype) ((long unsigned int) (i * 2) * 2));
+    h ();
+    i++ ;
+    <D.4515>:;
+    if (i < n) goto <D.4514>; else goto <D.4512>;
+    <D.4512>:;
+  }
+  return t;
+}
+
+
+;; Function named (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4530>;
+    <D.4529>:;
+    {
+      short int * s = f->data;
+
+      if (writable (f) < 0)
+        {
+          die ();
+        }
+            short int * s = f->data;
+      {
+        int j = 0;
+
+                int j = 0;
+        goto <D.4528>;
+        <D.4527>:;
+        *(s + ((sizetype) (j * 2) + 1) * 2) = (short int) ((unsigned short) *(s + (sizetype) ((long unsigned int) (j * 2) * 2)) + (unsigned short) i);
+        j++ ;
+        <D.4528>:;
+        if (f->n > j) goto <D.4527>; else goto <D.4525>;
+        <D.4525>:;
+      }
+      encode (f);
+    }
+    i++ ;
+    <D.4530>:;
+    if (i <= 24) goto <D.4529>; else goto <D.4523>;
+    <D.4523>:;
+  }
+  if (*name == 120)
+    {
+      die ();
+    }
+}
+
