@@ -1,0 +1,293 @@
+
+;; Function best (best, funcdef_no=3, decl_uid=5485, cgraph_uid=4, symbol_order=3)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int best (const int * p)
+{
+  int b;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _5;
+  int _9;
+  int _15;
+
+  <bb 2> [local count: 132160232]:
+  if (p_10(D) == 0B)
+    goto <bb 9>; [10.63%]
+  else
+    goto <bb 3>; [89.37%]
+
+  <bb 9> [local count: 14048632]:
+  goto <bb 8>; [100.00%]
+
+  <bb 3> [local count: 118111600]:
+  _15 = *p_10(D);
+  if (_15 != 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 12992276]:
+  goto <bb 8>; [100.00%]
+
+  <bb 10> [local count: 105119324]:
+  goto <bb 7>; [100.00%]
+
+  <bb 4> [local count: 477815112]:
+  _1 = 44100 - _5;
+  _2 = ABS_EXPR <_1>;
+  _3 = 44100 - b_7;
+  _4 = ABS_EXPR <_3>;
+  if (_2 < _4)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 12> [local count: 238907556]:
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 238907556]:
+
+  <bb 6> [local count: 850510899]:
+  # b_14 = PHI <b_7(12), _5(5)>
+
+  <bb 7> [local count: 955630225]:
+  # b_7 = PHI <b_14(6), _15(10)>
+  # p_19 = PHI <p_12(6), p_10(D)(10)>
+  p_12 = p_19 + 4;
+  _5 = MEM[(const int *)p_12];
+  if (_5 != 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 105119324]:
+
+  <bb 8> [local count: 132160232]:
+  # _9 = PHI <44100(9), b_7(13), _15(11)>
+  return _9;
+
+}
+
+
+
+;; Function first_flag (first_flag, funcdef_no=4, decl_uid=5492, cgraph_uid=5, symbol_order=4)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+void first_flag (int n)
+{
+  int i;
+  int first;
+
+  <bb 2> [local count: 118111600]:
+  if (n_6(D) > 0)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 12992276]:
+  goto <bb 6>; [100.00%]
+
+  <bb 7> [local count: 105119324]:
+
+  <bb 3> [local count: 955630224]:
+  # first_13 = PHI <0(10), 1(7)>
+  # i_14 = PHI <i_9(10), 0(7)>
+  if (first_13 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 9>; [67.00%]
+
+  <bb 9> [local count: 640272252]:
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 315357972]:
+  init ();
+
+  <bb 5> [local count: 955630224]:
+  body (i_14);
+  i_9 = i_14 + 1;
+  if (n_6(D) != i_9)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 10> [local count: 850510900]:
+  goto <bb 3>; [100.00%]
+
+  <bb 11> [local count: 105119324]:
+
+  <bb 6> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function drain (drain, funcdef_no=5, decl_uid=5501, cgraph_uid=6, symbol_order=5)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int drain (int * s)
+{
+  int ret;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  int _7;
+  int _16;
+
+  <bb 2> [local count: 113634474]:
+
+  <bb 3> [local count: 1034442871]:
+  ret_14 = recv (s_12(D));
+  _1 = ret_14 == -35;
+  _2 = ret_14 == -541478725;
+  _3 = _1 | _2;
+  if (_3 != 0)
+    goto <bb 6>; [3.66%]
+  else
+    goto <bb 4>; [96.34%]
+
+  <bb 4> [local count: 996582261]:
+  if (ret_14 < 0)
+    goto <bb 8>; [3.66%]
+  else
+    goto <bb 5>; [96.34%]
+
+  <bb 8> [local count: 36474912]:
+  goto <bb 7>; [100.00%]
+
+  <bb 5> [local count: 960107350]:
+  emit (ret_14);
+  goto <bb 3>; [100.00%]
+
+  <bb 6> [local count: 77159562]:
+  _16 = (int) _2;
+
+  <bb 7> [local count: 113634474]:
+  # _7 = PHI <ret_14(8), _16(6)>
+  return _7;
+
+}
+
+
+
+;; Function nested (nested, funcdef_no=6, decl_uid=5509, cgraph_uid=7, symbol_order=6)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int nested (const int * * rows, int n)
+{
+  unsigned long ivtmp.30;
+  int b;
+  const int * p;
+  int t;
+  int _4;
+  int _5;
+  unsigned long _18;
+  unsigned long _19;
+  void * _21;
+  int _22;
+  unsigned long _31;
+
+  <bb 2> [local count: 14598063]:
+  if (n_11(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 9> [local count: 1605787]:
+  goto <bb 8>; [100.00%]
+
+  <bb 3> [local count: 12992276]:
+  ivtmp.30_20 = (unsigned long) rows_13(D);
+  _18 = (unsigned long) n_11(D);
+  _19 = _18 * 8;
+  _31 = _19 + ivtmp.30_20;
+
+  <bb 4> [local count: 118111600]:
+  # t_24 = PHI <t_15(13), 0(3)>
+  # ivtmp.30_10 = PHI <ivtmp.30_8(13), ivtmp.30_20(3)>
+  _21 = (void *) ivtmp.30_10;
+  p_14 = MEM[(const int * *)_21];
+  _22 = *p_14;
+  if (_22 != 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 12992276]:
+  goto <bb 7>; [100.00%]
+
+  <bb 10> [local count: 105119324]:
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 850510899]:
+  _4 = MIN_EXPR <_5, b_9>;
+
+  <bb 6> [local count: 955630224]:
+  # b_9 = PHI <_4(5), _22(10)>
+  # p_2 = PHI <p_17(5), p_14(10)>
+  p_17 = p_2 + 4;
+  _5 = MEM[(const int *)p_17];
+  if (_5 != 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 12> [local count: 105119324]:
+
+  <bb 7> [local count: 118111600]:
+  # b_29 = PHI <b_9(12), _22(11)>
+  t_15 = t_24 + b_29;
+  ivtmp.30_8 = ivtmp.30_10 + 8;
+  if (ivtmp.30_8 != _31)
+    goto <bb 13>; [89.00%]
+  else
+    goto <bb 14>; [11.00%]
+
+  <bb 13> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 14> [local count: 12992276]:
+
+  <bb 8> [local count: 14598063]:
+  # t_25 = PHI <t_15(14), 0(9)>
+  return t_25;
+
+}
+
+

@@ -1,0 +1,137 @@
+int best (const int * p)
+{
+  int D.4668;
+  int b;
+
+  b = 0;
+  if (p == 0B) goto <D.4666>; else goto <D.4667>;
+  <D.4666>:
+  D.4668 = 44100;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4668;
+  <D.4667>:
+  goto <D.4632>;
+  <D.4633>:
+  if (b == 0) goto <D.4669>; else goto <D.4671>;
+  <D.4671>:
+  _1 = *p;
+  _2 = 44100 - _1;
+  _3 = ABS_EXPR <_2>;
+  _4 = 44100 - b;
+  _5 = ABS_EXPR <_4>;
+  if (_3 < _5) goto <D.4669>; else goto <D.4670>;
+  <D.4669>:
+  b = *p;
+  <D.4670>:
+  p = p + 4;
+  <D.4632>:
+  _6 = *p;
+  if (_6 != 0) goto <D.4633>; else goto <D.4631>;
+  <D.4631>:
+  D.4668 = b;
+  return D.4668;
+}
+
+
+void first_flag (int n)
+{
+  int first;
+
+  first = 1;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4642>;
+    <D.4641>:
+    if (first != 0) goto <D.4673>; else goto <D.4674>;
+    <D.4673>:
+    init ();
+    <D.4674>:
+    first = 0;
+    body (i);
+    i = i + 1;
+    <D.4642>:
+    if (i < n) goto <D.4641>; else goto <D.4639>;
+    <D.4639>:
+  }
+}
+
+
+int drain (int * s)
+{
+  int D.4678;
+  int ret;
+
+  ret = 0;
+  goto <D.4648>;
+  <D.4649>:
+  ret = recv (s);
+  _1 = ret == -35;
+  _2 = ret == -541478725;
+  _3 = _1 | _2;
+  if (_3 != 0) goto <D.4647>; else goto <D.4675>;
+  <D.4675>:
+  if (ret < 0) goto <D.4676>; else goto <D.4677>;
+  <D.4676>:
+  D.4678 = ret;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4678;
+  <D.4677>:
+  emit (ret);
+  <D.4648>:
+  if (ret >= 0) goto <D.4649>; else goto <D.4647>;
+  <D.4647>:
+  _4 = ret == -541478725;
+  D.4678 = (int) _4;
+  return D.4678;
+}
+
+
+int nested (const int * * rows, int n)
+{
+  int D.4683;
+  int t;
+
+  t = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4664>;
+    <D.4663>:
+    {
+      const int * p;
+      int b;
+
+      _1 = (long unsigned int) i;
+      _2 = _1 * 8;
+      _3 = rows + _2;
+      p = *_3;
+      b = 0;
+      goto <D.4661>;
+      <D.4662>:
+      if (b == 0) goto <D.4680>; else goto <D.4682>;
+      <D.4682>:
+      _4 = *p;
+      if (b > _4) goto <D.4680>; else goto <D.4681>;
+      <D.4680>:
+      b = *p;
+      <D.4681>:
+      p = p + 4;
+      <D.4661>:
+      _5 = *p;
+      if (_5 != 0) goto <D.4662>; else goto <D.4660>;
+      <D.4660>:
+      t = t + b;
+    }
+    i = i + 1;
+    <D.4664>:
+    if (i < n) goto <D.4663>; else goto <D.4658>;
+    <D.4658>:
+  }
+  D.4683 = t;
+  return D.4683;
+}
+
+

@@ -1,0 +1,174 @@
+
+;; Function _OSSwapInt16 (null)
+;; enabled by -tree-original
+
+
+{
+  return (__uint16_t) ((signed short) _data << 8 | (signed short) ((short unsigned int) _data >> 8));
+}
+
+
+;; Function _OSSwapInt32 (null)
+;; enabled by -tree-original
+
+
+{
+  _data = (_data r<< 16 ^ _data) >> 8 & 16711935 ^ _data r<< 24;
+  return _data;
+}
+
+
+;; Function _OSSwapInt64 (null)
+;; enabled by -tree-original
+
+
+{
+  typedef union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } unionunion 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  };
+  union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+
+    union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+  _u._ul[0] = (__uint32_t) (_data >> 32);
+  _u._ul[1] = (__uint32_t) _data;
+  _u._ul[0] = _OSSwapInt32 (_u._ul[0]);
+  _u._ul[1] = _OSSwapInt32 (_u._ul[1]);
+  return _u._ull;
+}
+
+
+;; Function best (null)
+;; enabled by -tree-original
+
+
+{
+  int b = 0;
+
+    int b = 0;
+  if (p == 0B)
+    {
+      return 44100;
+    }
+  goto <D.5489>;
+  <D.5490>:;
+  if (b == 0 || ABS_EXPR <44100 - (int) *p> < ABS_EXPR <44100 - b>)
+    {
+      b = (int) *p;
+    }
+  p++ ;
+  <D.5489>:;
+  if (*p != 0) goto <D.5490>; else goto <D.5488>;
+  <D.5488>:;
+  return b;
+}
+
+
+;; Function first_flag (null)
+;; enabled by -tree-original
+
+
+{
+  int first = 1;
+
+    int first = 1;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.5499>;
+    <D.5498>:;
+    if (first != 0)
+      {
+        init ();
+      }
+    first = 0;
+    body (i);
+    i++ ;
+    <D.5499>:;
+    if (i < n) goto <D.5498>; else goto <D.5496>;
+    <D.5496>:;
+  }
+}
+
+
+;; Function drain (null)
+;; enabled by -tree-original
+
+
+{
+  int ret = 0;
+
+    int ret = 0;
+  goto <D.5505>;
+  <D.5506>:;
+  ret = recv (s);
+  if (ret == -35 || ret == -541478725)
+    {
+      goto <D.5504>;
+    }
+  if (ret < 0)
+    {
+      return ret;
+    }
+  emit (ret);
+  <D.5505>:;
+  if (ret >= 0) goto <D.5506>; else goto <D.5504>;
+  <D.5504>:;
+  return ret == -541478725;
+}
+
+
+;; Function nested (null)
+;; enabled by -tree-original
+
+
+{
+  int t = 0;
+
+    int t = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.5521>;
+    <D.5520>:;
+    {
+      const int * p = *(rows + (sizetype) ((long unsigned int) i * 8));
+      int b = 0;
+
+            const int * p = *(rows + (sizetype) ((long unsigned int) i * 8));
+            int b = 0;
+      goto <D.5518>;
+      <D.5519>:;
+      if (b == 0 || (int) *p < b)
+        {
+          b = (int) *p;
+        }
+      p++ ;
+      <D.5518>:;
+      if (*p != 0) goto <D.5519>; else goto <D.5517>;
+      <D.5517>:;
+      t = t + b;
+    }
+    i++ ;
+    <D.5521>:;
+    if (i < n) goto <D.5520>; else goto <D.5515>;
+    <D.5515>:;
+  }
+  return t;
+}
+

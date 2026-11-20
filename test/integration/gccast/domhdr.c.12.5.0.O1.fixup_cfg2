@@ -1,0 +1,250 @@
+
+;; Function best (best, funcdef_no=3, decl_uid=4628, cgraph_uid=4, symbol_order=3)
+
+int best (const int * p)
+{
+  int b;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _5;
+  int _6;
+  int _10;
+  int _14;
+  int _17;
+
+  <bb 2> :
+  b_11 = 0;
+  if (p_12(D) == 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 3> :
+  _17 = 44100;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 10>; [INV]
+
+  <bb 4> :
+  if (b_9 == 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _1 = *p_7;
+  _2 = 44100 - _1;
+  _3 = ABS_EXPR <_2>;
+  _4 = 44100 - b_9;
+  _5 = ABS_EXPR <_4>;
+  if (_3 < _5)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  b_15 = *p_7;
+
+  <bb 7> :
+  # b_8 = PHI <b_9(5), b_15(6)>
+  p_16 = p_7 + 4;
+
+  <bb 8> :
+  # p_7 = PHI <p_12(D)(2), p_16(7)>
+  # b_9 = PHI <b_11(2), b_8(7)>
+  _6 = *p_7;
+  if (_6 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  _14 = b_9;
+
+  <bb 10> :
+  # _10 = PHI <_17(3), _14(9)>
+  return _10;
+
+}
+
+
+
+;; Function first_flag (first_flag, funcdef_no=4, decl_uid=4635, cgraph_uid=5, symbol_order=4)
+
+void first_flag (int n)
+{
+  int i;
+  int first;
+
+  <bb 2> :
+  first_5 = 1;
+  i_6 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  if (first_1 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  init ();
+
+  <bb 5> :
+  first_10 = 0;
+  body (i_2);
+  i_12 = i_2 + 1;
+
+  <bb 6> :
+  # first_1 = PHI <first_5(2), first_10(5)>
+  # i_2 = PHI <i_6(2), i_12(5)>
+  if (i_2 < n_8(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  return;
+
+}
+
+
+
+;; Function drain (drain, funcdef_no=5, decl_uid=4644, cgraph_uid=6, symbol_order=5)
+
+int drain (int * s)
+{
+  int ret;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  _Bool _4;
+  int _7;
+  int _17;
+  int _18;
+
+  <bb 2> :
+  ret_11 = 0;
+  goto <bb 7>; [INV]
+
+  <bb 3> :
+  ret_15 = recv (s_13(D));
+  _1 = ret_15 == -35;
+  _2 = ret_15 == -541478725;
+  _3 = _1 | _2;
+  if (_3 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+  if (ret_15 < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _17 = ret_15;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 6> :
+  emit (ret_15);
+
+  <bb 7> :
+  # ret_5 = PHI <ret_11(2), ret_15(6)>
+  if (ret_5 >= 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 8> :
+  # ret_6 = PHI <ret_15(3), ret_5(7)>
+  _4 = ret_6 == -541478725;
+  _18 = (int) _4;
+
+  <bb 9> :
+  # _7 = PHI <_17(5), _18(8)>
+  return _7;
+
+}
+
+
+
+;; Function nested (nested, funcdef_no=6, decl_uid=4652, cgraph_uid=7, symbol_order=6)
+
+int nested (const int * * rows, int n)
+{
+  int b;
+  const int * p;
+  int i;
+  int t;
+  long unsigned int _1;
+  long unsigned int _2;
+  const int * * _3;
+  int _4;
+  int _5;
+  int _14;
+
+  <bb 2> :
+  t_11 = 0;
+  i_12 = 0;
+  goto <bb 10>; [INV]
+
+  <bb 3> :
+  _1 = (long unsigned int) i_7;
+  _2 = _1 * 8;
+  _3 = rows_16(D) + _2;
+  p_17 = *_3;
+  b_18 = 0;
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+  if (b_10 == 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _4 = *p_8;
+  if (b_10 > _4)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  b_21 = *p_8;
+
+  <bb 7> :
+  # b_9 = PHI <b_10(5), b_21(6)>
+  p_22 = p_8 + 4;
+
+  <bb 8> :
+  # p_8 = PHI <p_17(3), p_22(7)>
+  # b_10 = PHI <b_18(3), b_9(7)>
+  _5 = *p_8;
+  if (_5 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  t_19 = t_6 + b_10;
+  i_20 = i_7 + 1;
+
+  <bb 10> :
+  # t_6 = PHI <t_11(2), t_19(9)>
+  # i_7 = PHI <i_12(2), i_20(9)>
+  if (i_7 < n_13(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  _14 = t_6;
+  return _14;
+
+}
+
+

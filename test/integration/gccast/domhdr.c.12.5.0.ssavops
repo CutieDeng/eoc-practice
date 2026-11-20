@@ -1,0 +1,281 @@
+
+;; Function best (best, funcdef_no=3, decl_uid=4628, cgraph_uid=4, symbol_order=3)
+
+int best (const int * p)
+{
+  int b;
+  int D.4668;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _5;
+  int _6;
+  int _10;
+  int _14;
+  int _17;
+
+  <bb 2> :
+  b_11 = 0;
+  if (p_12(D) == 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _17 = 44100;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 11>; [INV]
+
+  <bb 4> :
+  goto <bb 9>; [INV]
+
+  <bb 5> :
+  if (b_9 == 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  # VUSE <.MEM_13(D)>
+  _1 = *p_7;
+  _2 = 44100 - _1;
+  _3 = ABS_EXPR <_2>;
+  _4 = 44100 - b_9;
+  _5 = ABS_EXPR <_4>;
+  if (_3 < _5)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  # VUSE <.MEM_13(D)>
+  b_15 = *p_7;
+
+  <bb 8> :
+  # b_8 = PHI <b_9(6), b_15(7)>
+  p_16 = p_7 + 4;
+
+  <bb 9> :
+  # p_7 = PHI <p_12(D)(4), p_16(8)>
+  # b_9 = PHI <b_11(4), b_8(8)>
+  # VUSE <.MEM_13(D)>
+  _6 = *p_7;
+  if (_6 != 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 10> :
+  _14 = b_9;
+
+  <bb 11> :
+  # _10 = PHI <_17(3), _14(10)>
+<L8>:
+  # VUSE <.MEM_13(D)>
+  return _10;
+
+}
+
+
+
+;; Function first_flag (first_flag, funcdef_no=4, decl_uid=4635, cgraph_uid=5, symbol_order=4)
+
+void first_flag (int n)
+{
+  int i;
+  int first;
+
+  <bb 2> :
+  first_5 = 1;
+  i_6 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  if (first_1 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  # .MEM_9 = VDEF <.MEM_4>
+  init ();
+
+  <bb 5> :
+  # .MEM_3 = PHI <.MEM_4(3), .MEM_9(4)>
+  first_10 = 0;
+  # .MEM_11 = VDEF <.MEM_3>
+  body (i_2);
+  i_12 = i_2 + 1;
+
+  <bb 6> :
+  # first_1 = PHI <first_5(2), first_10(5)>
+  # i_2 = PHI <i_6(2), i_12(5)>
+  # .MEM_4 = PHI <.MEM_7(D)(2), .MEM_11(5)>
+  if (i_2 < n_8(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  # VUSE <.MEM_4>
+  return;
+
+}
+
+
+
+;; Function drain (drain, funcdef_no=5, decl_uid=4644, cgraph_uid=6, symbol_order=5)
+
+int drain (int * s)
+{
+  int ret;
+  int D.4679;
+  _Bool _1;
+  int _4;
+  int _14;
+  int _15;
+
+  <bb 2> :
+  ret_8 = 0;
+  goto <bb 8>; [INV]
+
+  <bb 3> :
+  # .MEM_11 = VDEF <.MEM_5>
+  ret_12 = recv (s_10(D));
+  if (ret_12 == -35)
+    goto <bb 9>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+  if (ret_12 == -541478725)
+    goto <bb 9>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  if (ret_12 < 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  _14 = ret_12;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 10>; [INV]
+
+  <bb 7> :
+  # .MEM_13 = VDEF <.MEM_11>
+  emit (ret_12);
+
+  <bb 8> :
+  # ret_2 = PHI <ret_8(2), ret_12(7)>
+  # .MEM_5 = PHI <.MEM_9(D)(2), .MEM_13(7)>
+  if (ret_2 >= 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  # ret_3 = PHI <ret_12(3), ret_12(4), ret_2(8)>
+  # .MEM_6 = PHI <.MEM_11(3), .MEM_11(4), .MEM_5(8)>
+  _1 = ret_3 == -541478725;
+  _15 = (int) _1;
+
+  <bb 10> :
+  # _4 = PHI <_14(6), _15(9)>
+  # .MEM_7 = PHI <.MEM_11(6), .MEM_6(9)>
+<L7>:
+  # VUSE <.MEM_7>
+  return _4;
+
+}
+
+
+
+;; Function nested (nested, funcdef_no=6, decl_uid=4652, cgraph_uid=7, symbol_order=6)
+
+int nested (const int * * rows, int n)
+{
+  int b;
+  const int * p;
+  int i;
+  int t;
+  int D.4684;
+  long unsigned int _1;
+  long unsigned int _2;
+  const int * * _3;
+  int _4;
+  int _5;
+  int _14;
+
+  <bb 2> :
+  t_11 = 0;
+  i_12 = 0;
+  goto <bb 10>; [INV]
+
+  <bb 3> :
+  _1 = (long unsigned int) i_7;
+  _2 = _1 * 8;
+  _3 = rows_16(D) + _2;
+  # VUSE <.MEM_15(D)>
+  p_17 = *_3;
+  b_18 = 0;
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+  if (b_10 == 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  # VUSE <.MEM_15(D)>
+  _4 = *p_8;
+  if (b_10 > _4)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  # VUSE <.MEM_15(D)>
+  b_21 = *p_8;
+
+  <bb 7> :
+  # b_9 = PHI <b_10(5), b_21(6)>
+  p_22 = p_8 + 4;
+
+  <bb 8> :
+  # p_8 = PHI <p_17(3), p_22(7)>
+  # b_10 = PHI <b_18(3), b_9(7)>
+  # VUSE <.MEM_15(D)>
+  _5 = *p_8;
+  if (_5 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  t_19 = t_6 + b_10;
+  i_20 = i_7 + 1;
+
+  <bb 10> :
+  # t_6 = PHI <t_11(2), t_19(9)>
+  # i_7 = PHI <i_12(2), i_20(9)>
+  if (i_7 < n_13(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  _14 = t_6;
+
+  <bb 12> :
+<L9>:
+  # VUSE <.MEM_15(D)>
+  return _14;
+
+}
+
+

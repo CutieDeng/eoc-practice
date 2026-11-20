@@ -1,0 +1,218 @@
+
+;; Function best (best, funcdef_no=3, decl_uid=4628, cgraph_uid=4, symbol_order=3)
+
+Released 5 names, 38.46%, removed 5 holes
+int best (const int * p)
+{
+  int b;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _5;
+  int _9;
+
+  <bb 2> [local count: 132160232]:
+  if (p_10(D) == 0B)
+    goto <bb 8>; [10.63%]
+  else
+    goto <bb 7>; [89.37%]
+
+  <bb 3> [local count: 955630225]:
+  if (b_8 == 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 4> [local count: 477815112]:
+  _1 = 44100 - _5;
+  _2 = ABS_EXPR <_1>;
+  _3 = 44100 - b_8;
+  _4 = ABS_EXPR <_3>;
+  if (_2 < _4)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 5> [local count: 716722670]:
+
+  <bb 6> [local count: 955630226]:
+  # b_7 = PHI <b_8(4), _5(5)>
+  p_12 = p_6 + 4;
+
+  <bb 7> [local count: 1073741824]:
+  # p_6 = PHI <p_10(D)(2), p_12(6)>
+  # b_8 = PHI <0(2), b_7(6)>
+  _5 = *p_6;
+  if (_5 != 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 132160232]:
+  # _9 = PHI <44100(2), b_8(7)>
+  return _9;
+
+}
+
+
+
+;; Function first_flag (first_flag, funcdef_no=4, decl_uid=4635, cgraph_uid=5, symbol_order=4)
+
+Released 3 names, 30.00%, removed 3 holes
+void first_flag (int n)
+{
+  int i;
+  int first;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  if (first_1 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 4> [local count: 315357972]:
+  init ();
+
+  <bb 5> [local count: 955630225]:
+  body (i_2);
+  i_9 = i_2 + 1;
+
+  <bb 6> [local count: 1073741824]:
+  # first_1 = PHI <1(2), 0(5)>
+  # i_2 = PHI <0(2), i_9(5)>
+  if (i_2 < n_6(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function drain (drain, funcdef_no=5, decl_uid=4644, cgraph_uid=6, symbol_order=5)
+
+Released 2 names, 11.76%, removed 2 holes
+int drain (int * s)
+{
+  int ret;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  _Bool _4;
+  int _7;
+  int _16;
+
+  <bb 2> [local count: 113634474]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 1034442872]:
+  ret_14 = recv (s_12(D));
+  _1 = ret_14 == -35;
+  _2 = ret_14 == -541478725;
+  _3 = _1 | _2;
+  if (_3 != 0)
+    goto <bb 7>; [3.66%]
+  else
+    goto <bb 4>; [96.34%]
+
+  <bb 4> [local count: 996582262]:
+  if (ret_14 < 0)
+    goto <bb 8>; [3.66%]
+  else
+    goto <bb 5>; [96.34%]
+
+  <bb 5> [local count: 960107351]:
+  emit (ret_14);
+
+  <bb 6> [local count: 1073741824]:
+  # ret_5 = PHI <0(2), ret_14(5)>
+  if (ret_5 >= 0)
+    goto <bb 3>; [96.34%]
+  else
+    goto <bb 7>; [3.66%]
+
+  <bb 7> [local count: 77159562]:
+  # ret_6 = PHI <ret_14(3), ret_5(6)>
+  _4 = ret_6 == -541478725;
+  _16 = (int) _4;
+
+  <bb 8> [local count: 113634474]:
+  # _7 = PHI <ret_14(4), _16(7)>
+  return _7;
+
+}
+
+
+
+;; Function nested (nested, funcdef_no=6, decl_uid=4652, cgraph_uid=7, symbol_order=6)
+
+Released 5 names, 27.78%, removed 5 holes
+int nested (const int * * rows, int n)
+{
+  int b;
+  const int * p;
+  int i;
+  int t;
+  long unsigned int _1;
+  long unsigned int _2;
+  const int * * _3;
+  int _4;
+  int _5;
+
+  <bb 2> [local count: 14598063]:
+  goto <bb 9>; [100.00%]
+
+  <bb 3> [local count: 118111600]:
+  _1 = (long unsigned int) i_7;
+  _2 = _1 * 8;
+  _3 = rows_13(D) + _2;
+  p_14 = *_3;
+  goto <bb 7>; [100.00%]
+
+  <bb 4> [local count: 955630225]:
+  if (b_10 == 0)
+    goto <bb 6>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 477815112]:
+  _4 = MIN_EXPR <_5, b_10>;
+
+  <bb 6> [local count: 955630225]:
+  # b_9 = PHI <_4(5), _5(4)>
+  p_17 = p_8 + 4;
+
+  <bb 7> [local count: 1073741824]:
+  # p_8 = PHI <p_14(3), p_17(6)>
+  # b_10 = PHI <0(3), b_9(6)>
+  _5 = *p_8;
+  if (_5 != 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 118111600]:
+  t_15 = t_6 + b_10;
+  i_16 = i_7 + 1;
+
+  <bb 9> [local count: 132709663]:
+  # t_6 = PHI <0(2), t_15(8)>
+  # i_7 = PHI <0(2), i_16(8)>
+  if (i_7 < n_11(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 10> [local count: 14598063]:
+  return t_6;
+
+}
+
+

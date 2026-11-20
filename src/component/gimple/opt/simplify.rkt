@@ -788,6 +788,14 @@
    ;; (X ^ Y) eq/ne 0
    (and (memq code '(eq_expr ne_expr)) (icst? b) (integer-zerop b) (eq? ac 'bit_xor_expr)
         (bin code (v a1) (v a2)))
+   ;; (cmp (nop_convert? @0) integer_zerop) with tree_expr_nonzero_p (@0)
+   ;; -> the constant (GCC >= 14; 12.5 and 13 have the form for an
+   ;; ADDR_EXPR only)
+   (and (>= (gcc-major-version st) 14) (memq code '(eq_expr ne_expr)) (icst? b) (integer-zerop b)
+        (or (tree-expr-nonzero? st (v a))
+            (and (memq ac '(nop_expr convert_expr)) ta (nop-conversion-types? st ta (tree-type (v a1)))
+                 (tree-expr-nonzero? st (v a1))))
+        (bool-cst (eq? code 'ne_expr)))
    ;; comparisons with the type's extremes
    (extreme-compare st code a b bool-cst)
    ;; X +- C1 cmp C2

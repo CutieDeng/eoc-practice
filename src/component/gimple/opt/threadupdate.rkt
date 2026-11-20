@@ -60,8 +60,17 @@
 ;; >= 14 (before, redirect_edge_and_branch returns NULL and the profile
 ;; update of the duplicate is skipped).
 ;;
-;; Not ported: the header peeling of thread_through_loop_header (an
-;; error when a thread passes all its checks), debug statements, the
+;; When the target dominates the latch, the header is peeled (12.5 and
+;; 15.2 alike): set_loop_copy (loop, loop_outer (loop)) makes the copies
+;; of the loop's blocks join the outer loop (no mark_loop_for_removal),
+;; thread_block (header, false) threads every entry edge, the first
+;; threaded entry edge's new destination is the new preheader, and
+;; make_forwarder_block (target, mfb_keep_just) moves the preheader's
+;; edge to the second half of the target, the new header; the first
+;; half (the PHIs, the other predecessors) is the new latch.
+;;
+;; Not ported: a target that heads a subloop (create_preheader /
+;; split_edge first; an error), debug statements, the
 ;; optimize_function_for_size_p pruning of mark_threaded_blocks (-Os and
 ;; cold functions), the profile quality: a count of 0 is taken as
 ;; precise (update_profile's early return), probability_in /
@@ -241,6 +250,8 @@
   (define aux (make-hash))                       ; edge -> path (e->aux)
   (define (thread-path e) (hash-ref aux e #f))
   (define duplicate-blocks (make-hasheqv))
+  (define loop-copy #f)                          ; the loop number set_loop_copy maps to its outer loop
+  (define redirected (make-hash))                ; an incoming edge -> the duplicate ssa_redirect_edges moved it to
 
   ;; m_paths: removals are vec::unordered_remove (the last path moves
   ;; into the slot and is examined next)
@@ -385,8 +396,11 @@
       (set-phi-arg! (cdr tgt-e) (car tgt-e) k (phi-arg sph (car src-e)))))
   ;; create_block_for_threading (duplicate_block without an edge)
   (define (create-block-for-threading! bb)
-    ;; duplicate_block's loop update
-    (set! cfg (loops-duplicate-block cfg bb))
+    ;; duplicate_block's loop update; set_loop_copy (loop, loop_outer
+    ;; (loop)) while thread_through_loop_header peels LOOP-COPY's header:
+    ;; a copy of a block of that loop goes to the outer loop
+    (unless (and loop-copy (let ([l (loop-father bb)]) (and (Loop? l) (= (Loop-num l) loop-copy))))
+      (set! cfg (loops-duplicate-block cfg bb)))
     (define after (bb-prev cfg EXIT))
     (define-values (nb c) (create-bb cfg (pvector-empty) after))
     (set! cfg c)
@@ -503,6 +517,7 @@
       (unless created? (error 'thread-through-all-blocks "the incoming edge ~a merged with an edge to the duplicate" e))
       ;; flush_pending_stmts
       (for ([v (in-list saved)] [k (in-naturals)] #:when v) (set-phi-arg! dup (car e) k v))
+      (hash-set! redirected e dup)
       (hash-remove! aux e))
     (pair? (htab-entries rds)))
 
@@ -540,8 +555,8 @@
              (or r (= p bb))))
          (if reachable 'dominating 'loop-broken))]))
   ;; thread_through_loop_header: the failure cases cancel every thread
-  ;; into the header; the transformations (peeling the header, the new
-  ;; latch) are not ported
+  ;; into the header; a broken loop is marked removed and threaded
+  ;; through; otherwise the header is peeled
   (define (thread-through-loop-header! l)
     (define header (Loop-header l))
     (define latch (and (= 1 (length (Loop-latches l))) (car (Loop-latches l))))
@@ -567,8 +582,35 @@
         [(loop-broken)
          (set! cfg (loops-mark-removed cfg header))
          (let* ([a (thread-block-1! header #f #:noloop? #f)] [b (thread-block-1! header #t #:noloop? #f)]) (or a b))]
-        [else (error 'thread-through-all-blocks "threading through the header of loop ~a into bb ~a: the header peeling of thread_through_loop_header is not ported"
-                     (Loop-num l) tgt)])))
+        [else
+         ;; a subloop header target gets a preheader first
+         (let ([tl (loop-father tgt)])
+           (when (and (Loop? tl) (= (Loop-header tl) tgt))
+             (error 'thread-through-all-blocks "~a: threading through the header ~a of loop ~a into the subloop header ~a: create_preheader / split_edge is not ported"
+                    (tree-attr fndecl 'name #f) header (Loop-num l) tgt)))
+         ;; one threaded entry edge: its destination after threading is
+         ;; the new preheader
+         (define e0 (for/first ([p (in-list (preds header))] #:when (hash-ref aux (cons p header) #f)) (cons p header)))
+         ;; the duplicate of the header is the new preheader: set_loop_copy
+         ;; (loop, loop_outer (loop)) around thread_block (header, false)
+         (set! loop-copy (Loop-num l))
+         (thread-block-1! header #f #:noloop? #f)
+         (thread-block-1! header #t #:noloop? #f)
+         (set! loop-copy #f)
+         (define new-preheader (hash-ref redirected e0))
+         ;; the new latch: make_forwarder_block (tgt, mfb_keep_just) moves
+         ;; the edge from the new preheader to the second half, which
+         ;; becomes the header; the first half (with the PHIs and the
+         ;; other predecessors) is the latch
+         (unless (= 1 (length (succ-dests new-preheader)))
+           (error 'thread-through-all-blocks "the new preheader ~a has ~a successors" new-preheader (length (succ-dests new-preheader))))
+         (define kj-dest (car (succ-dests new-preheader)))
+         (define-values (dummy nb c1 st1)
+           (make-forwarder-block st cfg tgt (lambda (src) (not (and (= src new-preheader) (= kj-dest tgt))))))
+         (set! cfg (loops-move-header c1 header nb #:latch dummy))
+         (set! st st1)
+         (set! stamp (max stamp (cfg-next-stamp cfg)))
+         #t])))
 
   ;; update_cfg: the threaded blocks in post order
   (define order (post-order cfg))

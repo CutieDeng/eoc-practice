@@ -1,0 +1,566 @@
+
+;; Function best (best, funcdef_no=3, decl_uid=4628, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+p = &NONLOCAL
+_1 = *p_7
+_2 = &NONLOCAL
+_2 = _1
+_3 = _2
+_4 = &NONLOCAL
+_4 = b_9
+_5 = _4
+b_15 = *p_7
+b_8 = b_9
+b_8 = b_15
+p_16 = p_7
+p_7 = p
+p_7 = p_16
+b_9 = &NULL
+b_9 = b_8
+_6 = *p_7
+_10 = &NONLOCAL
+_10 = b_9
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+p = { NONLOCAL }
+_1 = { ESCAPED NONLOCAL }
+p_7 = { NONLOCAL } same as p
+_2 = { ESCAPED NONLOCAL }
+_3 = { ESCAPED NONLOCAL } same as _2
+_4 = { NULL ESCAPED NONLOCAL }
+b_9 = { NULL ESCAPED NONLOCAL }
+_5 = { NULL ESCAPED NONLOCAL } same as _4
+b_15 = { ESCAPED NONLOCAL } same as _1
+b_8 = { NULL ESCAPED NONLOCAL } same as b_9
+p_16 = { NONLOCAL } same as p
+_6 = { ESCAPED NONLOCAL } same as _1
+_10 = { NULL ESCAPED NONLOCAL } same as _4
+best = { }
+
+
+Alias information for best
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+p_7, points-to non-local, points-to NULL, points-to vars: { }
+p_12(D), points-to non-local, points-to NULL, points-to vars: { }
+p_16, points-to non-local, points-to NULL, points-to vars: { }
+
+int best (const int * p)
+{
+  int b;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _5;
+  int _6;
+  int _10;
+
+  <bb 2> :
+  if (p_12(D) == 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 4> :
+  if (b_9 == 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _1 = *p_7;
+  _2 = 44100 - _1;
+  _3 = ABS_EXPR <_2>;
+  _4 = 44100 - b_9;
+  _5 = ABS_EXPR <_4>;
+  if (_3 < _5)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  b_15 = *p_7;
+
+  <bb 7> :
+  # b_8 = PHI <b_9(5), b_15(6)>
+  p_16 = p_7 + 4;
+
+  <bb 8> :
+  # p_7 = PHI <p_12(D)(2), p_16(7)>
+  # b_9 = PHI <0(2), b_8(7)>
+  _6 = *p_7;
+  if (_6 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  # _10 = PHI <44100(3), b_9(8)>
+  return _10;
+
+}
+
+
+
+;; Function first_flag (first_flag, funcdef_no=4, decl_uid=4635, cgraph_uid=5, symbol_order=4)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+n = &NONLOCAL
+callescape(10) = NONLOCAL
+CALLUSED(11) = callescape(10)
+callescape(14) = NONLOCAL
+CALLUSED(15) = callescape(14)
+callarg(17) = i_2
+callarg(17) = callarg(17) + UNKNOWN
+callarg(17) = *callarg(17) + UNKNOWN
+CALLUSED(15) = callarg(17)
+*callarg(17) = callescape(14)
+CALLCLOBBERED(16) = callarg(17)
+callescape(14) = callarg(17)
+ESCAPED = i_2
+i_12 = i_2
+i_12 = &NONLOCAL
+first_1 = &NONLOCAL
+first_1 = &NULL
+i_2 = &NULL
+i_2 = i_12
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(10)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+n = { NONLOCAL }
+init = { }
+callescape(10) = { ESCAPED NONLOCAL }
+CALLUSED(11) = { ESCAPED NONLOCAL } same as callescape(10)
+CALLCLOBBERED(12) = { }
+body = { }
+callescape(14) = { NULL ESCAPED NONLOCAL }
+CALLUSED(15) = { NULL ESCAPED NONLOCAL } same as callescape(14)
+CALLCLOBBERED(16) = { NULL ESCAPED NONLOCAL } same as callarg(17)
+callarg(17) = { NULL ESCAPED NONLOCAL }
+i_2 = { NULL NONLOCAL }
+i_12 = { NULL NONLOCAL } same as i_2
+first_1 = { NULL NONLOCAL } same as i_2
+
+
+Alias information for first_flag
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+void first_flag (int n)
+{
+  int i;
+  int first;
+
+  <bb 2> :
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  if (first_1 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  init ();
+
+  <bb 5> :
+  body (i_2);
+  i_12 = i_2 + 1;
+
+  <bb 6> :
+  # first_1 = PHI <1(2), 0(5)>
+  # i_2 = PHI <0(2), i_12(5)>
+  if (i_2 < n_8(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  return;
+
+}
+
+
+
+;; Function drain (drain, funcdef_no=5, decl_uid=4644, cgraph_uid=6, symbol_order=5)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+s = &NONLOCAL
+callescape(10) = NONLOCAL
+CALLUSED(11) = callescape(10)
+callarg(13) = s
+callarg(13) = callarg(13) + UNKNOWN
+callarg(13) = *callarg(13) + UNKNOWN
+CALLUSED(11) = callarg(13)
+*callarg(13) = callescape(10)
+CALLCLOBBERED(12) = callarg(13)
+callescape(10) = callarg(13)
+ESCAPED = s
+ret_15 = NONLOCAL
+ret_15 = callarg(13)
+_3 = _1
+_3 = _2
+callescape(19) = NONLOCAL
+CALLUSED(20) = callescape(19)
+callarg(22) = ret_15
+callarg(22) = callarg(22) + UNKNOWN
+callarg(22) = *callarg(22) + UNKNOWN
+CALLUSED(20) = callarg(22)
+*callarg(22) = callescape(19)
+CALLCLOBBERED(21) = callarg(22)
+callescape(19) = callarg(22)
+ESCAPED = ret_15
+ret_5 = &NULL
+ret_5 = ret_15
+ret_6 = ret_15
+ret_6 = ret_5
+_18 = _4
+_7 = ret_15
+_7 = _18
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+s = { NONLOCAL }
+recv = { }
+callescape(10) = { ESCAPED NONLOCAL }
+CALLUSED(11) = { ESCAPED NONLOCAL } same as callescape(10)
+CALLCLOBBERED(12) = { ESCAPED NONLOCAL } same as callarg(13)
+callarg(13) = { ESCAPED NONLOCAL }
+ret_15 = { ESCAPED NONLOCAL } same as callescape(10)
+_1 = { }
+_2 = { }
+_3 = { }
+emit = { }
+callescape(19) = { ESCAPED NONLOCAL }
+CALLUSED(20) = { ESCAPED NONLOCAL } same as callescape(19)
+CALLCLOBBERED(21) = { ESCAPED NONLOCAL } same as callescape(19)
+callarg(22) = { ESCAPED NONLOCAL } same as callescape(19)
+ret_5 = { NULL ESCAPED NONLOCAL }
+ret_6 = { NULL ESCAPED NONLOCAL } same as ret_5
+_4 = { }
+_18 = { }
+_7 = { ESCAPED NONLOCAL } same as callescape(10)
+drain = { }
+
+
+Alias information for drain
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+s_13(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int drain (int * s)
+{
+  int ret;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  _Bool _4;
+  int _7;
+  int _18;
+
+  <bb 2> :
+  goto <bb 7>; [INV]
+
+  <bb 3> :
+  ret_15 = recv (s_13(D));
+  _1 = ret_15 == -35;
+  _2 = ret_15 == -541478725;
+  _3 = _1 | _2;
+  if (_3 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+  if (ret_15 < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 6> :
+  emit (ret_15);
+
+  <bb 7> :
+  # ret_5 = PHI <0(2), ret_15(6)>
+  if (ret_5 >= 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 8> :
+  # ret_6 = PHI <ret_15(3), ret_5(7)>
+  _4 = ret_6 == -541478725;
+  _18 = (int) _4;
+
+  <bb 9> :
+  # _7 = PHI <ret_15(5), _18(8)>
+  return _7;
+
+}
+
+
+
+;; Function nested (nested, funcdef_no=6, decl_uid=4652, cgraph_uid=7, symbol_order=6)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+rows = &NONLOCAL
+n = &NONLOCAL
+_1 = i_7
+_2 = _1
+_2 = &NONLOCAL
+_3 = rows
+p_17 = *_3
+_4 = *p_8
+b_21 = *p_8
+b_9 = b_10
+b_9 = b_21
+p_22 = p_8
+p_8 = p_17
+p_8 = p_22
+b_10 = &NULL
+b_10 = b_9
+_5 = *p_8
+t_19 = t_6
+t_19 = b_10
+i_20 = i_7
+i_20 = &NONLOCAL
+t_6 = &NULL
+t_6 = t_19
+i_7 = &NULL
+i_7 = i_20
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+rows = { NONLOCAL }
+n = { NONLOCAL } same as rows
+_1 = { NULL NONLOCAL }
+i_7 = { NULL NONLOCAL } same as _1
+_2 = { NULL NONLOCAL } same as _1
+_3 = { NONLOCAL } same as rows
+p_17 = { ESCAPED NONLOCAL }
+_4 = { ESCAPED NONLOCAL }
+p_8 = { ESCAPED NONLOCAL } same as p_17
+b_21 = { ESCAPED NONLOCAL } same as _4
+b_9 = { NULL ESCAPED NONLOCAL }
+b_10 = { NULL ESCAPED NONLOCAL } same as b_9
+p_22 = { ESCAPED NONLOCAL } same as p_17
+_5 = { ESCAPED NONLOCAL } same as _4
+t_19 = { NULL ESCAPED NONLOCAL } same as b_9
+t_6 = { NULL ESCAPED NONLOCAL } same as b_9
+i_20 = { NULL NONLOCAL } same as _1
+nested = { }
+
+
+Alias information for nested
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_3, points-to non-local, points-to NULL, points-to vars: { }
+p_8, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+rows_16(D), points-to non-local, points-to NULL, points-to vars: { }
+p_17, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+p_22, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+int nested (const int * * rows, int n)
+{
+  int b;
+  const int * p;
+  int i;
+  int t;
+  long unsigned int _1;
+  long unsigned int _2;
+  const int * * _3;
+  int _4;
+  int _5;
+
+  <bb 2> :
+  goto <bb 10>; [INV]
+
+  <bb 3> :
+  _1 = (long unsigned int) i_7;
+  _2 = _1 * 8;
+  _3 = rows_16(D) + _2;
+  p_17 = *_3;
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+  if (b_10 == 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _4 = *p_8;
+  if (_4 < b_10)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  b_21 = *p_8;
+
+  <bb 7> :
+  # b_9 = PHI <b_10(5), b_21(6)>
+  p_22 = p_8 + 4;
+
+  <bb 8> :
+  # p_8 = PHI <p_17(3), p_22(7)>
+  # b_10 = PHI <0(3), b_9(7)>
+  _5 = *p_8;
+  if (_5 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  t_19 = t_6 + b_10;
+  i_20 = i_7 + 1;
+
+  <bb 10> :
+  # t_6 = PHI <0(2), t_19(9)>
+  # i_7 = PHI <0(2), i_20(9)>
+  if (i_7 < n_13(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  return t_6;
+
+}
+
+
