@@ -1,0 +1,108 @@
+
+;; Function init_box (null)
+;; enabled by -tree-original
+
+
+{
+  *box = (int *) ((long unsigned int) n * 4);
+}
+
+
+;; Function no_escape (null)
+;; enabled by -tree-original
+
+
+{
+  int * box;
+  int * p = box;
+
+    int * box;
+  init_box (&box, 3);
+    int * p = box;
+  ext_size (0B);
+  return ((p == box) + n) + ext_size ((void *) box);
+}
+
+
+;; Function ext_escape (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+  int a = v;
+
+    int v = n;
+  ext ((void *) &v);
+    int a = v;
+  ext (0B);
+  return a + v;
+}
+
+
+;; Function global_escape (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+  int a = v;
+
+    int v = n;
+  g_ptr = (void *) &v;
+    int a = v;
+  ext (0B);
+  return a + v;
+}
+
+
+;; Function indirect_escape (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+  int * slot[1];
+  int a = v;
+
+    int v = n;
+    int * slot[1];
+  slot[0] = &v;
+  ext ((void *) &slot);
+    int a = v;
+  ext (0B);
+  return a + v;
+}
+
+
+;; Function param_escape (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+  int a = v;
+
+    int v = n;
+  *out = &v;
+    int a = v;
+  ext (0B);
+  return a + v;
+}
+
+
+;; Function direct_only (null)
+;; enabled by -tree-original
+
+
+{
+  int v;
+  int a = v;
+
+    int v;
+  init_box ((int * *) &v, 1);
+    int a = v;
+  ext (0B);
+  return a + v;
+}
+

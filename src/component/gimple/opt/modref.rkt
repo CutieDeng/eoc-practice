@@ -62,7 +62,13 @@
          "pure-const.rkt"
          "fnspec.rkt")
 
-(provide modref modref-merge-after-inlining)
+(provide modref modref-merge-after-inlining modref-summary-info)
+
+;; for points-to (pta.rkt): the callee's summary as
+;; (vector arg-flags global-memory-read global-memory-written), or #f
+(define (modref-summary-info st d)
+  (define s (and d (decl-flag st d 'modref #f)))
+  (and (msum? s) (vector (msum-arg-flags s) (msum-global-read s) (msum-global-written s))))
 
 ;; ------------------------------------------------------------
 ;; flags

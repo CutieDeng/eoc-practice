@@ -1,0 +1,154 @@
+__attribute__((noinline))
+void init_box (int * * box, int n)
+{
+  _1 = (long unsigned int) n;
+  _2 = _1 * 4;
+  _3 = (int *) _2;
+  *box = _3;
+}
+
+
+int no_escape (int n)
+{
+  int D.4505;
+  int * box;
+  int * p;
+
+  try
+    {
+      init_box (&box, 3);
+      p = box;
+      ext_size (0B);
+      box.0_1 = box;
+      _2 = p == box.0_1;
+      _3 = (int) _2;
+      _4 = n + _3;
+      box.1_5 = box;
+      _6 = ext_size (box.1_5);
+      D.4505 = _4 + _6;
+      return D.4505;
+    }
+  finally
+    {
+      box = {CLOBBER(eos)};
+    }
+}
+
+
+int ext_escape (int n)
+{
+  int D.4508;
+  int v;
+  int a;
+
+  try
+    {
+      v = n;
+      ext (&v);
+      a = v;
+      ext (0B);
+      v.2_1 = v;
+      D.4508 = a + v.2_1;
+      return D.4508;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int global_escape (int n)
+{
+  int D.4511;
+  int v;
+  int a;
+
+  try
+    {
+      v = n;
+      g_ptr = &v;
+      a = v;
+      ext (0B);
+      v.3_1 = v;
+      D.4511 = a + v.3_1;
+      return D.4511;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int indirect_escape (int n)
+{
+  int D.4514;
+  int v;
+  int * slot[1];
+  int a;
+
+  try
+    {
+      v = n;
+      slot[0] = &v;
+      ext (&slot);
+      a = v;
+      ext (0B);
+      v.4_1 = v;
+      D.4514 = a + v.4_1;
+      return D.4514;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+      slot = {CLOBBER(eos)};
+    }
+}
+
+
+int param_escape (int * * out, int n)
+{
+  int D.4517;
+  int v;
+  int a;
+
+  try
+    {
+      v = n;
+      *out = &v;
+      a = v;
+      ext (0B);
+      v.5_1 = v;
+      D.4517 = a + v.5_1;
+      return D.4517;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int direct_only (int n)
+{
+  int D.4520;
+  int v;
+  int a;
+
+  try
+    {
+      init_box (&v, 1);
+      a = v;
+      ext (0B);
+      v.6_1 = v;
+      D.4520 = a + v.6_1;
+      return D.4520;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+

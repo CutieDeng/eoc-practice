@@ -42,7 +42,7 @@
          "simplify.rkt"
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent type-size-bits))
 
-(provide (struct-out ao-ref) make-ao-ref ao-ref-of-decl get-ref-base-and-extent
+(provide pta-call-hooks (struct-out ao-ref) make-ao-ref ao-ref-of-decl get-ref-base-and-extent
          ranges-maybe-overlap? ranges-known-overlap? known-subrange?
          refs-may-alias? stmt-may-clobber-ref? ref-maybe-used-by-stmt? stmt-kills-ref? ref-may-alias-global?
          ref-may-be-aliased? stmt-may-clobber-global?
@@ -92,6 +92,15 @@
 ;; ------------------------------------------------------------
 
 (define (is-global-var? d) (or (tree-static d) (decl-external d)))
+;; points-to (pta.rkt): (cons clobber? use?), each (st call decl) -> 'no
+;; when the call's clobber / use set cannot include the local DECL
+(define pta-call-hooks (box #f))
+(define (pta-says-no? which st g decl)
+  (define h (unbox pta-call-hooks))
+  (and h (auto-local? decl) (eq? 'no ((which h) st g decl))))
+(define (auto-local? d)
+  (and (memq (tree-code d) '(var_decl parm_decl result_decl)) (not (tree-static d)) (not (decl-external d))))
+
 ;; may_be_aliased: public, external or address-taken, and not a
 ;; read-only global (DECL_NONALIASED is not imported); a static that is
 ;; neither public nor address-taken cannot be reached through a pointer
@@ -219,6 +228,8 @@
        [(and (decl-p st base) (not (may-be-aliased? st base))
              (or (decl-flag st base 'readonly #f) (not (is-global-var? base))))
         #f]
+       ;; pt_solution_includes (gimple_call_clobber_set (call), base)
+       [(and (decl-p st base) (pta-says-no? car st g base)) #f]
        [else #t])]))
 
 ;; stmt_may_clobber_ref_p_1
@@ -275,6 +286,9 @@
         (cond
           [(not base) #t]
           [(and (decl-p st base) (not (may-be-aliased? st base)) (not (is-global-var? base)))
+           (for/or ([a (in-pvector (gcall-args g))]) (tree-uses? a))]
+          ;; pt_solution_includes (gimple_call_use_set (call), base)
+          [(and (decl-p st base) (pta-says-no? cdr st g base))
            (for/or ([a (in-pvector (gcall-args g))]) (tree-uses? a))]
           [else #t])])]
     [(greturn? g)

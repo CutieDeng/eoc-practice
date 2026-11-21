@@ -297,9 +297,11 @@
        [(and (or (comparison-code? st code) (eq? code 'minus_expr)) (common-operand-rules st type code a b defr valueize))]
        ;; comparisons with a constant or a defined operand
        [(and (comparison-code? st code) (comparison-rules st m valueize type code a b defr))]
-       ;; x == x, x != x
-       [(and (memq code '(eq_expr ne_expr)) integral? (same-operand? a b) (integral-type-p st (tree-type a)))
-        (val (build-int-cst st type (if (eq? code 'eq_expr) 1 0)))]
+       ;; x cmp x: (eq ge le) true, (ne gt lt) false for a non-floating
+       ;; operand (integral or pointer)
+       [(and (memq code '(eq_expr ne_expr ge_expr le_expr gt_expr lt_expr)) integral? (same-operand? a b)
+             (or (integral-type-p st (tree-type a)) (pointer-type-p st (tree-type a))))
+        (val (build-int-cst st type (if (memq code '(eq_expr ge_expr le_expr)) 1 0)))]
        ;; A + (-B) -> A - B, A - (-B) -> A + B
        [(and (memq code '(plus_expr minus_expr)) (contract-negate st m valueize type code a b defr))]
        ;; (A +- CST1) +- CST2 -> A + CST3, through a nop conversion

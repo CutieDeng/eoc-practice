@@ -36,6 +36,7 @@
          "sccopy.rkt"
          "uncprop.rkt"
          "fixup-cfg.rkt"
+         (only-in "pta.rkt" compute-pta)
          "loops.rkt"
          "ch.rkt"
          "dom.rkt"
@@ -189,7 +190,8 @@
     '("" "Collapsing static cycles and doing variable substitution" "Building predecessor graph"
       "Detecting pointer and location equivalences" "Rewriting constraints and unifying variables"
       "Uniting pointer but not location equivalent variables" "Finding indirect cycles" "Solving graph"))
-  (values (for/fold ([c (cfg-clear-messages cfg)]) ([l (in-list lines)]) (cfg-add-message c l)) st))
+  (values (for/fold ([c (cfg-clear-messages cfg)]) ([l (in-list lines)]) (cfg-add-message c l))
+          (compute-pta (gs-set-fndecl st fndecl) fndecl cfg)))
 
 ;; pass_early_inline: opt/einline.rkt
 (define (einline st fndecl cfg) (early-inline st fndecl cfg))

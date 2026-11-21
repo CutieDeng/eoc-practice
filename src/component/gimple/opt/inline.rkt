@@ -482,7 +482,9 @@
                                        (GProf-probs pf)))]
          [else cfg3]))
      ;; update_max_bb_count after the inlining (and after the rescaling)
-     (values cfg4 locals (if (GCfg-profile cfg4) (record-count-max st3 fndecl cfg4) st3))]))
+     ;; the inlining reset the escaped solution (pt_solution_reset): no
+     ;; points-to information until the next pass_build_alias
+     (values cfg4 locals (set-decl-flag (if (GCfg-profile cfg4) (record-count-max st3 fndecl cfg4) st3) fndecl 'pta #f))]))
 
 ;; update_ssa's dump with symbols to rename: every block of the dominator
 ;; tree from ENTRY is updated
