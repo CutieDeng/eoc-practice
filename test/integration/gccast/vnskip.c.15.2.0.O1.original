@@ -1,0 +1,112 @@
+
+;; Function same_ssa (null)
+;; enabled by -tree-original
+
+
+{
+  a->pts = b->next;
+  b->next = b->next + 3;
+}
+
+
+;; Function same_const (null)
+;; enabled by -tree-original
+
+
+{
+  *a = 0;
+  *b = 0;
+  return *a;
+}
+
+
+;; Function same_const3 (null)
+;; enabled by -tree-original
+
+
+{
+  *a = 0;
+  *b = 0;
+  *c = 0;
+  return *a;
+}
+
+
+;; Function other_const (null)
+;; enabled by -tree-original
+
+
+{
+  *a = 1;
+  *b = 0;
+  return *a;
+}
+
+
+;; Function set_gp (null)
+;; enabled by -tree-original
+
+
+{
+  gp = (int *) mk ();
+  pg = (int *) mk ();
+  use (n);
+}
+
+
+;; Function addr_ap (null)
+;; enabled by -tree-original
+
+
+{
+  return &ap;
+}
+
+
+;; Function static_ptr (null)
+;; enabled by -tree-original
+
+
+{
+  *gp = 1;
+  return *(gp + 4);
+}
+
+
+;; Function public_ptr (null)
+;; enabled by -tree-original
+
+
+{
+  *pg = 1;
+  return *(pg + 4);
+}
+
+
+;; Function addressed_ptr (null)
+;; enabled by -tree-original
+
+
+{
+  *ap = 1;
+  return *(ap + 4);
+}
+
+
+;; Function alloc_chk (null)
+;; enabled by -tree-original
+
+
+{
+  void * p = mk ();
+
+    void * p = mk ();
+  if (p == 0B)
+    {
+      err ();
+      return 0B;
+    }
+  use (n);
+  return p;
+}
+

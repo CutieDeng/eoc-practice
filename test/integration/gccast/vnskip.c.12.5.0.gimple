@@ -1,0 +1,118 @@
+void same_ssa (struct A * a, struct B * b)
+{
+  _1 = b->next;
+  a->pts = _1;
+  _2 = b->next;
+  _3 = _2 + 3;
+  b->next = _3;
+}
+
+
+int same_const (int * a, int * b)
+{
+  int D.3656;
+
+  *a = 0;
+  *b = 0;
+  D.3656 = *a;
+  return D.3656;
+}
+
+
+int same_const3 (int * a, int * b, int * c)
+{
+  int D.3658;
+
+  *a = 0;
+  *b = 0;
+  *c = 0;
+  D.3658 = *a;
+  return D.3658;
+}
+
+
+int other_const (int * a, int * b)
+{
+  int D.3660;
+
+  *a = 1;
+  *b = 0;
+  D.3660 = *a;
+  return D.3660;
+}
+
+
+void set_gp (int n)
+{
+  _1 = mk ();
+  gp = _1;
+  _2 = mk ();
+  pg = _2;
+  use (n);
+}
+
+
+int * * addr_ap ()
+{
+  int * * D.3662;
+
+  D.3662 = &ap;
+  return D.3662;
+}
+
+
+int static_ptr ()
+{
+  int D.3664;
+
+  gp.0_1 = gp;
+  *gp.0_1 = 1;
+  gp.1_2 = gp;
+  D.3664 = MEM[(int *)gp.1_2 + 4B];
+  return D.3664;
+}
+
+
+int public_ptr ()
+{
+  int D.3666;
+
+  pg.2_1 = pg;
+  *pg.2_1 = 1;
+  pg.3_2 = pg;
+  D.3666 = MEM[(int *)pg.3_2 + 4B];
+  return D.3666;
+}
+
+
+int addressed_ptr ()
+{
+  int D.3668;
+
+  ap.4_1 = ap;
+  *ap.4_1 = 1;
+  ap.5_2 = ap;
+  D.3668 = MEM[(int *)ap.5_2 + 4B];
+  return D.3668;
+}
+
+
+void * alloc_chk (int n)
+{
+  void * D.3672;
+  void * p;
+
+  p = mk ();
+  if (p == 0B) goto <D.3670>; else goto <D.3671>;
+  <D.3670>:
+  err ();
+  D.3672 = 0B;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3672;
+  <D.3671>:
+  use (n);
+  D.3672 = p;
+  return D.3672;
+}
+
+

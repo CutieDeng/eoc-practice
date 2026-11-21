@@ -705,17 +705,53 @@
     [else
      (define r (make-ao-ref st op))
      (define last-vuse (box vuse))
+     (define last-vuse-frozen? #f)                ; data->last_vuse_ptr = NULL
+     (define same-val #f)                         ; data->same_val
      (define limit (box 1000))
      ;; vn_reference_lookup_2
      (define (walker vu)
-       (set-box! last-vuse vu)
+       (unless last-vuse-frozen? (set-box! last-vuse vu))
        (define cur (vuse-ssa-val v vu))
        (reference-lookup-1 v cur ops type))
-     ;; vn_reference_lookup_3, the covering store case
+     ;; vn_reference_lookup_3: a possibly clobbering store of a register
+     ;; value is skipped when it stores what the load finds before it
+     ;; (the table entry at the store's VUSE, one hop) or, for a constant
+     ;; (CONSTANT_CLASS_P, unvalueized), when the walk ends at the same
+     ;; constant; both accesses aligned to the access size.  GCC 15 also
+     ;; requires the store to have no volatile operands.  'continue when
+     ;; the walk goes on, an entry when found, #f when not applicable.
+     (define (same-value-skip g)
+       (define lhs (gassign-lhs g))
+       (define rhs (gassign-rhs1 g))
+       (define size (ao-ref-size r))
+       (cond
+         [(and (or (< (gcc-major-version st) 13) (not (stmt-has-volatile-ops? g)))
+               (is-gimple-reg-type st (tree-type lhs))
+               (types-compatible-p st (tree-type lhs) type)
+               (> size 0)
+               (let ([a (object-alignment st op)]) (and a (zero? (modulo a size))))
+               (let ([a (object-alignment st lhs)]) (and a (zero? (modulo a size)))))
+          (cond
+            [(and same-val (not (value-equal? st same-val rhs))) #f]
+            [(constant-class-p st rhs)
+             (set! last-vuse-frozen? #t)
+             (set! same-val rhs)
+             'continue]
+            [else
+             (define e (reference-lookup-1 v (vuse-ssa-val v (stmt-vuse g)) ops type))
+             (define val (if (ssa-name? rhs) (SSA-VAL v rhs) rhs))
+             (and e (vref-result e) (value-equal? st (vref-result e) val) e)])]
+         [else #f]))
+     ;; vn_reference_lookup_3: the same-value skip, then the covering store case
      (define (translate vu)
        (define did (mfn-def m vu))
        (define g (and did (mfn-stmt m did)))
+       (define skip (and g (gassign? g) (gassign-single-p st g) (not (ssa-name? (gassign-lhs g)))
+                         (not (tree-clobber-p (gassign-rhs1 g)))
+                         (same-value-skip g)))
        (cond
+         [(eq? skip 'continue) #f]
+         [skip skip]
          [(and g (gassign? g) (gassign-single-p st g) (not (ssa-name? (gassign-lhs g))) (not (stmt-has-volatile-ops? g))
                (>= (ao-ref-size r) 0) (= (ao-ref-size r) (ao-ref-max-size r))
                (is-gimple-reg-type st type))
@@ -735,10 +771,48 @@
              (reference-lookup-1 v (vuse-ssa-val v (unbox last-vuse)) ops type)]
             [else 'stop])]
          [else 'stop]))
-     (define res (walk-non-aliased-vuses st m (V-dom v) r vuse walker translate (lambda (x) (vuse-ssa-val v x)) limit))
+     (define res0 (walk-non-aliased-vuses st m (V-dom v) r vuse walker translate (lambda (x) (vuse-ssa-val v x)) limit))
+     ;; a skipped constant store: the found value must be that constant
+     (define res (and res0 (or (not same-val) (and (vref-result res0) (value-equal? st (vref-result res0) same-val))) res0))
      (cond
        [res (values (vref-result res) res (unbox last-vuse))]
        [else (values #f #f (unbox last-vuse))])]))
+
+;; operand_equal_p of two values (SSA names or constants)
+(define (value-equal? st a b)
+  (cond
+    [(and (ssa-name? a) (ssa-name? b)) (ssa-name=? a b)]
+    [(or (ssa-name? a) (ssa-name? b)) #f]
+    [(and (eq? (tree-code a) 'integer_cst) (eq? (tree-code b) 'integer_cst))
+     (and (= (integer-cst-value a) (integer-cst-value b))
+          (eqv? (type-precision* st (tree-type a)) (type-precision* st (tree-type b)))
+          (eq? (type-unsigned?* st (tree-type a)) (type-unsigned?* st (tree-type b))))]
+    [else (equal? a b)]))
+
+;; get_object_alignment (bits) of a reference with a constant offset:
+;; the base object's alignment (DECL_ALIGN; a MEM_REF of an SSA pointer
+;; without alignment info: min_align_of_type of the reference type; of
+;; &DECL: the declaration's) lowered to the offset's lowest set bit.  #f
+;; for a variable offset (tree_ctz of the offset is not ported)
+(define (object-alignment st ref)
+  (define-values (base off size maxsize) (get-ref-base-and-extent st ref))
+  (define (type-align t) (or (and t (type-attr st t 'align #f)) 8))
+  (define (decl-align d) (or (decl-flag st d 'align #f) (type-align (tree-type d))))
+  (define-values (align bitpos)
+    (cond
+      [(not (and (>= size 0) (= size maxsize))) (values #f 0)]
+      [(decl-p st base) (values (decl-align base) off)]
+      [(eq? (tree-code base) 'mem_ref)
+       (define p (tree-operand base 0))
+       (define moff (* 8 (mem-ref-offset base)))
+       (cond
+         [(ssa-name? p) (values (max 8 (type-align (tree-type base))) (+ off moff))]
+         [(and (eq? (tree-code p) 'addr_expr) (decl-p st (tree-operand p 0))) (values (decl-align (tree-operand p 0)) (+ off moff))]
+         [else (values #f 0)])]
+      [else (values #f 0)]))
+  (and align
+       (let ([b (modulo bitpos align)])
+         (if (zero? b) align (bitwise-and b (- b))))))
 
 ;; adjust_offsets_for_equal_base_address, the equal-base part
 (define (same-base? st b1 b2)
@@ -1026,9 +1100,10 @@
            [(expressions-equal? def sameval) (values sameval seen-undef seen-undef-visited n1 backedge-val1 seen-nb1 #f #f)]
            [(and (ssa-name? def) (ssa-virtual? def)) (values #f seen-undef seen-undef-visited n1 backedge-val1 seen-nb1 sameval-e #t)]
            [else
-            ;; a recorded equality on the edge (predicated EQ)
+            ;; a recorded equality on the edge (predicated EQ; GCC >= 13)
             (define eq-known?
-              (and (not (scalar-float-type-p st (tree-type def)))
+              (and (>= (gcc-major-version st) 13)
+                   (not (scalar-float-type-p st (tree-type def)))
                    (or (not (ssa-name? sameval)) (ssa-name=? (SSA-VAL v sameval) sameval))
                    (or (not (ssa-name? def)) (ssa-name=? (SSA-VAL v def) def))
                    (let-values ([(val e) (nary-lookup v 'eq_expr (boolean-type st) (list def sameval))])

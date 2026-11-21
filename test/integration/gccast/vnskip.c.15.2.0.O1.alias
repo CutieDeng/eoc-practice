@@ -1,0 +1,253 @@
+
+;; Function same_ssa (same_ssa, funcdef_no=0, decl_uid=4475, cgraph_uid=1, symbol_order=0)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void same_ssa (struct A * a, struct B * b)
+{
+  long long int _1;
+  long long int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = b_4(D)->next;
+  a_5(D)->pts = _1;
+  _2 = _1 + 3;
+  b_4(D)->next = _2;
+  return;
+
+}
+
+
+
+;; Function same_const (same_const, funcdef_no=1, decl_uid=4479, cgraph_uid=2, symbol_order=1)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int same_const (int * a, int * b)
+{
+  <bb 2> [local count: 1073741824]:
+  *a_2(D) = 0;
+  *b_4(D) = 0;
+  return 0;
+
+}
+
+
+
+;; Function same_const3 (same_const3, funcdef_no=2, decl_uid=4484, cgraph_uid=3, symbol_order=2)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int same_const3 (int * a, int * b, int * c)
+{
+  <bb 2> [local count: 1073741824]:
+  *a_2(D) = 0;
+  *b_4(D) = 0;
+  *c_6(D) = 0;
+  return 0;
+
+}
+
+
+
+;; Function other_const (other_const, funcdef_no=3, decl_uid=4488, cgraph_uid=4, symbol_order=3)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int other_const (int * a, int * b)
+{
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  *a_2(D) = 1;
+  *b_4(D) = 0;
+  _6 = *a_2(D);
+  return _6;
+
+}
+
+
+
+;; Function set_gp (set_gp, funcdef_no=4, decl_uid=4494, cgraph_uid=8, symbol_order=7)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void set_gp (int n)
+{
+  void * _1;
+  void * _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = mk ();
+  gp = _1;
+  _2 = mk ();
+  pg = _2;
+  use (n_8(D));
+  return;
+
+}
+
+
+
+;; Function addr_ap (addr_ap, funcdef_no=5, decl_uid=4497, cgraph_uid=9, symbol_order=8)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int * * addr_ap ()
+{
+  <bb 2> [local count: 1073741824]:
+  return &ap;
+
+}
+
+
+
+;; Function static_ptr (static_ptr, funcdef_no=6, decl_uid=4500, cgraph_uid=10, symbol_order=9)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int static_ptr ()
+{
+  int * gp.0_1;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  gp.0_1 = gp;
+  *gp.0_1 = 1;
+  _4 = MEM[(int *)gp.0_1 + 4B];
+  return _4;
+
+}
+
+
+
+;; Function public_ptr (public_ptr, funcdef_no=7, decl_uid=4503, cgraph_uid=11, symbol_order=10)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int public_ptr ()
+{
+  int * pg.2_1;
+  int * pg.3_2;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  pg.2_1 = pg;
+  *pg.2_1 = 1;
+  pg.3_2 = pg;
+  _5 = MEM[(int *)pg.3_2 + 4B];
+  return _5;
+
+}
+
+
+
+;; Function addressed_ptr (addressed_ptr, funcdef_no=8, decl_uid=4506, cgraph_uid=12, symbol_order=11)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int addressed_ptr ()
+{
+  int * ap.4_1;
+  int * ap.5_2;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  ap.4_1 = ap;
+  *ap.4_1 = 1;
+  ap.5_2 = ap;
+  _5 = MEM[(int *)ap.5_2 + 4B];
+  return _5;
+
+}
+
+
+
+;; Function alloc_chk (alloc_chk, funcdef_no=9, decl_uid=4509, cgraph_uid=13, symbol_order=12)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void * alloc_chk (int n)
+{
+  void * p;
+
+  <bb 2> [local count: 1073741824]:
+  p_4 = mk ();
+  if (p_4 == 0B)
+    goto <bb 3>; [18.09%]
+  else
+    goto <bb 4>; [81.91%]
+
+  <bb 3> [local count: 194239896]:
+  err ();
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 879501928]:
+  use (n_5(D));
+
+  <bb 5> [local count: 1073741824]:
+  return p_4;
+
+}
+
+

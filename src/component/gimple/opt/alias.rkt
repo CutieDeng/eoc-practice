@@ -92,9 +92,14 @@
 ;; ------------------------------------------------------------
 
 (define (is-global-var? d) (or (tree-static d) (decl-external d)))
-;; may_be_aliased
+;; may_be_aliased: public, external or address-taken, and not a
+;; read-only global (DECL_NONALIASED is not imported); a static that is
+;; neither public nor address-taken cannot be reached through a pointer
 (define (may-be-aliased? st d)
-  (or (decl-flag st d 'addressable #f) (is-global-var? d)))
+  (and (not (eq? (tree-code d) 'const_decl))
+       (or (tree-attr d 'public #f) (decl-external d) (decl-flag st d 'addressable #f))
+       (not (and (or (tree-static d) (tree-attr d 'public #f) (decl-external d))
+                 (decl-flag st d 'readonly #f)))))
 
 ;; get_base_address: through handled components and MEM_REF[&x]
 (define (get-base-address t)
