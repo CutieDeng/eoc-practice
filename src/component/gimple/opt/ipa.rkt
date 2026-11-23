@@ -143,10 +143,50 @@
 ;; ------------------------------------------------------------
 
 ;; sizes in size_scale units
-(struct fsum (decl uncond not-inlined calls) #:transparent)   ; calls: list of (vector callee-decl call-size bb)
-(define (fsum-self-size s) (quotient (+ (fsum-uncond s) (fsum-not-inlined s) (* size-scale (for/sum ([c (in-list (fsum-calls s))]) (vector-ref c 1))) 1) size-scale))
-(define (fsum-min-size s) (quotient (+ (fsum-uncond s) (* size-scale (for/sum ([c (in-list (fsum-calls s))]) (vector-ref c 1))) 1) size-scale))
-(define (fsum-inlined-size s) (quotient (+ (fsum-uncond s) (* size-scale (for/sum ([c (in-list (fsum-calls s))]) (vector-ref c 1))) 1) size-scale))
+;; calls: list of (vector callee-decl call-size bb args); sra: parameter
+;; index -> (cons unconditional not-inlined) sizes of the loads / stores
+;; through that pointer parameter, accounted under "op not sra candidate"
+;; (GCC >= 14, load_or_store_of_ptr_parameter)
+(struct fsum (decl uncond not-inlined calls sra) #:transparent)
+(define (calls-size s) (* size-scale (for/sum ([c (in-list (fsum-calls s))]) (vector-ref c 1))))
+(define (fsum-self-size s)
+  (quotient (+ (fsum-uncond s) (fsum-not-inlined s) (calls-size s)
+               (for/sum ([(i v) (in-hash (fsum-sra s))]) (+ (car v) (cdr v))) 1)
+            size-scale))
+;; min_size: the entries with a true predicate
+(define (fsum-min-size s) (quotient (+ (fsum-uncond s) (calls-size s) 1) size-scale))
+;; the size estimated for inlining at a call with ARGS: "op not sra
+;; candidate" is known false for an argument pointing to an automatic
+;; variable of the caller (points_to_possible_sra_candidate_p)
+(define (fsum-inlined-size s [args #f])
+  (quotient (+ (fsum-uncond s) (calls-size s)
+               (for/sum ([(i v) (in-hash (fsum-sra s))])
+                 (if (and args (< i (length args)) (points-to-possible-sra-candidate? (list-ref args i))) 0 (car v)))
+               1)
+            size-scale))
+(define (points-to-possible-sra-candidate? t)
+  (and (Tree? t) (eq? (tree-code t) 'addr_expr)
+       (let ([b (get-base-address* (tree-operand t 0))])
+         (and (Tree? b) (memq (tree-code b) '(var_decl parm_decl result_decl))
+              (not (tree-attr b 'static #f)) (not (tree-attr b 'external #f))))))
+;; load_or_store_of_ptr_parameter: the index of the pointer parameter a
+;; load / store goes through (its default definition), or #f
+(define (load-or-store-of-ptr-parameter st fndecl g)
+  (define mem
+    (and (gassign? g)
+         (let ([lhs (gassign-lhs g)] [rhs (gassign-rhs1 g)])
+           (cond
+             [(and (not (ssa-name? lhs)) (not (is-gimple-reg st lhs))) lhs]
+             [(and (eq? (gimple-rhs-class st (gassign-code g)) 'single) rhs (not (ssa-name? rhs))
+                   (not (is-gimple-min-invariant st rhs)) (not (is-gimple-reg st rhs))
+                   (or (handled-component-p rhs) (memq (tree-code rhs) '(mem_ref target_mem_ref var_decl parm_decl result_decl))))
+              rhs]
+             [else #f]))))
+  (define b (and mem (get-base-address* mem)))
+  (and b (Tree? b) (eq? (tree-code b) 'mem_ref)
+       (let ([p (tree-operand b 0)])
+         (and (ssa-name? p) (ssa-default-def? p) (ssa-name-var p) (eq? (tree-code (ssa-name-var p)) 'parm_decl)
+              (for/first ([a (in-pvector (decl-arguments fndecl))] [i (in-naturals)] #:when (decl-eq? a (ssa-name-var p))) i)))))
 
 (define (eliminated-by-inlining-prob st fndecl g)
   (define params (pvector->list (decl-arguments fndecl)))
@@ -190,16 +230,23 @@
   (define st0 (gs-set-fndecl st fndecl))
   (define uncond 0) (define not-inlined (* size-scale param-uninlined-function-insns))
   (define calls '())
+  (define sra (hasheqv))
   (for* ([bb (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg bb)))])
     (define sz (estimate-num-insns st0 g))
     (cond
       [(gcall? g)
        (when (positive? sz)
-         (set! calls (append calls (list (vector (gcall-fndecl g) sz bb)))))]
+         (set! calls (append calls (list (vector (gcall-fndecl g) sz bb (pvector->list (gcall-args g)))))))]
       [(positive? sz)
        (define prob (eliminated-by-inlining-prob st0 fndecl g))
-       (set! not-inlined (+ not-inlined (* sz prob)))
-       (set! uncond (+ uncond (* sz (- 2 prob))))])
+       (define parm (and (>= (gcc-major-version st0) 14) (load-or-store-of-ptr-parameter st0 fndecl g)))
+       (cond
+         [parm
+          (define old (hash-ref sra parm (cons 0 0)))
+          (set! sra (hash-set sra parm (cons (+ (car old) (* sz (- 2 prob))) (+ (cdr old) (* sz prob)))))]
+         [else
+          (set! not-inlined (+ not-inlined (* sz prob)))
+          (set! uncond (+ uncond (* sz (- 2 prob))))])])
     ;; address calculations
     (for ([t (in-list (append (stmt-use-trees* g) (let ([l (stmt-get-lhs g)]) (if l (list l) '()))))])
       (let loop ([t t])
@@ -207,7 +254,7 @@
           (when (and (memq (tree-code t) '(array_ref array_range_ref)) (ssa-name? (tree-operand t 1)))
             (set! uncond (+ uncond size-scale)))
           (loop (tree-operand t 0))))))
-  (fsum fndecl uncond not-inlined calls))
+  (fsum fndecl uncond not-inlined calls sra))
 (define (stmt-use-trees* g)
   (cond
     [(gassign? g) (filter values (list (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g)))]
@@ -270,7 +317,7 @@
     (define caller (decl-uid (vector-ref f 0)))
     (for ([c (in-list (fsum-calls (hash-ref sums caller)))])
       (when (vector-ref c 0)
-        (hash-update! callers (decl-uid (vector-ref c 0)) (lambda (l) (append l (list (vector caller (vector-ref c 1) (vector-ref c 2))))) '())))
+        (hash-update! callers (decl-uid (vector-ref c 0)) (lambda (l) (append l (list (vector caller (vector-ref c 1) (vector-ref c 2) (vector-ref c 3))))) '())))
     ;; functions whose address is taken (ADDR_EXPR outside a call position)
     (define (scan t)
       (when (and t (Tree? t))
@@ -319,9 +366,9 @@
        ;; growth_positive_p (node, NULL, INT_MIN)
        (define offline (if (removable? d) (fsum-self-size s) 0))
        (define min-size (fsum-min-size s))
-       (define edge-size (fsum-inlined-size s))
+       (define (edge-size c) (fsum-inlined-size s (vector-ref c 3)))
        (define min-growth (for/sum ([c (in-list cs)]) (- min-size (vector-ref c 1))))
-       (define growth (for/sum ([c (in-list cs)]) (- edge-size (vector-ref c 1))))
+       (define growth (for/sum ([c (in-list cs)]) (- (edge-size c) (vector-ref c 1))))
        (cond
          [(> min-growth offline) #f]
          [(> growth offline) #f]
@@ -335,7 +382,7 @@
                    ;; can_inline_edge_by_limits_p: the stack frame growth
                    (stack-ok? (vector-ref c 0) uid)
                    (<= (loop-depth caller (vector-ref c 2)) param-inline-functions-called-once-loop-depth)
-                   (<= (+ (fsum-self-size (hash-ref sums (vector-ref c 0))) (- edge-size (vector-ref c 1))) param-inline-functions-called-once-insns)
+                   (<= (+ (fsum-self-size (hash-ref sums (vector-ref c 0))) (- (edge-size c) (vector-ref c 1))) param-inline-functions-called-once-insns)
                    (begin (when (hot-edge? caller (vector-ref c 2)) (set! has-hot #t)) #t))))
           (and ok (or cold? has-hot))])]))
   (define plan (make-hasheqv))                ; caller uid -> hash callee uid -> rec
@@ -382,7 +429,7 @@
                           [call-size (vector-ref c 1)]
                           [add (hash-ref extra uid 0)]
                           [min-growth (- (+ (fsum-min-size s) add) call-size)]
-                          [growth (- (+ (fsum-inlined-size s) add) call-size)])
+                          [growth (- (+ (fsum-inlined-size s (vector-ref c 3)) add) call-size)])
                      (and caller (not (= (vector-ref c 0) uid))
                           (cond
                             [(tree-attr d 'disregard-inline-limits #f) #t]

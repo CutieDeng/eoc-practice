@@ -1,0 +1,104 @@
+
+;; Function __sputc (null)
+;; enabled by -tree-original
+
+
+{
+  if ( --_p->_w >= 0 || _p->_w >= _p->_lbfsize && (signed char) _c != 10)
+    {
+      return (int) (*_p->_p++  = (unsigned char) _c);
+    }
+  else
+    {
+      return __swbuf (_c, _p);
+    }
+}
+
+
+;; Function init_obj (null)
+;; enabled by -tree-original
+
+
+{
+  if ((*obj = mk ()) == 0B)
+    {
+      fprintf ((struct FILE * restrict) __stderrp, (const char * restrict) "Could not allocate\n");
+      return -12;
+    }
+  return 0;
+}
+
+
+;; Function first (null)
+;; enabled by -tree-original
+
+
+{
+  void * o;
+  int e = init_obj (&o);
+
+    void * o;
+    int e = init_obj (&o);
+  if (e < 0)
+    {
+      return e;
+    }
+  return use (o) + n;
+}
+
+
+;; Function second (null)
+;; enabled by -tree-original
+
+
+{
+  void * o;
+  int e = init_obj (&o);
+
+    void * o;
+    int e = init_obj (&o);
+  if (e < 0)
+    {
+      return e;
+    }
+  return use (o) - n;
+}
+
+
+;; Function init_obj2 (null)
+;; enabled by -tree-original
+
+
+{
+  if ((*obj = mk ()) == 0B)
+    {
+      fprintf ((struct FILE * restrict) __stderrp, (const char * restrict) "Could not allocate\n");
+      return -12;
+    }
+  return 0;
+}
+
+
+;; Function through_param (null)
+;; enabled by -tree-original
+
+
+{
+  int e = init_obj2 (slot);
+
+    int e = init_obj2 (slot);
+  return e + n;
+}
+
+
+;; Function through_param2 (null)
+;; enabled by -tree-original
+
+
+{
+  int e = init_obj2 (slot);
+
+    int e = init_obj2 (slot);
+  return e - n;
+}
+

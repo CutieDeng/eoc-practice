@@ -138,7 +138,7 @@
      (cond
        [(> min-growth param-early-inlining-insns) #f]
        [else
-        (define growth (- (fsum-inlined-size s) call-size))
+        (define growth (- (fsum-inlined-size s (pvector->list (gcall-args g))) call-size))
         (define n (num-calls ccfg))
         (cond
           [(<= growth param-max-inline-insns-size) #t]

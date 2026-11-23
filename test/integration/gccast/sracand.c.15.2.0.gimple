@@ -1,0 +1,116 @@
+int init_obj (void * * obj)
+{
+  int D.4942;
+
+  _1 = mk ();
+  *obj = _1;
+  _2 = *obj;
+  if (_2 == 0B) goto <D.4940>; else goto <D.4941>;
+  <D.4940>:
+  __stderrp.0_3 = __stderrp;
+  fprintf (__stderrp.0_3, "Could not allocate\n");
+  D.4942 = -12;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4942;
+  <D.4941>:
+  D.4942 = 0;
+  return D.4942;
+}
+
+
+int first (int n)
+{
+  int D.4946;
+  void * o;
+  int e;
+
+  try
+    {
+      e = init_obj (&o);
+      if (e < 0) goto <D.4944>; else goto <D.4945>;
+      <D.4944>:
+      D.4946 = e;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4946;
+      <D.4945>:
+      o.1_1 = o;
+      _2 = use (o.1_1);
+      D.4946 = n + _2;
+      return D.4946;
+    }
+  finally
+    {
+      o = {CLOBBER(eos)};
+    }
+}
+
+
+int second (int n)
+{
+  int D.4951;
+  void * o;
+  int e;
+
+  try
+    {
+      e = init_obj (&o);
+      if (e < 0) goto <D.4949>; else goto <D.4950>;
+      <D.4949>:
+      D.4951 = e;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4951;
+      <D.4950>:
+      o.2_1 = o;
+      _2 = use (o.2_1);
+      D.4951 = _2 - n;
+      return D.4951;
+    }
+  finally
+    {
+      o = {CLOBBER(eos)};
+    }
+}
+
+
+int init_obj2 (void * * obj)
+{
+  int D.4956;
+
+  _1 = mk ();
+  *obj = _1;
+  _2 = *obj;
+  if (_2 == 0B) goto <D.4954>; else goto <D.4955>;
+  <D.4954>:
+  __stderrp.3_3 = __stderrp;
+  fprintf (__stderrp.3_3, "Could not allocate\n");
+  D.4956 = -12;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4956;
+  <D.4955>:
+  D.4956 = 0;
+  return D.4956;
+}
+
+
+int through_param (void * * slot, int n)
+{
+  int D.4958;
+  int e;
+
+  e = init_obj2 (slot);
+  D.4958 = e + n;
+  return D.4958;
+}
+
+
+int through_param2 (void * * slot, int n)
+{
+  int D.4960;
+  int e;
+
+  e = init_obj2 (slot);
+  D.4960 = e - n;
+  return D.4960;
+}
+
+

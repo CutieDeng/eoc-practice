@@ -748,8 +748,11 @@
   (define merged (make-hasheqv))
   (define inlined (hash-copy (if d (decl-flag st d 'ipa-inlined (hasheqv)) (hasheqv))))
   (define (every-base) (let ([x (make-mtree)]) (set-mtree-every-base?! x #t) x))
+  ;; the IPA-mode summary does not merge calls and the propagation merges
+  ;; only the access trees: the kills are the function's own
   (define (sim)
     (define t (struct-copy msum s))
+    (when raw (set-msum-kills! t (dyn-copy (msum-kills raw))))
     (when lc (set-msum-loads! t (every-base)))
     (when sc (set-msum-stores! t (every-base)))
     t)
@@ -825,7 +828,7 @@
       #f))
   (cond
     [removed #f]
-    [(not (or lc sc)) s]
+    [(and (not (or lc sc)) (not raw)) s]
     [else
      (define t (sim))
      (sum-finalize! t)
@@ -1666,6 +1669,9 @@
   (define (ipa-summary-exists? ecf)
     (define saved (list summary msgs pending recursive-calls always-executed))
     (set! summary (make-msum)) (set! ipa-mode? #t)
+    ;; analyze_parms ran first: with parameter flags, useful_p (ecf, false)
+    ;; holds at once and the walk's checks keep the kills
+    (when parm-arg-flags (set-msum-arg-flags! summary (build-vector (vector-length parm-arg-flags) (lambda (i) (vector-ref parm-arg-flags i)))))
     (walk-statements! (always-executed-list))
     ;; analyze_function's finiteness check sets side_effects in IPA mode
     ;; too, when the walk kept the summary useful (summary_useful: the walk
@@ -1675,7 +1681,7 @@
       (define-values (finite? st-f) (finite-function? st0 m cfg fndecl (lambda _ (void))))
       (set! ipa-st st-f)
       (unless finite? (set-msum-side-effects! summary #t)))
-    (set! ipa-raw (struct-copy msum summary))
+    (set! ipa-raw (let ([r (struct-copy msum summary)]) (set-msum-kills! r (dyn-copy (msum-kills summary))) r))
     (define useful (sum-useful? summary ecf #t major))
     (set! summary (list-ref saved 0)) (set! msgs (list-ref saved 1)) (set! pending (list-ref saved 2))
     (set! recursive-calls (list-ref saved 3)) (set! always-executed (list-ref saved 4)) (set! ipa-mode? #f)
