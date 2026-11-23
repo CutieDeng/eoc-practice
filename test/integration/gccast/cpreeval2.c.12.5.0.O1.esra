@@ -1,0 +1,79 @@
+
+;; Function set_two (set_two, funcdef_no=0, decl_uid=3614, cgraph_uid=1, symbol_order=0)
+
+Created a replacement for D.3623 offset: 0, size: 32: SR.0D.3628
+Created a replacement for D.3623 offset: 32, size: 32: SR.1D.3629
+Removing load: t_4(D)->x = D.3623;
+
+Symbols to be put in SSA form
+{ D.3626 D.3628 D.3629 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 3
+Number of blocks to update: 2 ( 67%)
+
+
+void set_two (struct two * t, struct pair * p)
+{
+  int SR.1;
+  int SR.0;
+  struct pair D.3623;
+
+  <bb 2> :
+  D.3623 = *p_2(D);
+  SR.0_8 = MEM <int> [(struct pair *)p_2(D)];
+  SR.1_9 = MEM <int> [(struct pair *)p_2(D) + 4B];
+  MEM <int> [(struct two *)t_4(D)] = SR.0_8;
+  MEM <int> [(struct two *)t_4(D) + 4B] = SR.1_9;
+  t_4(D)->y.a = 1;
+  t_4(D)->y.b = 2;
+  return;
+
+}
+
+
+
+;; Function swap_two (swap_two, funcdef_no=1, decl_uid=3618, cgraph_uid=2, symbol_order=1)
+
+Created a replacement for D.3624 offset: 0, size: 32: SR.3D.3631
+Created a replacement for D.3624 offset: 32, size: 32: SR.4D.3632
+Created a replacement for D.3625 offset: 0, size: 32: SR.5D.3633
+Created a replacement for D.3625 offset: 32, size: 32: SR.6D.3634
+Removing load: t.x = D.3624;
+Removing load: t.y = D.3625;
+
+Symbols to be put in SSA form
+{ D.3627 D.3631 D.3632 D.3633 D.3634 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 3
+Number of blocks to update: 2 ( 67%)
+
+
+void swap_two (struct two * q)
+{
+  int SR.6;
+  int SR.5;
+  int SR.4;
+  int SR.3;
+  struct two t;
+  struct pair D.3625;
+  struct pair D.3624;
+
+  <bb 2> :
+  t = *q_2(D);
+  D.3624 = t.y;
+  SR.3_10 = MEM <int> [(struct pair *)&t + 8B];
+  SR.4_11 = MEM <int> [(struct pair *)&t + 12B];
+  D.3625 = t.x;
+  SR.5_12 = MEM <int> [(struct pair *)&t];
+  SR.6_13 = MEM <int> [(struct pair *)&t + 4B];
+  MEM <int> [(struct pair *)&t] = SR.3_10;
+  MEM <int> [(struct pair *)&t + 4B] = SR.4_11;
+  MEM <int> [(struct pair *)&t + 8B] = SR.5_12;
+  MEM <int> [(struct pair *)&t + 12B] = SR.6_13;
+  use_two (&t);
+  t ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+

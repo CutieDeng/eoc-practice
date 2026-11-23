@@ -1,0 +1,57 @@
+
+;; Function set_tb (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    struct pair D.3621 = {.a=1, .b=c->rate};
+
+    c->tb = <<< Unknown tree: compound_literal_expr
+            struct pair D.3621 = {.a=1, .b=c->rate}; >>>;
+  }
+  if (k != 0)
+    {
+      c->flags = c->flags | 4;
+    }
+}
+
+
+;; Function set_q (null)
+;; enabled by -tree-original
+
+
+{
+  struct quad D.3626 = {.b=v};
+
+  c->q = <<< Unknown tree: compound_literal_expr
+        struct quad D.3626 = {.b=v}; >>>;
+}
+
+
+;; Function pick_rate (null)
+;; enabled by -tree-original
+
+
+{
+  if (*rates != 0B)
+    {
+      c->rate = (int) **rates;
+      {
+        int i = 0;
+
+                int i = 0;
+        goto <D.3635>;
+        <D.3634>:;
+        if (*(*rates + (sizetype) ((long unsigned int) i * 4)) == 44100)
+          {
+            c->rate = 44100;
+          }
+        i++ ;
+        <D.3635>:;
+        if (*(*rates + (sizetype) ((long unsigned int) i * 4)) != 0) goto <D.3634>; else goto <D.3632>;
+        <D.3632>:;
+      }
+    }
+}
+

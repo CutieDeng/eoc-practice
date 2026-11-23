@@ -1168,10 +1168,63 @@
       [(compound_literal_expr)
        (define decl (decl-expr-decl (tree-operand from 0)))
        (define init (decl-initial st decl))
+       ;; the CONSTRUCTOR is shared with DECL_INITIAL: 'complit-decl lets
+       ;; gimplify-init-constructor write its in-place changes back
        (if (and (not (tree-attr from 'addressable #f)) (not (decl-flag st decl 'addressable)) init)
-           (values (tree-set-operand e 1 init) GS-OK pre post st)
+           (values (tree-set-operand e 1 (if (eq? (tree-code init) 'constructor) (tree-set-attr init 'complit-decl decl) init))
+                   GS-OK pre post st)
            (values e ret pre post st))]
       [else (values e ret pre post st)])))
+
+;; gimplify_init_ctor_preeval (12.5 and 15.2 alike): before the element
+;; stores of a MODIFY_EXPR (not an INIT_EXPR) with nonzero elements, each
+;; non-constant leaf is gimplified to an is_gimple_mem_rhs value (a scalar
+;; always becomes a temporary); a non-decl result that may overlap the lhs
+;; goes into a formal temporary.  gimplify_init_ctor_preeval_1 with every
+;; alias set 0 (no -fstrict-aliasing at -O1, so alias_sets_conflict_p
+;; holds): the lhs base decl itself, or an INDIRECT_REF / MEM_REF when the
+;; lhs base is not a decl or is addressable.  The CALL_EXPR case cannot
+;; arise: a call is never an is_gimple_mem_rhs value.
+;; (values ctor* pre post st)
+(define (init-ctor-preeval st v pre post base)
+  (cond
+    [(or (not v) (tree-attr v 'constant #f)) (values v pre post st)]
+    [(and (tree-type v) (type-attr st (tree-type v) 'addressable #f)) (values v pre post st)]
+    [(eq? (tree-code v) 'constructor)
+     (for/fold ([elts (pvector-empty)] [pre pre] [post post] [st st]
+                #:result (values (tree-set-attr v 'elts elts) pre post st))
+               ([p (in-pvector (constructor-elts v))])
+       (define-values (v* pre* post* st*) (init-ctor-preeval st (cdr p) pre post base))
+       (values (pvector-cons-right elts (cons (car p) v*)) pre* post* st*))]
+    [else
+     (let/st st ([(v1 _r pre post) (gimplify-expr st v pre post is-gimple-mem-rhs fb-rvalue)])
+       (define (overlap? t)
+         (cond
+           [(not (Tree? t)) #f]
+           [(and base (decl-p st t)) (decl-eq? t base)]
+           [(decl-p st t) #f]
+           [(and (memq (tree-code t) '(indirect_ref mem_ref))
+                 (or (not base) (decl-flag st base 'addressable)))
+            #t]
+           [(expr-p st t) (for/or ([i (in-range (tree-operand-length t))]) (overlap? (tree-operand t i)))]
+           [else #f]))
+       (define sz (type-attr st (tree-type v1) 'size #f))
+       (cond
+         [(or (decl-p st v1) (not sz) (not (eq? (tree-code sz) 'integer_cst)) (not (overlap? v1)))
+          (values v1 pre post st)]
+         [else
+          (let/st st ([(tmp pre) (get-formal-tmp-var st v1 pre)])
+            (values tmp pre post st))]))]))
+
+;; get_base_address of the gimplified lhs, when it is a decl
+(define (preeval-base-decl st obj)
+  (let loop ([t obj])
+    (cond
+      [(handled-component-p t) (loop (tree-operand t 0))]
+      [(and (memq (tree-code t) '(mem_ref target_mem_ref)) (eq? (tree-code (tree-operand t 0)) 'addr_expr))
+       (loop (tree-operand (tree-operand t 0) 0))]
+      [(decl-p st t) t]
+      [else #f])))
 
 ;; gimplify_init_constructor for records and arrays.
 ;; categorize_ctor_elements (expr.cc): the initialized scalars
@@ -1244,8 +1297,10 @@
       (and pos off sz (= off pos) (+ pos sz))))
   (not (and end (eqv? end (cv (type-attr st ty 'size #f))))))
 
-(define (gimplify-init-constructor st e pre post want-value)
-  (define ctor (tree-operand e 1))
+(define (gimplify-init-constructor st e0 pre post want-value)
+  (define complit (tree-attr (tree-operand e0 1) 'complit-decl #f))
+  (define ctor (tree-remove-attr (tree-operand e0 1) 'complit-decl))
+  (define e (if complit (tree-set-operand e0 1 ctor) e0))
   (define object (tree-operand e 0))
   (define major (gcc-major-version st))
   (define (zerop v)
@@ -1341,7 +1396,16 @@
        [else
         (define (cleared-elt? v) (and cleared (zerop v)))
         ;; element-wise stores (gimplify_init_ctor_eval)
-        (let/st st ([(obj _r pre post) (gimplify-expr st object pre post is-gimple-lvalue fb-lvalue)])
+        (let/st st ([(obj _r pre post) (gimplify-expr st object pre post is-gimple-lvalue fb-lvalue)]
+                    [(ctor pre post) (if (and (> nz 0) (not (eq? (tree-code e) 'init_expr)))
+                                         (init-ctor-preeval st ctor pre post (preeval-base-decl st obj))
+                                         (values ctor pre post st))]
+                    ;; a compound literal's DECL_INITIAL is the same
+                    ;; CONSTRUCTOR: it shows the pre-evaluated elements, or
+                    ;; none once CLEARED zaps them
+                    [_wb (values #t (if complit
+                                        (set-decl-flag st complit 'initial (if cleared (tree-set-attr ctor 'elts (pvector-empty)) ctor))
+                                        st))])
           (let/st st ([pre (if cleared
                                (gimplify-and-add st (build2 st 'modify_expr (tree-type obj) obj
                                                             (tree-set-attr (make-tree 'constructor #:type (tree-type ctor)) 'elts (pvector-empty)))

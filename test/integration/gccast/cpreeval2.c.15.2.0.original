@@ -1,0 +1,27 @@
+
+;; Function set_two (null)
+;; enabled by -tree-original
+
+
+{
+  struct two D.4473 = {.x=*p, .y={.a=1, .b=2}};
+
+  *t = <<< Unknown tree: compound_literal_expr
+        struct two D.4473 = {.x=*p, .y={.a=1, .b=2}}; >>>;
+}
+
+
+;; Function swap_two (null)
+;; enabled by -tree-original
+
+
+{
+  struct two t = *q;
+  struct two D.4478 = {.x=t.y, .y=t.x};
+
+    struct two t = *q;
+  t = <<< Unknown tree: compound_literal_expr
+        struct two D.4478 = {.x=t.y, .y=t.x}; >>>;
+  use_two (&t);
+}
+

@@ -1,0 +1,115 @@
+
+;; Function pick_rate (pick_rate, funcdef_no=2, decl_uid=4486, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 11 8 4 12 5 6 13 9 10 7
+;;
+;; Loop 1
+;;  header 4, latch 9
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.6230)
+;;  nodes: 4 9 6 12 5
+;; 2 succs { 3 10 }
+;; 3 succs { 8 11 }
+;; 11 succs { 7 }
+;; 8 succs { 4 }
+;; 4 succs { 5 12 }
+;; 12 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 9 13 }
+;; 13 succs { 7 }
+;; 9 succs { 4 }
+;; 10 succs { 7 }
+;; 7 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+.MEM_10 -> { .MEM_9 }
+Incremental SSA update started at block: 2
+Number of blocks in CFG: 14
+Number of blocks to update: 5 ( 36%)
+
+
+void pick_rate (struct ctx * c, const int * const * rates)
+{
+  int i;
+  const int * _1;
+  int _2;
+  const int * _3;
+  long unsigned int _4;
+  long unsigned int _5;
+  const int * _6;
+  int _7;
+  const int * _20;
+  int _24;
+  int _25;
+
+  <bb 2> [local count: 168730857]:
+  _1 = *rates_13(D);
+  if (_1 != 0B)
+    goto <bb 3>; [70.00%]
+  else
+    goto <bb 10>; [30.00%]
+
+  <bb 3> [local count: 118111600]:
+  _2 = *_1;
+  c_14(D)->rate = _2;
+  _20 = *rates_13(D);
+  _24 = *_20;
+  if (_24 != 0)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 12992276]:
+  goto <bb 7>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 4> [local count: 955630225]:
+  # _25 = PHI <_7(9), _24(8)>
+  # i_26 = PHI <i_17(9), 0(8)>
+  if (_25 == 44100)
+    goto <bb 5>; [34.00%]
+  else
+    goto <bb 12>; [66.00%]
+
+  <bb 12> [local count: 630715945]:
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 324914280]:
+  c_14(D)->rate = 44100;
+
+  <bb 6> [local count: 955630226]:
+  i_17 = i_26 + 1;
+  _3 = *rates_13(D);
+  _4 = (long unsigned int) i_17;
+  _5 = _4 * 4;
+  _6 = _3 + _5;
+  _7 = *_6;
+  if (_7 != 0)
+    goto <bb 9>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 105119324]:
+  goto <bb 7>; [100.00%]
+
+  <bb 9> [local count: 850510902]:
+  goto <bb 4>; [100.00%]
+
+  <bb 10> [local count: 50619257]:
+
+  <bb 7> [local count: 168730857]:
+  return;
+
+}
+
+

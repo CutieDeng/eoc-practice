@@ -1,0 +1,181 @@
+
+;; Function set_two (set_two, funcdef_no=0, decl_uid=3614, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+t = &NONLOCAL
+p = &NONLOCAL
+SR.0_6 = *p
+SR.1_7 = *p
+*t = SR.0_6
+*t = SR.1_7
+derefaddrtmp(12) = &NONLOCAL
+*t + 64 = derefaddrtmp(12)
+derefaddrtmp(13) = &NONLOCAL
+*t + 96 = derefaddrtmp(13)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as SR.0_6
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+t = { NONLOCAL }
+p = { NONLOCAL } same as t
+SR.0_6 = { ESCAPED NONLOCAL }
+SR.1_7 = { ESCAPED NONLOCAL } same as SR.0_6
+derefaddrtmp(12) = { NONLOCAL } same as t
+derefaddrtmp(13) = { NONLOCAL } same as t
+
+
+Alias information for set_two
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+p_2(D), points-to non-local, points-to NULL, points-to vars: { }
+t_3(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void set_two (struct two * t, struct pair * p)
+{
+  int SR.1;
+  int SR.0;
+
+  <bb 2> [local count: 1073741824]:
+  SR.0_6 = MEM <int> [(struct pair *)p_2(D)];
+  SR.1_7 = MEM <int> [(struct pair *)p_2(D) + 4B];
+  MEM <int> [(struct two *)t_3(D)] = SR.0_6;
+  MEM <int> [(struct two *)t_3(D) + 4B] = SR.1_7;
+  t_3(D)->y.a = 1;
+  t_3(D)->y.b = 2;
+  return;
+
+}
+
+
+
+;; Function swap_two (swap_two, funcdef_no=1, decl_uid=3618, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+q = &NONLOCAL
+t = *q + UNKNOWN
+SR.3_6 = t
+SR.4_7 = t
+SR.5_8 = t
+SR.6_9 = t
+t = SR.3_6
+t = SR.4_7
+t = SR.5_8
+t = SR.6_9
+callescape(15) = NONLOCAL
+CALLUSED(16) = callescape(15)
+callarg(18) = &t
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(16) = callarg(18)
+*callarg(18) = callescape(15)
+CALLCLOBBERED(17) = callarg(18)
+callescape(15) = callarg(18)
+ESCAPED = &t
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL t }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+t = { ESCAPED NONLOCAL t } same as SR.3_6
+q = { NONLOCAL }
+SR.3_6 = { ESCAPED NONLOCAL t }
+SR.4_7 = { ESCAPED NONLOCAL t } same as SR.3_6
+SR.5_8 = { ESCAPED NONLOCAL t } same as SR.3_6
+SR.6_9 = { ESCAPED NONLOCAL t } same as SR.3_6
+use_two = { }
+callescape(15) = { ESCAPED NONLOCAL t }
+CALLUSED(16) = { ESCAPED NONLOCAL t } same as callescape(15)
+CALLCLOBBERED(17) = { ESCAPED NONLOCAL t } same as callarg(18)
+callarg(18) = { ESCAPED NONLOCAL t }
+
+
+Alias information for swap_two
+
+Aliased symbols
+
+t, UID D.3620, struct two, is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.3620 } (escaped)
+
+Flow-insensitive points-to information
+
+q_2(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void swap_two (struct two * q)
+{
+  int SR.6;
+  int SR.5;
+  int SR.4;
+  int SR.3;
+  struct two t;
+
+  <bb 2> [local count: 1073741824]:
+  t = *q_2(D);
+  SR.3_6 = MEM <int> [(struct pair *)&t + 8B];
+  SR.4_7 = MEM <int> [(struct pair *)&t + 12B];
+  SR.5_8 = MEM <int> [(struct pair *)&t];
+  SR.6_9 = MEM <int> [(struct pair *)&t + 4B];
+  MEM <int> [(struct pair *)&t] = SR.3_6;
+  MEM <int> [(struct pair *)&t + 4B] = SR.4_7;
+  MEM <int> [(struct pair *)&t + 8B] = SR.5_8;
+  MEM <int> [(struct pair *)&t + 12B] = SR.6_9;
+  use_two (&t);
+  t ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+

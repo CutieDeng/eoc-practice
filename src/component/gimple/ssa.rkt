@@ -529,11 +529,50 @@
            (define c1 (set-block c (block-set-stmts b (for/pvector ([x (in-pvector stmts)] [j (in-naturals)] #:unless (= j k)) x))))
            (define vdef (stmt-vdef g)) (define vuse (stmt-vuse g))
            (if (and vdef vuse (ssa-name? vdef))
-               (loop (replace-uses-by st c1 vdef vuse) (ssa-queue-release st (ssa-name-version vdef)) k)
+               (loop (unlink-vdef-uses c1 vdef vuse) (ssa-queue-release st (ssa-name-version vdef)) k)
                (loop c1 st k))]
           [else (loop c st (add1 k))]))))
   (define-values (kept st2) (remove-unused-locals/release st1 fndecl cfg1 locals))
   (values kept st2 cfg1))
+
+;; unlink_stmt_vdef: FOR_EACH_IMM_USE_STMT (VDEF) FOR_EACH_IMM_USE_ON_STMT
+;; SET_USE (VUSE).  Only the virtual operands move, each to the head of
+;; VUSE's list, VDEF's uses taken newest first; a statement's real uses
+;; keep their places (no update_stmt, no folding)
+(define (unlink-vdef-uses c vdef vuse)
+  (define v (ssa-name-version vdef))
+  (define (is-vdef? t) (and (Tree? t) (eq? (tree-code t) 'ssa_name) (= (ssa-name-version t) v)))
+  (define (vuse-pos g)
+    (define us (stmt-flag g 'use-stamps #f))
+    (or (and us (eqv? (car us) (stmt-stamp g)) (hash-ref (cdr us) v #f)) (stmt-stamp g) 0))
+  (define sites
+    (for*/fold ([acc '()]) ([bb (in-pvector (cfg-bbs c))])
+      (define b (cfg-block c bb))
+      (define acc1
+        (for/fold ([acc acc]) ([ph (in-pvector (GBlock-phis b))] [k (in-naturals)])
+          (define sts (or (phi-arg-stamps ph) (pvector-empty)))
+          (for/fold ([acc acc]) ([a (in-pvector (gphi-args ph))] [j (in-naturals)] #:when (is-vdef? (cdr a)))
+            (cons (list (or (and (< j (pvector-length sts)) (pvector-ref sts j)) 0) 'phi bb k j) acc))))
+      (for/fold ([acc acc1]) ([g (in-pvector (GBlock-stmts b))] [k (in-naturals)] #:when (is-vdef? (stmt-flag g 'vuse #f)))
+        (cons (list (vuse-pos g) 'stmt bb k) acc))))
+  (define n0 (cfg-next-stamp c))
+  (define order (for/hash ([s (in-list (sort sites > #:key car))] [r (in-naturals)]) (values (cdr s) (+ n0 r))))
+  (for/fold ([c c]) ([bb (in-pvector (cfg-bbs c))])
+    (define b (cfg-block c bb))
+    (define phis*
+      (for/pvector ([ph (in-pvector (GBlock-phis b))] [k (in-naturals)])
+        (define sts0 (or (phi-arg-stamps ph) (for/pvector ([a (in-pvector (gphi-args ph))]) #f)))
+        (define-values (args sts)
+          (for/fold ([args (gphi-args ph)] [sts sts0]) ([a (in-pvector (gphi-args ph))] [j (in-naturals)] #:when (is-vdef? (cdr a)))
+            (values (pvector-set args j (cons (car a) vuse)) (pvector-set sts j (hash-ref order (list 'phi bb k j))))))
+        (if (eq? args (gphi-args ph))
+            ph
+            (stmt-set-flag (gphi (gphi-loc ph) (gphi-flags ph) (gphi-var ph) (gphi-result ph) args) 'arg-stamps sts))))
+    (define stmts*
+      (for/pvector ([g (in-pvector (GBlock-stmts b))] [k (in-naturals)])
+        (define n (hash-ref order (list 'stmt bb k) #f))
+        (if n (keep-real-use-positions g (stmt-set-flag g 'vuse vuse) n) g)))
+    (set-block c (block-set-stmts (block-set-phis b phis*) stmts*))))
 
 ;; the declarations a CFG references (SSA names count for their
 ;; variable); statements for which SKIP holds are not walked

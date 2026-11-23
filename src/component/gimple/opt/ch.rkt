@@ -686,6 +686,14 @@
         (if l (hash-set h (ssa-name-version l) x) h)))
     (define (def-of t) (hash-ref defs (ssa-name-version t) #f))
     (define kept-leaders (make-hasheqv))
+    (define def-bb
+      (for*/fold ([h (hasheqv)]) ([b (in-list region)]
+                                  [d (in-list (append (for/list ([ph (in-pvector (block-phis b))]) (gphi-result ph))
+                                                      (for*/list ([g (in-pvector (block-stmts b))] [l (in-value (stmt-ssa-lhs g))] #:when l) l)))])
+        (hash-set h (ssa-name-version d) b)))
+    (define dom-cache #f)
+    (define (region-dom) (or dom-cache (begin (set! dom-cache (cfg-dom cfg)) dom-cache)))
+    (define (dominates? d a b) (dom-dominates? d (dom-index d a) (dom-index d b)))
     (define (eliminable? v)
       (or (not (ssa-name? v)) (ssa-default-def? v) (hash-ref region-defs (ssa-name-version v) #f) (>= major 14)))
     (for ([bb (in-list region)])
@@ -703,16 +711,35 @@
         (set! vn-removed (cons (ssa-name-version (gphi-result ph)) vn-removed)))
       (set-phis! bb (for/pvector ([ph (in-pvector (block-phis bb))] #:unless (hash-ref subst (ssa-name-version (gphi-result ph)) #f)) ph))
       ;; visit_stmt / eliminate: an assignment whose value is a constant
-      ;; (its operands valueized) leaves the region, its uses take the
-      ;; constant (to_remove, after the block's PHIs).  Not ported: values
-      ;; that are SSA names or expressions (the hash table part of VN)
+      ;; or an available SSA name (its operands valueized; eliminate_avail:
+      ;; a default definition, a name defined in a region block that
+      ;; dominates this one, or per eliminable? one defined outside)
+      ;; leaves the region, its uses take the value (to_remove, after the
+      ;; block's PHIs).  Not ported: values that are expressions (the
+      ;; hash table part of VN)
+      (define (avail-name c)
+        (cond
+          [(ssa-virtual? c) #f]
+          [(ssa-default-def? c) c]
+          [(hash-ref region-defs (ssa-name-version c) #f)
+           (define db (hash-ref def-bb (ssa-name-version c) #f))
+           (and db (memv db region) (or (= db bb) (dominates? (region-dom) db bb)) c)]
+          [(eliminable? c) c]
+          [else (hash-ref kept-leaders (ssa-name-version c) #f)]))
       (set-stmts! bb (for/pvector ([g (in-pvector (block-stmts bb))]
                                    #:unless
                                    (let ([lhs (and (gassign? g) (stmt-ssa-lhs g))])
                                      (and lhs (not (ssa-virtual? lhs)) (not (stmt-vdef g)) (not (stmt-vuse g))
-                                          (let ([c (parameterize ([follow-ssa-edges? #t])
-                                                     (gimple-fold-stmt-to-constant st def-of (map-uses g vn-value) vn-value))])
-                                            (and c (not (ssa-name? c)) (is-gimple-min-invariant st c)
+                                          (let* ([c0 (parameterize ([follow-ssa-edges? #t])
+                                                       (gimple-fold-stmt-to-constant st def-of (map-uses g vn-value) vn-value))]
+                                                 [c (cond
+                                                      [(not c0) #f]
+                                                      [(ssa-name? c0)
+                                                       (let ([a (avail-name (value c0))])
+                                                         (and a (not (ssa-name=? a lhs)) a))]
+                                                      [(is-gimple-min-invariant st c0) c0]
+                                                      [else #f])])
+                                            (and c
                                                  (begin (hash-set! subst (ssa-name-version lhs) c)
                                                         (set! vn-removed (cons (ssa-name-version lhs) vn-removed))
                                                         #t))))))

@@ -1,0 +1,43 @@
+void set_two (struct two * t, struct pair * p)
+{
+  struct pair D.3623;
+  struct two D.3616 = {.x=D.3623, .y={.a=1, .b=2}};
+
+  try
+    {
+      D.3623 = *p;
+      t->x = D.3623;
+      t->y.a = 1;
+      t->y.b = 2;
+    }
+  finally
+    {
+      D.3616 = {CLOBBER(eol)};
+    }
+}
+
+
+void swap_two (struct two * q)
+{
+  struct pair D.3624;
+  struct pair D.3625;
+  struct two t;
+  struct two D.3621 = {.x=D.3624, .y=D.3625};
+
+  try
+    {
+      t = *q;
+      D.3624 = t.y;
+      D.3625 = t.x;
+      t.x = D.3624;
+      t.y = D.3625;
+      use_two (&t);
+    }
+  finally
+    {
+      t = {CLOBBER(eol)};
+      D.3621 = {CLOBBER(eol)};
+    }
+}
+
+

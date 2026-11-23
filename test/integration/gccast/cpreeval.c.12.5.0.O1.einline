@@ -1,0 +1,114 @@
+
+;; Function set_tb (set_tb, funcdef_no=0, decl_uid=3619, cgraph_uid=1, symbol_order=0)
+
+Iterations: 0
+void set_tb (struct ctx * c, int k)
+{
+  int _1;
+  int _2;
+  int _3;
+
+  <bb 2> :
+  _1 = c_6(D)->rate;
+  c_6(D)->tb.a = 1;
+  c_6(D)->tb.b = _1;
+  if (k_10(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _2 = c_6(D)->flags;
+  _3 = _2 | 4;
+  c_6(D)->flags = _3;
+
+  <bb 4> :
+  return;
+
+}
+
+
+
+;; Function set_q (set_q, funcdef_no=1, decl_uid=3624, cgraph_uid=2, symbol_order=1)
+
+Iterations: 0
+void set_q (struct ctx * c, int v)
+{
+  <bb 2> :
+  c_2(D)->q = {};
+  c_2(D)->q.b = v_4(D);
+  return;
+
+}
+
+
+
+;; Function pick_rate (pick_rate, funcdef_no=2, decl_uid=3629, cgraph_uid=3, symbol_order=2)
+
+Iterations: 0
+void pick_rate (struct ctx * c, const int * const * rates)
+{
+  int i;
+  const int * _1;
+  const int * _2;
+  int _3;
+  const int * _4;
+  long unsigned int _5;
+  long unsigned int _6;
+  const int * _7;
+  int _8;
+  const int * _9;
+  long unsigned int _10;
+  long unsigned int _11;
+  const int * _12;
+  int _13;
+
+  <bb 2> :
+  _1 = *rates_19(D);
+  if (_1 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 3> :
+  _2 = *rates_19(D);
+  _3 = *_2;
+  c_20(D)->rate = _3;
+  i_22 = 0;
+  goto <bb 7>; [INV]
+
+  <bb 4> :
+  _4 = *rates_19(D);
+  _5 = (long unsigned int) i_14;
+  _6 = _5 * 4;
+  _7 = _4 + _6;
+  _8 = *_7;
+  if (_8 == 44100)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  c_20(D)->rate = 44100;
+
+  <bb 6> :
+  i_24 = i_14 + 1;
+
+  <bb 7> :
+  # i_14 = PHI <i_22(3), i_24(6)>
+  _9 = *rates_19(D);
+  _10 = (long unsigned int) i_14;
+  _11 = _10 * 4;
+  _12 = _9 + _11;
+  _13 = *_12;
+  if (_13 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 8> :
+  return;
+
+}
+
+

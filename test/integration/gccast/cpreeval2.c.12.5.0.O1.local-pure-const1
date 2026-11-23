@@ -1,0 +1,92 @@
+
+;; Function set_two (set_two, funcdef_no=0, decl_uid=3614, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of set_two/0
+   scanning: SR.0_8 = MEM <int> [(struct pair *)p_2(D)];
+    Indirect ref read is not const
+  scanning: SR.1_9 = MEM <int> [(struct pair *)p_2(D) + 4B];
+    Indirect ref read is not const
+  scanning: MEM <int> [(struct two *)t_4(D)] = SR.0_8;
+    Indirect ref write is not const/pure
+  scanning: MEM <int> [(struct two *)t_4(D) + 4B] = SR.1_9;
+    Indirect ref write is not const/pure
+  scanning: t_4(D)->y.a = 1;
+    Indirect ref write is not const/pure
+  scanning: t_4(D)->y.b = 2;
+    Indirect ref write is not const/pure
+  scanning: return;
+void set_two (struct two * t, struct pair * p)
+{
+  int SR.1;
+  int SR.0;
+  struct pair D.3623;
+
+  <bb 2> [local count: 1073741824]:
+  SR.0_8 = MEM <int> [(struct pair *)p_2(D)];
+  SR.1_9 = MEM <int> [(struct pair *)p_2(D) + 4B];
+  MEM <int> [(struct two *)t_4(D)] = SR.0_8;
+  MEM <int> [(struct two *)t_4(D) + 4B] = SR.1_9;
+  t_4(D)->y.a = 1;
+  t_4(D)->y.b = 2;
+  return;
+
+}
+
+
+
+;; Function swap_two (swap_two, funcdef_no=1, decl_uid=3618, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of swap_two/1
+   scanning: t = *q_2(D);
+    Indirect ref read is not const
+  scanning: SR.3_10 = MEM <int> [(struct pair *)&t + 8B];
+    Indirect ref to local or readonly memory is OK
+  scanning: SR.4_11 = MEM <int> [(struct pair *)&t + 12B];
+    Indirect ref to local or readonly memory is OK
+  scanning: SR.5_12 = MEM <int> [(struct pair *)&t];
+    Indirect ref to local or readonly memory is OK
+  scanning: SR.6_13 = MEM <int> [(struct pair *)&t + 4B];
+    Indirect ref to local or readonly memory is OK
+  scanning: MEM <int> [(struct pair *)&t] = SR.3_10;
+    Indirect ref to local or readonly memory is OK
+  scanning: MEM <int> [(struct pair *)&t + 4B] = SR.4_11;
+    Indirect ref to local or readonly memory is OK
+  scanning: MEM <int> [(struct pair *)&t + 8B] = SR.5_12;
+    Indirect ref to local or readonly memory is OK
+  scanning: MEM <int> [(struct pair *)&t + 12B] = SR.6_13;
+    Indirect ref to local or readonly memory is OK
+  scanning: use_two (&t);
+  scanning: t ={v} {CLOBBER(eol)};
+  scanning: return;
+Function is locally looping.
+void swap_two (struct two * q)
+{
+  int SR.6;
+  int SR.5;
+  int SR.4;
+  int SR.3;
+  struct two t;
+  struct pair D.3625;
+  struct pair D.3624;
+
+  <bb 2> [local count: 1073741824]:
+  t = *q_2(D);
+  SR.3_10 = MEM <int> [(struct pair *)&t + 8B];
+  SR.4_11 = MEM <int> [(struct pair *)&t + 12B];
+  SR.5_12 = MEM <int> [(struct pair *)&t];
+  SR.6_13 = MEM <int> [(struct pair *)&t + 4B];
+  MEM <int> [(struct pair *)&t] = SR.3_10;
+  MEM <int> [(struct pair *)&t + 4B] = SR.4_11;
+  MEM <int> [(struct pair *)&t + 8B] = SR.5_12;
+  MEM <int> [(struct pair *)&t + 12B] = SR.6_13;
+  use_two (&t);
+  t ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+
