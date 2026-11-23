@@ -17,6 +17,9 @@
 ;;   - PHIs without uses are removed.
 ;; TODO_cleanup_cfg when a block lost all its PHIs.
 ;;
+;; A call that is not a store goes to dse_optimize_call (modref summary
+;; with try_dse, every store access dead).
+;;
 ;; Not ported: byte tracking / partial store trimming
 ;; (live_bytes), memset/memcpy/calloc built-ins, redundant zero
 ;; stores (dse_optimize_redundant_stores), data-reference
@@ -36,7 +39,8 @@
          "../print.rkt"
          "ssa-ops.rkt"
          "mfn.rkt"
-         "alias.rkt")
+         "alias.rkt"
+         (only-in "modref.rkt" modref-try-dse-stores acc-call-ao-ref acc-parm-index*))
 
 (provide dse)
 
@@ -91,7 +95,7 @@
            (define dv (vdef-of d))
            (cond
              [(and (not (gphi? dg)) (stmt-kills-ref? st dg r))
-              (values rest (and bc (tree-clobber-p (gassign-rhs1* dg))))]
+              (values rest (and bc (gassign? dg) (tree-clobber-p (gassign-rhs1 dg))))]
              [(mfn-zero-uses? m dv) (values rest bc)]
              [else (values (cons d rest) bc)])))
        (define rest1 (reverse rest))
@@ -103,6 +107,34 @@
          [else (loop (car rest1) by-clobber1)])])))
 
 (define (gassign-rhs1* g) (if (gassign? g) (gassign-rhs1 g) #f))
+
+;; dse_optimize_call: a call to a function whose modref summary allows
+;; DSE (try_dse: no side effects, no global or errno stores) is dead when
+;; its value is unused and every store access of the summary, relative
+;; to a pointer argument, is dead after the call (a null argument is
+;; skipped); GCC 15 also keeps noreturn calls
+(define ECF-NOVOPS 512)
+(define (dse-optimize-call? st m dom id g)
+  (define callee (gcall-fndecl g))
+  (define ecf (call-ecf st g))
+  (define lhs (gcall-lhs g))
+  (and callee
+       (not (and (not (zero? (bitwise-and ecf (bitwise-ior ECF-PURE ECF-CONST ECF-NOVOPS))))
+                 (zero? (bitwise-and ecf ECF-LOOPING))))
+       (not (and (>= (gcc-major-version st) 15) (not (zero? (bitwise-and ecf ECF-NORETURN)))))
+       (not (and lhs (ssa-name? lhs) (not (mfn-zero-uses? m lhs))))
+       (let ([stores (modref-try-dse-stores st callee)])
+         (and stores
+              (for/and ([a (in-list stores)])
+                (define i (acc-parm-index* a))
+                (define args (gcall-args g))
+                (define arg (and (>= i 0) (< i (pvector-length args)) (pvector-ref args i)))
+                (cond
+                  [(not (and arg (pointer-type-p st (tree-type arg)))) #f]
+                  [(and (eq? (tree-code arg) 'integer_cst) (zero? (integer-cst-value arg))) #t]
+                  [else
+                   (define r (acc-call-ao-ref st g a))
+                   (and r (let-values ([(status _bc) (classify-store st m dom r id)]) (eq? status 'dead)))]))))))
 
 (define (dse st fndecl cfg0)
   (define st0 (gs-set-fndecl st fndecl))
@@ -123,6 +155,10 @@
            (define r (and (not (and (stmt-has-volatile-ops? g) (not (and (gassign? g) (tree-clobber-p (gassign-rhs1 g))
                                                                             (eq? (tree-code (gassign-lhs g)) 'mem_ref)))))
                           (store-ref st0 g)))
+           ;; not a store: dse_optimize_call through the callee's modref summary
+           (when (and (not r) (gcall? g) (dse-optimize-call? st0 m dom id g))
+             (mfn-unlink-vdef! m id)
+             (mfn-remove! m id))
            (when r
              (define self-copy? (and (gassign? g) (equal? (gassign-rhs1 g) (gassign-lhs g))))
              (define-values (status by-clobber)

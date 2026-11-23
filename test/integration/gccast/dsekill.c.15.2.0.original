@@ -1,0 +1,167 @@
+
+;; Function set_int (null)
+;; enabled by -tree-original
+
+
+{
+  *p = x;
+}
+
+
+;; Function bump (null)
+;; enabled by -tree-original
+
+
+{
+  *p = *p + 1;
+}
+
+
+;; Function maybe_set (null)
+;; enabled by -tree-original
+
+
+{
+  if (c != 0)
+    {
+      *p = 1;
+    }
+}
+
+
+;; Function set_ext (null)
+;; enabled by -tree-original
+
+
+{
+  *p = 2;
+  g_flag = 1;
+}
+
+
+;; Function set_ret (null)
+;; enabled by -tree-original
+
+
+{
+  *p = 3;
+  return 4;
+}
+
+
+;; Function set_then_add (null)
+;; enabled by -tree-original
+
+
+{
+  *p = 1;
+  *p = *p + *q;
+}
+
+
+;; Function self_copy (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+
+    int v = n;
+  set_then_add (&v, &v);
+  ext ((void *) &v);
+  return *r + v;
+}
+
+
+;; Function killed_store (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+
+    int v = n;
+  set_int (&v, 5);
+  ext ((void *) &v);
+  return v;
+}
+
+
+;; Function read_first (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+
+    int v = n;
+  bump (&v);
+  ext ((void *) &v);
+  return *q + v;
+}
+
+
+;; Function cond_store (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+
+    int v = n;
+  maybe_set (&v, c);
+  ext ((void *) &v);
+  return v;
+}
+
+
+;; Function dead_call (null)
+;; enabled by -tree-original
+
+
+{
+  int v;
+
+    int v;
+  set_int (&v, n);
+  return n + 1;
+}
+
+
+;; Function side_effect_call (null)
+;; enabled by -tree-original
+
+
+{
+  int v;
+
+    int v;
+  set_ext (&v);
+  return n;
+}
+
+
+;; Function used_result (null)
+;; enabled by -tree-original
+
+
+{
+  int v;
+
+    int v;
+  return set_ret (&v) + n;
+}
+
+
+;; Function unused_result (null)
+;; enabled by -tree-original
+
+
+{
+  int v;
+
+    int v;
+  set_ret (&v);
+  return n;
+}
+

@@ -1,0 +1,212 @@
+__attribute__((noinline))
+void set_int (int * p, int x)
+{
+  *p = x;
+}
+
+
+__attribute__((noinline))
+void bump (int * p)
+{
+  _1 = *p;
+  _2 = _1 + 1;
+  *p = _2;
+}
+
+
+__attribute__((noinline))
+void maybe_set (int * p, int c)
+{
+  if (c != 0) goto <D.4523>; else goto <D.4524>;
+  <D.4523>:
+  *p = 1;
+  <D.4524>:
+}
+
+
+__attribute__((noinline))
+void set_ext (int * p)
+{
+  *p = 2;
+  g_flag = 1;
+}
+
+
+__attribute__((noinline))
+int set_ret (int * p)
+{
+  int D.4525;
+
+  *p = 3;
+  D.4525 = 4;
+  return D.4525;
+}
+
+
+__attribute__((noinline))
+void set_then_add (int * p, int * q)
+{
+  *p = 1;
+  _1 = *p;
+  _2 = *q;
+  _3 = _1 + _2;
+  *p = _3;
+}
+
+
+int self_copy (int n, int * r)
+{
+  int D.4527;
+  int v;
+
+  try
+    {
+      v = n;
+      set_then_add (&v, &v);
+      ext (&v);
+      _1 = *r;
+      v.0_2 = v;
+      D.4527 = _1 + v.0_2;
+      return D.4527;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int killed_store (int n)
+{
+  int D.4530;
+  int v;
+
+  try
+    {
+      v = n;
+      set_int (&v, 5);
+      ext (&v);
+      D.4530 = v;
+      return D.4530;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int read_first (int n, int * q)
+{
+  int D.4533;
+  int v;
+
+  try
+    {
+      v = n;
+      bump (&v);
+      ext (&v);
+      _1 = *q;
+      v.1_2 = v;
+      D.4533 = _1 + v.1_2;
+      return D.4533;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int cond_store (int n, int c)
+{
+  int D.4536;
+  int v;
+
+  try
+    {
+      v = n;
+      maybe_set (&v, c);
+      ext (&v);
+      D.4536 = v;
+      return D.4536;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int dead_call (int n)
+{
+  int D.4539;
+  int v;
+
+  try
+    {
+      set_int (&v, n);
+      D.4539 = n + 1;
+      return D.4539;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int side_effect_call (int n)
+{
+  int D.4542;
+  int v;
+
+  try
+    {
+      set_ext (&v);
+      D.4542 = n;
+      return D.4542;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int used_result (int n)
+{
+  int D.4545;
+  int v;
+
+  try
+    {
+      _1 = set_ret (&v);
+      D.4545 = n + _1;
+      return D.4545;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int unused_result (int n)
+{
+  int D.4548;
+  int v;
+
+  try
+    {
+      set_ret (&v);
+      D.4548 = n;
+      return D.4548;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+

@@ -42,7 +42,7 @@
          "simplify.rkt"
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent type-size-bits))
 
-(provide pta-call-hooks (struct-out ao-ref) make-ao-ref ao-ref-of-decl get-ref-base-and-extent
+(provide pta-call-hooks call-kills-hook store-kills-ref? (struct-out ao-ref) make-ao-ref ao-ref-of-decl get-ref-base-and-extent
          ranges-maybe-overlap? ranges-known-overlap? known-subrange?
          refs-may-alias? stmt-may-clobber-ref? ref-maybe-used-by-stmt? stmt-kills-ref? ref-may-alias-global?
          ref-may-be-aliased? stmt-may-clobber-global?
@@ -308,7 +308,7 @@
   (define rbase (ao-ref-base r))
   (define-values (off1 roff size1)
     (cond
-      [(equal? base rbase) (values off (ao-ref-offset r) size)]
+      [(or (equal? base rbase) (and (decl-p st base) (decl-p st rbase) (decl-eq? base rbase))) (values off (ao-ref-offset r) size)]
       [(and (eq? (tree-code base) 'mem_ref) (eq? (tree-code rbase) 'mem_ref)
             (equal? (tree-operand base 0) (tree-operand rbase 0)))
        (if (= (mem-ref-offset base) (mem-ref-offset rbase))
@@ -317,8 +317,17 @@
       [else (values off (ao-ref-offset r) -1)]))
   (and (= size1 max-size) (known-subrange? roff (ao-ref-max-size r) off1 size1)))
 
-;; stmt_kills_ref_p: a store that covers REF completely
+;; stmt_kills_ref_p of a call through its callee's modref kills
+;; (modref.rkt): (st call ref) -> #t when a kill covers REF and the call
+;; does not read it first
+(define call-kills-hook (box #f))
+
+;; stmt_kills_ref_p: a store that covers REF completely, or a call whose
+;; modref summary kills it
 (define (stmt-kills-ref? st g r)
+  (or (stmt-lhs-kills-ref? st g r)
+      (and (gcall? g) (ao-ref-base r) (unbox call-kills-hook) ((unbox call-kills-hook) st g r) #t)))
+(define (stmt-lhs-kills-ref? st g r)
   (define lhs (stmt-get-lhs g))
   (cond
     [(not (ao-ref-base r)) #f]

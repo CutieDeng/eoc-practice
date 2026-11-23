@@ -1,0 +1,212 @@
+int self_copy (int n, int * r)
+{
+  int D.3666;
+  int v;
+
+  try
+    {
+      v = n;
+      set_then_add (&v, &v);
+      ext (&v);
+      _1 = *r;
+      v.0_2 = v;
+      D.3666 = _1 + v.0_2;
+      return D.3666;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+__attribute__((noinline))
+void set_then_add (int * p, int * q)
+{
+  *p = 1;
+  _1 = *p;
+  _2 = *q;
+  _3 = _1 + _2;
+  *p = _3;
+}
+
+
+int killed_store (int n)
+{
+  int D.3669;
+  int v;
+
+  try
+    {
+      v = n;
+      set_int (&v, 5);
+      ext (&v);
+      D.3669 = v;
+      return D.3669;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+__attribute__((noinline))
+void set_int (int * p, int x)
+{
+  *p = x;
+}
+
+
+int read_first (int n, int * q)
+{
+  int D.3672;
+  int v;
+
+  try
+    {
+      v = n;
+      bump (&v);
+      ext (&v);
+      _1 = *q;
+      v.1_2 = v;
+      D.3672 = _1 + v.1_2;
+      return D.3672;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+__attribute__((noinline))
+void bump (int * p)
+{
+  _1 = *p;
+  _2 = _1 + 1;
+  *p = _2;
+}
+
+
+int cond_store (int n, int c)
+{
+  int D.3675;
+  int v;
+
+  try
+    {
+      v = n;
+      maybe_set (&v, c);
+      ext (&v);
+      D.3675 = v;
+      return D.3675;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+__attribute__((noinline))
+void maybe_set (int * p, int c)
+{
+  if (c != 0) goto <D.3678>; else goto <D.3679>;
+  <D.3678>:
+  *p = 1;
+  <D.3679>:
+}
+
+
+int dead_call (int n)
+{
+  int D.3680;
+  int v;
+
+  try
+    {
+      set_int (&v, n);
+      D.3680 = n + 1;
+      return D.3680;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+int side_effect_call (int n)
+{
+  int D.3683;
+  int v;
+
+  try
+    {
+      set_ext (&v);
+      D.3683 = n;
+      return D.3683;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+__attribute__((noinline))
+void set_ext (int * p)
+{
+  *p = 2;
+  g_flag = 1;
+}
+
+
+int used_result (int n)
+{
+  int D.3686;
+  int v;
+
+  try
+    {
+      _1 = set_ret (&v);
+      D.3686 = n + _1;
+      return D.3686;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+__attribute__((noinline))
+int set_ret (int * p)
+{
+  int D.3689;
+
+  *p = 3;
+  D.3689 = 4;
+  return D.3689;
+}
+
+
+int unused_result (int n)
+{
+  int D.3691;
+  int v;
+
+  try
+    {
+      set_ret (&v);
+      D.3691 = n;
+      return D.3691;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+

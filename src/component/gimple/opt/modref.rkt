@@ -62,7 +62,52 @@
          "pure-const.rkt"
          "fnspec.rkt")
 
-(provide modref modref-merge-after-inlining modref-summary-info)
+(provide modref modref-merge-after-inlining modref-summary-info modref-try-dse-stores acc-call-ao-ref acc-parm-index*)
+
+;; modref_access_node::get_ao_ref (ao_ref_init_from_ptr_and_range) for
+;; call G: #f unless the parameter offset is known and the argument is a
+;; pointer (an SSA pointer's defining statement is not looked through)
+(define (acc-call-ao-ref st g a)
+  (define i (acc-parm-index a))
+  (define args (gcall-args g))
+  (define arg (and (acc-parm-offset-known? a) (>= i 0) (< i (pvector-length args)) (pvector-ref args i)))
+  (and arg (pointer-type-p st (tree-type arg))
+       (let ([off (+ (acc-offset a) (* 8 (acc-parm-offset a)))])
+         (cond
+           [(eq? (tree-code arg) 'addr_expr)
+            (define-values (b u) (get-addr-base-and-unit-offset st (tree-operand arg 0)))
+            (if b
+                (ao-ref #f b (+ (* 8 u) off) (acc-size a) (acc-max-size a) #f)
+                (ao-ref #f (tree-operand arg 0) off -1 -1 #f))]
+           [else
+            (ao-ref #f (make-tree 'mem_ref #:type (type-type st (tree-type arg)) #:ops (list arg (build-int-cst st (tree-type arg) 0)))
+                    off (acc-size a) (acc-max-size a) #f)]))))
+
+;; stmt_kills_ref_p's modref part: the first kill covering REF decides
+(set-box! call-kills-hook
+          (lambda (st g r)
+            (define callee (gcall-fndecl g))
+            (define s (and callee (binds-to-current-def? st callee) (decl-flag st callee 'modref #f)))
+            (and (msum? s) (> (dyn-n (msum-kills s)) 0)
+                 (let ([hit (for/first ([k (in-list (dyn->list (msum-kills s)))]
+                                        #:when (let ([d (acc-call-ao-ref st g k)])
+                                                 (and d (store-kills-ref? st (ao-ref-base d) (ao-ref-offset d) (ao-ref-size d) (ao-ref-max-size d) r))))
+                              k)])
+                   (and hit (not (ref-maybe-used-by-stmt? st g r)))))))
+
+;; the parameter index of a summary access
+(define (acc-parm-index* a) (acc-parm-index a))
+
+;; dse_optimize_call: the store accesses of the callee's summary when
+;; try_dse is set, else #f
+(define (modref-try-dse-stores st d)
+  (define s (and d (decl-flag st d 'modref #f)))
+  (define (l x) (if x (dyn->list x) '()))
+  (and (msum? s) (msum-try-dse s)
+       (for*/list ([b (in-list (l (mtree-bases (msum-stores s))))]
+                   [r (in-list (l (base-node-refs b)))]
+                   [a (in-list (l (ref-node-accesses r)))])
+         a)))
 
 ;; for points-to (pta.rkt): the callee's summary as
 ;; (vector arg-flags global-memory-read global-memory-written), or #f
