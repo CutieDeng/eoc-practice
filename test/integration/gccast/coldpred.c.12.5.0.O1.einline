@@ -1,0 +1,256 @@
+
+;; Function cold_branch (cold_branch, funcdef_no=3, decl_uid=4626, cgraph_uid=4, symbol_order=3)
+
+Iterations: 0
+int cold_branch (int x)
+{
+  int _5;
+
+  <bb 2> :
+  if (x_2(D) > 10)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  report (x_2(D));
+
+  <bb 4> :
+  _5 = x_2(D) + 1;
+  return _5;
+
+}
+
+
+
+;; Function abort_branch (abort_branch, funcdef_no=4, decl_uid=4629, cgraph_uid=5, symbol_order=4)
+
+Iterations: 0
+int abort_branch (int x)
+{
+  int _2;
+
+  <bb 2> :
+  if (x_1(D) < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  put (x_1(D));
+  abort ();
+
+  <bb 4> :
+  _2 = x_1(D) * 2;
+  return _2;
+
+}
+
+
+
+;; Function nested_always (nested_always, funcdef_no=5, decl_uid=4633, cgraph_uid=6, symbol_order=5)
+
+Iterations: 0
+int nested_always (int n, int m)
+{
+  int j;
+  int i;
+  int s;
+  int _1;
+  int _12;
+  int _17;
+
+  <bb 2> :
+  s_8 = 0;
+  i_9 = 0;
+  goto <bb 7>; [INV]
+
+  <bb 3> :
+  j_13 = 0;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _1 = i_4 + j_5;
+  _17 = get (_1);
+  s_18 = _17 + s_2;
+  j_19 = j_5 + 1;
+
+  <bb 5> :
+  # s_2 = PHI <s_3(3), s_18(4)>
+  # j_5 = PHI <j_13(3), j_19(4)>
+  if (j_5 < m_14(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  i_15 = i_4 + 1;
+
+  <bb 7> :
+  # s_3 = PHI <s_8(2), s_2(6)>
+  # i_4 = PHI <i_9(2), i_15(6)>
+  if (i_4 < n_11(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 8> :
+  _12 = s_3;
+  return _12;
+
+}
+
+
+
+;; Function nested_guarded (nested_guarded, funcdef_no=6, decl_uid=4648, cgraph_uid=7, symbol_order=6)
+
+Iterations: 0
+int nested_guarded (int n, int m)
+{
+  int j;
+  int i;
+  int s;
+  int _1;
+  int _14;
+  int _19;
+
+  <bb 2> :
+  s_10 = 0;
+  i_11 = 0;
+  goto <bb 8>; [INV]
+
+  <bb 3> :
+  _1 = get (i_5);
+  if (_1 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 4> :
+  j_16 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  _19 = get (j_6);
+  s_20 = _19 + s_2;
+  j_21 = j_6 + 1;
+
+  <bb 6> :
+  # s_2 = PHI <s_4(4), s_20(5)>
+  # j_6 = PHI <j_16(4), j_21(5)>
+  if (j_6 < m_17(D))
+    goto <bb 5>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  # s_3 = PHI <s_4(3), s_2(6)>
+  put (i_5);
+  i_23 = i_5 + 1;
+
+  <bb 8> :
+  # s_4 = PHI <s_10(2), s_3(7)>
+  # i_5 = PHI <i_11(2), i_23(7)>
+  if (i_5 < n_13(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  _14 = s_4;
+  return _14;
+
+}
+
+
+
+;; Function two_inner (two_inner, funcdef_no=7, decl_uid=4663, cgraph_uid=8, symbol_order=7)
+
+Iterations: 0
+int two_inner (int n, int m)
+{
+  int k;
+  int r;
+  int j;
+  int i;
+  int s;
+  int _6;
+  int _16;
+  int _22;
+  int _26;
+
+  <bb 2> :
+  s_12 = 0;
+  i_13 = 0;
+  goto <bb 13>; [INV]
+
+  <bb 3> :
+  j_17 = 0;
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+  r_20 = get (j_4);
+  if (r_20 < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _22 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 15>; [INV]
+
+  <bb 6> :
+  if (r_20 != 0)
+    goto <bb 9>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  j_21 = j_4 + 1;
+
+  <bb 8> :
+  # j_4 = PHI <j_17(3), j_21(7)>
+  if (j_4 < m_18(D))
+    goto <bb 4>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  k_23 = 0;
+  goto <bb 11>; [INV]
+
+  <bb 10> :
+  _26 = get (k_5);
+  s_27 = _26 + s_1;
+  k_28 = k_5 + 1;
+
+  <bb 11> :
+  # s_1 = PHI <s_2(9), s_27(10)>
+  # k_5 = PHI <k_23(9), k_28(10)>
+  if (k_5 < m_18(D))
+    goto <bb 10>; [INV]
+  else
+    goto <bb 12>; [INV]
+
+  <bb 12> :
+  i_24 = i_3 + 1;
+
+  <bb 13> :
+  # s_2 = PHI <s_12(2), s_1(12)>
+  # i_3 = PHI <i_13(2), i_24(12)>
+  if (i_3 < n_15(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 14>; [INV]
+
+  <bb 14> :
+  _16 = s_2;
+
+  <bb 15> :
+  # _6 = PHI <_22(5), _16(14)>
+  return _6;
+
+}
+
+

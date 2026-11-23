@@ -1,0 +1,167 @@
+int cold_branch (int x)
+{
+  int D.4685;
+
+  if (x > 10) goto <D.4683>; else goto <D.4684>;
+  <D.4683>:
+  report (x);
+  <D.4684>:
+  D.4685 = x + 1;
+  return D.4685;
+}
+
+
+int abort_branch (int x)
+{
+  int D.4689;
+
+  if (x < 0) goto <D.4687>; else goto <D.4688>;
+  <D.4687>:
+  put (x);
+  abort ();
+  <D.4688>:
+  D.4689 = x * 2;
+  return D.4689;
+}
+
+
+int nested_always (int n, int m)
+{
+  int D.4691;
+  int D.4692;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4645>;
+    <D.4644>:
+    {
+      int j;
+
+      j = 0;
+      goto <D.4643>;
+      <D.4642>:
+      _1 = i + j;
+      D.4691 = get (_1);
+      s = D.4691 + s;
+      j = j + 1;
+      <D.4643>:
+      if (j < m) goto <D.4642>; else goto <D.4640>;
+      <D.4640>:
+    }
+    i = i + 1;
+    <D.4645>:
+    if (i < n) goto <D.4644>; else goto <D.4638>;
+    <D.4638>:
+  }
+  D.4692 = s;
+  return D.4692;
+}
+
+
+int nested_guarded (int n, int m)
+{
+  int D.4696;
+  int D.4697;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4660>;
+    <D.4659>:
+    _1 = get (i);
+    if (_1 != 0) goto <D.4694>; else goto <D.4695>;
+    <D.4694>:
+    {
+      int j;
+
+      j = 0;
+      goto <D.4658>;
+      <D.4657>:
+      D.4696 = get (j);
+      s = D.4696 + s;
+      j = j + 1;
+      <D.4658>:
+      if (j < m) goto <D.4657>; else goto <D.4655>;
+      <D.4655>:
+    }
+    <D.4695>:
+    put (i);
+    i = i + 1;
+    <D.4660>:
+    if (i < n) goto <D.4659>; else goto <D.4653>;
+    <D.4653>:
+  }
+  D.4697 = s;
+  return D.4697;
+}
+
+
+int two_inner (int n, int m)
+{
+  int D.4701;
+  int D.4704;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4681>;
+    <D.4680>:
+    {
+      int j;
+
+      j = 0;
+      goto <D.4675>;
+      <D.4674>:
+      {
+        int r;
+
+        r = get (j);
+        if (r < 0) goto <D.4699>; else goto <D.4700>;
+        <D.4699>:
+        D.4701 = -1;
+        // predicted unlikely by early return (on trees) predictor.
+        return D.4701;
+        <D.4700>:
+        if (r != 0) goto <D.4702>; else goto <D.4703>;
+        <D.4702>:
+        goto <D.4672>;
+        <D.4703>:
+      }
+      j = j + 1;
+      <D.4675>:
+      if (j < m) goto <D.4674>; else goto <D.4672>;
+      <D.4672>:
+    }
+    {
+      int k;
+
+      k = 0;
+      goto <D.4679>;
+      <D.4678>:
+      D.4704 = get (k);
+      s = D.4704 + s;
+      k = k + 1;
+      <D.4679>:
+      if (k < m) goto <D.4678>; else goto <D.4676>;
+      <D.4676>:
+    }
+    i = i + 1;
+    <D.4681>:
+    if (i < n) goto <D.4680>; else goto <D.4670>;
+    <D.4670>:
+  }
+  D.4701 = s;
+  return D.4701;
+}
+
+

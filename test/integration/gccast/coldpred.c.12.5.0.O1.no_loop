@@ -1,0 +1,50 @@
+
+;; Function cold_branch (cold_branch, funcdef_no=3, decl_uid=4626, cgraph_uid=4, symbol_order=3)
+
+int cold_branch (int x)
+{
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) > 10)
+    goto <bb 3>; [0.00%]
+  else
+    goto <bb 5>; [100.00%]
+
+  <bb 5> [local count: 1073741824]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [count: 0]:
+  report (x_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  _5 = x_2(D) + 1;
+  return _5;
+
+}
+
+
+
+;; Function abort_branch (abort_branch, funcdef_no=4, decl_uid=4629, cgraph_uid=5, symbol_order=4)
+
+int abort_branch (int x)
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_1(D) < 0)
+    goto <bb 3>; [0.04%]
+  else
+    goto <bb 4>; [99.96%]
+
+  <bb 3> [local count: 429496]:
+  put (x_1(D));
+  abort ();
+
+  <bb 4> [local count: 1073312329]:
+  _2 = x_1(D) * 2;
+  return _2;
+
+}
+
+

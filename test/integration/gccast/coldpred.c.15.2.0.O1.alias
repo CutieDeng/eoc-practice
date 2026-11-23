@@ -1,0 +1,264 @@
+
+;; Function cold_branch (cold_branch, funcdef_no=3, decl_uid=5483, cgraph_uid=4, symbol_order=3)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int cold_branch (int x)
+{
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) > 10)
+    goto <bb 3>; [0.00%]
+  else
+    goto <bb 4>; [100.00%]
+
+  <bb 3> [count: 0]:
+  report (x_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  _5 = x_2(D) + 1;
+  return _5;
+
+}
+
+
+
+;; Function abort_branch (abort_branch, funcdef_no=4, decl_uid=5486, cgraph_uid=5, symbol_order=4)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int abort_branch (int x)
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_1(D) < 0)
+    goto <bb 3>; [0.04%]
+  else
+    goto <bb 4>; [99.96%]
+
+  <bb 3> [local count: 429496]:
+  put (x_1(D));
+  abort ();
+
+  <bb 4> [local count: 1073312328]:
+  _2 = x_1(D) * 2;
+  return _2;
+
+}
+
+
+
+;; Function nested_always (nested_always, funcdef_no=5, decl_uid=5490, cgraph_uid=6, symbol_order=5)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int nested_always (int n, int m)
+{
+  int j;
+  int i;
+  int s;
+  int _1;
+  int _13;
+
+  <bb 2> [local count: 14598063]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = i_4 + j_5;
+  _13 = get (_1);
+  s_14 = s_2 + _13;
+  j_15 = j_5 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # s_2 = PHI <s_3(8), s_14(3)>
+  # j_5 = PHI <0(8), j_15(3)>
+  if (j_5 < m_10(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  i_11 = i_4 + 1;
+
+  <bb 6> [local count: 132709663]:
+  # s_3 = PHI <0(2), s_2(5)>
+  # i_4 = PHI <0(2), i_11(5)>
+  if (i_4 < n_9(D))
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 8> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 7> [local count: 14598063]:
+  return s_3;
+
+}
+
+
+
+;; Function nested_guarded (nested_guarded, funcdef_no=6, decl_uid=5505, cgraph_uid=7, symbol_order=6)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int nested_guarded (int n, int m)
+{
+  int j;
+  int i;
+  int s;
+  int _1;
+  int _15;
+
+  <bb 2> [local count: 54066899]:
+  goto <bb 7>; [100.00%]
+
+  <bb 3> [local count: 437450365]:
+  _1 = get (i_5);
+  if (_1 != 0)
+    goto <bb 9>; [27.00%]
+  else
+    goto <bb 6>; [73.00%]
+
+  <bb 9> [local count: 118111600]:
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 955630224]:
+  _15 = get (j_6);
+  s_16 = s_2 + _15;
+  j_17 = j_6 + 1;
+
+  <bb 5> [local count: 1073741824]:
+  # s_2 = PHI <s_4(9), s_16(4)>
+  # j_6 = PHI <0(9), j_17(4)>
+  if (j_6 < m_13(D))
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 437450365]:
+  # s_3 = PHI <s_4(3), s_2(5)>
+  put (i_5);
+  i_19 = i_5 + 1;
+
+  <bb 7> [local count: 491517264]:
+  # s_4 = PHI <0(2), s_3(6)>
+  # i_5 = PHI <0(2), i_19(6)>
+  if (i_5 < n_11(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 54066899]:
+  return s_4;
+
+}
+
+
+
+;; Function two_inner (two_inner, funcdef_no=7, decl_uid=5520, cgraph_uid=8, symbol_order=7)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int two_inner (int n, int m)
+{
+  int k;
+  int r;
+  int j;
+  int i;
+  int s;
+  int _6;
+  int _22;
+
+  <bb 2> [local count: 44474257]:
+  goto <bb 11>; [100.00%]
+
+  <bb 3> [local count: 1034442872]:
+  r_16 = get (j_4);
+  if (r_16 < 0)
+    goto <bb 12>; [3.66%]
+  else
+    goto <bb 4>; [96.34%]
+
+  <bb 4> [local count: 996582262]:
+  if (r_16 != 0)
+    goto <bb 8>; [3.66%]
+  else
+    goto <bb 5>; [96.34%]
+
+  <bb 5> [local count: 960107351]:
+  j_17 = j_4 + 1;
+
+  <bb 6> [local count: 1073741824]:
+  # j_4 = PHI <0(11), j_17(5)>
+  if (j_4 < m_14(D))
+    goto <bb 3>; [96.34%]
+  else
+    goto <bb 8>; [3.66%]
+
+  <bb 7> [local count: 613079449]:
+  _22 = get (k_5);
+  s_23 = s_1 + _22;
+  k_24 = k_5 + 1;
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 75773864]:
+
+  <bb 9> [local count: 688853313]:
+  # s_1 = PHI <s_2(8), s_23(7)>
+  # k_5 = PHI <0(8), k_24(7)>
+  if (k_5 < m_14(D))
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 10> [local count: 75773864]:
+  i_20 = i_3 + 1;
+
+  <bb 11> [local count: 120248121]:
+  # s_2 = PHI <0(2), s_1(10)>
+  # i_3 = PHI <0(2), i_20(10)>
+  if (i_3 < n_13(D))
+    goto <bb 6>; [94.50%]
+  else
+    goto <bb 12>; [5.50%]
+
+  <bb 12> [local count: 44474257]:
+  # _6 = PHI <-1(3), s_2(11)>
+  return _6;
+
+}
+
+

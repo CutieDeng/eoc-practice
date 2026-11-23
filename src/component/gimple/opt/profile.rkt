@@ -86,6 +86,7 @@
           'loop-iterations-max (list "guessed loop iterations" -1 #t)
           'continue (list "continue" (hitrate 67) #f)
           'noreturn (list "noreturn call" PROB-VERY-LIKELY #t)
+          'cold-function (list "cold function call" PROB-VERY-LIKELY #t)
           'malloc-nonnull (list "malloc returned non-NULL" PROB-VERY-LIKELY #t)
           'loop-exit (list "loop exit" (hitrate 89) #t)
           'loop-exit-with-recursion (list "loop exit with recursion" (hitrate 78) #t)
@@ -111,13 +112,13 @@
 ;; PRED_COLD_LABEL (after PRED_LOOP_ITERATIONS) from GCC 14
 (define predictor-order-12
   '(combined ds-theory first-match no-prediction unconditional malloc-nonnull loop-iterations loop-iterations-guessed
-    loop-iterations-max continue noreturn loop-exit loop-exit-with-recursion loop-extra-exit tree-pointer
+    loop-iterations-max continue noreturn cold-function loop-exit loop-exit-with-recursion loop-extra-exit tree-pointer
     tree-opcode-positive tree-opcode-nonequal tree-fpopcode call indir-call recursive-call tree-early-return
     goto const-return negative-return null-return loop-iv-compare-guess loop-iv-compare loop-guard
     loop-guard-with-recursion))
 (define predictor-order
   '(combined ds-theory first-match no-prediction unconditional loop-iterations malloc-nonnull loop-iterations-guessed
-    loop-iterations-max continue noreturn loop-exit loop-exit-with-recursion loop-extra-exit tree-pointer
+    loop-iterations-max continue noreturn cold-function loop-exit loop-exit-with-recursion loop-extra-exit tree-pointer
     tree-opcode-positive tree-opcode-nonequal tree-fpopcode call indir-call recursive-call tree-early-return
     goto const-return negative-return null-return loop-iv-compare-guess loop-iv-compare loop-guard
     loop-guard-with-recursion))
@@ -129,7 +130,7 @@
 ;; the GIMPLE_PREDICT predictor names as the dump prints them -> our symbols
 (define predict-stmt-predictors
   (hasheq 'PRED_TREE_EARLY_RETURN 'tree-early-return 'PRED_CONTINUE 'continue 'PRED_GOTO 'goto
-          'PRED_NORETURN 'noreturn 'PRED_COLD_FUNCTION 'noreturn))
+          'PRED_NORETURN 'noreturn 'PRED_COLD_FUNCTION 'cold-function))
 
 (struct pred (src dest predictor prob) #:transparent)
 
@@ -182,7 +183,8 @@
   (define cfg (P-cfg p))
   (unless (and in-loop
                (or (not (loop-inside? in-loop cur))
-                   (dominates? (P-dom p) (car (Loop-latches in-loop)) cur)))
+                   ;; dominated_by_p (CDI_DOMINATORS, in_loop->latch, cur)
+                   (dominates? (P-dom p) cur (car (Loop-latches in-loop)))))
     (for ([src (in-pvector (cfg-preds cfg cur))])
       (when (and (>= src 2) (not (pdominates? p bb src)))
         (unless (unlikely-edge? p src cur)
@@ -345,6 +347,8 @@
       [(gcall? g)
        (when (and (call-noreturn? p g) has-return-edges (not (exit-with-zero-arg? g))) (predict-paths-leading-to! p bb 'noreturn #f))
        (define d (call-fndecl g))
+       ;; a callee declared cold (DECL_ATTRIBUTES)
+       (when (and d (member "cold" (attr-names d))) (predict-paths-leading-to! p bb 'cold-function #f))
        ;; recursive_call_p takes cgraph_node::get_create of the callee: a
        ;; call a fold introduced after the call graph was built gets its
        ;; node here ("Introduced new external node")
@@ -689,7 +693,8 @@
       (when (Loop-parent l)
         (define outer (findf (lambda (o) (= (Loop-num o) (Loop-parent l))) loops))
         (define pre (loop-preheader-edge cfg l))
-        (when (and pre (not (dominates? (P-dom p) (car (Loop-latches outer)) (Loop-header l))))
+        ;; !dominated_by_p (CDI_DOMINATORS, loop_outer (loop)->latch, loop->header)
+        (when (and pre (not (dominates? (P-dom p) (Loop-header l) (car (Loop-latches outer)))))
           (predict-paths-leading-to-edge! p (car pre) (cdr pre) 'loop-guard #f outer))))))
 
 ;; ------------------------------------------------------------

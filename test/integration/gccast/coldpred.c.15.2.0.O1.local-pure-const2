@@ -1,0 +1,383 @@
+
+;; Function cold_branch (cold_branch, funcdef_no=3, decl_uid=5483, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of cold_branch/4
+   scanning: if (x_2(D) > 10)
+  scanning: report (x_2(D));
+  scanning: _5 = x_2(D) + 1;
+  scanning: return _5;
+Function is locally looping.
+int cold_branch (int x)
+{
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) > 10)
+    goto <bb 3>; [0.00%]
+  else
+    goto <bb 5>; [100.00%]
+
+  <bb 5> [local count: 1073741824]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [count: 0]:
+  report (x_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  _5 = x_2(D) + 1;
+  return _5;
+
+}
+
+
+
+;; Function abort_branch (abort_branch, funcdef_no=4, decl_uid=5486, cgraph_uid=5, symbol_order=4)
+
+
+
+ local analysis of abort_branch/5
+   scanning: if (x_1(D) < 0)
+  scanning: put (x_1(D));
+  scanning: abort ();
+  scanning: _2 = x_1(D) * 2;
+  scanning: return _2;
+Function is locally looping.
+int abort_branch (int x)
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_1(D) < 0)
+    goto <bb 3>; [0.04%]
+  else
+    goto <bb 4>; [99.96%]
+
+  <bb 3> [local count: 429496]:
+  put (x_1(D));
+  abort ();
+
+  <bb 4> [local count: 1073312328]:
+  _2 = x_1(D) * 2;
+  return _2;
+
+}
+
+
+
+;; Function nested_always (nested_always, funcdef_no=5, decl_uid=5490, cgraph_uid=6, symbol_order=5)
+
+
+
+ local analysis of nested_always/6
+   scanning: if (n_9(D) > 0)
+  scanning: ivtmp.18_32 = (unsigned int) m_10(D);
+  scanning: _33 = (unsigned int) i_26;
+  scanning: _1 = (int) ivtmp.13_6;
+  scanning: _13 = get (_1);
+  scanning: s_14 = _13 + s_22;
+  scanning: ivtmp.13_5 = ivtmp.13_6 + 1;
+  scanning: if (ivtmp.13_5 != ivtmp.18_16)
+  scanning: i_11 = i_26 + 1;
+  scanning: ivtmp.18_17 = ivtmp.18_16 + 1;
+  scanning: if (n_9(D) != i_11)
+  scanning: if (m_10(D) > 0)
+  scanning: return s_24;
+Function is locally looping.
+int nested_always (int n, int m)
+{
+  unsigned int ivtmp.18;
+  unsigned int ivtmp.13;
+  int i;
+  int s;
+  int _1;
+  int _13;
+  unsigned int _33;
+
+  <bb 2> [local count: 14598063]:
+  if (n_9(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 3> [local count: 12992276]:
+  ivtmp.18_32 = (unsigned int) m_10(D);
+  goto <bb 7>; [100.00%]
+
+  <bb 4> [local count: 105119324]:
+  _33 = (unsigned int) i_26;
+
+  <bb 5> [local count: 955630224]:
+  # s_22 = PHI <s_14(10), s_25(4)>
+  # ivtmp.13_6 = PHI <ivtmp.13_5(10), _33(4)>
+  _1 = (int) ivtmp.13_6;
+  _13 = get (_1);
+  s_14 = _13 + s_22;
+  ivtmp.13_5 = ivtmp.13_6 + 1;
+  if (ivtmp.13_5 != ivtmp.18_16)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 10> [local count: 850510900]:
+  goto <bb 5>; [100.00%]
+
+  <bb 11> [local count: 105119324]:
+
+  <bb 6> [local count: 118111600]:
+  # s_23 = PHI <s_14(11), s_25(14)>
+  i_11 = i_26 + 1;
+  ivtmp.18_17 = ivtmp.18_16 + 1;
+  if (n_9(D) != i_11)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 12992276]:
+  goto <bb 8>; [100.00%]
+
+  <bb 12> [local count: 105119324]:
+
+  <bb 7> [local count: 118111600]:
+  # s_25 = PHI <s_23(12), 0(3)>
+  # i_26 = PHI <i_11(12), 0(3)>
+  # ivtmp.18_16 = PHI <ivtmp.18_17(12), ivtmp.18_32(3)>
+  if (m_10(D) > 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 14>; [11.00%]
+
+  <bb 14> [local count: 12992276]:
+  goto <bb 6>; [100.00%]
+
+  <bb 9> [local count: 1605787]:
+
+  <bb 8> [local count: 14598063]:
+  # s_24 = PHI <s_23(13), 0(9)>
+  return s_24;
+
+}
+
+
+
+;; Function nested_guarded (nested_guarded, funcdef_no=6, decl_uid=5505, cgraph_uid=7, symbol_order=6)
+
+
+
+ local analysis of nested_guarded/7
+   scanning: if (n_11(D) > 0)
+  scanning: _1 = get (i_29);
+  scanning: if (_1 != 0)
+  scanning: if (m_13(D) > 0)
+  scanning: _15 = get (j_30);
+  scanning: s_16 = _15 + s_26;
+  scanning: j_17 = j_30 + 1;
+  scanning: if (m_13(D) != j_17)
+  scanning: put (i_29);
+  scanning: i_19 = i_29 + 1;
+  scanning: if (n_11(D) != i_19)
+  scanning: return s_28;
+Function is locally looping.
+int nested_guarded (int n, int m)
+{
+  int j;
+  int i;
+  int s;
+  int _1;
+  int _15;
+
+  <bb 2> [local count: 54066899]:
+  if (n_11(D) > 0)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 9> [local count: 5947359]:
+  goto <bb 7>; [100.00%]
+
+  <bb 8> [local count: 48119540]:
+
+  <bb 3> [local count: 437450365]:
+  # s_27 = PHI <s_3(15), 0(8)>
+  # i_29 = PHI <i_19(15), 0(8)>
+  _1 = get (i_29);
+  if (_1 != 0)
+    goto <bb 4>; [27.00%]
+  else
+    goto <bb 10>; [73.00%]
+
+  <bb 10> [local count: 319338765]:
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 118111600]:
+  if (m_13(D) > 0)
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 12> [local count: 12992276]:
+  goto <bb 6>; [100.00%]
+
+  <bb 11> [local count: 105119324]:
+
+  <bb 5> [local count: 955630224]:
+  # s_26 = PHI <s_16(13), s_27(11)>
+  # j_30 = PHI <j_17(13), 0(11)>
+  _15 = get (j_30);
+  s_16 = _15 + s_26;
+  j_17 = j_30 + 1;
+  if (m_13(D) != j_17)
+    goto <bb 13>; [89.00%]
+  else
+    goto <bb 14>; [11.00%]
+
+  <bb 13> [local count: 850510900]:
+  goto <bb 5>; [100.00%]
+
+  <bb 14> [local count: 105119324]:
+
+  <bb 6> [local count: 437450365]:
+  # s_3 = PHI <s_27(10), s_16(14), s_27(12)>
+  put (i_29);
+  i_19 = i_29 + 1;
+  if (n_11(D) != i_19)
+    goto <bb 15>; [89.00%]
+  else
+    goto <bb 16>; [11.00%]
+
+  <bb 15> [local count: 389330825]:
+  goto <bb 3>; [100.00%]
+
+  <bb 16> [local count: 48119540]:
+
+  <bb 7> [local count: 54066899]:
+  # s_28 = PHI <s_3(16), 0(9)>
+  return s_28;
+
+}
+
+
+
+;; Function two_inner (two_inner, funcdef_no=7, decl_uid=5520, cgraph_uid=8, symbol_order=7)
+
+
+
+ local analysis of two_inner/8
+   scanning: if (n_13(D) > 0)
+  scanning: r_16 = get (j_37);
+  scanning: if (r_16 < 0)
+  scanning: if (r_16 != 0)
+  scanning: j_17 = j_37 + 1;
+  scanning: if (m_14(D) != j_17)
+  scanning: _22 = get (k_38);
+  scanning: s_23 = _22 + s_33;
+  scanning: k_24 = k_38 + 1;
+  scanning: if (m_14(D) != k_24)
+  scanning: i_20 = i_36 + 1;
+  scanning: if (n_13(D) != i_20)
+  scanning: if (m_14(D) > 0)
+  scanning: return _6;
+Function is locally looping.
+int two_inner (int n, int m)
+{
+  int k;
+  int r;
+  int j;
+  int i;
+  int s;
+  int _6;
+  int _22;
+
+  <bb 2> [local count: 44474257]:
+  if (n_13(D) > 0)
+    goto <bb 10>; [94.50%]
+  else
+    goto <bb 11>; [5.50%]
+
+  <bb 10> [local count: 42028173]:
+  goto <bb 8>; [100.00%]
+
+  <bb 14> [local count: 924967421]:
+
+  <bb 3> [local count: 1034442872]:
+  # j_37 = PHI <j_17(14), 0(20)>
+  r_16 = get (j_37);
+  if (r_16 < 0)
+    goto <bb 12>; [3.66%]
+  else
+    goto <bb 4>; [96.34%]
+
+  <bb 12> [local count: 37860610]:
+  goto <bb 9>; [100.00%]
+
+  <bb 4> [local count: 996582262]:
+  if (r_16 != 0)
+    goto <bb 13>; [3.66%]
+  else
+    goto <bb 5>; [96.34%]
+
+  <bb 13> [local count: 36474912]:
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 960107351]:
+  j_17 = j_37 + 1;
+  if (m_14(D) != j_17)
+    goto <bb 14>; [96.34%]
+  else
+    goto <bb 15>; [3.66%]
+
+  <bb 15> [local count: 35139930]:
+
+  <bb 6> [local count: 613079449]:
+  # s_33 = PHI <s_35(13), s_23(16), s_35(15)>
+  # k_38 = PHI <0(13), k_24(16), 0(15)>
+  _22 = get (k_38);
+  s_23 = _22 + s_33;
+  k_24 = k_38 + 1;
+  if (m_14(D) != k_24)
+    goto <bb 16>; [89.00%]
+  else
+    goto <bb 17>; [11.00%]
+
+  <bb 16> [local count: 545640710]:
+  goto <bb 6>; [100.00%]
+
+  <bb 17> [local count: 67438739]:
+
+  <bb 7> [local count: 75773864]:
+  # s_34 = PHI <s_23(17), s_35(21)>
+  i_20 = i_36 + 1;
+  if (n_13(D) != i_20)
+    goto <bb 18>; [94.50%]
+  else
+    goto <bb 19>; [5.50%]
+
+  <bb 19> [local count: 4167562]:
+  goto <bb 9>; [100.00%]
+
+  <bb 18> [local count: 71606302]:
+
+  <bb 8> [local count: 113634474]:
+  # s_35 = PHI <s_34(18), 0(10)>
+  # i_36 = PHI <i_20(18), 0(10)>
+  if (m_14(D) > 0)
+    goto <bb 20>; [96.34%]
+  else
+    goto <bb 21>; [3.66%]
+
+  <bb 21> [local count: 4159022]:
+  goto <bb 7>; [100.00%]
+
+  <bb 20> [local count: 109475452]:
+  goto <bb 3>; [100.00%]
+
+  <bb 11> [local count: 2446084]:
+
+  <bb 9> [local count: 44474257]:
+  # _6 = PHI <-1(12), s_34(19), 0(11)>
+  return _6;
+
+}
+
+

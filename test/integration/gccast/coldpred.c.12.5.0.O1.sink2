@@ -1,0 +1,379 @@
+
+;; Function cold_branch (cold_branch, funcdef_no=3, decl_uid=4626, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+Removing basic block 5
+int cold_branch (int x)
+{
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) > 10)
+    goto <bb 3>; [0.00%]
+  else
+    goto <bb 4>; [100.00%]
+
+  <bb 3> [count: 0]:
+  report (x_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  _5 = x_2(D) + 1;
+  return _5;
+
+}
+
+
+
+;; Function abort_branch (abort_branch, funcdef_no=4, decl_uid=4629, cgraph_uid=5, symbol_order=4)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { }
+;; 4 succs { 1 }
+int abort_branch (int x)
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_1(D) < 0)
+    goto <bb 3>; [0.04%]
+  else
+    goto <bb 4>; [99.96%]
+
+  <bb 3> [local count: 429496]:
+  put (x_1(D));
+  abort ();
+
+  <bb 4> [local count: 1073312329]:
+  _2 = x_1(D) * 2;
+  return _2;
+
+}
+
+
+
+;; Function nested_always (nested_always, funcdef_no=5, decl_uid=4633, cgraph_uid=6, symbol_order=5)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 10 6 9 7 8
+;;
+;; Loop 1
+;;  header 7, latch 9
+;;  depth 1, outer 0
+;;  nodes: 7 9 6 5 10 4
+;;
+;; Loop 2
+;;  header 5, latch 10
+;;  depth 2, outer 1
+;;  nodes: 5 10
+;; 2 succs { 3 8 }
+;; 3 succs { 7 }
+;; 4 succs { 5 }
+;; 5 succs { 10 6 }
+;; 10 succs { 5 }
+;; 6 succs { 9 8 }
+;; 9 succs { 7 }
+;; 7 succs { 4 6 }
+;; 8 succs { 1 }
+Removing basic block 9
+Removing basic block 10
+Removing basic block 11
+Removing basic block 12
+Removing basic block 13
+Removing basic block 14
+int nested_always (int n, int m)
+{
+  unsigned int ivtmp.18;
+  unsigned int ivtmp.13;
+  int j;
+  int i;
+  int s;
+  int _1;
+  int _13;
+  unsigned int _17;
+
+  <bb 2> [local count: 14598063]:
+  if (n_9(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 3> [local count: 12992276]:
+  ivtmp.18_16 = (unsigned int) m_10(D);
+  goto <bb 7>; [100.00%]
+
+  <bb 4> [local count: 105119324]:
+  _17 = (unsigned int) i_26;
+
+  <bb 5> [local count: 955630225]:
+  # s_22 = PHI <s_14(5), s_25(4)>
+  # ivtmp.13_7 = PHI <ivtmp.13_4(5), _17(4)>
+  _1 = (int) ivtmp.13_7;
+  _13 = get (_1);
+  s_14 = _13 + s_22;
+  ivtmp.13_4 = ivtmp.13_7 + 1;
+  if (ivtmp.13_4 != ivtmp.18_18)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  # s_23 = PHI <s_14(5), s_25(7)>
+  i_11 = i_26 + 1;
+  ivtmp.18_20 = ivtmp.18_18 + 1;
+  if (n_9(D) != i_11)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  # s_25 = PHI <s_23(6), 0(3)>
+  # i_26 = PHI <i_11(6), 0(3)>
+  # ivtmp.18_18 = PHI <ivtmp.18_20(6), ivtmp.18_16(3)>
+  if (m_10(D) > 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 8> [local count: 14598063]:
+  # s_24 = PHI <s_23(6), 0(2)>
+  return s_24;
+
+}
+
+
+
+;; Function nested_guarded (nested_guarded, funcdef_no=6, decl_uid=4648, cgraph_uid=7, symbol_order=6)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 8 3 4 9 5 11 6 10 7
+;;
+;; Loop 1
+;;  header 3, latch 10
+;;  depth 1, outer 0
+;;  nodes: 3 10 6 5 4 11 9
+;;
+;; Loop 2
+;;  header 5, latch 11
+;;  depth 2, outer 1
+;;  nodes: 5 11
+;; 2 succs { 8 7 }
+;; 8 succs { 3 }
+;; 3 succs { 4 6 }
+;; 4 succs { 9 6 }
+;; 9 succs { 5 }
+;; 5 succs { 11 6 }
+;; 11 succs { 5 }
+;; 6 succs { 10 7 }
+;; 10 succs { 3 }
+;; 7 succs { 1 }
+Removing basic block 8
+Removing basic block 9
+Removing basic block 10
+Removing basic block 11
+Removing basic block 12
+Removing basic block 13
+Removing basic block 14
+Removing basic block 15
+Removing basic block 16
+int nested_guarded (int n, int m)
+{
+  int j;
+  int i;
+  int s;
+  int _1;
+  int _15;
+
+  <bb 2> [local count: 54066899]:
+  if (n_11(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 3> [local count: 437450365]:
+  # s_27 = PHI <s_3(6), 0(2)>
+  # i_29 = PHI <i_19(6), 0(2)>
+  _1 = get (i_29);
+  if (_1 != 0)
+    goto <bb 4>; [27.00%]
+  else
+    goto <bb 6>; [73.00%]
+
+  <bb 4> [local count: 118111600]:
+  if (m_13(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 5> [local count: 955630225]:
+  # s_26 = PHI <s_16(5), s_27(4)>
+  # j_30 = PHI <j_17(5), 0(4)>
+  _15 = get (j_30);
+  s_16 = _15 + s_26;
+  j_17 = j_30 + 1;
+  if (m_13(D) != j_17)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 437450365]:
+  # s_3 = PHI <s_27(3), s_16(5), s_27(4)>
+  put (i_29);
+  i_19 = i_29 + 1;
+  if (n_11(D) != i_19)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 54066899]:
+  # s_28 = PHI <s_3(6), 0(2)>
+  return s_28;
+
+}
+
+
+
+;; Function two_inner (two_inner, funcdef_no=7, decl_uid=4663, cgraph_uid=8, symbol_order=7)
+
+Created preheader block for loop 1
+Created preheader block for loop 2
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 11 12 3 4 5 15 6 7 14 8 13 9 10
+;;
+;; Loop 1
+;;  header 9, latch 13
+;;  depth 1, outer 0
+;;  nodes: 9 13 8 7 6 14 4 5 3 15 12
+;;
+;; Loop 3
+;;  header 7, latch 14
+;;  depth 2, outer 1
+;;  nodes: 7 14
+;;
+;; Loop 2
+;;  header 3, latch 15
+;;  depth 2, outer 1
+;;  nodes: 3 15 5 4
+;; 2 succs { 11 10 }
+;; 11 succs { 9 }
+;; 12 succs { 3 }
+;; 3 succs { 10 4 }
+;; 4 succs { 6 5 }
+;; 5 succs { 15 6 }
+;; 15 succs { 3 }
+;; 6 succs { 7 }
+;; 7 succs { 14 8 }
+;; 14 succs { 7 }
+;; 8 succs { 13 10 }
+;; 13 succs { 9 }
+;; 9 succs { 12 8 }
+;; 10 succs { 1 }
+Removing basic block 6
+Removing basic block 11
+Removing basic block 12
+Removing basic block 13
+Removing basic block 14
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+Removing basic block 18
+Removing basic block 19
+Removing basic block 20
+Removing basic block 21
+Removing basic block 22
+int two_inner (int n, int m)
+{
+  int k;
+  int r;
+  int j;
+  int i;
+  int s;
+  int _6;
+  int _22;
+
+  <bb 2> [local count: 44474257]:
+  if (n_14(D) > 0)
+    goto <bb 8>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 3> [local count: 1034442873]:
+  # j_37 = PHI <j_19(5), 0(8)>
+  r_18 = get (j_37);
+  if (r_18 < 0)
+    goto <bb 9>; [3.66%]
+  else
+    goto <bb 4>; [96.34%]
+
+  <bb 4> [local count: 996582263]:
+  if (r_18 != 0)
+    goto <bb 6>; [3.66%]
+  else
+    goto <bb 5>; [96.34%]
+
+  <bb 5> [local count: 960107352]:
+  j_19 = j_37 + 1;
+  if (m_16(D) != j_19)
+    goto <bb 3>; [96.34%]
+  else
+    goto <bb 6>; [3.66%]
+
+  <bb 6> [local count: 613079450]:
+  # s_33 = PHI <s_35(5), s_23(6), s_35(4)>
+  # k_38 = PHI <0(5), k_24(6), 0(4)>
+  _22 = get (k_38);
+  s_23 = _22 + s_33;
+  k_24 = k_38 + 1;
+  if (m_16(D) != k_24)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 75773864]:
+  # s_34 = PHI <s_23(6), s_35(8)>
+  i_20 = i_36 + 1;
+  if (n_14(D) != i_20)
+    goto <bb 8>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 8> [local count: 113634474]:
+  # s_35 = PHI <s_34(7), 0(2)>
+  # i_36 = PHI <i_20(7), 0(2)>
+  if (m_16(D) > 0)
+    goto <bb 3>; [96.34%]
+  else
+    goto <bb 7>; [3.66%]
+
+  <bb 9> [local count: 44474257]:
+  # _6 = PHI <-1(3), s_34(7), 0(2)>
+  return _6;
+
+}
+
+

@@ -1,0 +1,212 @@
+
+;; Function _OSSwapInt16 (null)
+;; enabled by -tree-original
+
+
+{
+  return (__uint16_t) ((signed short) _data << 8 | (signed short) ((short unsigned int) _data >> 8));
+}
+
+
+;; Function _OSSwapInt32 (null)
+;; enabled by -tree-original
+
+
+{
+  _data = (_data r<< 16 ^ _data) >> 8 & 16711935 ^ _data r<< 24;
+  return _data;
+}
+
+
+;; Function _OSSwapInt64 (null)
+;; enabled by -tree-original
+
+
+{
+  typedef union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } unionunion 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  };
+  union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+
+    union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+  _u._ul[0] = (__uint32_t) (_data >> 32);
+  _u._ul[1] = (__uint32_t) _data;
+  _u._ul[0] = _OSSwapInt32 (_u._ul[0]);
+  _u._ul[1] = _OSSwapInt32 (_u._ul[1]);
+  return _u._ull;
+}
+
+
+;; Function cold_branch (null)
+;; enabled by -tree-original
+
+
+{
+  if (x > 10)
+    {
+      report (x);
+    }
+  return x + 1;
+}
+
+
+;; Function abort_branch (null)
+;; enabled by -tree-original
+
+
+{
+  if (x < 0)
+    {
+      put (x);
+      abort ();
+    }
+  return x * 2;
+}
+
+
+;; Function nested_always (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.5502>;
+    <D.5501>:;
+    {
+      int j = 0;
+
+            int j = 0;
+      goto <D.5500>;
+      <D.5499>:;
+      SAVE_EXPR <get (i + j)>, s = SAVE_EXPR <get (i + j)> + s;
+      j++ ;
+      <D.5500>:;
+      if (j < m) goto <D.5499>; else goto <D.5497>;
+      <D.5497>:;
+    }
+    i++ ;
+    <D.5502>:;
+    if (i < n) goto <D.5501>; else goto <D.5495>;
+    <D.5495>:;
+  }
+  return s;
+}
+
+
+;; Function nested_guarded (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.5517>;
+    <D.5516>:;
+    if (get (i) != 0)
+      {
+        {
+          int j = 0;
+
+                    int j = 0;
+          goto <D.5515>;
+          <D.5514>:;
+          SAVE_EXPR <get (j)>, s = SAVE_EXPR <get (j)> + s;
+          j++ ;
+          <D.5515>:;
+          if (j < m) goto <D.5514>; else goto <D.5512>;
+          <D.5512>:;
+        }
+      }
+    put (i);
+    i++ ;
+    <D.5517>:;
+    if (i < n) goto <D.5516>; else goto <D.5510>;
+    <D.5510>:;
+  }
+  return s;
+}
+
+
+;; Function two_inner (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.5538>;
+    <D.5537>:;
+    {
+      int j = 0;
+
+            int j = 0;
+      goto <D.5532>;
+      <D.5531>:;
+      {
+        int r = get (j);
+
+                int r = get (j);
+        if (r < 0)
+          {
+            return -1;
+          }
+        if (r != 0)
+          {
+            goto <D.5529>;
+          }
+      }
+      j++ ;
+      <D.5532>:;
+      if (j < m) goto <D.5531>; else goto <D.5529>;
+      <D.5529>:;
+    }
+    {
+      int k = 0;
+
+            int k = 0;
+      goto <D.5536>;
+      <D.5535>:;
+      SAVE_EXPR <get (k)>, s = SAVE_EXPR <get (k)> + s;
+      k++ ;
+      <D.5536>:;
+      if (k < m) goto <D.5535>; else goto <D.5533>;
+      <D.5533>:;
+    }
+    i++ ;
+    <D.5538>:;
+    if (i < n) goto <D.5537>; else goto <D.5527>;
+    <D.5527>:;
+  }
+  return s;
+}
+

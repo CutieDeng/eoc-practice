@@ -1,0 +1,447 @@
+
+;; Function cold_branch (cold_branch, funcdef_no=3, decl_uid=5483, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+0 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+int cold_branch (int x)
+{
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) > 10)
+    goto <bb 3>; [0.00%]
+  else
+    goto <bb 4>; [100.00%]
+
+  <bb 3> [count: 0]:
+  report (x_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  _5 = x_2(D) + 1;
+  return _5;
+
+}
+
+
+
+;; Function abort_branch (abort_branch, funcdef_no=4, decl_uid=5486, cgraph_uid=5, symbol_order=4)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { }
+;; 4 succs { 1 }
+Predictions for bb 2
+  first match heuristics: 0.04%
+  combined heuristics: 0.04%
+  opcode values positive (on trees) heuristics of edge 2->3 (ignored): 41.00%
+  call heuristics of edge 2->3 (ignored): 33.00%
+  cold function call heuristics of edge 2->3 (ignored): 0.04%
+  noreturn call heuristics of edge 2->3: 0.04%
+Predictions for bb 3
+0 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+int abort_branch (int x)
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_1(D) < 0)
+    goto <bb 3>; [0.04%]
+  else
+    goto <bb 4>; [99.96%]
+
+  <bb 3> [local count: 429496]:
+  put (x_1(D));
+  abort ();
+
+  <bb 4> [local count: 1073312328]:
+  _2 = x_1(D) * 2;
+  return _2;
+
+}
+
+
+
+;; Function nested_always (nested_always, funcdef_no=5, decl_uid=5490, cgraph_uid=6, symbol_order=5)
+
+Created preheader block for loop 2
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 8 7
+;;
+;; Loop 1
+;;  header 6, latch 5
+;;  depth 1, outer 0
+;;  nodes: 6 5 4 8 3
+;;
+;; Loop 2
+;;  header 4, latch 3
+;;  depth 2, outer 1
+;;  nodes: 4 3
+;; 2 succs { 6 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 6 }
+;; 6 succs { 8 7 }
+;; 8 succs { 4 }
+;; 7 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  call heuristics of edge 4->3 (ignored): 33.00%
+  loop exit heuristics of edge 4->5: 11.00%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+Predictions for bb 6
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  loop exit heuristics of edge 6->7: 11.00%
+Predictions for bb 8
+1 edges in bb 8 predicted to even probabilities
+Predictions for bb 7
+1 edges in bb 7 predicted to even probabilities
+cyclic probability of bb 4 is 0.890000; turning freq 0.890000 to 8.090909
+cyclic probability of bb 6 is 0.890000; turning freq 1.000000 to 9.090909
+cyclic probability of bb 4 is 0.890000; turning freq 8.090909 to 73.553720
+int nested_always (int n, int m)
+{
+  int j;
+  int i;
+  int s;
+  int _1;
+  int _17;
+
+  <bb 2> [local count: 14598063]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = i_4 + j_5;
+  _17 = get (_1);
+  s_18 = s_2 + _17;
+  j_19 = j_5 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # s_2 = PHI <s_3(8), s_18(3)>
+  # j_5 = PHI <0(8), j_19(3)>
+  if (j_5 < m_14(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  i_15 = i_4 + 1;
+
+  <bb 6> [local count: 132709663]:
+  # s_3 = PHI <0(2), s_2(5)>
+  # i_4 = PHI <0(2), i_15(5)>
+  if (i_4 < n_11(D))
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 8> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 7> [local count: 14598063]:
+  return s_3;
+
+}
+
+
+
+;; Function nested_guarded (nested_guarded, funcdef_no=6, decl_uid=5505, cgraph_uid=7, symbol_order=6)
+
+Created preheader block for loop 2
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 9 4 5 6 7 8
+;;
+;; Loop 1
+;;  header 7, latch 6
+;;  depth 1, outer 0
+;;  nodes: 7 6 3 5 9 4
+;;
+;; Loop 2
+;;  header 5, latch 4
+;;  depth 2, outer 1
+;;  nodes: 5 4
+;; 2 succs { 7 }
+;; 3 succs { 9 6 }
+;; 9 succs { 5 }
+;; 4 succs { 5 }
+;; 5 succs { 4 6 }
+;; 6 succs { 7 }
+;; 7 succs { 3 8 }
+;; 8 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+  DS theory heuristics: 27.00%
+  combined heuristics: 27.00%
+  loop guard heuristics of edge 3->9: 27.00%
+Predictions for bb 9
+1 edges in bb 9 predicted to even probabilities
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+Predictions for bb 5
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  call heuristics of edge 5->4 (ignored): 33.00%
+  loop exit heuristics of edge 5->6: 11.00%
+Predictions for bb 6
+1 edges in bb 6 predicted to even probabilities
+Predictions for bb 7
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  call heuristics of edge 7->3 (ignored): 33.00%
+  loop exit heuristics of edge 7->8: 11.00%
+Predictions for bb 8
+1 edges in bb 8 predicted to even probabilities
+cyclic probability of bb 5 is 0.890000; turning freq 0.240300 to 2.184545
+cyclic probability of bb 7 is 0.890000; turning freq 1.000000 to 9.090909
+cyclic probability of bb 5 is 0.890000; turning freq 2.184545 to 19.859505
+int nested_guarded (int n, int m)
+{
+  int j;
+  int i;
+  int s;
+  int _1;
+  int _19;
+
+  <bb 2> [local count: 54066899]:
+  goto <bb 7>; [100.00%]
+
+  <bb 3> [local count: 437450365]:
+  _1 = get (i_5);
+  if (_1 != 0)
+    goto <bb 9>; [27.00%]
+  else
+    goto <bb 6>; [73.00%]
+
+  <bb 9> [local count: 118111600]:
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 955630224]:
+  _19 = get (j_6);
+  s_20 = s_2 + _19;
+  j_21 = j_6 + 1;
+
+  <bb 5> [local count: 1073741824]:
+  # s_2 = PHI <s_4(9), s_20(4)>
+  # j_6 = PHI <0(9), j_21(4)>
+  if (j_6 < m_17(D))
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 437450365]:
+  # s_3 = PHI <s_4(3), s_2(5)>
+  put (i_5);
+  i_23 = i_5 + 1;
+
+  <bb 7> [local count: 491517264]:
+  # s_4 = PHI <0(2), s_3(6)>
+  # i_5 = PHI <0(2), i_23(6)>
+  if (i_5 < n_13(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 54066899]:
+  return s_4;
+
+}
+
+
+
+;; Function two_inner (two_inner, funcdef_no=7, decl_uid=5520, cgraph_uid=8, symbol_order=7)
+
+Created preheader block for loop 2
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 10 11 12 14 13
+;;
+;; Loop 1
+;;  header 12, latch 11
+;;  depth 1, outer 0
+;;  nodes: 12 11 10 9 8 7 5 3 14 6
+;;
+;; Loop 3
+;;  header 10, latch 8
+;;  depth 2, outer 1
+;;  nodes: 10 8
+;;
+;; Loop 2
+;;  header 7, latch 6
+;;  depth 2, outer 1
+;;  nodes: 7 6 5 3
+;; 2 succs { 12 }
+;; 3 succs { 4 5 }
+;; 4 succs { 13 }
+;; 5 succs { 9 6 }
+;; 6 succs { 7 }
+;; 7 succs { 3 9 }
+;; 8 succs { 10 }
+;; 9 succs { 10 }
+;; 10 succs { 8 11 }
+;; 11 succs { 12 }
+;; 12 succs { 14 13 }
+;; 14 succs { 7 }
+;; 13 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+  first match heuristics: 3.66%
+  combined heuristics: 3.66%
+  opcode values positive (on trees) heuristics of edge 3->4 (ignored): 41.00%
+  loop exit heuristics of edge 3->4: 3.66%
+  early return (on trees) heuristics of edge 3->4 (ignored): 34.00%
+  negative return heuristics of edge 3->4 (ignored): 2.00%
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+Predictions for bb 5
+  first match heuristics: 3.66%
+  combined heuristics: 3.66%
+  loop exit heuristics of edge 5->9: 3.66%
+Predictions for bb 6
+1 edges in bb 6 predicted to even probabilities
+Predictions for bb 7
+  first match heuristics: 96.34%
+  combined heuristics: 96.34%
+  call heuristics of edge 7->3 (ignored): 33.00%
+  loop exit heuristics of edge 7->9: 3.66%
+Predictions for bb 8
+1 edges in bb 8 predicted to even probabilities
+Predictions for bb 9
+1 edges in bb 9 predicted to even probabilities
+Predictions for bb 10
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  call heuristics of edge 10->8 (ignored): 33.00%
+  loop exit heuristics of edge 10->11: 11.00%
+Predictions for bb 11
+1 edges in bb 11 predicted to even probabilities
+Predictions for bb 12
+  first match heuristics: 94.50%
+  combined heuristics: 94.50%
+  loop exit heuristics of edge 12->13: 5.50%
+Predictions for bb 14
+1 edges in bb 14 predicted to even probabilities
+Predictions for bb 13
+1 edges in bb 13 predicted to even probabilities
+cyclic probability of bb 7 is 0.894170; turning freq 0.945000 to 8.929385
+cyclic probability of bb 10 is 0.890000; turning freq 0.630146 to 5.728599
+cyclic probability of bb 12 is 0.630146; turning freq 1.000000 to 2.703769
+cyclic probability of bb 7 is 0.894170; turning freq 2.555062 to 24.142997
+cyclic probability of bb 10 is 0.890000; turning freq 1.703769 to 15.488810
+int two_inner (int n, int m)
+{
+  int k;
+  int r;
+  int j;
+  int i;
+  int s;
+  int _6;
+  int _26;
+
+  <bb 2> [local count: 44474257]:
+  goto <bb 12>; [100.00%]
+
+  <bb 3> [local count: 1034442872]:
+  r_20 = get (j_4);
+  if (r_20 < 0)
+    goto <bb 4>; [3.66%]
+  else
+    goto <bb 5>; [96.34%]
+
+  <bb 4> [local count: 37860610]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 13>; [100.00%]
+
+  <bb 5> [local count: 996582262]:
+  if (r_20 != 0)
+    goto <bb 9>; [3.66%]
+  else
+    goto <bb 6>; [96.34%]
+
+  <bb 6> [local count: 960107351]:
+  j_21 = j_4 + 1;
+
+  <bb 7> [local count: 1073741824]:
+  # j_4 = PHI <0(14), j_21(6)>
+  if (j_4 < m_18(D))
+    goto <bb 3>; [96.34%]
+  else
+    goto <bb 9>; [3.66%]
+
+  <bb 8> [local count: 613079449]:
+  _26 = get (k_5);
+  s_27 = s_1 + _26;
+  k_28 = k_5 + 1;
+  goto <bb 10>; [100.00%]
+
+  <bb 9> [local count: 75773864]:
+  # s_8 = PHI <s_2(7), s_2(5)>
+  # k_23 = PHI <0(7), 0(5)>
+
+  <bb 10> [local count: 688853313]:
+  # s_1 = PHI <s_8(9), s_27(8)>
+  # k_5 = PHI <k_23(9), k_28(8)>
+  if (k_5 < m_18(D))
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 75773864]:
+  i_24 = i_3 + 1;
+
+  <bb 12> [local count: 120248121]:
+  # s_2 = PHI <0(2), s_1(11)>
+  # i_3 = PHI <0(2), i_24(11)>
+  if (i_3 < n_15(D))
+    goto <bb 14>; [94.50%]
+  else
+    goto <bb 13>; [5.50%]
+
+  <bb 14> [local count: 113634474]:
+  goto <bb 7>; [100.00%]
+
+  <bb 13> [local count: 44474257]:
+  # _6 = PHI <-1(4), s_2(12)>
+  return _6;
+
+}
+
+
