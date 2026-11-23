@@ -1,0 +1,170 @@
+
+;; Function or_two_eq (null)
+;; enabled by -tree-original
+
+
+{
+  if (e == -35)
+    {
+      return 0;
+    }
+  else
+    {
+      if (e == -541478725)
+        {
+          return 0;
+        }
+    }
+  hit (e);
+  return e;
+}
+
+
+;; Function and_range (null)
+;; enabled by -tree-original
+
+
+{
+  if (x > 3)
+    {
+      if (x <= 9)
+        {
+          hit (x);
+        }
+    }
+  return x;
+}
+
+
+;; Function and_fold (null)
+;; enabled by -tree-original
+
+
+{
+  if (x > 4)
+    {
+      if (x <= 5)
+        {
+          hit (x);
+        }
+    }
+  return x;
+}
+
+
+;; Function and_empty (null)
+;; enabled by -tree-original
+
+
+{
+  if (x > 10)
+    {
+      if (x <= 2)
+        {
+          hit (x);
+        }
+    }
+  return x;
+}
+
+
+;; Function same_ops (null)
+;; enabled by -tree-original
+
+
+{
+  if (a < b)
+    {
+      hit (a);
+    }
+  else
+    {
+      if (a == b)
+        {
+          hit (a);
+        }
+    }
+  return a;
+}
+
+
+;; Function ne_le (null)
+;; enabled by -tree-original
+
+
+{
+  if (x != 7)
+    {
+      if (x <= 7)
+        {
+          hit (x);
+        }
+    }
+  return x;
+}
+
+
+;; Function with_stmt (null)
+;; enabled by -tree-original
+
+
+{
+  if (x > 0)
+    {
+      {
+        int z = y * 3;
+
+                int z = y * 3;
+        if (z > 4)
+          {
+            hit (z);
+          }
+      }
+    }
+  return x;
+}
+
+
+;; Function undef_phi (null)
+;; enabled by -tree-original
+
+
+{
+  int d;
+
+    int d;
+  if (y != 0)
+    {
+      d = get ();
+    }
+  if (x > 0)
+    {
+      if (d != 0)
+        {
+          hit (x);
+        }
+    }
+  return x;
+}
+
+
+;; Function or_fold (null)
+;; enabled by -tree-original
+
+
+{
+  if (x <= 4)
+    {
+      return 0;
+    }
+  else
+    {
+      if (x == 5)
+        {
+          return 0;
+        }
+    }
+  hit (x);
+  return x;
+}
+

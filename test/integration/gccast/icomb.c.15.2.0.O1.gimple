@@ -1,0 +1,169 @@
+int or_two_eq (int e)
+{
+  int D.4500;
+
+  if (e == -35) goto <D.4498>; else goto <D.4499>;
+  <D.4498>:
+  D.4500 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4500;
+  <D.4499>:
+  if (e == -541478725) goto <D.4501>; else goto <D.4502>;
+  <D.4501>:
+  D.4500 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4500;
+  <D.4502>:
+  hit (e);
+  D.4500 = e;
+  return D.4500;
+}
+
+
+int and_range (int x)
+{
+  int D.4508;
+
+  if (x > 3) goto <D.4504>; else goto <D.4505>;
+  <D.4504>:
+  if (x <= 9) goto <D.4506>; else goto <D.4507>;
+  <D.4506>:
+  hit (x);
+  <D.4507>:
+  <D.4505>:
+  D.4508 = x;
+  return D.4508;
+}
+
+
+int and_fold (int x)
+{
+  int D.4514;
+
+  if (x > 4) goto <D.4510>; else goto <D.4511>;
+  <D.4510>:
+  if (x <= 5) goto <D.4512>; else goto <D.4513>;
+  <D.4512>:
+  hit (x);
+  <D.4513>:
+  <D.4511>:
+  D.4514 = x;
+  return D.4514;
+}
+
+
+int and_empty (int x)
+{
+  int D.4520;
+
+  if (x > 10) goto <D.4516>; else goto <D.4517>;
+  <D.4516>:
+  if (x <= 2) goto <D.4518>; else goto <D.4519>;
+  <D.4518>:
+  hit (x);
+  <D.4519>:
+  <D.4517>:
+  D.4520 = x;
+  return D.4520;
+}
+
+
+int same_ops (int a, int b)
+{
+  int D.4527;
+
+  if (a < b) goto <D.4522>; else goto <D.4523>;
+  <D.4522>:
+  hit (a);
+  goto <D.4524>;
+  <D.4523>:
+  if (a == b) goto <D.4525>; else goto <D.4526>;
+  <D.4525>:
+  hit (a);
+  <D.4526>:
+  <D.4524>:
+  D.4527 = a;
+  return D.4527;
+}
+
+
+int ne_le (int x)
+{
+  int D.4533;
+
+  if (x != 7) goto <D.4529>; else goto <D.4530>;
+  <D.4529>:
+  if (x <= 7) goto <D.4531>; else goto <D.4532>;
+  <D.4531>:
+  hit (x);
+  <D.4532>:
+  <D.4530>:
+  D.4533 = x;
+  return D.4533;
+}
+
+
+int with_stmt (int x, int y)
+{
+  int D.4539;
+
+  if (x > 0) goto <D.4535>; else goto <D.4536>;
+  <D.4535>:
+  {
+    int z;
+
+    z = y * 3;
+    if (z > 4) goto <D.4537>; else goto <D.4538>;
+    <D.4537>:
+    hit (z);
+    <D.4538>:
+  }
+  <D.4536>:
+  D.4539 = x;
+  return D.4539;
+}
+
+
+int undef_phi (int x, int y)
+{
+  int D.4547;
+  int d;
+
+  if (y != 0) goto <D.4541>; else goto <D.4542>;
+  <D.4541>:
+  d = get ();
+  <D.4542>:
+  if (x > 0) goto <D.4543>; else goto <D.4544>;
+  <D.4543>:
+  if (d != 0) goto <D.4545>; else goto <D.4546>;
+  <D.4545>:
+  hit (x);
+  <D.4546>:
+  <D.4544>:
+  D.4547 = x;
+  return D.4547;
+}
+
+
+int or_fold (int x)
+{
+  int D.4551;
+
+  if (x <= 4) goto <D.4549>; else goto <D.4550>;
+  <D.4549>:
+  D.4551 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4551;
+  <D.4550>:
+  if (x == 5) goto <D.4552>; else goto <D.4553>;
+  <D.4552>:
+  D.4551 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4551;
+  <D.4553>:
+  hit (x);
+  D.4551 = x;
+  return D.4551;
+}
+
+

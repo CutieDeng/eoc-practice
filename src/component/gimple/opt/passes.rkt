@@ -37,6 +37,7 @@
          "uncprop.rkt"
          "fixup-cfg.rkt"
          (only-in "pta.rkt" compute-pta)
+         (only-in "ifcombine.rkt" ifcombine-pass)
          "loops.rkt"
          "ch.rkt"
          "dom.rkt"
@@ -242,7 +243,7 @@
          (p 'dse2 dse) (p 'dce2 dce (>= major 15))
          (p 'stdarg stdarg-pass 'start) (p 'cdce identity-pass)   ; stdarg: TODO_remove_unused_locals at start
          ;; pass_cselim: loop_optimizer_init (LOOPS_NORMAL) re-creates the simple latches
-         (p 'cselim loops-normal-pass) (p 'copyprop1 copyprop) (p 'ifcombine identity-pass) (p 'mergephi3 mergephi)
+         (p 'cselim loops-normal-pass) (p 'copyprop1 copyprop) (p 'ifcombine ifcombine-pass) (p 'mergephi3 mergephi)
          (p 'phiopt2 (phiopt #f))
          (p 'ch2 ch-pass) (p 'cplxlower1 identity-pass))
    (if (>= major 14) (list (p 'bitintlower1 identity-pass)) '())

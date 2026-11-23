@@ -103,7 +103,7 @@
          (only-in "range-info.rkt" range-info copy-range-info range-type? reset-range-info gimple-range-global
                   set-range-info))
 
-(provide phiopt)
+(provide phiopt single-pred-before-succ-order)
 
 (define EDGE-ABNORMAL 2)
 (define PROB-ALWAYS 134217728)
