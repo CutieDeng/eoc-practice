@@ -1,0 +1,214 @@
+
+;; Function step (step, funcdef_no=1, decl_uid=3626, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+k = &NONLOCAL
+callescape(10) = NONLOCAL
+CALLUSED(11) = callescape(10)
+f_4 = NONLOCAL
+n_5 = *f_4
+q_11 = *f_4 + 64
+_12 = *f_4 + 128
+_13 = _12
+_13 = &NONLOCAL
+_15 = i_14
+_16 = _15
+_16 = &NONLOCAL
+_17 = q_11
+_18 = _13
+*_17 = _18
+_19 = *f_4 + 128
+_20 = *f_4 + 192
+_21 = _19
+_21 = _20
+*f_4 + 128 = _21
+i_22 = i_14
+i_22 = &NONLOCAL
+i_14 = &NULL
+i_14 = i_22
+_23 = *f_4
+callescape(29) = NONLOCAL
+CALLUSED(30) = callescape(29)
+callarg(32) = k
+callarg(32) = callarg(32) + UNKNOWN
+callarg(32) = *callarg(32) + UNKNOWN
+CALLUSED(30) = callarg(32)
+*callarg(32) = callescape(29)
+CALLCLOBBERED(31) = callarg(32)
+callescape(29) = callarg(32)
+ESCAPED = k
+_24 = &NULL
+_24 = f_4
+callescape(35) = NONLOCAL
+CALLUSED(36) = callescape(35)
+callarg(38) = _24
+callarg(38) = callarg(38) + UNKNOWN
+callarg(38) = *callarg(38) + UNKNOWN
+CALLUSED(36) = callarg(38)
+*callarg(38) = callescape(35)
+CALLCLOBBERED(37) = callarg(38)
+callescape(35) = callarg(38)
+ESCAPED = _24
+callescape(39) = NONLOCAL
+CALLUSED(40) = callescape(39)
+callarg(42) = n_5
+callarg(42) = callarg(42) + UNKNOWN
+callarg(42) = *callarg(42) + UNKNOWN
+CALLUSED(40) = callarg(42)
+*callarg(42) = callescape(39)
+CALLCLOBBERED(41) = callarg(42)
+callescape(39) = callarg(42)
+ESCAPED = n_5
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL } same as n_5
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(10)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+k = { NONLOCAL }
+get = { }
+callescape(10) = { ESCAPED NONLOCAL }
+CALLUSED(11) = { ESCAPED NONLOCAL } same as callescape(10)
+CALLCLOBBERED(12) = { }
+f_4 = { ESCAPED NONLOCAL } same as callescape(10)
+n_5 = { NULL ESCAPED NONLOCAL }
+q_11 = { ESCAPED }
+_12 = { ESCAPED }
+_13 = { ESCAPED NONLOCAL }
+_15 = { NULL NONLOCAL }
+i_14 = { NULL NONLOCAL } same as _15
+_16 = { NULL NONLOCAL } same as _15
+_17 = { ESCAPED } same as q_11
+_18 = { ESCAPED NONLOCAL } same as _13
+_19 = { ESCAPED }
+_20 = { ESCAPED }
+_21 = { ESCAPED }
+i_22 = { NULL NONLOCAL } same as _15
+_23 = { NULL ESCAPED NONLOCAL } same as n_5
+sink = { }
+callescape(29) = { ESCAPED NONLOCAL }
+CALLUSED(30) = { ESCAPED NONLOCAL } same as callescape(29)
+CALLCLOBBERED(31) = { ESCAPED NONLOCAL } same as callarg(32)
+callarg(32) = { ESCAPED NONLOCAL }
+_24 = { NULL ESCAPED NONLOCAL }
+other = { }
+callescape(35) = { NULL ESCAPED NONLOCAL }
+CALLUSED(36) = { NULL ESCAPED NONLOCAL } same as callescape(35)
+CALLCLOBBERED(37) = { NULL ESCAPED NONLOCAL } same as callescape(35)
+callarg(38) = { NULL ESCAPED NONLOCAL } same as callescape(35)
+callescape(39) = { ESCAPED NONLOCAL }
+CALLUSED(40) = { ESCAPED NONLOCAL } same as callescape(39)
+CALLCLOBBERED(41) = { ESCAPED NONLOCAL } same as callescape(39)
+callarg(42) = { ESCAPED NONLOCAL } same as callescape(39)
+
+
+Alias information for step
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+f_4, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+q_11, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_17, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_24, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+void step (int k)
+{
+  int * q;
+  int i;
+  struct fr * D.3646;
+  struct fr * g;
+  int n;
+  struct fr * f;
+  double _12;
+  double _13;
+  long unsigned int _15;
+  long unsigned int _16;
+  int * _17;
+  int _18;
+  double _19;
+  double _20;
+  double _21;
+  int _23;
+  struct fr * _24;
+
+  <bb 2> [local count: 1073741824]:
+  f_4 = get ();
+  n_5 = f_4->n;
+  if (k_6(D) > 3)
+    goto <bb 7>; [17.38%]
+  else
+    goto <bb 3>; [82.62%]
+
+  <bb 3> [local count: 887125497]:
+  q_11 = f_4->data;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 7177651802]:
+  _12 = f_4->t;
+  _13 = _12 * 1.0e+2;
+  _15 = (long unsigned int) i_14;
+  _16 = _15 * 4;
+  _17 = q_11 + _16;
+  _18 = (int) _13;
+  *_17 = _18;
+  _19 = f_4->t;
+  _20 = f_4->dt;
+  _21 = _19 + _20;
+  f_4->t = _21;
+  i_22 = i_14 + 1;
+
+  <bb 5> [local count: 8064777292]:
+  # i_14 = PHI <0(3), i_22(4)>
+  _23 = f_4->n;
+  if (i_14 < _23)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 887125497]:
+  sink (k_6(D));
+
+  <bb 7> [local count: 1073741824]:
+  # _24 = PHI <0B(2), f_4(6)>
+  if (_24 != 0B)
+    goto <bb 8>; [53.47%]
+  else
+    goto <bb 9>; [46.53%]
+
+  <bb 8> [local count: 574129757]:
+  other (_24);
+
+  <bb 9> [local count: 1073741824]:
+  sink (n_5);
+  return;
+
+}
+
+

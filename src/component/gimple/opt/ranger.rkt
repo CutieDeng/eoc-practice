@@ -74,7 +74,7 @@
 
 (provide ranger-evrp-phis? ranger-loop-info make-ranger rg-range-of-expr rg-range-of-expr-global rg-range-of-stmt rg-range-on-edge rg-range-on-entry
          rg-export-global-ranges range-ssa? stmt-range-type rg-gori-exports rg-gori-imports
-         rg-path-range-of-cond rg-path-query gimple-range-ssa-names
+         rg-path-range-of-cond rg-path-query gimple-range-ssa-names rg-nonnull-deref-dom?
          (struct-out R))
 
 (define ENTRY-BB 0)
@@ -927,6 +927,9 @@
       [(or (not b) (eqv? b stop)) #f]
       [(infer-has-range? r b name) #t]
       [else (loop (idom r b))])))
+
+;; exported: R NAME BB
+(define (rg-nonnull-deref-dom? r name bb) (and (ptr-name? r name) (nonnull-deref-dom? r name bb)))
 
 ;; maybe_adjust_range (GCC >= 13) / non_null_ref::adjust_range (GCC 12):
 ;; (values range changed?)

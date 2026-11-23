@@ -1,0 +1,113 @@
+
+;; Function step (step, funcdef_no=1, decl_uid=4483, cgraph_uid=2, symbol_order=1)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 8 4 9 5 6 7
+;;
+;; Loop 1
+;;  header 4, latch 9
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:789541693 (estimated locally, freq 0.7353)
+;;  nodes: 4 9
+;; 2 succs { 7 3 }
+;; 3 succs { 8 5 }
+;; 8 succs { 4 }
+;; 4 succs { 9 5 }
+;; 9 succs { 4 }
+;; 5 succs { 6 7 }
+;; 6 succs { 7 }
+;; 7 succs { 1 }
+Sinking # VUSE <.MEM_3>
+q_11 = f_4->data;
+ from bb 3 to bb 8
+void step (int k)
+{
+  int * q;
+  int i;
+  int n;
+  struct fr * f;
+  double _12;
+  double _13;
+  long unsigned int _15;
+  long unsigned int _16;
+  int * _17;
+  int _18;
+  double _19;
+  double _20;
+  double _21;
+  int _23;
+
+  <bb 2> [local count: 1073741824]:
+  f_4 = get ();
+  n_5 = f_4->n;
+  if (k_6(D) > 3)
+    goto <bb 10>; [17.38%]
+  else
+    goto <bb 3>; [82.62%]
+
+  <bb 10> [local count: 186616328]:
+  goto <bb 7>; [100.00%]
+
+  <bb 3> [local count: 887125497]:
+  if (n_5 > 0)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 8> [local count: 789541693]:
+  q_11 = f_4->data;
+
+  <bb 4> [local count: 7177651795]:
+  # i_31 = PHI <i_22(9), 0(8)>
+  _12 = f_4->t;
+  _13 = _12 * 1.0e+2;
+  _15 = (long unsigned int) i_31;
+  _16 = _15 * 4;
+  _17 = q_11 + _16;
+  _18 = (int) _13;
+  *_17 = _18;
+  _19 = f_4->t;
+  _20 = f_4->dt;
+  _21 = _19 + _20;
+  f_4->t = _21;
+  i_22 = i_31 + 1;
+  _23 = f_4->n;
+  if (i_22 < _23)
+    goto <bb 9>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 12> [local count: 789541693]:
+  goto <bb 5>; [100.00%]
+
+  <bb 9> [local count: 6388110102]:
+  goto <bb 4>; [100.00%]
+
+  <bb 11> [local count: 97583804]:
+
+  <bb 5> [local count: 887125497]:
+  sink (k_6(D));
+  if (f_4 != 0B)
+    goto <bb 6>; [64.72%]
+  else
+    goto <bb 13>; [35.28%]
+
+  <bb 13> [local count: 312995745]:
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 574129752]:
+  other (f_4);
+
+  <bb 7> [local count: 1073741824]:
+  sink (n_5);
+  return;
+
+}
+
+

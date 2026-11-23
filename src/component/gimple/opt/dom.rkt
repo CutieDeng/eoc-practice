@@ -999,9 +999,12 @@
   ;; with the evrp_range_analyzer's ranges, which during the threading of
   ;; a block's outgoing edges are those of the block's dominator chain
   ;; (the legacy value_range above); a comparison of an integral SSA name
-  ;; with a constant.  Not ported: the ranges record_ranges_from_stmt
-  ;; pushes for the path's statements, SSA / SSA comparisons,
-  ;; find_case_label_range for a switch, the singleton of an assignment
+  ;; with a constant, and a pointer compared with 0 that a dereference in
+  ;; the chain proves nonnull (record_ranges_from_stmt's
+  ;; infer_value_range: ~[0, 0]).  Not ported: the ranges
+  ;; record_ranges_from_stmt pushes for the path's statements, SSA / SSA
+  ;; comparisons, find_case_label_range for a switch, the singleton of an
+  ;; assignment, a pointer's ranges from conditions
   (define (path-simplify code a b)
     (define path (filter (lambda (x) (not (eq? x 'marker))) jt-blocks))
     (cond
@@ -1009,6 +1012,9 @@
        (and (> (length path) 1)
             (let ([v (rg-path-range-of-cond R path code a b)])
               (and v (bool-cst v))))]
+      [(and (pair? path) (ssa-name? a) (icst? b) (integer-zerop b) (memq code '(eq_expr ne_expr))
+            (pointer-type-p st (tree-type a)))
+       (and (rg-nonnull-deref-dom? R a (car path)) (bool-cst (if (eq? code 'ne_expr) 1 0)))]
       [else
        (and (pair? path) (ssa-name? a) (icst? b) (integral-type-p st (tree-type a))
             (let-values ([(lr _ir) (legacy-range-at a (car path))])

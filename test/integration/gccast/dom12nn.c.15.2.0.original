@@ -1,0 +1,50 @@
+
+;; Function fill_once (null)
+;; enabled by -tree-original
+
+
+{
+  int * q = f->data;
+
+  if (k > 3)
+    {
+      return 0B;
+    }
+    int * q = f->data;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4481>;
+    <D.4480>:;
+    *(q + (sizetype) ((long unsigned int) i * 4)) = (int) (f->t * 1.0e+2);
+    f->t = f->t + f->dt;
+    i++ ;
+    <D.4481>:;
+    if (f->n > i) goto <D.4480>; else goto <D.4478>;
+    <D.4478>:;
+  }
+  sink (k);
+  return f;
+}
+
+
+;; Function step (null)
+;; enabled by -tree-original
+
+
+{
+  struct fr * f = get ();
+  int n = f->n;
+  struct fr * g = fill_once (f, k);
+
+    struct fr * f = get ();
+    int n = f->n;
+    struct fr * g = fill_once (f, k);
+  if (g != 0B)
+    {
+      other (g);
+    }
+  sink (n);
+}
+

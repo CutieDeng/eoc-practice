@@ -1,0 +1,80 @@
+
+;; Function step (step, funcdef_no=1, decl_uid=3626, cgraph_uid=2, symbol_order=1)
+
+void step (int k)
+{
+  int * q;
+  int i;
+  struct fr * D.3646;
+  struct fr * g;
+  int n;
+  struct fr * f;
+  double _12;
+  double _13;
+  long unsigned int _15;
+  long unsigned int _16;
+  int * _17;
+  int _18;
+  double _19;
+  double _20;
+  double _21;
+  int _23;
+  struct fr * _24;
+  struct fr * _30;
+
+  <bb 2> [local count: 1073741824]:
+  f_4 = get ();
+  n_5 = f_4->n;
+  if (k_6(D) > 3)
+    goto <bb 7>; [17.38%]
+  else
+    goto <bb 3>; [82.62%]
+
+  <bb 3> [local count: 887125497]:
+  q_11 = f_4->data;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 7177651802]:
+  _12 = f_4->t;
+  _13 = _12 * 1.0e+2;
+  _15 = (long unsigned int) i_14;
+  _16 = _15 * 4;
+  _17 = q_11 + _16;
+  _18 = (int) _13;
+  *_17 = _18;
+  _19 = f_4->t;
+  _20 = f_4->dt;
+  _21 = _19 + _20;
+  f_4->t = _21;
+  i_22 = i_14 + 1;
+
+  <bb 5> [local count: 8064777292]:
+  # i_14 = PHI <0(3), i_22(4)>
+  _23 = f_4->n;
+  if (i_14 < _23)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 887125497]:
+  sink (k_6(D));
+
+  <bb 7> [local count: 1073741824]:
+  # _24 = PHI <0B(2), f_4(6)>
+  _30 = _24;
+  g_8 = _30;
+  if (g_8 != 0B)
+    goto <bb 8>; [53.47%]
+  else
+    goto <bb 9>; [46.53%]
+
+  <bb 8> [local count: 574129757]:
+  other (g_8);
+
+  <bb 9> [local count: 1073741824]:
+  sink (n_5);
+  return;
+
+}
+
+

@@ -1,0 +1,125 @@
+
+;; Function step (step, funcdef_no=1, decl_uid=4483, cgraph_uid=2, symbol_order=1)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 9 4 10 5 6 7 8
+;;
+;; Loop 1
+;;  header 4, latch 10
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:789541693 (estimated locally, freq 0.7353)
+;;  nodes: 4 10
+;; 2 succs { 6 3 }
+;; 3 succs { 9 5 }
+;; 9 succs { 4 }
+;; 4 succs { 10 5 }
+;; 10 succs { 4 }
+;; 5 succs { 6 }
+;; 6 succs { 7 8 }
+;; 7 succs { 8 }
+;; 8 succs { 1 }
+threading bb 5 up to 15 stmts
+Exporting new  global ranges:
+============================
+Global Exported: _15 = [irange] long unsigned int [0, 2147483646][18446744071562067969, +INF]
+Global Exported: _16 = [irange] long unsigned int [0, 0][4, 8589934584][18446744065119617028, 18446744073709551612] MASK 0xfffffffffffffffc VALUE 0x0
+Global Exported: i_22 = [irange] int [-2147483647, +INF]
+Global Exported: i_31 = [irange] int [-2147483647, 2147483646]
+========= Done =============
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+.MEM_14 -> { .MEM_26 }
+_25 -> { _24 }
+Incremental SSA update started at block: 2
+Number of blocks in CFG: 12
+Number of blocks to update: 4 ( 33%)
+
+
+Merging blocks 5 and 6
+Removing basic block 9
+Removing basic block 10
+void step (int k)
+{
+  int * q;
+  int i;
+  int n;
+  struct fr * f;
+  int _7;
+  double _12;
+  double _13;
+  long unsigned int _15;
+  long unsigned int _16;
+  int * _17;
+  int _18;
+  double _19;
+  double _20;
+  double _21;
+  int _23;
+  struct fr * _25;
+
+  <bb 2> [local count: 1073741824]:
+  f_4 = get ();
+  n_5 = f_4->n;
+  if (k_6(D) > 3)
+    goto <bb 8>; [17.38%]
+  else
+    goto <bb 3>; [82.62%]
+
+  <bb 3> [local count: 887125497]:
+  q_11 = f_4->data;
+  _7 = n_5;
+  if (n_5 > 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 4> [local count: 7177651795]:
+  # i_31 = PHI <i_22(4), 0(3)>
+  _12 = f_4->t;
+  _13 = _12 * 1.0e+2;
+  _15 = (long unsigned int) i_31;
+  _16 = _15 * 4;
+  _17 = q_11 + _16;
+  _18 = (int) _13;
+  *_17 = _18;
+  _19 = f_4->t;
+  _20 = f_4->dt;
+  _21 = _19 + _20;
+  f_4->t = _21;
+  i_22 = i_31 + 1;
+  _23 = f_4->n;
+  if (i_22 < _23)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 887125497]:
+  sink (k_6(D));
+  if (f_4 != 0B)
+    goto <bb 6>; [64.72%]
+  else
+    goto <bb 7>; [35.28%]
+
+  <bb 6> [local count: 574129752]:
+  other (f_4);
+
+  <bb 7> [local count: 1073741824]:
+  sink (n_5);
+  return;
+
+  <bb 8> [local count: 186616328]:
+  # _25 = PHI <0B(2)>
+  goto <bb 7>; [100.00%]
+
+}
+
+
