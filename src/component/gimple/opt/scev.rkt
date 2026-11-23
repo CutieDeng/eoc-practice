@@ -1379,7 +1379,101 @@
         (set-niter-desc-niter! d delta)
         (set-niter-desc-max! d (wrap-to niter-type up))
         #t]
-       [else #f])]))                                            ; non-unit steps: not ported
+       [else
+        (define step
+          (if (not (integer-zerop (affine-iv-step iv0)))
+              (gf-convert niter-type (affine-iv-step iv0))
+              (gf-convert niter-type (gf-build1 'negate_expr type (affine-iv-step iv1)))))
+        (cond
+          ;; number_of_iterations_lt_to_ne applies when DELTA mod STEP is a
+          ;; constant (then number_of_iterations_ne): not ported
+          [(icst? (gf-build2 'floor_mod_expr niter-type delta step)) #f]
+          [(not (assert-no-overflow-lt type iv0 iv1 d step)) #f]
+          [else
+           ;; (delta + step - 1) / step, assuming the loop rolls
+           (assert-loop-rolls-lt type iv0 iv1 d below up)
+           (define s1 (gf-build2 'minus_expr niter-type step (icst niter-type 1)))
+           (set-niter-desc-niter! d (gf-build2 'floor_div_expr niter-type (gf-build2 'plus_expr niter-type delta s1) step))
+           ;; wi::from_mpz (niter_type, (up + step - 1) floor/ step, false)
+           (define sv (icst-val step))
+           (set-niter-desc-max! d (max 0 (min (ty-max niter-type) (floor (/ (+ up sv -1) sv)))))
+           #t])])]))
+
+;; assert_no_overflow_lt (12.5 and 15.2 alike): the control IV must not
+;; overflow before the exit; #f when that is known to fail
+(define (assert-no-overflow-lt type iv0 iv1 d step)
+  (define niter-type (tree-type step))
+  (define (tmax) (icst type (ty-max type))) (define (tmin) (icst type (ty-min type)))
+  (define assumption
+    (cond
+      [(not (integer-zerop (affine-iv-step iv0)))
+       (cond
+         [(affine-iv-no-overflow iv0) #f]
+         [else
+          (define diff
+            (if (icst? (affine-iv-base iv0))
+                (gf-build2 'floor_mod_expr niter-type
+                           (gf-build2 'minus_expr niter-type (gf-convert niter-type (tmax)) (gf-convert niter-type (affine-iv-base iv0)))
+                           step)
+                (gf-build2 'minus_expr niter-type step (icst niter-type 1))))
+          (gf-build2 'le_expr (boolean-type (gs)) (affine-iv-base iv1) (gf-build2 'minus_expr type (tmax) (gf-convert type diff)))])]
+      [else
+       (cond
+         [(affine-iv-no-overflow iv1) #f]
+         [else
+          (define diff
+            (if (icst? (affine-iv-base iv1))
+                (gf-build2 'floor_mod_expr niter-type
+                           (gf-build2 'minus_expr niter-type (gf-convert niter-type (affine-iv-base iv1)) (gf-convert niter-type (tmin)))
+                           step)
+                (gf-build2 'minus_expr niter-type step (icst niter-type 1))))
+          (gf-build2 'ge_expr (boolean-type (gs)) (affine-iv-base iv0) (gf-build2 'plus_expr type (tmin) (gf-convert type diff)))])]))
+  (cond
+    [(not assumption) #t]                                      ; the stepping IV does not overflow
+    [(integer-zerop assumption) #f]
+    [else
+     (unless (integer-nonzerop* assumption)
+       (set-niter-desc-assumptions! d (gf-build2 'truth_and_expr (boolean-type (gs)) (niter-desc-assumptions d) assumption)))
+     (set-affine-iv-no-overflow! iv0 #t)
+     (set-affine-iv-no-overflow! iv1 #t)
+     #t]))
+
+;; assert_loop_rolls_lt (12.5 and 15.2 alike): the formula needs
+;; -step + 1 <= iv1->base - iv0->base <= MAX - step + 1; what the bounds of
+;; the difference do not prove becomes an assumption or may_be_zero
+(define (assert-loop-rolls-lt type iv0 iv1 d below up)
+  (define prec (ty-prec type))
+  (define dstep
+    (if (not (integer-zerop (affine-iv-step iv0)))
+        (icst-val (affine-iv-step iv0))
+        (- (signed-value (affine-iv-step iv1)))))
+  ;; wi::to_mpz (dstep, mstep, UNSIGNED), negated, plus 1
+  (define mstep (add1 (- (bitwise-and dstep (sub1 (arithmetic-shift 1 (max prec (integer-length dstep)))))))) 
+  (define rolls? (<= mstep below))
+  (define no-overflow? (or (<= up (+ (sub1 (arithmetic-shift 1 prec)) mstep)) (ty-ptr? type)))
+  (unless (and rolls? no-overflow?)
+    (define type1 (if (ty-ptr? type) (sizetype (gs)) type))
+    (define-values (assumption mbzl mbzr)
+      (cond
+        [(not (integer-zerop (affine-iv-step iv0)))
+         (define diff (gf-build2 'minus_expr type1 (affine-iv-step iv0) (icst type1 1)))
+         (values (if (ty-ptr? type)
+                     (bool-true)
+                     (gf-build2 'ge_expr (boolean-type (gs)) (affine-iv-base iv0) (gf-build2 'plus_expr type1 (icst type (ty-min type)) diff)))
+                 (gf-build2 'minus_expr type1 (gf-convert type1 (affine-iv-base iv0)) diff)
+                 (gf-convert type1 (affine-iv-base iv1)))]
+        [else
+         (define diff (gf-build2 'plus_expr type1 (affine-iv-step iv1) (icst type1 1)))
+         (values (if (ty-ptr? type)
+                     (bool-true)
+                     (gf-build2 'le_expr (boolean-type (gs)) (affine-iv-base iv1) (gf-build2 'plus_expr type1 (icst type (ty-max type)) diff)))
+                 (gf-convert type1 (affine-iv-base iv0))
+                 (gf-build2 'minus_expr type1 (gf-convert type1 (affine-iv-base iv1)) diff))]))
+    (unless (integer-nonzerop* assumption)
+      (set-niter-desc-assumptions! d (gf-build2 'truth_and_expr (boolean-type (gs)) (niter-desc-assumptions d) assumption)))
+    (unless rolls?
+      (set-niter-desc-may-be-zero! d (gf-build2 'truth_or_expr (boolean-type (gs)) (niter-desc-may-be-zero d)
+                                                (gf-build2 'gt_expr (boolean-type (gs)) mbzl mbzr))))))
 (define (all-ones? x) (and (icst? x) (= (icst-val x) (if (ty-uns? (tree-type x)) (ty-max (tree-type x)) -1))))
 (define (wrap-to t n) (let ([m (bitwise-and n (sub1 (arithmetic-shift 1 (ty-prec t))))]) m))
 

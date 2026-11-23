@@ -1,0 +1,14 @@
+
+;; Function quarter (quarter, funcdef_no=3, decl_uid=4494, cgraph_uid=4, symbol_order=3)
+
+unsigned int quarter (unsigned int x)
+{
+  unsigned int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = x_1(D) >> 2;
+  return _2;
+
+}
+
+

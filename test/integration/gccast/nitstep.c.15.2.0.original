@@ -1,0 +1,69 @@
+
+;; Function pairs (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 2;
+
+        int i = 2;
+    goto <D.4474>;
+    <D.4473>:;
+    opt2 ((const char *) *(argv + (sizetype) ((long unsigned int) i * 8)), (const char *) *(argv + ((sizetype) i + 1) * 8));
+    i = i + 2;
+    <D.4474>:;
+    if (i + 1 < argc) goto <D.4473>; else goto <D.4471>;
+    <D.4471>:;
+  }
+}
+
+
+;; Function thirds (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4483>;
+    <D.4482>:;
+    use (*(a + (sizetype) ((long unsigned int) i * 4)));
+    i = i + 3;
+    <D.4483>:;
+    if (i < n) goto <D.4482>; else goto <D.4480>;
+    <D.4480>:;
+  }
+}
+
+
+;; Function down (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = n;
+
+        int i = n;
+    goto <D.4492>;
+    <D.4491>:;
+    use (*(a + (sizetype) ((long unsigned int) i * 4)));
+    i = i + -2;
+    <D.4492>:;
+    if (i > 0) goto <D.4491>; else goto <D.4489>;
+    <D.4489>:;
+  }
+}
+
+
+;; Function quarter (null)
+;; enabled by -tree-original
+
+
+{
+  return x / 4;
+}
+

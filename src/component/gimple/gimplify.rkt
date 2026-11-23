@@ -1576,8 +1576,18 @@
          [(and (eq? (gimple-rhs-class st code) 'binary) (commutative-tree-code code)
                (tree-swap-operands-p st (gassign-rhs1 g) (gassign-rhs2 g)))
           (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) code (gassign-rhs2 g) (gassign-rhs1 g) #f)]
+         ;; match.pd 15.2:988 (GIMPLE, GCC >= 15): unsigned t / 2^k -> t >> k
+         [(and (>= (gcc-major-version st) 15)
+               (memq code '(trunc_div_expr ceil_div_expr floor_div_expr round_div_expr exact_div_expr))
+               (integral-type-p st (tree-type (gassign-lhs g))) (type-attr st (tree-type (gassign-lhs g)) 'unsigned #f)
+               (let ([b (gassign-rhs2 g)])
+                 (and (eq? (tree-code b) 'integer_cst)
+                      (let ([v (integer-cst-value b)]) (and (> v 1) (= v (arithmetic-shift 1 (sub1 (integer-length v)))))))))
+          (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) 'rshift_expr (gassign-rhs1 g)
+                   (build-int-cst st (hash-ref (GS-globals st) 'int) (sub1 (integer-length (integer-cst-value (gassign-rhs2 g))))) #f)]
          ;; gimple_simplify without following SSA edges: only the
-         ;; bool_var != 0 / bool_var == 1 rule is ported here
+         ;; bool_var != 0 / bool_var == 1 rule and the division above are
+         ;; ported here
          [(and (memq code '(ne_expr eq_expr))
                (bool-compare-identity st (tree-type (gassign-lhs g)) code (gassign-rhs1 g) (gassign-rhs2 g)))
           => (lambda (x)

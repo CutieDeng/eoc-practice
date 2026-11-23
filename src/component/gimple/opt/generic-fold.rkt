@@ -345,7 +345,12 @@
 (define (gf-build1 code t a)
   (or (gf-unary code t a) (mk1 code t a)))
 (define (gf-build2 code t a b)
-  (or (gf-binary code t a b) (mk2 code t a b)))
+  (cond
+    ;; match.pd (12.5 and 15.2, GENERIC too): FLOOR_DIV_EXPR and
+    ;; FLOOR_MOD_EXPR of an unsigned type are TRUNC_DIV_EXPR / TRUNC_MOD_EXPR
+    [(and (memq code '(floor_div_expr floor_mod_expr)) (ty-int? t) (ty-uns? t))
+     (gf-build2 (if (eq? code 'floor_div_expr) 'trunc_div_expr 'trunc_mod_expr) t a b)]
+    [else (or (gf-binary code t a b) (mk2 code t a b))]))
 (define (gf-build3 code t a b c)
   (cond
     [(and (eq? code 'cond_expr) (icst? a)) (if (zero? (icst-val a)) c b)]

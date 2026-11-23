@@ -261,6 +261,19 @@
        [(and (eq? code 'pointer_plus_expr) (eq? ac 'pointer_plus_expr) (pointer-plus-assoc st m valueize type a a1 a2 b))]
        ;; x * 1, x / 1
        [(and (memq code '(mult_expr trunc_div_expr exact_div_expr)) (integer-onep b)) (val a)]
+       ;; match.pd 15.2:988 (GIMPLE, GCC >= 15): "Canonicalize unsigned
+       ;; t / 4 to t >> 2" for every division code.  Not ported: the signed
+       ;; case proved by tree_expr_nonnegative_p
+       [(and (>= (gcc-major-version st) 15)
+             (memq code '(trunc_div_expr ceil_div_expr floor_div_expr round_div_expr exact_div_expr))
+             integral? (type-unsigned?* st type) (icst? b)
+             (let ([v (integer-cst-value b)]) (and (> v 1) (= v (arithmetic-shift 1 (sub1 (integer-length v)))))))
+        (list 'rshift_expr a (build-int-cst st (hash-ref (GS-globals st) (quote int)) (sub1 (integer-length (integer-cst-value b)))) #f)]
+       ;; match.pd 15.2:1086 (GIMPLE, GCC >= 15): (X + C) / N and
+       ;; (X + C) >> N
+       [(and (>= (gcc-major-version st) 15) (memq code '(trunc_div_expr exact_div_expr rshift_expr))
+             integral? (icst? b) (eq? ac 'plus_expr) (icst? a2)
+             (div-plus-const st m valueize type code a (if (ssa-name? a1) (valueize a1) a1) a2 b))]
        ;; x * 0, x & 0
        [(and (memq code '(mult_expr bit_and_expr)) (integer-zerop b) integral?) (val (build-int-cst st type 0))]
        ;; (-A) * (-B) -> A * B
@@ -476,6 +489,58 @@
   (and in
        (or (simplify-assign-rhs st m valueize type 'pointer_plus_expr p* in #f)
            (list 'pointer_plus_expr p* in #f))))
+
+;; match.pd 15.2:1086 (GIMPLE, GCC >= 15):
+;;   (X + C) / N -> X / N + C / N where C is a multiple of N,
+;;   (X + C) >> N -> X >> N + C >> N if the low N bits of C are 0,
+;; when the ranges (get_range_query) show that X + C does not overflow
+;; and X + C and X have the same sign, or, unsigned, X - (-C) does not
+;; underflow.  The inner (op X N) may become a new statement (no :s).
+;; A3 is the X + C name, X and C its valueized operands.
+(define (div-plus-const st m valueize type code a3 x c-t n-t)
+  (define ti* (tinfo st type))
+  (define prec (ti-prec ti*))
+  (define uns? (type-unsigned?* st type))
+  (define shift? (eq? code 'rshift_expr))
+  (define (pat v) (to-pattern v prec))
+  (define (sval p) (from-pattern (pat p) ti*))             ; in TYPE's sign
+  (define c (pat (integer-cst-value c-t)))
+  (define n (integer-cst-value n-t))
+  (define (ctz p) (if (zero? p) prec (let loop ([k 0]) (if (bitwise-bit-set? p k) k (loop (add1 k))))))
+  (define (plus-op1 p)                                     ; wi::rshift / wi::div_trunc in TYPE_SIGN
+    (pat (if shift? (arithmetic-shift (sval p) (- n)) (quotient (sval p) (sval n)))))
+  (define (exact-mod p)
+    (if shift? (>= (ctz p) n) (and (not (zero? (sval n))) (zero? (remainder (sval p) (sval n))))))
+  (define (range-of t)
+    (cond
+      [(icst? t) (let ([v (sval (integer-cst-value t))]) (ir-set ti* v v))]
+      [(ssa-name? t) (let ([q (current-range-query)]) (or (and q (q t)) (gimple-range-global st (GS-fndecl st) t)))]
+      [else (ir-varying ti*)]))
+  (define vr0 (range-of x))
+  (define vr3 (range-of a3))
+  ;; operator_plus::overflow_free_p
+  (define (overflow-free?)
+    (cond
+      [(ir-undefined? vr0) #f]
+      [(not uns?) #t]                                       ; TYPE_OVERFLOW_UNDEFINED
+      [else (<= (+ (ir-upper vr0) c) (ti-max ti*))]))
+  (define (result k)
+    (define in (build-operand st m valueize #t type code x n-t))
+    (and in
+         (let ([cst (build-int-cst st type k)])
+           (or (simplify-assign-rhs st m valueize type 'plus_expr in cst #f)
+               (list 'plus_expr in cst #f)))))
+  (cond
+    [(and (exact-mod c) (overflow-free?) (not (ir-undefined? vr3))
+          (or uns?
+              (and (>= (ir-lower vr0) 0) (>= (ir-lower vr3) 0))
+              (and (<= (ir-upper vr0) 0) (<= (ir-upper vr3) 0))))
+     (result (plus-op1 c))]
+    [(and (not (ir-undefined? vr0)) uns? (bitwise-bit-set? c (sub1 prec))
+          (exact-mod (pat (- c)))
+          (>= (ir-lower vr0) (pat (- c))))
+     (result (pat (- (plus-op1 (pat (- c))))))]
+    [else #f]))
 
 ;; a top-level result marked `!' (force_leaf): resimplified with lseq
 ;; NULL, kept only when it is a value
