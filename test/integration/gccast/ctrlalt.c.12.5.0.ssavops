@@ -1,0 +1,305 @@
+
+;; Function fill (fill, funcdef_no=3, decl_uid=4625, cgraph_uid=4, symbol_order=3)
+
+int fill (int * f, int n)
+{
+  int i;
+  int s;
+  int D.4674;
+  int D.4671;
+  int _1;
+  int _2;
+  int _13;
+  int _16;
+
+  <bb 2> :
+  s_6 = 0;
+  i_7 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_15 = VDEF <.MEM_5>
+  _16 = get (i_4);
+  s_17 = _16 + s_3;
+  i_18 = i_4 + 1;
+
+  <bb 4> :
+  # s_3 = PHI <s_6(2), s_17(3)>
+  # i_4 = PHI <i_7(2), i_18(3)>
+  # .MEM_5 = PHI <.MEM_8(D)(2), .MEM_15(3)>
+  if (i_4 < n_9(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  # .MEM_10 = VDEF <.MEM_5>
+  _1 = get (n_9(D));
+  # .MEM_12 = VDEF <.MEM_10>
+  *f_11(D) = _1;
+  # VUSE <.MEM_12>
+  _2 = *f_11(D);
+  if (_2 < 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  # .MEM_14 = VDEF <.MEM_12>
+  abort ();
+
+  <bb 7> :
+  _13 = s_3;
+
+  <bb 8> :
+<L5>:
+  # VUSE <.MEM_12>
+  return _13;
+
+}
+
+
+
+;; Function drive (drive, funcdef_no=4, decl_uid=4634, cgraph_uid=5, symbol_order=4)
+
+int drive (int n)
+{
+  int finished;
+  int r;
+  int D.4679;
+  int D.4676;
+  int finished.0_1;
+  int _10;
+  int _14;
+
+  <bb 2> :
+  r_4 = 0;
+
+  <bb 3> :
+  # r_2 = PHI <r_4(2), r_11(5)>
+  # .MEM_3 = PHI <.MEM_5(D)(2), .MEM_12(5)>
+  # .MEM_6 = VDEF <.MEM_3>
+  finished = 0;
+  # .MEM_7 = VDEF <.MEM_6>
+  put (r_2);
+  # .MEM_9 = VDEF <.MEM_7>
+  _10 = fill (&finished, n_8(D));
+  r_11 = _10 + r_2;
+  # VUSE <.MEM_9>
+  finished.0_1 = finished;
+  if (finished.0_1 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  # .MEM_13 = VDEF <.MEM_9>
+  finished ={v} {CLOBBER(eol)};
+  _14 = r_11;
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  # .MEM_12 = VDEF <.MEM_9>
+  finished ={v} {CLOBBER(eol)};
+  goto <bb 3>; [INV]
+
+  <bb 6> :
+<L6>:
+  # VUSE <.MEM_13>
+  return _14;
+
+}
+
+
+
+;; Function plain_abort (plain_abort, funcdef_no=5, decl_uid=4642, cgraph_uid=6, symbol_order=5)
+
+int plain_abort (int x)
+{
+  int D.4685;
+  int _4;
+
+  <bb 2> :
+  if (x_1(D) == 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_2(D)>
+  abort ();
+
+  <bb 4> :
+  # .MEM_3 = VDEF <.MEM_2(D)>
+  put (x_1(D));
+  _4 = x_1(D) + 1;
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_3>
+  return _4;
+
+}
+
+
+
+;; Function big_f (big_f, funcdef_no=6, decl_uid=4648, cgraph_uid=7, symbol_order=6)
+
+int big_f (int a)
+{
+  char b2[64];
+  char buf[1024];
+  int D.4687;
+  char _1;
+  int _2;
+  char _3;
+  int _4;
+  int _9;
+
+  <bb 2> :
+  # .MEM_7 = VDEF <.MEM_5(D)>
+  use_f (&buf, a_6(D));
+  # .MEM_8 = VDEF <.MEM_7>
+  use_f (&b2, a_6(D));
+  # VUSE <.MEM_8>
+  _1 = buf[0];
+  _2 = (int) _1;
+  # VUSE <.MEM_8>
+  _3 = b2[1];
+  _4 = (int) _3;
+  _9 = _2 + _4;
+  # .MEM_10 = VDEF <.MEM_8>
+  buf ={v} {CLOBBER(eol)};
+  # .MEM_11 = VDEF <.MEM_10>
+  b2 ={v} {CLOBBER(eol)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_11>
+  return _9;
+
+}
+
+
+
+;; Function small_f (small_f, funcdef_no=7, decl_uid=4653, cgraph_uid=8, symbol_order=7)
+
+int small_f (int a)
+{
+  char buf[16];
+  int D.4690;
+  char _1;
+  int _5;
+
+  <bb 2> :
+  # .MEM_4 = VDEF <.MEM_2(D)>
+  use_f (&buf, a_3(D));
+  # VUSE <.MEM_4>
+  _1 = buf[0];
+  _5 = (int) _1;
+  # .MEM_6 = VDEF <.MEM_4>
+  buf ={v} {CLOBBER(eol)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_6>
+  return _5;
+
+}
+
+
+
+;; Function no_inlined (no_inlined, funcdef_no=8, decl_uid=4657, cgraph_uid=9, symbol_order=8)
+
+int no_inlined (int x)
+{
+  int r;
+  char own[8];
+  int D.4694;
+  int D.4693;
+  char _1;
+  int _2;
+  int _8;
+  int _10;
+
+  <bb 2> :
+  # .MEM_5 = VDEF <.MEM_3(D)>
+  use_f (&own, x_4(D));
+  r_6 = 0;
+  # .MEM_7 = VDEF <.MEM_5>
+  _8 = big_f (x_4(D));
+  r_9 = _8 + r_6;
+  # VUSE <.MEM_7>
+  _1 = own[0];
+  _2 = (int) _1;
+  _10 = r_9 + _2;
+  # .MEM_11 = VDEF <.MEM_7>
+  own ={v} {CLOBBER(eol)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_11>
+  return _10;
+
+}
+
+
+
+;; Function with_inlined (with_inlined, funcdef_no=9, decl_uid=4662, cgraph_uid=10, symbol_order=9)
+
+int with_inlined (int x)
+{
+  int r;
+  char own[8];
+  int D.4698;
+  int D.4697;
+  char _1;
+  int _2;
+  int _9;
+  int _11;
+
+  <bb 2> :
+  # .MEM_5 = VDEF <.MEM_3(D)>
+  use_f (&own, x_4(D));
+  # .MEM_6 = VDEF <.MEM_5>
+  r_7 = big_f (x_4(D));
+  # .MEM_8 = VDEF <.MEM_6>
+  _9 = small_f (x_4(D));
+  r_10 = _9 + r_7;
+  # VUSE <.MEM_8>
+  _1 = own[0];
+  _2 = (int) _1;
+  _11 = r_10 + _2;
+  # .MEM_12 = VDEF <.MEM_8>
+  own ={v} {CLOBBER(eol)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_12>
+  return _11;
+
+}
+
+
+
+;; Function only_big (only_big, funcdef_no=10, decl_uid=4667, cgraph_uid=11, symbol_order=10)
+
+int only_big (int x)
+{
+  int r;
+  int D.4701;
+  int _5;
+
+  <bb 2> :
+  # .MEM_3 = VDEF <.MEM_1(D)>
+  r_4 = big_f (x_2(D));
+  _5 = r_4;
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_3>
+  return _5;
+
+}
+
+

@@ -1,0 +1,194 @@
+
+;; Function _OSSwapInt16 (null)
+;; enabled by -tree-original
+
+
+{
+  return (__uint16_t) ((signed short) _data << 8 | (signed short) ((short unsigned int) _data >> 8));
+}
+
+
+;; Function _OSSwapInt32 (null)
+;; enabled by -tree-original
+
+
+{
+  _data = (_data r<< 16 ^ _data) >> 8 & 16711935 ^ _data r<< 24;
+  return _data;
+}
+
+
+;; Function _OSSwapInt64 (null)
+;; enabled by -tree-original
+
+
+{
+  typedef union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } unionunion 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  };
+  union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+
+    union 
+  {
+    __uint64_t _ull;
+    __uint32_t _ul[2];
+  } _u;
+  _u._ul[0] = (__uint32_t) (_data >> 32);
+  _u._ul[1] = (__uint32_t) _data;
+  _u._ul[0] = _OSSwapInt32 (_u._ul[0]);
+  _u._ul[1] = _OSSwapInt32 (_u._ul[1]);
+  return _u._ull;
+}
+
+
+;; Function fill (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.5489>;
+    <D.5488>:;
+    SAVE_EXPR <get (i)>, s = SAVE_EXPR <get (i)> + s;
+    i++ ;
+    <D.5489>:;
+    if (i < n) goto <D.5488>; else goto <D.5486>;
+    <D.5486>:;
+  }
+  *f = get (n);
+  if (*f < 0)
+    {
+      abort ();
+    }
+  return s;
+}
+
+
+;; Function drive (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 0;
+
+    int r = 0;
+  <D.5497>:;
+  {
+    int finished = 0;
+
+        int finished = 0;
+    put (r);
+    SAVE_EXPR <fill (&finished, n)>, r = SAVE_EXPR <fill (&finished, n)> + r;
+    if (finished != 0)
+      {
+        goto <D.5495>;
+      }
+  }
+  goto <D.5497>;
+  <D.5495>:;
+  return r;
+}
+
+
+;; Function plain_abort (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == 3)
+    {
+      abort ();
+    }
+  put (x);
+  return x + 1;
+}
+
+
+;; Function big_f (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[1024];
+  char b2[64];
+
+    char buf[1024];
+    char b2[64];
+  use_f ((char *) &buf, a);
+  use_f ((char *) &b2, a);
+  return (int) buf[0] + (int) b2[1];
+}
+
+
+;; Function small_f (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[16];
+
+    char buf[16];
+  use_f ((char *) &buf, a);
+  return (int) buf[0];
+}
+
+
+;; Function no_inlined (null)
+;; enabled by -tree-original
+
+
+{
+  char own[8];
+  int r = 0;
+
+    char own[8];
+  use_f ((char *) &own, x);
+    int r = 0;
+  SAVE_EXPR <big_f (x)>, r = SAVE_EXPR <big_f (x)> + r;
+  return (int) own[0] + r;
+}
+
+
+;; Function with_inlined (null)
+;; enabled by -tree-original
+
+
+{
+  char own[8];
+  int r = big_f (x);
+
+    char own[8];
+  use_f ((char *) &own, x);
+    int r = big_f (x);
+  SAVE_EXPR <small_f (x)>, r = SAVE_EXPR <small_f (x)> + r;
+  return (int) own[0] + r;
+}
+
+
+;; Function only_big (null)
+;; enabled by -tree-original
+
+
+{
+  int r = big_f (x);
+
+    int r = big_f (x);
+  return r;
+}
+

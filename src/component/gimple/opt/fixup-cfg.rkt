@@ -20,7 +20,11 @@
 ;; count by node->count / ENTRY and sets ENTRY to node->count
 ;; (scale-to-node-count).
 ;;
-;; Not ported: noreturn call fixup, write-only store removal,
+;; A noreturn call without the control-altering flag gets it
+;; (fixup_noreturn_call; splitting a block after a call that is not last
+;; and removing the call's lhs are not ported).
+;;
+;; Not ported: write-only store removal,
 ;; __builtin_unreachable for blocks without successors.
 ;; ============================================================
 
@@ -93,7 +97,16 @@
         (define g2 (if (and const? (stmt-vuse g1)) (stmt-set-flag g1 'vuse #f) g1))
         ;; the statement is relinked even when its real operands did not change
         (mfn-replace! m id g2)
-        (mfn-relink! m id))))
+        (mfn-relink! m id))
+      ;; fixup_noreturn_call: a noreturn call not marked control-altering
+      ;; (GCC 12's CFG cleanup clears the flag on leaf calls) gets the
+      ;; flag back, and TODO_cleanup_cfg follows
+      (when (not (zero? (bitwise-and flags ECF-NORETURN)))
+        (define g3 (mfn-stmt m id))
+        (unless (or (stmt-flag g3 'ctrl-altering #f)
+                    (equal? (tree-attr (gcall-fndecl g3) 'built-in #f) "BUILT_IN_RETURN"))
+          (mfn-replace! m id (stmt-set-flag g3 'ctrl-altering #t))
+          (set! todo #t)))))
   (define cfg1 (mfn->gcfg m))
   (define st0 (for/fold ([st st0*]) ([v (in-list (reverse released))]) (ssa-queue-release st v)))
   (if todo (cleanup-tree-cfg st0 cfg1 print-cond-rhs) (values cfg1 st0)))

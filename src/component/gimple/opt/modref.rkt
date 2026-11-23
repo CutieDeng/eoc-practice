@@ -783,6 +783,20 @@
                      (and (Tree? b) (auto-var? b)))))]
         [else #t])))
   (define edges (msum-edges s))
+  ;; the calls of a callee inlined at IPA time: GCC's summary of the
+  ;; caller already carries their unknown-call effects when the
+  ;; propagation starts (observed: no change is reported for them), so
+  ;; they collapse the state without counting as a change
+  (for ([e (in-list edges)] #:when (eq? (car e) 'avail))
+    (define c (list-ref e 1))
+    (when (> (hash-ref inlined (decl-uid c) 0) 0)
+      (define cs (or (decl-flag st c 'modref-past #f) (decl-flag st c 'modref #f) (decl-flag st c 'modref-ipa #f)))
+      (define cedges (if (msum? cs) (msum-edges cs) '()))
+      (for ([ce (in-list cedges)])
+        (case (car ce)
+          [(unavail) (unknown! (list-ref ce 1) (list-ref ce 2) (list-ref ce 3))]
+          [(indirect) (unknown! (cadr ce) #t (not (ignore-stores? (cadr ce))))]
+          [else (void)]))))
   (define removed
     (let/ec k
       (define (check!) (when (and changed (not (useful?))) (k #t)))
@@ -897,9 +911,45 @@
           (when (and mine (mtree-every-base? mine)) (tree-collapse! t))
           (tree-merge! t theirs #f #f #f #f)
           t]))
+     ;; compute_parm_map through the call's arguments (the caller's recorded
+     ;; edge): the address of a local drops the access, a parameter's
+     ;; default definition renumbers it, anything else is an unknown
+     ;; parameter
+     (define call-args
+       (for/first ([e (in-list (msum-edges to0))] #:when (and (eq? (car e) 'avail) (decl-eq? (list-ref e 1) callee)))
+         (list-ref e 3)))
+     (define caller-params (pvector->list (decl-arguments caller)))
+     (define (map-tree t)
+       (cond
+         [(or (not t) (mtree-every-base? t)) t]
+         [else
+          (define out (make-mtree))
+          (define (l x) (if x (dyn->list x) '()))
+          (for* ([b (in-list (l (mtree-bases t)))] [r (in-list (l (base-node-refs b)))] [a (in-list (l (ref-node-accesses r)))])
+            (define i (acc-parm-index a))
+            (define arg (and (>= i 0) call-args (< i (length call-args)) (list-ref call-args i)))
+            (define mapped
+              (cond
+                [(< i 0) a]
+                [(and arg (eq? (tree-code arg) 'addr_expr)
+                      (let ([d (get-base-address* (tree-operand arg 0))]) (and (Tree? d) (auto-var? d))))
+                 #f]
+                [(and arg (ssa-name? arg) (ssa-default-def? arg) (ssa-name-var arg) (eq? (tree-code (ssa-name-var arg)) 'parm_decl))
+                 (define k (for/first ([p (in-list caller-params)] [j (in-naturals)] #:when (decl-eq? p (ssa-name-var arg))) j))
+                 (if k (let ([c (copy-acc a)]) (set-acc-parm-index! c k) c) (acc 0 -1 -1 0 UNKNOWN-PARM #f 0))]
+                [else (acc 0 -1 -1 0 UNKNOWN-PARM #f 0)]))
+            (when mapped (tree-insert! out (base-node-base b) (ref-node-ref r) mapped #f)))
+          out]))
+     (define raw-callee*
+       (and raw-callee call-args
+            (let ([c (struct-copy msum raw-callee)])
+              (set-msum-loads! c (map-tree (msum-loads raw-callee)))
+              (set-msum-stores! c (map-tree (msum-stores raw-callee)))
+              c)))
      (define raw
-       (and raw-to raw-callee
-            (param-free? (msum-loads raw-callee)) (param-free? (msum-stores raw-callee))
+       (and raw-to (or raw-callee* raw-callee)
+            (or raw-callee* (and (param-free? (msum-loads raw-callee)) (param-free? (msum-stores raw-callee))))
+            (let ([raw-callee (or raw-callee* raw-callee)])
             (let ([r (struct-copy msum raw-to)])
               (cond
                 [(not callee-info)
@@ -918,7 +968,7 @@
               (set-msum-retslot-flags! r (msum-retslot-flags to))
               (set-msum-static-chain-flags! r (msum-static-chain-flags to))
               (set-msum-kills! r (msum-kills to))
-              r)))
+              r))))
      (define useful? (sum-useful? (struct-copy msum (or raw to)) flags #t major))
      (cond
        [useful? (sum-finalize! to)
@@ -1551,6 +1601,31 @@
         (k (void)))
       (merge-call-side-effects! g cs callee #f)))
 
+  ;; the propagation's view of each call, in statement order
+  (define (all-call-edges)
+    (for*/list ([bb (in-pvector (cfg-bbs cfg))] [id (in-list (mfn-stmts m bb))]
+                #:when (gcall? (mfn-stmt m id))
+                [e (in-value (call-edge (mfn-stmt m id)))] #:when e)
+      e))
+  (define (call-edge g)
+    (define flags (call-ecf st0 g))
+    (define callee (call-fndecl g))
+    (cond
+      [(and (f? flags ECF-CONST) (not (f? flags ECF-LOOPING))) #f]
+      [(not callee) (and (not (gcall-internal? g)) (list 'indirect flags))]
+      [(recursive-call? g) (list 'recursive)]
+      [(builtin-safe-for-const callee)
+       => (lambda (safe) (list 'unavail (if (eq? safe 'looping) ECF-LOOPING ECF-CONST) #f #f))]
+      [(not (function-available? st0 callee))
+       (let* ([spec (call-fnspec st0 g)]
+              [none? (f? flags (bitwise-ior ECF-CONST ECF-NOVOPS))]
+              [recorded? (and (fnspec-known? spec)
+                              (or (not (fnspec-global-memory-read? spec)) (not (fnspec-global-memory-written? spec))))]
+              [loads? (and (not none?) (or (not recorded?) (fnspec-global-memory-read? spec)))]
+              [stores? (and (not none?) (not (ignore-stores? flags))
+                            (or (not recorded?) (fnspec-global-memory-written? spec)))])
+         (list 'unavail flags loads? stores?))]
+      [else (list 'avail callee flags (pvector->list (gcall-args g)))]))
   (define (null-deref? g)
     (define found #f)
     (walk-stmt-loads-stores st0 g
@@ -1721,6 +1796,9 @@
              (ipa-make-function-pure st1 fndecl (msum-side-effects summary) msg!))]
         [else (values #f st1)]))
     (define ecf2 (decl-ecf-flags st2 fndecl))
+    ;; the call graph's edges (every call, not just those the walk reached
+    ;; before the summary stopped being useful)
+    (set-msum-edges! summary (all-call-edges))
     (define keep? (sum-useful? summary ecf2 #t major))
     (when keep? (sum-finalize! summary))
     (msg! " - modref done with result: tracked.")

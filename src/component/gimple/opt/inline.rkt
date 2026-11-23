@@ -235,7 +235,8 @@
       (hash-set! bb-map cb nb)
       (unless (hash-ref kept-father cb #f) (hash-set! stale-father nb site-father))
       ;; an uninitialized call count (early inlining) leaves the copies uninitialized
-      (define cnt (and num (scale-count (prof-count ccfg cb) num den)))
+      ;; profile_count::apply_scale keeps a precise zero
+      (define cnt (and num (if (prof-count-zero? ccfg cb) 'zero (scale-count (prof-count ccfg cb) num den))))
       (when (and cnt (GCfg-profile cfg))
         (define pf (GCfg-profile cfg))
         (set! cfg (cfg-set-profile cfg (GProf (intmap-set (GProf-counts pf) nb cnt) (GProf-probs pf)))))

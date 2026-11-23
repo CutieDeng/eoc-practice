@@ -1,0 +1,186 @@
+int fill (int * f, int n)
+{
+  int D.5528;
+  int D.5531;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.5489>;
+    <D.5488>:
+    D.5528 = get (i);
+    s = D.5528 + s;
+    i = i + 1;
+    <D.5489>:
+    if (i < n) goto <D.5488>; else goto <D.5486>;
+    <D.5486>:
+  }
+  _1 = get (n);
+  *f = _1;
+  _2 = *f;
+  if (_2 < 0) goto <D.5529>; else goto <D.5530>;
+  <D.5529>:
+  abort ();
+  <D.5530>:
+  D.5531 = s;
+  return D.5531;
+}
+
+
+int drive (int n)
+{
+  int D.5533;
+  int D.5536;
+  int r;
+
+  r = 0;
+  <D.5497>:
+  {
+    int finished;
+
+    try
+      {
+        finished = 0;
+        put (r);
+        D.5533 = fill (&finished, n);
+        r = D.5533 + r;
+        finished.0_1 = finished;
+        if (finished.0_1 != 0) goto <D.5534>; else goto <D.5535>;
+        <D.5534>:
+        goto <D.5495>;
+        <D.5535>:
+      }
+    finally
+      {
+        finished = {CLOBBER(eos)};
+      }
+  }
+  goto <D.5497>;
+  <D.5495>:
+  D.5536 = r;
+  return D.5536;
+}
+
+
+int plain_abort (int x)
+{
+  int D.5542;
+
+  if (x == 3) goto <D.5540>; else goto <D.5541>;
+  <D.5540>:
+  abort ();
+  <D.5541>:
+  put (x);
+  D.5542 = x + 1;
+  return D.5542;
+}
+
+
+int big_f (int a)
+{
+  int D.5544;
+  char buf[1024];
+  char b2[64];
+
+  try
+    {
+      use_f (&buf, a);
+      use_f (&b2, a);
+      _1 = buf[0];
+      _2 = (int) _1;
+      _3 = b2[1];
+      _4 = (int) _3;
+      D.5544 = _2 + _4;
+      return D.5544;
+    }
+  finally
+    {
+      buf = {CLOBBER(eos)};
+      b2 = {CLOBBER(eos)};
+    }
+}
+
+
+int small_f (int a)
+{
+  int D.5547;
+  char buf[16];
+
+  try
+    {
+      use_f (&buf, a);
+      _1 = buf[0];
+      D.5547 = (int) _1;
+      return D.5547;
+    }
+  finally
+    {
+      buf = {CLOBBER(eos)};
+    }
+}
+
+
+int no_inlined (int x)
+{
+  int D.5550;
+  int D.5551;
+  char own[8];
+  int r;
+
+  try
+    {
+      use_f (&own, x);
+      r = 0;
+      D.5550 = big_f (x);
+      r = D.5550 + r;
+      _1 = own[0];
+      _2 = (int) _1;
+      D.5551 = r + _2;
+      return D.5551;
+    }
+  finally
+    {
+      own = {CLOBBER(eos)};
+    }
+}
+
+
+int with_inlined (int x)
+{
+  int D.5554;
+  int D.5555;
+  char own[8];
+  int r;
+
+  try
+    {
+      use_f (&own, x);
+      r = big_f (x);
+      D.5554 = small_f (x);
+      r = D.5554 + r;
+      _1 = own[0];
+      _2 = (int) _1;
+      D.5555 = r + _2;
+      return D.5555;
+    }
+  finally
+    {
+      own = {CLOBBER(eos)};
+    }
+}
+
+
+int only_big (int x)
+{
+  int D.5558;
+  int r;
+
+  r = big_f (x);
+  D.5558 = r;
+  return D.5558;
+}
+
+

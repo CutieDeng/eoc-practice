@@ -1,0 +1,395 @@
+
+;; Function fill (fill, funcdef_no=3, decl_uid=5482, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'fill/4' (ipa=0)
+Analyzing flags of ssa name: f_11(D)
+  Analyzing stmt: *f_11(D) = _1;
+  current flags of f_11(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name f_11(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: n_9(D)
+  Analyzing stmt: _1 = get (n_9(D));
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: if (_1 < 0)
+      current flags of _1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: *f_11(D) = _1;
+      ssa name saved to memory
+      current flags of _1
+    flags of ssa name _1
+  current flags of n_9(D)
+flags of ssa name n_9(D)
+Always executed bbbs (assuming return or EH): 2, 4, 5, 7
+ - Analyzing call:_16 = get (i_4);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:_1 = get (n_9(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing store: *f_11(D)
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:0 size:32 max_size:32
+   - Recording kill
+ - Analyzing call:abort ();
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: abort
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  kills:
+     Parm 0 param offset:0 offset:0 size:32 max_size:32
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+int fill (int * f, int n)
+{
+  int i;
+  int s;
+  int _1;
+  int _16;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _16 = get (i_4);
+  s_17 = s_3 + _16;
+  i_18 = i_4 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # s_3 = PHI <0(2), s_17(3)>
+  # i_4 = PHI <0(2), i_18(3)>
+  if (i_4 < n_9(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  _1 = get (n_9(D));
+  *f_11(D) = _1;
+  if (_1 < 0)
+    goto <bb 6>; [0.00%]
+  else
+    goto <bb 7>; [100.00%]
+
+  <bb 6> [count: 0]:
+  abort ();
+
+  <bb 7> [local count: 118111600]:
+  return s_3;
+
+}
+
+
+
+;; Function big_f (big_f, funcdef_no=6, decl_uid=5505, cgraph_uid=7, symbol_order=6)
+
+
+
+modref analyzing 'big_f/7' (ipa=0)
+Analyzing flags of ssa name: a_6(D)
+  Analyzing stmt: use_f (&b2, a_6(D));
+  current flags of a_6(D)
+flags of ssa name a_6(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:use_f (&buf, a_6(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int big_f (int a)
+{
+  char b2[64];
+  char buf[1024];
+  char _1;
+  int _2;
+  char _3;
+  int _4;
+  int _9;
+
+  <bb 2> [local count: 1073741824]:
+  use_f (&buf, a_6(D));
+  use_f (&b2, a_6(D));
+  _1 = buf[0];
+  _2 = (int) _1;
+  _3 = b2[1];
+  _4 = (int) _3;
+  _9 = _2 + _4;
+  buf ={v} {CLOBBER(eos)};
+  b2 ={v} {CLOBBER(eos)};
+  return _9;
+
+}
+
+
+
+;; Function small_f (small_f, funcdef_no=7, decl_uid=5510, cgraph_uid=8, symbol_order=7)
+
+
+
+modref analyzing 'small_f/8' (ipa=0)
+Analyzing flags of ssa name: a_3(D)
+  Analyzing stmt: use_f (&buf, a_3(D));
+  current flags of a_3(D)
+flags of ssa name a_3(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:use_f (&buf, a_3(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int small_f (int a)
+{
+  char buf[16];
+  char _1;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  use_f (&buf, a_3(D));
+  _1 = buf[0];
+  _5 = (int) _1;
+  buf ={v} {CLOBBER(eos)};
+  return _5;
+
+}
+
+
+
+;; Function drive (drive, funcdef_no=4, decl_uid=5491, cgraph_uid=5, symbol_order=4)
+
+
+
+modref analyzing 'drive/5' (ipa=0)
+Analyzing flags of ssa name: n_8(D)
+  Analyzing stmt: _10 = fill (&finished, n_8(D));
+    Analyzing flags of ssa name: _10
+      Analyzing stmt: r_11 = r_2 + _10;
+        Analyzing flags of ssa name: r_11
+          Analyzing stmt: return r_11;
+          current flags of r_11 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+          Analyzing stmt: r_2 = PHI <0(2), r_11(4)>
+            Analyzing flags of ssa name: r_2
+              Analyzing stmt: r_11 = r_2 + _10;
+                Cycle in SSA graph
+                Will propgate from ssa_name 11 to 2
+              current flags of r_2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+              Analyzing stmt: put (r_2);
+              current flags of r_2
+            flags of ssa name r_2
+            Will propgate from ssa_name 2 to 11
+          current flags of r_11
+        flags of ssa name r_11
+        Will propgate from ssa_name 11 to 10
+      current flags of _10
+    flags of ssa name _10
+    Will propgate from ssa_name 10 to 8
+    Will propgate from ssa_name 10 to 8 (deref)
+  current flags of n_8(D)
+flags of ssa name n_8(D)
+Propagating EAF flags
+ iteration 1
+  Visiting ssa name 11
+   Propagating flags of ssa name 11 to 2
+   Propagating flags of ssa name 11 to 10
+  Visiting ssa name 10
+   Propagating flags of ssa name 10 to 8
+   Propagating flags of ssa name 10 to 8 (deref)
+  Visiting ssa name 2
+   Propagating flags of ssa name 2 to 11
+EAF flags propagated in 1 iterations
+Always executed bbbs (assuming return or EH): 2, 3, 5
+ - Analyzing call:put (r_2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int drive (int n)
+{
+  int finished;
+  int r;
+  int finished.0_1;
+  int _10;
+
+  <bb 2> [local count: 118111600]:
+
+  <bb 3> [local count: 1073741824]:
+  # r_2 = PHI <0(2), r_11(4)>
+  put (r_2);
+  _10 = fill (&finished, n_8(D));
+  r_11 = r_2 + _10;
+  finished.0_1 = finished;
+  if (finished.0_1 != 0)
+    goto <bb 5>; [11.00%]
+  else
+    goto <bb 4>; [89.00%]
+
+  <bb 4> [local count: 955630224]:
+  finished ={v} {CLOBBER(eos)};
+  goto <bb 3>; [100.00%]
+
+  <bb 5> [local count: 118111600]:
+  finished ={v} {CLOBBER(eos)};
+  return r_11;
+
+}
+
+
+
+;; Function plain_abort (plain_abort, funcdef_no=5, decl_uid=5499, cgraph_uid=6, symbol_order=5)
+
+
+
+modref analyzing 'plain_abort/6' (ipa=0)
+Analyzing flags of ssa name: x_1(D)
+  Analyzing stmt: _4 = x_1(D) + 1;
+    Analyzing flags of ssa name: _4
+      Analyzing stmt: return _4;
+      current flags of _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_1(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: put (x_1(D));
+  current flags of x_1(D)
+flags of ssa name x_1(D)
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:abort ();
+ - Function availability <= AVAIL_INTERPOSABLE.
+      Builtin with no fnspec: abort
+ - Analyzing call:put (x_1(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int plain_abort (int x)
+{
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_1(D) == 3)
+    goto <bb 3>; [0.00%]
+  else
+    goto <bb 4>; [100.00%]
+
+  <bb 3> [count: 0]:
+  abort ();
+
+  <bb 4> [local count: 1073741824]:
+  put (x_1(D));
+  _4 = x_1(D) + 1;
+  return _4;
+
+}
+
+
+
+;; Function no_inlined (no_inlined, funcdef_no=8, decl_uid=5514, cgraph_uid=9, symbol_order=8)
+
+
+
+modref analyzing 'no_inlined/9' (ipa=0)
+Analyzing flags of ssa name: x_4(D)
+  Analyzing stmt: _8 = big_f (x_4(D));
+    Analyzing flags of ssa name: _8
+      Analyzing stmt: _10 = _2 + _8;
+        Analyzing flags of ssa name: _10
+          Analyzing stmt: return _10;
+          current flags of _10 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _10 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _8 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _8 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_4(D)
+flags of ssa name x_4(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:use_f (&own, x_4(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int no_inlined (int x)
+{
+  char own[8];
+  char _1;
+  int _2;
+  int _8;
+  int _10;
+
+  <bb 2> [local count: 1073741824]:
+  use_f (&own, x_4(D));
+  _8 = big_f (x_4(D));
+  _1 = own[0];
+  _2 = (int) _1;
+  _10 = _2 + _8;
+  own ={v} {CLOBBER(eos)};
+  return _10;
+
+}
+
+
+
+;; Function with_inlined (with_inlined, funcdef_no=9, decl_uid=5519, cgraph_uid=10, symbol_order=9)
+
+
+
+modref analyzing 'with_inlined/10' (ipa=0)
+Analyzing flags of ssa name: x_4(D)
+  Analyzing stmt: _9 = small_f (x_4(D));
+    Analyzing flags of ssa name: _9
+      Analyzing stmt: r_10 = r_7 + _9;
+        Analyzing flags of ssa name: r_10
+          Analyzing stmt: _11 = _2 + r_10;
+            Analyzing flags of ssa name: _11
+              Analyzing stmt: return _11;
+              current flags of _11 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+            flags of ssa name _11 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+          current flags of r_10 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name r_10 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _9 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _9 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_4(D)
+flags of ssa name x_4(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:use_f (&own, x_4(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int with_inlined (int x)
+{
+  int r;
+  char own[8];
+  char _1;
+  int _2;
+  int _9;
+  int _11;
+
+  <bb 2> [local count: 1073741824]:
+  use_f (&own, x_4(D));
+  r_7 = big_f (x_4(D));
+  _9 = small_f (x_4(D));
+  r_10 = r_7 + _9;
+  _1 = own[0];
+  _2 = (int) _1;
+  _11 = _2 + r_10;
+  own ={v} {CLOBBER(eos)};
+  return _11;
+
+}
+
+
+
+;; Function only_big (only_big, funcdef_no=10, decl_uid=5524, cgraph_uid=11, symbol_order=10)
+
+
+
+modref analyzing 'only_big/11' (ipa=0)
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: r_4 = big_f (x_2(D));
+    Analyzing flags of ssa name: r_4
+      Analyzing stmt: return r_4;
+      current flags of r_4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name r_4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:r_4 = big_f (x_2(D));
+ - No modref summary available for callee.
+ - modref done with result: tracked.
+int only_big (int x)
+{
+  int r;
+
+  <bb 2> [local count: 1073741824]:
+  r_4 = big_f (x_2(D));
+  return r_4;
+
+}
+
+

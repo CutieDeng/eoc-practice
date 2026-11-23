@@ -725,16 +725,31 @@
                                                             (bitwise-and (GEdge-flags e) (bitwise-not (bitwise-ior EDGE-TRUE-VALUE EDGE-FALSE-VALUE))))))])
        (values retval c))]))
 
+;; cleanup_call_ctrl_altering_flag: a control-altering call ending a block
+;; loses the flag when it is const / pure (not looping) or leaf; GCC 13
+;; and later keep it on a noreturn call
+(define (clear-ctrl-altering? st g)
+  (define flags (call-ecf st g))
+  (define d (gcall-fndecl g))
+  (define leaf? (let ([a (and d (tree-attr d 'attributes #f))]) (and (list? a) (member "leaf" a) #t)))
+  (and (or (< (gcc-major-version st) 13) (zero? (bitwise-and flags ECF-NORETURN)))
+       (or (and (not (zero? (bitwise-and flags (bitwise-ior ECF-CONST ECF-PURE))))
+                (zero? (bitwise-and flags ECF-LOOPING)))
+           leaf?)))
 ;; cleanup_control_flow_bb: (values changed? cfg)
-(define (cleanup-control-flow-bb st c i cond->string)
-  (define g (bb-last-stmt c i))
+(define (cleanup-control-flow-bb st c0 i cond->string)
+  (define g0 (bb-last-stmt c0 i))
+  (define g (if (and g0 (ctrl-altering? g0) (clear-ctrl-altering? st g0)) (stmt-set-flag g0 'ctrl-altering #f) g0))
+  (define c (if (eq? g g0) c0 (bb-set-last-stmt c0 i g)))
   (cond
     [(not g) (values #f c)]
     [(or (gcond? g) (gswitch? g)) (cleanup-control-expr-graph st c i cond->string)]
     [(and (gcall? g) (gimple-call-noreturn-p g))
+     ;; remove_fallthru_edge (the flag is left as it is; GCC 13 and later
+     ;; never clear it on a noreturn call)
      (define ft (find-fallthru-edge c i))
      (define c1 (if ft (remove-edge c i (GEdge-dest ft)) c))
-     (values (and ft #t) (bb-set-last-stmt c1 i (stmt-set-flag g 'ctrl-altering #t)))]
+     (values (and ft #t) (if (< (gcc-major-version st) 13) c1 (bb-set-last-stmt c1 i (stmt-set-flag g 'ctrl-altering #t))))]
     [else (values #f c)]))
 
 ;; ---- cleanup_control_flow_pre -----------------------------------------

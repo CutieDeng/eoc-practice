@@ -1,0 +1,220 @@
+
+;; Function fill (fill, funcdef_no=3, decl_uid=4625, cgraph_uid=4, symbol_order=3)
+
+Released 4 names, 26.67%, removed 4 holes
+int fill (int * f, int n)
+{
+  int i;
+  int s;
+  int _1;
+  int _12;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  _12 = get (i_3);
+  s_13 = s_2 + _12;
+  i_14 = i_3 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # s_2 = PHI <0(2), s_13(3)>
+  # i_3 = PHI <0(2), i_14(3)>
+  if (i_3 < n_6(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  _1 = get (n_6(D));
+  *f_8(D) = _1;
+  if (_1 < 0)
+    goto <bb 6>; [0.00%]
+  else
+    goto <bb 7>; [100.00%]
+
+  <bb 6> [count: 0]:
+  abort ();
+
+  <bb 7> [local count: 118111600]:
+  return s_2;
+
+}
+
+
+
+;; Function big_f (big_f, funcdef_no=6, decl_uid=4648, cgraph_uid=7, symbol_order=6)
+
+Released 0 names, 0.00%, removed 0 holes
+int big_f (int a)
+{
+  char b2[64];
+  char buf[1024];
+  char _1;
+  int _2;
+  char _3;
+  int _4;
+  int _9;
+
+  <bb 2> [local count: 1073741824]:
+  use_f (&buf, a_6(D));
+  use_f (&b2, a_6(D));
+  _1 = buf[0];
+  _2 = (int) _1;
+  _3 = b2[1];
+  _4 = (int) _3;
+  _9 = _2 + _4;
+  buf ={v} {CLOBBER(eol)};
+  b2 ={v} {CLOBBER(eol)};
+  return _9;
+
+}
+
+
+
+;; Function small_f (small_f, funcdef_no=7, decl_uid=4653, cgraph_uid=8, symbol_order=7)
+
+Released 0 names, 0.00%, removed 0 holes
+int small_f (int a)
+{
+  char buf[16];
+  char _1;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  use_f (&buf, a_3(D));
+  _1 = buf[0];
+  _5 = (int) _1;
+  buf ={v} {CLOBBER(eol)};
+  return _5;
+
+}
+
+
+
+;; Function drive (drive, funcdef_no=4, decl_uid=4634, cgraph_uid=5, symbol_order=4)
+
+Released 2 names, 15.38%, removed 2 holes
+int drive (int n)
+{
+  int finished;
+  int r;
+  int finished.0_1;
+  int _9;
+
+  <bb 2> [local count: 118111600]:
+
+  <bb 3> [local count: 1073741824]:
+  # r_2 = PHI <0(2), r_10(4)>
+  finished = 0;
+  put (r_2);
+  _9 = fill (&finished, n_7(D));
+  r_10 = r_2 + _9;
+  finished.0_1 = finished;
+  if (finished.0_1 != 0)
+    goto <bb 5>; [11.00%]
+  else
+    goto <bb 4>; [89.00%]
+
+  <bb 4> [local count: 955630225]:
+  finished ={v} {CLOBBER(eol)};
+  goto <bb 3>; [100.00%]
+
+  <bb 5> [local count: 118111600]:
+  finished ={v} {CLOBBER(eol)};
+  return r_10;
+
+}
+
+
+
+;; Function plain_abort (plain_abort, funcdef_no=5, decl_uid=4642, cgraph_uid=6, symbol_order=5)
+
+Released 0 names, 0.00%, removed 0 holes
+int plain_abort (int x)
+{
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_1(D) == 3)
+    goto <bb 3>; [0.00%]
+  else
+    goto <bb 4>; [100.00%]
+
+  <bb 3> [count: 0]:
+  abort ();
+
+  <bb 4> [local count: 1073741824]:
+  put (x_1(D));
+  _4 = x_1(D) + 1;
+  return _4;
+
+}
+
+
+
+;; Function no_inlined (no_inlined, funcdef_no=8, decl_uid=4657, cgraph_uid=9, symbol_order=8)
+
+Released 2 names, 20.00%, removed 2 holes
+int no_inlined (int x)
+{
+  char own[8];
+  char _1;
+  int _2;
+  int _7;
+  int _8;
+
+  <bb 2> [local count: 1073741824]:
+  use_f (&own, x_4(D));
+  _7 = big_f (x_4(D));
+  _1 = own[0];
+  _2 = (int) _1;
+  _8 = _2 + _7;
+  own ={v} {CLOBBER(eol)};
+  return _8;
+
+}
+
+
+
+;; Function with_inlined (with_inlined, funcdef_no=9, decl_uid=4662, cgraph_uid=10, symbol_order=9)
+
+Released 0 names, 0.00%, removed 0 holes
+int with_inlined (int x)
+{
+  int r;
+  char own[8];
+  char _1;
+  int _2;
+  int _9;
+  int _11;
+
+  <bb 2> [local count: 1073741824]:
+  use_f (&own, x_4(D));
+  r_7 = big_f (x_4(D));
+  _9 = small_f (x_4(D));
+  r_10 = r_7 + _9;
+  _1 = own[0];
+  _2 = (int) _1;
+  _11 = _2 + r_10;
+  own ={v} {CLOBBER(eol)};
+  return _11;
+
+}
+
+
+
+;; Function only_big (only_big, funcdef_no=10, decl_uid=4667, cgraph_uid=11, symbol_order=10)
+
+Released 1 names, 20.00%, removed 1 holes
+int only_big (int x)
+{
+  int r;
+
+  <bb 2> [local count: 1073741824]:
+  r_4 = big_f (x_2(D));
+  return r_4;
+
+}
+
+

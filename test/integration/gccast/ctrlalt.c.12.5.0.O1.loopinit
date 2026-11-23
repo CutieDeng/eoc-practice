@@ -1,0 +1,110 @@
+
+;; Function drive (drive, funcdef_no=4, decl_uid=4634, cgraph_uid=5, symbol_order=4)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 9 4 13 11 12 5 6 7 10 8
+;;
+;; Loop 1
+;;  header 3, latch 10
+;;  depth 1, outer 0
+;;  nodes: 3 10 7 5 13 12 4 11 9
+;;
+;; Loop 2
+;;  header 4, latch 11
+;;  depth 2, outer 1
+;;  nodes: 4 11
+;; 2 succs { 3 }
+;; 3 succs { 9 12 }
+;; 9 succs { 4 }
+;; 4 succs { 11 13 }
+;; 13 succs { 5 }
+;; 11 succs { 4 }
+;; 12 succs { 5 }
+;; 5 succs { 6 7 }
+;; 6 succs { }
+;; 7 succs { 8 10 }
+;; 10 succs { 3 }
+;; 8 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+s_13 -> { s_16 }
+r_19 -> { r_10 }
+Incremental SSA update started at block: 3
+Number of blocks in CFG: 14
+Number of blocks to update: 8 ( 57%)
+
+
+int drive (int n)
+{
+  int s;
+  int i;
+  int r;
+  int _14;
+  int _18;
+
+  <bb 2> [local count: 118111600]:
+
+  <bb 3> [local count: 1073741818]:
+  # r_2 = PHI <0(2), r_10(10)>
+  put (r_2);
+  if (n_7(D) > 0)
+    goto <bb 9>; [89.00%]
+  else
+    goto <bb 12>; [11.00%]
+
+  <bb 9> [local count: 955630219]:
+
+  <bb 4> [local count: 8687547500]:
+  # i_25 = PHI <i_17(11), 0(9)>
+  # s_26 = PHI <s_16(11), 0(9)>
+  _14 = get (i_25);
+  s_16 = _14 + s_26;
+  i_17 = i_25 + 1;
+  if (n_7(D) > i_17)
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 955630220]:
+  # s_13 = PHI <s_16(4)>
+  goto <bb 5>; [100.00%]
+
+  <bb 11> [local count: 7731917280]:
+  goto <bb 4>; [100.00%]
+
+  <bb 12> [local count: 118111599]:
+
+  <bb 5> [local count: 1073741818]:
+  # s_1 = PHI <s_13(13), 0(12)>
+  _18 = get (n_7(D));
+  if (_18 < 0)
+    goto <bb 6>; [0.00%]
+  else
+    goto <bb 7>; [100.00%]
+
+  <bb 6> [count: 0]:
+  abort ();
+
+  <bb 7> [local count: 1073741818]:
+  r_10 = s_1 + r_2;
+  if (_18 != 0)
+    goto <bb 8>; [11.00%]
+  else
+    goto <bb 10>; [89.00%]
+
+  <bb 10> [local count: 955630219]:
+  goto <bb 3>; [100.00%]
+
+  <bb 8> [local count: 118111600]:
+  # r_19 = PHI <r_10(7)>
+  return r_19;
+
+}
+
+

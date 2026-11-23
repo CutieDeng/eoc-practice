@@ -1,0 +1,291 @@
+
+;; Function fill (fill, funcdef_no=3, decl_uid=5482, cgraph_uid=4, symbol_order=3)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 6 7 }
+;; 6 succs { }
+;; 7 succs { 1 }
+int fill (int * f, int n)
+{
+  int i;
+  int s;
+  int _1;
+  int _2;
+  int _16;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _16 = get (i_4);
+  s_17 = s_3 + _16;
+  i_18 = i_4 + 1;
+
+  <bb 4> :
+  # s_3 = PHI <0(2), s_17(3)>
+  # i_4 = PHI <0(2), i_18(3)>
+  if (i_4 < n_9(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _1 = get (n_9(D));
+  *f_11(D) = _1;
+  _2 = *f_11(D);
+  if (_2 < 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  abort ();
+
+  <bb 7> :
+  return s_3;
+
+}
+
+
+
+;; Function big_f (big_f, funcdef_no=6, decl_uid=5505, cgraph_uid=7, symbol_order=6)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+int big_f (int a)
+{
+  char b2[64];
+  char buf[1024];
+  char _1;
+  int _2;
+  char _3;
+  int _4;
+  int _9;
+
+  <bb 2> :
+  use_f (&buf, a_6(D));
+  use_f (&b2, a_6(D));
+  _1 = buf[0];
+  _2 = (int) _1;
+  _3 = b2[1];
+  _4 = (int) _3;
+  _9 = _2 + _4;
+  buf ={v} {CLOBBER(eos)};
+  b2 ={v} {CLOBBER(eos)};
+  return _9;
+
+}
+
+
+
+;; Function small_f (small_f, funcdef_no=7, decl_uid=5510, cgraph_uid=8, symbol_order=7)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+int small_f (int a)
+{
+  char buf[16];
+  char _1;
+  int _5;
+
+  <bb 2> :
+  use_f (&buf, a_3(D));
+  _1 = buf[0];
+  _5 = (int) _1;
+  buf ={v} {CLOBBER(eos)};
+  return _5;
+
+}
+
+
+
+;; Function drive (drive, funcdef_no=4, decl_uid=5491, cgraph_uid=5, symbol_order=4)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 3, latch 4
+;;  depth 1, outer 0
+;;  nodes: 3 4
+;; 2 succs { 3 }
+;; 3 succs { 5 4 }
+;; 4 succs { 3 }
+;; 5 succs { 1 }
+int drive (int n)
+{
+  int finished;
+  int r;
+  int finished.0_1;
+  int _10;
+
+  <bb 2> :
+
+  <bb 3> :
+  # r_2 = PHI <0(2), r_11(4)>
+  finished = 0;
+  put (r_2);
+  _10 = fill (&finished, n_8(D));
+  r_11 = r_2 + _10;
+  finished.0_1 = finished;
+  if (finished.0_1 != 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+  finished ={v} {CLOBBER(eos)};
+  goto <bb 3>; [INV]
+
+  <bb 5> :
+  finished ={v} {CLOBBER(eos)};
+  return r_11;
+
+}
+
+
+
+;; Function plain_abort (plain_abort, funcdef_no=5, decl_uid=5499, cgraph_uid=6, symbol_order=5)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { }
+;; 4 succs { 1 }
+int plain_abort (int x)
+{
+  int _4;
+
+  <bb 2> :
+  if (x_1(D) == 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  abort ();
+
+  <bb 4> :
+  put (x_1(D));
+  _4 = x_1(D) + 1;
+  return _4;
+
+}
+
+
+
+;; Function no_inlined (no_inlined, funcdef_no=8, decl_uid=5514, cgraph_uid=9, symbol_order=8)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+int no_inlined (int x)
+{
+  int r;
+  char own[8];
+  char _1;
+  int _2;
+  int _8;
+  int _10;
+
+  <bb 2> :
+  use_f (&own, x_4(D));
+  _8 = big_f (x_4(D));
+  _1 = own[0];
+  _2 = (int) _1;
+  _10 = _2 + _8;
+  own ={v} {CLOBBER(eos)};
+  return _10;
+
+}
+
+
+
+;; Function with_inlined (with_inlined, funcdef_no=9, decl_uid=5519, cgraph_uid=10, symbol_order=9)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+int with_inlined (int x)
+{
+  int r;
+  char own[8];
+  char _1;
+  int _2;
+  int _9;
+  int _11;
+
+  <bb 2> :
+  use_f (&own, x_4(D));
+  r_7 = big_f (x_4(D));
+  _9 = small_f (x_4(D));
+  r_10 = r_7 + _9;
+  _1 = own[0];
+  _2 = (int) _1;
+  _11 = _2 + r_10;
+  own ={v} {CLOBBER(eos)};
+  return _11;
+
+}
+
+
+
+;; Function only_big (only_big, funcdef_no=10, decl_uid=5524, cgraph_uid=11, symbol_order=10)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+int only_big (int x)
+{
+  int r;
+
+  <bb 2> :
+  r_4 = big_f (x_2(D));
+  return r_4;
+
+}
+
+

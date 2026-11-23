@@ -1,0 +1,184 @@
+int drive (int n)
+{
+  int D.4671;
+  int D.4673;
+  int r;
+
+  r = 0;
+  <D.4640>:
+  {
+    int finished;
+
+    try
+      {
+        finished = 0;
+        put (r);
+        D.4671 = fill (&finished, n);
+        r = D.4671 + r;
+        finished.0_1 = finished;
+        if (finished.0_1 != 0) goto <D.4638>; else goto <D.4672>;
+        <D.4672>:
+      }
+    finally
+      {
+        finished = {CLOBBER(eol)};
+      }
+  }
+  goto <D.4640>;
+  <D.4638>:
+  D.4673 = r;
+  return D.4673;
+}
+
+
+int fill (int * f, int n)
+{
+  int D.4677;
+  int D.4680;
+  int s;
+
+  s = 0;
+  {
+    int i;
+
+    i = 0;
+    goto <D.4632>;
+    <D.4631>:
+    D.4677 = get (i);
+    s = D.4677 + s;
+    i = i + 1;
+    <D.4632>:
+    if (i < n) goto <D.4631>; else goto <D.4629>;
+    <D.4629>:
+  }
+  _1 = get (n);
+  *f = _1;
+  _2 = *f;
+  if (_2 < 0) goto <D.4678>; else goto <D.4679>;
+  <D.4678>:
+  abort ();
+  <D.4679>:
+  D.4680 = s;
+  return D.4680;
+}
+
+
+int plain_abort (int x)
+{
+  int D.4684;
+
+  if (x == 3) goto <D.4682>; else goto <D.4683>;
+  <D.4682>:
+  abort ();
+  <D.4683>:
+  put (x);
+  D.4684 = x + 1;
+  return D.4684;
+}
+
+
+int no_inlined (int x)
+{
+  int D.4686;
+  int D.4687;
+  char own[8];
+  int r;
+
+  try
+    {
+      use_f (&own, x);
+      r = 0;
+      D.4686 = big_f (x);
+      r = D.4686 + r;
+      _1 = own[0];
+      _2 = (int) _1;
+      D.4687 = r + _2;
+      return D.4687;
+    }
+  finally
+    {
+      own = {CLOBBER(eol)};
+    }
+}
+
+
+int big_f (int a)
+{
+  int D.4690;
+  char buf[1024];
+  char b2[64];
+
+  try
+    {
+      use_f (&buf, a);
+      use_f (&b2, a);
+      _1 = buf[0];
+      _2 = (int) _1;
+      _3 = b2[1];
+      _4 = (int) _3;
+      D.4690 = _2 + _4;
+      return D.4690;
+    }
+  finally
+    {
+      buf = {CLOBBER(eol)};
+      b2 = {CLOBBER(eol)};
+    }
+}
+
+
+int with_inlined (int x)
+{
+  int D.4693;
+  int D.4694;
+  char own[8];
+  int r;
+
+  try
+    {
+      use_f (&own, x);
+      r = big_f (x);
+      D.4693 = small_f (x);
+      r = D.4693 + r;
+      _1 = own[0];
+      _2 = (int) _1;
+      D.4694 = r + _2;
+      return D.4694;
+    }
+  finally
+    {
+      own = {CLOBBER(eol)};
+    }
+}
+
+
+int small_f (int a)
+{
+  int D.4697;
+  char buf[16];
+
+  try
+    {
+      use_f (&buf, a);
+      _1 = buf[0];
+      D.4697 = (int) _1;
+      return D.4697;
+    }
+  finally
+    {
+      buf = {CLOBBER(eol)};
+    }
+}
+
+
+int only_big (int x)
+{
+  int D.4700;
+  int r;
+
+  r = big_f (x);
+  D.4700 = r;
+  return D.4700;
+}
+
+

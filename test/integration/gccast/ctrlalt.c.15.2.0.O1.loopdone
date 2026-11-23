@@ -1,0 +1,61 @@
+
+;; Function drive (drive, funcdef_no=4, decl_uid=5491, cgraph_uid=5, symbol_order=4)
+
+Removing basic block 9
+Removing basic block 10
+Removing basic block 11
+Removing basic block 12
+Removing basic block 13
+int drive (int n)
+{
+  int s;
+  int i;
+  int r;
+  int _13;
+  int _17;
+
+  <bb 2> [local count: 118111600]:
+
+  <bb 3> [local count: 1073741824]:
+  # r_2 = PHI <0(2), r_9(7)>
+  put (r_2);
+  if (n_6(D) > 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 4> [local count: 8687547538]:
+  # i_8 = PHI <i_16(4), 0(3)>
+  # s_1 = PHI <s_15(4), 0(3)>
+  _13 = get (i_8);
+  s_15 = s_1 + _13;
+  i_16 = i_8 + 1;
+  if (i_16 != n_6(D))
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 1073741824]:
+  # s_11 = PHI <s_15(4), 0(3)>
+  _17 = get (n_6(D));
+  if (_17 < 0)
+    goto <bb 6>; [0.00%]
+  else
+    goto <bb 7>; [100.00%]
+
+  <bb 6> [count: 0]:
+  abort ();
+
+  <bb 7> [local count: 1073741824]:
+  r_9 = r_2 + s_11;
+  if (_17 != 0)
+    goto <bb 8>; [11.00%]
+  else
+    goto <bb 3>; [89.00%]
+
+  <bb 8> [local count: 118111600]:
+  return r_9;
+
+}
+
+
