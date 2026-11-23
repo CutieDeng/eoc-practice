@@ -1,0 +1,144 @@
+
+;; Function f (f, funcdef_no=1, decl_uid=4477, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _7 = [irange] int [-2147483647, +INF]
+========= Done =============
+int f (int a, int * p)
+{
+  int _6;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  _6 = *p_4(D);
+  _7 = _6 + 1;
+  return _7;
+
+}
+
+
+
+;; Function drive (drive, funcdef_no=3, decl_uid=4492, cgraph_uid=4, symbol_order=3)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 5 3 6 4
+;;
+;; Loop 1
+;;  header 3, latch 6
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:955630224 (estimated locally, freq 0.8900)
+;;  nodes: 3 6
+;; 2 succs { 5 4 }
+;; 5 succs { 3 }
+;; 3 succs { 6 4 }
+;; 6 succs { 3 }
+;; 4 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _8 = [irange] long unsigned int [0, 2147483646][18446744071562067969, +INF]
+Global Exported: _9 = [irange] long unsigned int [0, 0][4, 8589934584][18446744065119617028, 18446744073709551612] MASK 0xfffffffffffffffc VALUE 0x0
+Global Exported: i_11 = [irange] int [-2147483647, +INF]
+Global Exported: i_15 = [irange] int [-2147483647, 2147483646]
+========= Done =============
+Removing basic block 5
+Removing basic block 6
+void drive (void * ctx, int * p, int n)
+{
+  int i;
+  long unsigned int _8;
+  long unsigned int _9;
+  int * _10;
+
+  <bb 2> [local count: 1073741824]:
+  if (n_4(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 3> [local count: 8687547538]:
+  # i_15 = PHI <i_11(3), 0(2)>
+  _8 = (long unsigned int) i_15;
+  _9 = _8 * 4;
+  _10 = p_3(D) + _9;
+  sink (_10);
+  i_11 = i_15 + 1;
+  if (n_4(D) > i_11)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 4>; [11.00%]
+
+  <bb 4> [local count: 1073741824]:
+  sink (p_3(D));
+  return;
+
+}
+
+
+
+;; Function g (g, funcdef_no=5, decl_uid=4500, cgraph_uid=6, symbol_order=5)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+========= Done =============
+int g (struct pr s, int x)
+{
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  _4 = x_2(D) * 2;
+  return _4;
+
+}
+
+
+
+;; Function put (put, funcdef_no=7, decl_uid=4508, cgraph_uid=8, symbol_order=7)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+========= Done =============
+void put (struct big * p, int a)
+{
+  struct big b;
+  struct big D.4558;
+
+  <bb 2> [local count: 1073741824]:
+  fill (&b, a_3(D));
+  D.4558 = b;
+  b ={v} {CLOBBER(eos)};
+  *p_2(D) = D.4558;
+  D.4558 ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+

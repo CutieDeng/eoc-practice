@@ -1,0 +1,133 @@
+
+;; Function f (f, funcdef_no=1, decl_uid=4477, cgraph_uid=2, symbol_order=1)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int f (int a, int * p)
+{
+  int _6;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  _6 = *p_4(D);
+  _7 = _6 + 1;
+  return _7;
+
+}
+
+
+
+;; Function drive (drive, funcdef_no=3, decl_uid=4492, cgraph_uid=4, symbol_order=3)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+void drive (void * ctx, int * p, int n)
+{
+  unsigned long ivtmp.14;
+  int * _10;
+  unsigned long _18;
+  unsigned long _19;
+  unsigned long _21;
+
+  <bb 2> [local count: 1073741824]:
+  if (n_4(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  ivtmp.14_5 = (unsigned long) p_3(D);
+  _18 = (unsigned long) n_4(D);
+  _19 = _18 * 4;
+  _21 = ivtmp.14_5 + _19;
+
+  <bb 4> [local count: 8687547538]:
+  # ivtmp.14_7 = PHI <ivtmp.14_14(7), ivtmp.14_5(3)>
+  _10 = (int *) ivtmp.14_7;
+  sink (_10);
+  ivtmp.14_14 = ivtmp.14_7 + 4;
+  if (ivtmp.14_14 != _21)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 7731917314]:
+  goto <bb 4>; [100.00%]
+
+  <bb 8> [local count: 955630224]:
+
+  <bb 5> [local count: 1073741824]:
+  sink (p_3(D));
+  return;
+
+}
+
+
+
+;; Function g (g, funcdef_no=5, decl_uid=4500, cgraph_uid=6, symbol_order=5)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int g (struct pr s, int x)
+{
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  _4 = x_2(D) * 2;
+  return _4;
+
+}
+
+
+
+;; Function put (put, funcdef_no=7, decl_uid=4508, cgraph_uid=8, symbol_order=7)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+void put (struct big * p, int a)
+{
+  struct big b;
+  struct big D.4558;
+
+  <bb 2> [local count: 1073741824]:
+  fill (&b, a_3(D));
+  D.4558 = b;
+  b ={v} {CLOBBER(eos)};
+  *p_2(D) = D.4558;
+  D.4558 ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+

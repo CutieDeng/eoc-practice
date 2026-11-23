@@ -1,0 +1,292 @@
+
+;; Function f (f, funcdef_no=1, decl_uid=4477, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'f/2' (ipa=0) (pure)
+Past summary:
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Parm 1 param offset:0 offset:0 size:32 max_size:32
+  stores:
+  Try dse
+  parm 0 flags: not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  parm 1 flags: not_returned_directly no_indirect_read
+Analyzing flags of ssa name: a_2(D)
+flags of ssa name a_2(D) unused no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: p_4(D)
+  Analyzing stmt: _6 = *p_4(D);
+    Analyzing flags of ssa name: _6
+      Analyzing stmt: _7 = _6 + 1;
+        Analyzing flags of ssa name: _7
+          Analyzing stmt: return _7;
+          current flags of _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _6 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _6 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of p_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+flags of ssa name p_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly no_indirect_read
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing load: *p_4(D)
+   - Recording base_set=0 ref_set=0  Parm 1 param offset:0 offset:0 size:32 max_size:32
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Parm 1 param offset:0 offset:0 size:32 max_size:32
+  stores:
+  Try dse
+  parm 0 flags: unused
+  parm 1 flags: not_returned_directly no_indirect_read
+  Flags for param 0 improved: not_returned_directly not_returned_indirectly no_direct_read no_indirect_read ->  unused
+int f (int a, int * p)
+{
+  int _6;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  _6 = *p_4(D);
+  _7 = _6 + 1;
+  return _7;
+
+}
+
+
+
+;; Function drive (drive, funcdef_no=3, decl_uid=4492, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'drive/4' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  parm 2 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: ctx_2(D)
+flags of ssa name ctx_2(D) unused no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: p_3(D)
+  Analyzing stmt: ivtmp.14_5 = (unsigned long) p_3(D);
+    Analyzing flags of ssa name: ivtmp.14_5
+      Analyzing stmt: _21 = ivtmp.14_5 + _19;
+        Analyzing flags of ssa name: _21
+          Analyzing stmt: if (ivtmp.14_14 != _21)
+          current flags of _21 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _21 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      current flags of ivtmp.14_5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: ivtmp.14_7 = PHI <ivtmp.14_14(7), ivtmp.14_5(3)>
+        Analyzing flags of ssa name: ivtmp.14_7
+          Analyzing stmt: ivtmp.14_14 = ivtmp.14_7 + 4;
+            Analyzing flags of ssa name: ivtmp.14_14
+              Analyzing stmt: ivtmp.14_7 = PHI <ivtmp.14_14(7), ivtmp.14_5(3)>
+                Cycle in SSA graph
+                Will propgate from ssa_name 7 to 14
+              current flags of ivtmp.14_14 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+              Analyzing stmt: if (ivtmp.14_14 != _21)
+              current flags of ivtmp.14_14 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+            flags of ssa name ivtmp.14_14 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+            Will propgate from ssa_name 14 to 7
+          current flags of ivtmp.14_7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+          Analyzing stmt: _10 = (int *) ivtmp.14_7;
+            Analyzing flags of ssa name: _10
+              Analyzing stmt: sink (_10);
+              current flags of _10
+            flags of ssa name _10
+          current flags of ivtmp.14_7
+        flags of ssa name ivtmp.14_7
+        Will propgate from ssa_name 7 to 5
+      current flags of ivtmp.14_5
+    flags of ssa name ivtmp.14_5
+    Will propgate from ssa_name 5 to 3
+  current flags of p_3(D)
+flags of ssa name p_3(D)
+Analyzing flags of ssa name: n_4(D)
+  Analyzing stmt: _18 = (unsigned long) n_4(D);
+    Analyzing flags of ssa name: _18
+      Analyzing stmt: _19 = _18 * 4;
+        Analyzing flags of ssa name: _19
+          Analyzing stmt: _21 = ivtmp.14_5 + _19;
+          current flags of _19 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _19 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _18 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _18 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of n_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (n_4(D) > 0)
+  current flags of n_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name n_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Propagating EAF flags
+ iteration 1
+  Visiting ssa name 7
+   Propagating flags of ssa name 7 to 14
+   New lattice: 
+   Propagating flags of ssa name 7 to 5
+  Visiting ssa name 5
+   Propagating flags of ssa name 5 to 3
+  Visiting ssa name 14
+   Propagating flags of ssa name 14 to 7
+ iteration 2
+EAF flags propagated in 2 iterations
+Always executed bbbs (assuming return or EH): 2, 5
+ - Analyzing call:sink (_10);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:sink (p_3(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: unused
+  parm 2 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  Flags for param 0 improved: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read ->  unused
+void drive (void * ctx, int * p, int n)
+{
+  unsigned long ivtmp.14;
+  int * _10;
+  unsigned long _18;
+  unsigned long _19;
+  unsigned long _21;
+
+  <bb 2> [local count: 1073741824]:
+  if (n_4(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  ivtmp.14_5 = (unsigned long) p_3(D);
+  _18 = (unsigned long) n_4(D);
+  _19 = _18 * 4;
+  _21 = ivtmp.14_5 + _19;
+
+  <bb 4> [local count: 8687547538]:
+  # ivtmp.14_7 = PHI <ivtmp.14_14(7), ivtmp.14_5(3)>
+  _10 = (int *) ivtmp.14_7;
+  sink (_10);
+  ivtmp.14_14 = ivtmp.14_7 + 4;
+  if (ivtmp.14_14 != _21)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 7731917314]:
+  goto <bb 4>; [100.00%]
+
+  <bb 8> [local count: 955630224]:
+
+  <bb 5> [local count: 1073741824]:
+  sink (p_3(D));
+  return;
+
+}
+
+
+
+;; Function g (g, funcdef_no=5, decl_uid=4500, cgraph_uid=6, symbol_order=5)
+
+
+
+modref analyzing 'g/6' (ipa=0) (const)
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: _4 = x_2(D) * 2;
+    Analyzing flags of ssa name: _4
+      Analyzing stmt: return _4;
+      current flags of _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2
+ - modref done with result: tracked.
+int g (struct pr s, int x)
+{
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  _4 = x_2(D) * 2;
+  return _4;
+
+}
+
+
+
+;; Function put (put, funcdef_no=7, decl_uid=4508, cgraph_uid=8, symbol_order=7)
+
+
+
+modref analyzing 'put/8' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  kills:
+     Parm 0 param offset:0 offset:0 size:256 max_size:256
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: p_2(D)
+  Analyzing stmt: *p_2(D) = D.4558;
+  current flags of p_2(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name p_2(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: a_3(D)
+  Analyzing stmt: fill (&b, a_3(D));
+  current flags of a_3(D)
+flags of ssa name a_3(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:fill (&b, a_3(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing store: D.4558
+   - Read-only or local, ignoring.
+ - Analyzing load: b
+   - Read-only or local, ignoring.
+   - Read-only or local, ignoring.
+ - Analyzing store: *p_2(D)
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:0 size:256 max_size:256
+   - Recording kill
+ - Analyzing load: D.4558
+   - Read-only or local, ignoring.
+   - Read-only or local, ignoring.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  kills:
+     Parm 0 param offset:0 offset:0 size:256 max_size:256
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void put (struct big * p, int a)
+{
+  struct big b;
+  struct big D.4558;
+
+  <bb 2> [local count: 1073741824]:
+  fill (&b, a_3(D));
+  D.4558 = b;
+  b ={v} {CLOBBER(eos)};
+  *p_2(D) = D.4558;
+  D.4558 ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+

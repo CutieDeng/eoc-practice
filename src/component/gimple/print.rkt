@@ -351,7 +351,9 @@
     [else
      (define code (tree-code e))
      (case code
-       [(var_decl parm_decl result_decl function_decl const_decl field_decl) (decl-print-name st e)]
+       ;; dump_generic_node: a RESULT_DECL prints as <retval>
+       [(result_decl) "<retval>"]
+       [(var_decl parm_decl function_decl const_decl field_decl) (decl-print-name st e)]
        [(label_decl) (label-name st e)]
        [(ssa_name) (ssa-print-name e)]
        [(integer_cst)

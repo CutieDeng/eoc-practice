@@ -1,0 +1,88 @@
+int pick (int unused, int * p)
+{
+  int D.3654;
+
+  _1 = *p;
+  D.3654 = _1 + 1;
+  return D.3654;
+}
+
+
+int f (int a, int * p)
+{
+  int D.3656;
+
+  _1 = a * 3;
+  D.3656 = pick (_1, p);
+  return D.3656;
+}
+
+
+void once (void * ctx, int * p, int n)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.3631>;
+    <D.3630>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 4;
+    _3 = p + _2;
+    sink (_3);
+    i = i + 1;
+    <D.3631>:
+    if (i < n) goto <D.3630>; else goto <D.3628>;
+    <D.3628>:
+  }
+}
+
+
+void drive (void * ctx, int * p, int n)
+{
+  once (ctx, p, n);
+  sink (p);
+}
+
+
+int agg_unused (struct pr s, int x)
+{
+  int D.3658;
+
+  D.3658 = x * 2;
+  return D.3658;
+}
+
+
+int g (struct pr s, int x)
+{
+  int D.3660;
+
+  D.3660 = agg_unused (s, x);
+  return D.3660;
+}
+
+
+struct big mk (int a)
+{
+  struct big b;
+
+  try
+    {
+      fill (&b, a);
+      <retval> = b;
+      return <retval>;
+    }
+  finally
+    {
+      b = {CLOBBER(eol)};
+    }
+}
+
+
+void put (struct big * p, int a)
+{
+  *p = mk (a);
+}
+
+

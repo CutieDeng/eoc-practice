@@ -1,0 +1,88 @@
+
+;; Function pick (null)
+;; enabled by -tree-original
+
+
+{
+  return *p + 1;
+}
+
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  return pick (a * 3, p);
+}
+
+
+;; Function once (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3631>;
+    <D.3630>:;
+    sink (p + (sizetype) ((long unsigned int) i * 4));
+    i++ ;
+    <D.3631>:;
+    if (i < n) goto <D.3630>; else goto <D.3628>;
+    <D.3628>:;
+  }
+}
+
+
+;; Function drive (null)
+;; enabled by -tree-original
+
+
+{
+  once (ctx, p, n);
+  sink (p);
+}
+
+
+;; Function agg_unused (null)
+;; enabled by -tree-original
+
+
+{
+  return x * 2;
+}
+
+
+;; Function g (null)
+;; enabled by -tree-original
+
+
+{
+  return agg_unused (s, x);
+}
+
+
+;; Function mk (null)
+;; enabled by -tree-original
+
+
+{
+  struct big b;
+
+    struct big b;
+  fill (&b, a);
+  return b;
+}
+
+
+;; Function put (null)
+;; enabled by -tree-original
+
+
+{
+  *p = mk (a);
+}
+

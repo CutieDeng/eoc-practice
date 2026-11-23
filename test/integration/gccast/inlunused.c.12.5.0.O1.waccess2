@@ -1,0 +1,130 @@
+
+;; Function f (f, funcdef_no=1, decl_uid=3620, cgraph_uid=2, symbol_order=1)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             2
+  failures:           0
+  max_depth:          1
+int f (int a, int * p)
+{
+  int D.3682;
+  int _1;
+  int _6;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = a_2(D) * 3;
+  _6 = *p_4(D);
+  _7 = _6 + 1;
+  return _7;
+
+}
+
+
+
+;; Function drive (drive, funcdef_no=3, decl_uid=3635, cgraph_uid=4, symbol_order=3)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             2
+  failures:           0
+  max_depth:          1
+void drive (void * ctx, int * p, int n)
+{
+  int i;
+  long unsigned int _8;
+  long unsigned int _9;
+  int * _10;
+
+  <bb 2> [local count: 1073741824]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 8687547547]:
+  _8 = (long unsigned int) i_7;
+  _9 = _8 * 4;
+  _10 = p_3(D) + _9;
+  sink (_10);
+  i_11 = i_7 + 1;
+
+  <bb 4> [local count: 9761289362]:
+  # i_7 = PHI <0(2), i_11(3)>
+  if (n_4(D) > i_7)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 1073741824]:
+  sink (p_3(D));
+  return;
+
+}
+
+
+
+;; Function g (g, funcdef_no=5, decl_uid=3643, cgraph_uid=6, symbol_order=5)
+
+pointer_query counters:
+  index cache size:   13
+  index entries:      2
+  access cache size:  4
+  access entries:     2
+  hits:               2
+  misses:             10
+  failures:           0
+  max_depth:          3
+int g (struct pr s, int x)
+{
+  int D.3697;
+  struct pr s;
+  int _3;
+  int _4;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  s = s;
+  _4 = x_2(D) * 2;
+  _6 = _4;
+  s ={v} {CLOBBER(eol)};
+  _3 = _6;
+  return _3;
+
+}
+
+
+
+;; Function put (put, funcdef_no=7, decl_uid=3651, cgraph_uid=8, symbol_order=7)
+
+pointer_query counters:
+  index cache size:   5
+  index entries:      1
+  access cache size:  2
+  access entries:     1
+  hits:               2
+  misses:             11
+  failures:           0
+  max_depth:          3
+void put (struct big * p, int a)
+{
+  struct big b;
+  struct big D.3701;
+
+  <bb 2> [local count: 1073741824]:
+  fill (&b, a_3(D));
+  D.3701 = b;
+  b ={v} {CLOBBER(eol)};
+  *p_2(D) = D.3701;
+  D.3701 ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+

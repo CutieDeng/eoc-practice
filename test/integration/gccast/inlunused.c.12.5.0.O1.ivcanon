@@ -1,0 +1,45 @@
+
+;; Function drive (drive, funcdef_no=3, decl_uid=3635, cgraph_uid=4, symbol_order=3)
+
+void drive (void * ctx, int * p, int n)
+{
+  int i;
+  long unsigned int _8;
+  long unsigned int _9;
+  int * _10;
+
+  <bb 2> [local count: 1073741824]:
+  if (n_4(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 955630224]:
+
+  <bb 3> [local count: 8687547547]:
+  # i_15 = PHI <i_11(6), 0(5)>
+  _8 = (long unsigned int) i_15;
+  _9 = _8 * 4;
+  _10 = p_3(D) + _9;
+  sink (_10);
+  i_11 = i_15 + 1;
+  if (n_4(D) > i_11)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 955630225]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 7731917322]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 118111600]:
+
+  <bb 4> [local count: 1073741824]:
+  sink (p_3(D));
+  return;
+
+}
+
+

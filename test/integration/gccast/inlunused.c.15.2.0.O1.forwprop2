@@ -1,0 +1,90 @@
+
+;; Function f (f, funcdef_no=1, decl_uid=4477, cgraph_uid=2, symbol_order=1)
+
+int f (int a, int * p)
+{
+  int D.4539;
+  int _1;
+  int _6;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = a_2(D) * 3;
+  _6 = *p_4(D);
+  _7 = _6 + 1;
+  return _7;
+
+}
+
+
+
+;; Function drive (drive, funcdef_no=3, decl_uid=4492, cgraph_uid=4, symbol_order=3)
+
+void drive (void * ctx, int * p, int n)
+{
+  int i;
+  long unsigned int _8;
+  long unsigned int _9;
+  int * _10;
+
+  <bb 2> [local count: 1073741824]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 8687547538]:
+  _8 = (long unsigned int) i_7;
+  _9 = _8 * 4;
+  _10 = p_3(D) + _9;
+  sink (_10);
+  i_11 = i_7 + 1;
+
+  <bb 4> [local count: 9761289362]:
+  # i_7 = PHI <0(2), i_11(3)>
+  if (n_4(D) > i_7)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 1073741824]:
+  sink (p_3(D));
+  return;
+
+}
+
+
+
+;; Function g (g, funcdef_no=5, decl_uid=4500, cgraph_uid=6, symbol_order=5)
+
+int g (struct pr s, int x)
+{
+  int D.4554;
+  struct pr s;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  s = s;
+  _4 = x_2(D) * 2;
+  s ={v} {CLOBBER(eos)};
+  return _4;
+
+}
+
+
+
+;; Function put (put, funcdef_no=7, decl_uid=4508, cgraph_uid=8, symbol_order=7)
+
+void put (struct big * p, int a)
+{
+  struct big b;
+  struct big D.4558;
+
+  <bb 2> [local count: 1073741824]:
+  fill (&b, a_3(D));
+  D.4558 = b;
+  b ={v} {CLOBBER(eos)};
+  *p_2(D) = D.4558;
+  D.4558 ={v} {CLOBBER(eos)};
+  return;
+
+}
+
+

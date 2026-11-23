@@ -94,6 +94,8 @@
   (define st (gs-set-fndecl st0 fndecl))
   (define new-vars '())                        ; declarations to put into SSA form afterwards, in creation order
   (define marked-vop #f)                       ; the bare `.MEM' a copy got, if any
+  (define caller-vop-box #f)                   ; the current call's `.MEM' variable
+  (define (current-caller-vop) caller-vop-box)
   (define locals locals0)
   (define cfg cfg0)
   (define stamp (cfg-next-stamp cfg0))
@@ -105,6 +107,19 @@
                      #:when (or (stmt-vuse g) (stmt-vdef g)))
           (ssa-name-var (or (stmt-vuse g) (stmt-vdef g))))))
   (define (stamped g) (stmt-set-flag g 'stamp (fresh-stamp!)))
+  ;; a statement built here goes through the operand scanner
+  ;; (gimple_regimplify_operands, update_stmt): a load or store gets bare
+  ;; `.MEM' operands, renamed by update_ssa
+  (define (with-bare-vops g)
+    (define-values (vu? vd?) (stmt-vops st g))
+    (cond
+      [(or vu? vd?)
+       (define vop (or fn-vop (current-caller-vop) (error 'inline "a memory statement without a virtual operand")))
+       (set! marked-vop vop)
+       (let* ([g (if vu? (stmt-set-flag g 'vuse vop) g)]
+              [g (if vd? (stmt-set-flag g 'vdef vop) g)])
+         g)]
+      [else g]))
   (define copied-blocks (make-hasheqv))   ; the blocks copy_bb made (statements_to_fold)
   (define inlined? #f)
   ;; copy_loops / copy_loop_info: per inlined call, the callee's loops by
@@ -148,6 +163,7 @@
     (define name-map (make-hasheqv))           ; callee ssa version -> caller tree
     (define (callee-vop-var) (for/first ([p (in-list cdefault-defs)] #:when (ssa-virtual? (cdr p))) (ssa-name-var (cdr p))))
     (define caller-vop-var (and (or call-vuse call-vdef) (ssa-name-var (or call-vuse call-vdef))))
+    (set! caller-vop-box caller-vop-var)
     ;; parameters: setup_one_parameter.  Every parameter gets a VAR_DECL
     ;; copy (copy_decl_to_var, chained into the inlined block's variables:
     ;; a local declaration until remove_unused_locals drops an unused one)
@@ -162,6 +178,7 @@
     ;; after the return variable in reverse parameter order, 12.5 in
     ;; parameter order (the dumps print the local declarations last first)
     (define pvars '())
+    (define parm-copies '())                   ; the copies in parameter order
     (for ([p (in-list params)] [i (in-naturals)])
       (define arg (and (< i (pvector-length (gcall-args call))) (pvector-ref (gcall-args call) i)))
       (define dd (let ([x (assv (decl-uid p) cdefault-defs)]) (and x (cdr x))))
@@ -171,13 +188,22 @@
                              #:attrs (hash-set* (Tree-attrs p) 'uid uid 'context (cons 'function_decl (decl-uid fndecl)) 'used #t)))
       (hash-set! decl-map (decl-uid p) var)
       (set! pvars (cons var pvars))
+      (unless (tree-this-volatile p) (set! parm-copies (append parm-copies (list var))))
       (cond
         [(and dd arg (is-gimple-reg st p) (or (ssa-name? arg) (is-gimple-min-invariant st arg)))
          (hash-set! name-map (ssa-name-version dd) arg)]
+        ;; "If the value of argument is never used, don't care about
+        ;; initializing it": a register parameter without a default
+        ;; definition gets no init (only a debug bind, none at -g0); its
+        ;; copy stays an unused local
+        [(and (not dd) (is-gimple-reg st p) (optimize? st)) (void)]
         [else
          (set! new-vars (append new-vars (list var)))
          (when arg
-           (define init (stamped (gassign (gcall-loc call) (hasheq) var (tree-code arg) arg #f #f)))
+           ;; insert_init_stmt: gimple_regimplify_operands scans the
+           ;; operands; a store to (or load from) memory gets bare `.MEM'
+           ;; operands, renamed by update_ssa
+           (define init (stamped (with-bare-vops (gassign (gcall-loc call) (hasheq) var (tree-code arg) arg #f #f))))
            (set! cfg (set-block cfg (block-set-stmts (cfg-block cfg bb) (pvector-cons-right (GBlock-stmts (cfg-block cfg bb)) init)))))
          (when dd (hash-set! name-map (ssa-name-version dd) var))]))
     (for ([v (in-list (if (>= (gcc-major-version st) 15) (reverse pvars) pvars))])
@@ -196,6 +222,9 @@
                                               'context (cons 'function_decl (decl-uid fndecl)))))
          (set! locals (pvector-cons-right locals v))
          (set! new-vars (append new-vars (list v)))
+         ;; declare_return_variable: the RESULT_DECL maps to the variable
+         ;; (a body returning in memory stores to <retval> directly)
+         (let ([res (decl-result callee)]) (when res (hash-set! decl-map (decl-uid res) v)))
          v]))
     ;; callee locals (add_local_variables: FOR_EACH_LOCAL_DECL is reversed)
     (for ([d (in-pvector (pvector-reverse clocals))])
@@ -255,6 +284,8 @@
       (define uid (decl-uid d))
       (cond
         [(hash-ref decl-map uid #f) => values]
+        [(eq? (tree-code d) 'result_decl)
+         (error 'inline "the callee's RESULT_DECL without a return variable (no lhs) is not ported")]
         [(eq? (tree-code d) 'label_decl)
          (define-values (nuid st1) (fresh-uid st))
          (set! st st1)
@@ -381,10 +412,26 @@
     (define rb-block (cfg-block cfg rb))
     (define rest (GBlock-stmts rb-block))      ; the call is first
     (define replacement
-      (and lhs retvar (stamped (gassign (gcall-loc call) (hasheq) lhs 'var_decl retvar #f #f))))
+      (and lhs retvar (stamped (with-bare-vops (gassign (gcall-loc call) (hasheq) lhs 'var_decl retvar #f #f)))))
+    ;; flag_stack_reuse: a parameter copy that is not a GIMPLE register
+    ;; is clobbered before the call statement (gsi_insert_before, in
+    ;; parameter order), and a non-register return variable after the
+    ;; `lhs = retvar' that replaces it (gsi_insert_after; the return
+    ;; variable here is never the return slot or the lhs itself), each
+    ;; with bare `.MEM' operands for update_ssa
+    (define (clobber-of v)
+      (define vop (or fn-vop caller-vop-var (error 'inline "a clobber without a virtual operand")))
+      (set! marked-vop vop)
+      (stamped (gassign (gcall-loc call) (hasheq 'vuse vop 'vdef vop) v 'constructor (build-clobber (tree-type v)) #f #f)))
+    (define parm-clobbers
+      (for/list ([v (in-list parm-copies)] #:unless (is-gimple-reg st v)) (clobber-of v)))
+    (define ret-clobber
+      (and replacement (not (tree-this-volatile retvar)) (not (is-gimple-reg st retvar)) (clobber-of retvar)))
     (set! cfg (set-block cfg (block-set-stmts rb-block
-                                              (let ([tail (for/pvector ([g (in-pvector rest)] [i (in-naturals)] #:when (> i 0)) g)])
-                                                (if replacement (pvector-cons-left tail replacement) tail)))))
+                                              (let* ([tail (for/pvector ([g (in-pvector rest)] [i (in-naturals)] #:when (> i 0)) g)]
+                                                     [tail (if ret-clobber (pvector-cons-left tail ret-clobber) tail)]
+                                                     [tail (if replacement (pvector-cons-left tail replacement) tail)])
+                                                (for/fold ([t tail]) ([c (in-list (reverse parm-clobbers))]) (pvector-cons-left t c))))))
     ;; unlink_stmt_vdef + release_ssa_name of the call's VDEF; its users
     ;; get the reaching memory state from update_ssa
     (when (and call-vdef (ssa-name? call-vdef))
