@@ -657,9 +657,14 @@
                     ;; IPA propagation (modref_propagate_in_scc) collapses the
                     ;; summary for a call left to an unavailable callee:
                     ;; #f, 'loads (the callee's stores are ignored) or 'all
-                    ipa-collapse)
+                    ipa-collapse
+                    ;; the call edges in statement order, for the IPA
+                    ;; propagation: (list 'unavail flags loads? stores?),
+                    ;; (list 'avail callee flags args), (list 'indirect flags),
+                    ;; (list 'recursive)
+                    edges)
   #:mutable)
-(define (make-msum) (msum (make-mtree) (make-mtree) (make-dyn) #f 0 0 #f #f #f #f #f #f #f #f))
+(define (make-msum) (msum (make-mtree) (make-mtree) (make-dyn) #f 0 0 #f #f #f #f #f #f #f #f '()))
 
 (define (eaf-flags-useful? flags ecf)
   (and flags (for/or ([f (in-vector flags)]) (not (zero? (remove-useless-eaf f ecf #f))))))
@@ -720,18 +725,109 @@
   (unless (zero? (msum-retslot-flags s)) (msg (string-append "  Retslot flags:" (eaf-flags-string (msum-retslot-flags s)))))
   (unless (zero? (msum-static-chain-flags s)) (msg (string-append "  Static chain flags:" (eaf-flags-string (msum-static-chain-flags s))))))
 
-;; the summary after IPA propagation: a call left to an unavailable
-;; callee collapses the loads (and the stores unless that callee's stores
-;; are ignored) to every base; the global memory flags follow
-(define (ipa-propagated s)
-  (case (msum-ipa-collapse s)
-    [(#f) s]
+;; the summary after IPA propagation (modref_propagate_in_scc), or #f
+;; when the propagation removed it.  The edges are visited as
+;; cur->indirect_calls then cur->callees, i.e. in reverse statement
+;; order.  An unknown call (propagate_unknown_call: an indirect call, an
+;; unavailable callee, an available callee without a summary) sets side
+;; effects / nondeterminism and collapses the loads (and the stores
+;; unless the callee's stores are ignored) to every base; an unavailable
+;; callee's edge then continues.  An available callee's edge merges its
+;; propagated summary (side effects, nondeterminism, every-base trees,
+;; accesses not to the caller's local memory) and, when anything changed
+;; so far, remove_useless_summaries drops the summary unless useful_p
+;; (ecf, false).  D is the function, SEEN the callers in progress.
+(define (ipa-propagated st s [d #f] [seen '()])
+  (define major (gcc-major-version st))
+  (define ecf (if d (decl-ecf-flags st d) 0))
+  (define raw (and d (decl-flag st d 'modref-raw #f)))
+  (define lc #f) (define sc #f)
+  (define side (and raw (msum-side-effects raw)))
+  (define nondet (and raw (msum-nondeterministic raw)))
+  (define changed #f)
+  (define merged (make-hasheqv))
+  (define inlined (hash-copy (if d (decl-flag st d 'ipa-inlined (hasheqv)) (hasheqv))))
+  (define (every-base) (let ([x (make-mtree)]) (set-mtree-every-base?! x #t) x))
+  (define (sim)
+    (define t (struct-copy msum s))
+    (when lc (set-msum-loads! t (every-base)))
+    (when sc (set-msum-stores! t (every-base)))
+    t)
+  (define (useful?) (sum-useful? (sim) ecf #f major))
+  (define (ignore-stores? flags) (or (f? flags (bitwise-ior ECF-PURE ECF-CONST)) (f? flags ECF-NORETURN)))
+  ;; propagate_unknown_call
+  (define (unknown! flags loads? stores?)
+    (define ch #f)
+    (when (or (not (f? flags (bitwise-ior ECF-CONST ECF-PURE))) (f? flags ECF-LOOPING))
+      (unless side (set! side #t) (set! ch #t))
+      (unless (or (f? (if (>= major 15) (bitwise-ior flags ecf) flags) (bitwise-ior ECF-CONST ECF-PURE)) (f? flags ECF-NORETURN))
+        (unless nondet (set! nondet #t) (set! ch #t))))
+    (unless (f? flags (bitwise-ior ECF-CONST ECF-NOVOPS))
+      (when (and loads? (not lc)) (set! lc #t) (set! ch #t))
+      (when (and stores? (not sc)) (set! sc #t) (set! ch #t)))
+    ch)
+  ;; accesses of a callee tree that reach the caller (not its local memory)
+  (define (reaches-caller? tree args)
+    (define (l x) (if x (dyn->list x) '()))
+    (for*/or ([b (in-list (l (mtree-bases tree)))] [r (in-list (l (base-node-refs b)))] [a (in-list (l (ref-node-accesses r)))])
+      (define i (acc-parm-index a))
+      (cond
+        [(< i 0) (not (= i LOCAL-PARM))]
+        [(< i (length args))
+         (define arg (list-ref args i))
+         (not (and (eq? (tree-code arg) 'addr_expr)
+                   (let ([b (get-base-address* (tree-operand arg 0))])
+                     (and (Tree? b) (auto-var? b)))))]
+        [else #t])))
+  (define edges (msum-edges s))
+  (define removed
+    (let/ec k
+      (define (check!) (when (and changed (not (useful?))) (k #t)))
+      (for ([e (in-list (reverse edges))] #:when (eq? (car e) 'indirect))
+        (when (unknown! (cadr e) #t (not (ignore-stores? (cadr e))))
+          (set! changed #t) (check!)))
+      (for ([e (in-list (reverse edges))] #:unless (eq? (car e) 'indirect))
+        (case (car e)
+          [(unavail)
+           (when (unknown! (list-ref e 1) (list-ref e 2) (list-ref e 3)) (set! changed #t))]
+          [(recursive)
+           (unless side (set! side #t) (set! changed #t))
+           (check!)]
+          [(avail)
+           (define c (list-ref e 1)) (define flags (list-ref e 2)) (define args (list-ref e 3))
+           (define n-inlined (hash-ref inlined (decl-uid c) 0))
+           (when (> n-inlined 0) (hash-set! inlined (decl-uid c) (sub1 n-inlined)))
+           (define cs (and (= n-inlined 0)
+                           (let ([pp (decl-flag st c 'modref-past 'unset)])
+                             (if (eq? pp 'unset) (or (decl-flag st c 'modref #f) (decl-flag st c 'modref-ipa #f)) pp))))
+           (define p (and (msum? cs) (msum-loads cs)
+                          (if (memf (lambda (x) (decl-eq? x c)) (cons d seen)) cs (ipa-propagated st cs c (cons d seen)))))
+           (cond
+             [(> n-inlined 0) (void)]
+             [(not p) (when (unknown! flags #t (not (ignore-stores? flags))) (set! changed #t)) (check!)]
+             [else
+              (when (and (msum-side-effects p) (not side)) (set! side #t) (set! changed #t))
+              (when (and (msum-nondeterministic p) (not nondet)
+                         (not (or (f? (if (>= major 15) (bitwise-ior flags ecf) flags) (bitwise-ior ECF-CONST ECF-PURE)) (f? flags ECF-NORETURN))))
+                (set! nondet #t) (set! changed #t))
+              (unless (f? flags (bitwise-ior ECF-CONST ECF-NOVOPS))
+                (define key (decl-uid c))
+                (cond
+                  [(mtree-every-base? (msum-loads p)) (unless lc (set! lc #t) (set! changed #t))]
+                  [(and (not lc) (not (hash-ref merged key #f)) (reaches-caller? (msum-loads p) args)) (set! changed #t)])
+                (unless (ignore-stores? flags)
+                  (cond
+                    [(mtree-every-base? (msum-stores p)) (unless sc (set! sc #t) (set! changed #t))]
+                    [(and (not sc) (not (hash-ref merged key #f)) (reaches-caller? (msum-stores p) args)) (set! changed #t)]))
+                (hash-set! merged key #t)
+                (check!))])]
+          [else (void)]))
+      #f))
+  (cond
+    [removed #f]
+    [(not (or lc sc)) s]
     [else
-     (define t (struct-copy msum s))
-     (when (memq (msum-ipa-collapse s) '(all loads))
-       (set-msum-loads! t (let ([x (make-mtree)]) (set-mtree-every-base?! x #t) x)))
-     (when (memq (msum-ipa-collapse s) '(all stores))
-       (set-msum-stores! t (let ([x (make-mtree)]) (set-mtree-every-base?! x #t) x)))
+     (define t (sim))
      (sum-finalize! t)
      t]))
 
@@ -743,7 +839,13 @@
 ;; has no summary, and it is removed when useful_p (callee | caller ECF
 ;; flags) fails.  The access trees are not merged again: the caller's
 ;; early summary already merged the call's (merge_call_side_effects).
-(define (modref-merge-after-inlining st caller callee)
+;; an IPA inline decision also takes the call edge out of the
+;; propagation (!inline_failed): 'ipa-inlined counts them per callee
+(define (modref-merge-after-inlining st0 caller callee)
+  (define counts (decl-flag st0 caller 'ipa-inlined (hasheqv)))
+  (define st (set-decl-flag st0 caller 'ipa-inlined (hash-update counts (decl-uid callee) add1 0)))
+  (modref-merge-after-inlining* st caller callee))
+(define (modref-merge-after-inlining* st caller callee)
   (define major (gcc-major-version st))
   (define (summary-of d) (or (decl-flag st d 'modref #f) (decl-flag st d 'modref-ipa #f)))
   (define to0 (summary-of caller))
@@ -852,7 +954,7 @@
         (if (decl-flag st0 fndecl 'pure #f) " (pure)" ""))
   ;; a summary kept from an earlier run (the late instance): the IPA
   ;; pass's summary, i.e. this function's early summary as propagated
-  (define past (let ([s (or (callee-summary st0 fndecl) (decl-flag st0 fndecl 'modref-ipa #f))]) (and s (msum-loads s) (ipa-propagated s))))
+  (define past (let ([s (or (callee-summary st0 fndecl) (decl-flag st0 fndecl 'modref-ipa #f))]) (and s (msum-loads s) (ipa-propagated st0 s fndecl))))
   (when past
     (msg! "Past summary:")
     (parameterize ([current-msg! (lambda (s) (msg! "~a" s))]) (dump-summary past)))
@@ -1398,17 +1500,21 @@
         (msg! " - ECF_CONST, ignoring all stores and all loads except for args.")
         (k (void)))
       (define callee (call-fndecl g))
+      (define (edge! e) (set-msum-edges! summary (append (msum-edges summary) (list e))))
       (unless callee
         (msg! (if (gcall-internal? g) " - Internal call" " - Indirect call."))
+        (unless (gcall-internal? g) (edge! (list 'indirect flags)))
         (process-fnspec! g)
         (k (void)))
       (when (recursive-call? g)
+        (edge! (list 'recursive))
         (set! recursive-calls (append recursive-calls (list (cons g bb))))
         (set-side-effects!)
         (msg! " - Skipping recursive call.")
         (k (void)))
       (let ([safe (builtin-safe-for-const callee)])
         (when safe
+          (edge! (list 'unavail (if (eq? safe 'looping) ECF-LOOPING ECF-CONST) #f #f))
           (when (eq? safe 'looping) (set-side-effects!))
           (msg! " - Builtin is safe for const.")
           (k (void))))
@@ -1430,9 +1536,11 @@
                [old (msum-ipa-collapse summary)]
                [l (or loads? (memq old '(all loads)))]
                [w (or stores? (memq old '(all stores)))])
+          (edge! (list 'unavail flags loads? stores?))
           (set-msum-ipa-collapse! summary (cond [(and l w) 'all] [l 'loads] [w 'stores] [else #f])))
         (process-fnspec! g)
         (k (void)))
+      (edge! (list 'avail callee flags (pvector->list (gcall-args g))))
       (define cs (callee-summary st0 callee))
       (unless cs
         (msg! " - No modref summary available for callee.")
@@ -1634,12 +1742,18 @@
     ;; modref_generate analyzes every function in IPA mode (the summary
     ;; kept or not): its finiteness check leaves loop bounds
     (define ipa-useful (ipa-summary-exists? ecf2))
+    ;; the late instance replaces the summary later callers see; the IPA
+    ;; propagation of those callers used the IPA-time one ('modref-past)
+    (define st2p
+      (if (and after-inlining? (eq? 'unset (decl-flag st2 fndecl 'modref-past 'unset)))
+          (set-decl-flag st2 fndecl 'modref-past (or (decl-flag st0 fndecl 'modref #f) (decl-flag st0 fndecl 'modref-ipa #f)))
+          st2))
     (define st3a
       (cond
-        [keep? (set-decl-flag st2 fndecl 'modref summary)]
-        [(and (not past) (not (decl-flag st2 fndecl 'modref-ipa #f)) ipa-useful)
-         (set-decl-flag st2 fndecl 'modref-ipa summary)]
-        [else st2]))
+        [keep? (set-decl-flag st2p fndecl 'modref summary)]
+        [(and (not past) (not (decl-flag st2p fndecl 'modref-ipa #f)) ipa-useful)
+         (set-decl-flag st2p fndecl 'modref-ipa summary)]
+        [else st2p]))
     (define st3b (if (and ipa-raw (not (decl-flag st3a fndecl 'modref-raw #f))) (set-decl-flag st3a fndecl 'modref-raw ipa-raw) st3a))
     (define st3
       (cond

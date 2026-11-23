@@ -1,0 +1,175 @@
+__attribute__((noinline))
+void bump (int * p)
+{
+  _1 = *p;
+  _2 = _1 + 1;
+  *p = _2;
+}
+
+
+__attribute__((noinline))
+void set_box (int * * b, int n)
+{
+  _1 = (long unsigned int) n;
+  _2 = _1 * 4;
+  _3 = (int *) _2;
+  *b = _3;
+}
+
+
+__attribute__((noinline))
+void set_ext (int * p)
+{
+  *p = 2;
+  ext (0B);
+}
+
+
+__attribute__((noinline))
+void set_glob (int * p)
+{
+  *p = 2;
+  g_flag = 1;
+}
+
+
+int local_then_ext (int n)
+{
+  int D.4509;
+  int v;
+
+  try
+    {
+      v = n;
+      bump (&v);
+      ext (&v);
+      D.4509 = v;
+      return D.4509;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int local_then_ext_flags (int n, int * q)
+{
+  int D.4512;
+  int v;
+
+  try
+    {
+      v = n;
+      bump (&v);
+      ext (&v);
+      _1 = *q;
+      v.0_2 = v;
+      D.4512 = _1 + v.0_2;
+      return D.4512;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int ext_then_local (int n)
+{
+  int D.4515;
+  int v;
+
+  try
+    {
+      v = n;
+      ext (&v);
+      bump (&v);
+      D.4515 = v;
+      return D.4515;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int ext_only (int n)
+{
+  int D.4518;
+  int v;
+
+  try
+    {
+      v = n;
+      ext (&v);
+      ext (0B);
+      D.4518 = v;
+      return D.4518;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int collapsed_callee (int n)
+{
+  int D.4521;
+  int v;
+
+  try
+    {
+      set_ext (&v);
+      D.4521 = n;
+      return D.4521;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int global_callee (int n)
+{
+  int D.4524;
+  int v;
+
+  try
+    {
+      set_glob (&v);
+      D.4524 = n;
+      return D.4524;
+    }
+  finally
+    {
+      v = {CLOBBER(eos)};
+    }
+}
+
+
+int box_calls (int n)
+{
+  int D.4527;
+  int * box;
+
+  try
+    {
+      set_box (&box, n);
+      box.1_1 = box;
+      _2 = ext_size (box.1_1);
+      box.2_3 = box;
+      _4 = ext_size (box.2_3);
+      D.4527 = _2 + _4;
+      return D.4527;
+    }
+  finally
+    {
+      box = {CLOBBER(eos)};
+    }
+}
+
+

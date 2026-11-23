@@ -1,0 +1,133 @@
+
+;; Function bump (null)
+;; enabled by -tree-original
+
+
+{
+  *p = *p + 1;
+}
+
+
+;; Function set_box (null)
+;; enabled by -tree-original
+
+
+{
+  *b = (int *) ((long unsigned int) n * 4);
+}
+
+
+;; Function set_ext (null)
+;; enabled by -tree-original
+
+
+{
+  *p = 2;
+  ext (0B);
+}
+
+
+;; Function set_glob (null)
+;; enabled by -tree-original
+
+
+{
+  *p = 2;
+  g_flag = 1;
+}
+
+
+;; Function local_then_ext (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+
+    int v = n;
+  bump (&v);
+  ext ((void *) &v);
+  return v;
+}
+
+
+;; Function local_then_ext_flags (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+
+    int v = n;
+  bump (&v);
+  ext ((void *) &v);
+  return *q + v;
+}
+
+
+;; Function ext_then_local (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+
+    int v = n;
+  ext ((void *) &v);
+  bump (&v);
+  return v;
+}
+
+
+;; Function ext_only (null)
+;; enabled by -tree-original
+
+
+{
+  int v = n;
+
+    int v = n;
+  ext ((void *) &v);
+  ext (0B);
+  return v;
+}
+
+
+;; Function collapsed_callee (null)
+;; enabled by -tree-original
+
+
+{
+  int v;
+
+    int v;
+  set_ext (&v);
+  return n;
+}
+
+
+;; Function global_callee (null)
+;; enabled by -tree-original
+
+
+{
+  int v;
+
+    int v;
+  set_glob (&v);
+  return n;
+}
+
+
+;; Function box_calls (null)
+;; enabled by -tree-original
+
+
+{
+  int * box;
+
+    int * box;
+  set_box (&box, n);
+  return ext_size ((void *) box) + ext_size ((void *) box);
+}
+

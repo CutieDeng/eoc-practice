@@ -1,0 +1,175 @@
+int local_then_ext (int n)
+{
+  int D.3652;
+  int v;
+
+  try
+    {
+      v = n;
+      bump (&v);
+      ext (&v);
+      D.3652 = v;
+      return D.3652;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+__attribute__((noinline))
+void bump (int * p)
+{
+  _1 = *p;
+  _2 = _1 + 1;
+  *p = _2;
+}
+
+
+int local_then_ext_flags (int n, int * q)
+{
+  int D.3655;
+  int v;
+
+  try
+    {
+      v = n;
+      bump (&v);
+      ext (&v);
+      _1 = *q;
+      v.0_2 = v;
+      D.3655 = _1 + v.0_2;
+      return D.3655;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+int ext_then_local (int n)
+{
+  int D.3658;
+  int v;
+
+  try
+    {
+      v = n;
+      ext (&v);
+      bump (&v);
+      D.3658 = v;
+      return D.3658;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+int ext_only (int n)
+{
+  int D.3661;
+  int v;
+
+  try
+    {
+      v = n;
+      ext (&v);
+      ext (0B);
+      D.3661 = v;
+      return D.3661;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+int collapsed_callee (int n)
+{
+  int D.3664;
+  int v;
+
+  try
+    {
+      set_ext (&v);
+      D.3664 = n;
+      return D.3664;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+__attribute__((noinline))
+void set_ext (int * p)
+{
+  *p = 2;
+  ext (0B);
+}
+
+
+int global_callee (int n)
+{
+  int D.3667;
+  int v;
+
+  try
+    {
+      set_glob (&v);
+      D.3667 = n;
+      return D.3667;
+    }
+  finally
+    {
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+__attribute__((noinline))
+void set_glob (int * p)
+{
+  *p = 2;
+  g_flag = 1;
+}
+
+
+int box_calls (int n)
+{
+  int D.3670;
+  int * box;
+
+  try
+    {
+      set_box (&box, n);
+      box.1_1 = box;
+      _2 = ext_size (box.1_1);
+      box.2_3 = box;
+      _4 = ext_size (box.2_3);
+      D.3670 = _2 + _4;
+      return D.3670;
+    }
+  finally
+    {
+      box = {CLOBBER(eol)};
+    }
+}
+
+
+__attribute__((noinline))
+void set_box (int * * b, int n)
+{
+  _1 = (long unsigned int) n;
+  _2 = _1 * 4;
+  _3 = (int *) _2;
+  *b = _3;
+}
+
+
