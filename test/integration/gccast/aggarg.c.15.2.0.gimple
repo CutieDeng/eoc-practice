@@ -1,0 +1,72 @@
+long long int f (long long int a, int d, struct Q c)
+{
+  long long int D.4493;
+  struct Q D.4478;
+
+  try
+    {
+      D.4478.num = 1;
+      D.4478.den = d;
+      D.4493 = rescale (a, D.4478, c);
+      return D.4493;
+    }
+  finally
+    {
+      D.4478 = {CLOBBER(eos)};
+    }
+}
+
+
+long long int g (long long int a, int d, struct Q c)
+{
+  long long int D.4496;
+  struct Q D.4484;
+
+  try
+    {
+      D.4484.num = 1;
+      D.4484.den = d;
+      D.4496 = rescale_nc (a, D.4484, c);
+      return D.4496;
+    }
+  finally
+    {
+      D.4484 = {CLOBBER(eos)};
+    }
+}
+
+
+__attribute__((noinline))
+long long int scale (struct Q b)
+{
+  long long int D.4499;
+
+  _1 = b.num;
+  _2 = (long long int) _1;
+  _3 = _2 * 3;
+  _4 = b.den;
+  _5 = (long long int) _4;
+  D.4499 = _3 + _5;
+  return D.4499;
+}
+
+
+long long int h (int d)
+{
+  long long int D.4501;
+  struct Q q;
+
+  try
+    {
+      q.num = 2;
+      q.den = d;
+      D.4501 = scale (q);
+      return D.4501;
+    }
+  finally
+    {
+      q = {CLOBBER(eos)};
+    }
+}
+
+

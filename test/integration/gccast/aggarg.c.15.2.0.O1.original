@@ -1,0 +1,47 @@
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  struct Q D.4478 = {.num=1, .den=d};
+
+  return rescale (a, <<< Unknown tree: compound_literal_expr
+        struct Q D.4478 = {.num=1, .den=d}; >>>, c);
+}
+
+
+;; Function g (null)
+;; enabled by -tree-original
+
+
+{
+  struct Q D.4484 = {.num=1, .den=d};
+
+  return rescale_nc (a, <<< Unknown tree: compound_literal_expr
+        struct Q D.4484 = {.num=1, .den=d}; >>>, c);
+}
+
+
+;; Function scale (null)
+;; enabled by -tree-original
+
+
+{
+  return (long long int) b.num * 3 + (long long int) b.den;
+}
+
+
+;; Function h (null)
+;; enabled by -tree-original
+
+
+{
+  struct Q q;
+
+    struct Q q;
+  q.num = 2;
+  q.den = d;
+  return scale (q);
+}
+

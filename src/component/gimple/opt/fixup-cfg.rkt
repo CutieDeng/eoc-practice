@@ -94,7 +94,12 @@
              (set! released (cons (ssa-name-version (stmt-vdef g)) released))
              (stmt-set-flag g 'vdef #f)]
             [else g]))
-        (define g2 (if (and const? (stmt-vuse g1)) (stmt-set-flag g1 'vuse #f) g1))
+        ;; a const call keeps the VUSE its arguments / lhs read through
+        ;; (an aggregate passed by value is a memory operand)
+        (define reads-memory?
+          (or (for/or ([a (in-pvector (gcall-args g1))]) (tree-touches-memory? st0* a))
+              (let ([l (gcall-lhs g1)]) (and l (not (ssa-name? l)) (tree-touches-memory? st0* l)))))
+        (define g2 (if (and const? (stmt-vuse g1) (not reads-memory?)) (stmt-set-flag g1 'vuse #f) g1))
         ;; the statement is relinked even when its real operands did not change
         (mfn-replace! m id g2)
         (mfn-relink! m id))

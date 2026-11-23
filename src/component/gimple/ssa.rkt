@@ -40,7 +40,7 @@
          "gimplify.rkt"
          "cfg.rkt")
 
-(provide build-ssa update-ssa-vars ssa-names-in-version-order virtual-operand? stmt-vuse stmt-vdef stmt-vops remove-unused-locals
+(provide build-ssa update-ssa-vars ssa-names-in-version-order virtual-operand? stmt-vuse stmt-vdef stmt-vops tree-touches-memory? remove-unused-locals
          remove-unused-locals/release remove-unused-locals/clobbers map-stmt-trees)
 
 ;; adapter value
