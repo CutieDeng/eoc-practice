@@ -139,14 +139,15 @@
 (define print-cfg-mode (make-parameter #f))
 (define current-print-block (make-parameter #f))     ; (cons cfg bb) or #f
 
-;; dump_probability: "[%.2f%%]" of to_reg_br_prob_base / 100, "[INV]" when uninitialized
+;; dump_probability: "[%.2f%%]" of to_reg_br_prob_base / 100, "[INV]" when
+;; uninitialized.  The 0.01% minimum applies only when to_reg_br_prob_base
+;; is nonzero, so a probability that rounds to 0 prints 0.00%
 (define (probability-string c src dest)
   (define p (prof-prob c src dest))
   (cond
     [(not p) "[INV]"]
     [else
-     (define v (prof-to-reg-br-prob-base p))
-     (define v1 (if (and (< v 1) (> p 0)) 1 v))
+     (define v1 (prof-to-reg-br-prob-base p))
      (format "[~a.~a~a%]" (quotient v1 100) (quotient (remainder v1 100) 10) (remainder v1 10))]))
 (define (prof-to-reg-br-prob-base p) (quotient (+ (* p 10000) 67108864) 134217728))
 (define (block-header-string c bb)

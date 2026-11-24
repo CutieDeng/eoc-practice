@@ -1,0 +1,506 @@
+
+;; Function main_like (main_like, funcdef_no=2, decl_uid=3635, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+callescape(9) = NONLOCAL
+CALLUSED(10) = callescape(9)
+fmt_28 = NONLOCAL
+_1 = *fmt_28
+callescape(15) = NONLOCAL
+CALLUSED(16) = callescape(15)
+callarg(18) = _1
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(16) = callarg(18)
+*callarg(18) = callescape(15)
+CALLCLOBBERED(17) = callarg(18)
+callescape(15) = callarg(18)
+ESCAPED = _1
+have_video_11 = &NULL
+have_video_11 = &NONLOCAL
+_2 = *fmt_28 + 32
+callescape(21) = NONLOCAL
+CALLUSED(22) = callescape(21)
+callarg(24) = _2
+callarg(24) = callarg(24) + UNKNOWN
+callarg(24) = *callarg(24) + UNKNOWN
+CALLUSED(22) = callarg(24)
+*callarg(24) = callescape(21)
+CALLCLOBBERED(23) = callarg(24)
+callescape(21) = callarg(24)
+ESCAPED = _2
+have_audio_12 = &NULL
+have_audio_12 = &NONLOCAL
+callescape(27) = NONLOCAL
+CALLUSED(28) = callescape(27)
+callarg(30) = &NONLOCAL
+callarg(30) = callarg(30) + UNKNOWN
+callarg(30) = *callarg(30) + UNKNOWN
+CALLUSED(28) = callarg(30)
+*callarg(30) = callescape(27)
+CALLCLOBBERED(29) = callarg(30)
+callescape(27) = callarg(30)
+ESCAPED = &NONLOCAL
+_44 = NONLOCAL
+_44 = callarg(30)
+callescape(33) = NONLOCAL
+CALLUSED(34) = callescape(33)
+callarg(36) = &STRING
+callarg(36) = callarg(36) + UNKNOWN
+callarg(36) = *callarg(36) + UNKNOWN
+CALLUSED(34) = callarg(36)
+*callarg(36) = callescape(33)
+CALLCLOBBERED(35) = callarg(36)
+callescape(33) = callarg(36)
+ESCAPED = &STRING
+callescape(37) = NONLOCAL
+CALLUSED(38) = callescape(37)
+callarg(40) = &NONLOCAL
+callarg(40) = callarg(40) + UNKNOWN
+callarg(40) = *callarg(40) + UNKNOWN
+CALLUSED(38) = callarg(40)
+*callarg(40) = callescape(37)
+CALLCLOBBERED(39) = callarg(40)
+callescape(37) = callarg(40)
+ESCAPED = &NONLOCAL
+_45 = NONLOCAL
+_45 = callarg(40)
+callescape(42) = NONLOCAL
+CALLUSED(43) = callescape(42)
+callarg(45) = &STRING
+callarg(45) = callarg(45) + UNKNOWN
+callarg(45) = *callarg(45) + UNKNOWN
+CALLUSED(43) = callarg(45)
+*callarg(45) = callescape(42)
+CALLCLOBBERED(44) = callarg(45)
+callescape(42) = callarg(45)
+ESCAPED = &STRING
+callescape(46) = NONLOCAL
+CALLUSED(47) = callescape(46)
+callarg(49) = &NONLOCAL
+callarg(49) = callarg(49) + UNKNOWN
+callarg(49) = *callarg(49) + UNKNOWN
+CALLUSED(47) = callarg(49)
+*callarg(49) = callescape(46)
+CALLCLOBBERED(48) = callarg(49)
+callescape(46) = callarg(49)
+ESCAPED = &NONLOCAL
+_46 = NONLOCAL
+_46 = callarg(49)
+callescape(51) = NONLOCAL
+CALLUSED(52) = callescape(51)
+callarg(54) = &STRING
+callarg(54) = callarg(54) + UNKNOWN
+callarg(54) = *callarg(54) + UNKNOWN
+CALLUSED(52) = callarg(54)
+*callarg(54) = callescape(51)
+CALLCLOBBERED(53) = callarg(54)
+callescape(51) = callarg(54)
+ESCAPED = &STRING
+callescape(55) = NONLOCAL
+CALLUSED(56) = callescape(55)
+callarg(58) = &NONLOCAL
+callarg(58) = callarg(58) + UNKNOWN
+callarg(58) = *callarg(58) + UNKNOWN
+CALLUSED(56) = callarg(58)
+*callarg(58) = callescape(55)
+CALLCLOBBERED(57) = callarg(58)
+callescape(55) = callarg(58)
+ESCAPED = &NONLOCAL
+_47 = NONLOCAL
+_47 = callarg(58)
+callescape(60) = NONLOCAL
+CALLUSED(61) = callescape(60)
+callarg(63) = &STRING
+callarg(63) = callarg(63) + UNKNOWN
+callarg(63) = *callarg(63) + UNKNOWN
+CALLUSED(61) = callarg(63)
+*callarg(63) = callescape(60)
+CALLCLOBBERED(62) = callarg(63)
+callescape(60) = callarg(63)
+ESCAPED = &STRING
+callescape(65) = NONLOCAL
+CALLUSED(66) = callescape(65)
+callescape(69) = NONLOCAL
+CALLUSED(70) = callescape(69)
+_3 = NONLOCAL
+callescape(74) = NONLOCAL
+CALLUSED(75) = callescape(74)
+_4 = NONLOCAL
+encode_video_36 = _5
+callescape(81) = NONLOCAL
+CALLUSED(82) = callescape(81)
+_6 = NONLOCAL
+encode_audio_38 = _7
+encode_video_13 = encode_video_36
+encode_video_13 = have_video_11
+encode_video_13 = have_video_11
+encode_audio_14 = have_audio_12
+encode_audio_14 = have_audio_12
+encode_audio_14 = encode_audio_38
+_8 = encode_video_13
+_8 = encode_audio_14
+callescape(90) = NONLOCAL
+CALLUSED(91) = callescape(90)
+callescape(94) = NONLOCAL
+CALLUSED(95) = callescape(94)
+callescape(98) = NONLOCAL
+CALLUSED(99) = callescape(98)
+callarg(101) = &NONLOCAL
+callarg(101) = callarg(101) + UNKNOWN
+callarg(101) = *callarg(101) + UNKNOWN
+CALLUSED(99) = callarg(101)
+*callarg(101) = callescape(98)
+CALLCLOBBERED(100) = callarg(101)
+callescape(98) = callarg(101)
+ESCAPED = &NONLOCAL
+callescape(102) = NONLOCAL
+CALLUSED(103) = callescape(102)
+callarg(105) = &NONLOCAL
+callarg(105) = callarg(105) + UNKNOWN
+callarg(105) = *callarg(105) + UNKNOWN
+CALLUSED(103) = callarg(105)
+*callarg(105) = callescape(102)
+CALLCLOBBERED(104) = callarg(105)
+callescape(102) = callarg(105)
+ESCAPED = &NONLOCAL
+_9 = *fmt_28 + 64
+_10 = _9
+callescape(108) = NONLOCAL
+CALLUSED(109) = callescape(108)
+callarg(111) = &NONLOCAL
+callarg(111) = callarg(111) + UNKNOWN
+callarg(111) = *callarg(111) + UNKNOWN
+CALLUSED(109) = callarg(111)
+*callarg(111) = callescape(108)
+CALLCLOBBERED(110) = callarg(111)
+callescape(108) = callarg(111)
+ESCAPED = &NONLOCAL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { STRING ESCAPED NONLOCAL } same as _1
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(9)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+get_fmt = { }
+callescape(9) = { ESCAPED NONLOCAL }
+CALLUSED(10) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(11) = { }
+fmt_28 = { ESCAPED NONLOCAL } same as callescape(9)
+_1 = { STRING ESCAPED NONLOCAL }
+add_stream = { }
+callescape(15) = { ESCAPED NONLOCAL }
+CALLUSED(16) = { ESCAPED NONLOCAL } same as callescape(15)
+CALLCLOBBERED(17) = { ESCAPED NONLOCAL } same as callescape(15)
+callarg(18) = { ESCAPED NONLOCAL } same as callescape(15)
+have_video_11 = { NULL NONLOCAL }
+_2 = { ESCAPED }
+callescape(21) = { ESCAPED NONLOCAL }
+CALLUSED(22) = { ESCAPED NONLOCAL } same as callescape(21)
+CALLCLOBBERED(23) = { ESCAPED } same as callarg(24)
+callarg(24) = { ESCAPED }
+have_audio_12 = { NULL NONLOCAL } same as have_video_11
+open_codec = { }
+callescape(27) = { ESCAPED NONLOCAL }
+CALLUSED(28) = { ESCAPED NONLOCAL } same as callescape(27)
+CALLCLOBBERED(29) = { ESCAPED NONLOCAL } same as callarg(30)
+callarg(30) = { ESCAPED NONLOCAL }
+_44 = { ESCAPED NONLOCAL } same as callescape(27)
+die = { }
+callescape(33) = { STRING ESCAPED NONLOCAL }
+CALLUSED(34) = { STRING ESCAPED NONLOCAL } same as callescape(33)
+CALLCLOBBERED(35) = { STRING } same as callarg(36)
+callarg(36) = { STRING }
+callescape(37) = { ESCAPED NONLOCAL }
+CALLUSED(38) = { ESCAPED NONLOCAL } same as callescape(37)
+CALLCLOBBERED(39) = { ESCAPED NONLOCAL } same as callarg(40)
+callarg(40) = { ESCAPED NONLOCAL }
+_45 = { ESCAPED NONLOCAL } same as callescape(37)
+callescape(42) = { STRING ESCAPED NONLOCAL }
+CALLUSED(43) = { STRING ESCAPED NONLOCAL } same as callescape(42)
+CALLCLOBBERED(44) = { STRING } same as callarg(45)
+callarg(45) = { STRING }
+callescape(46) = { ESCAPED NONLOCAL }
+CALLUSED(47) = { ESCAPED NONLOCAL } same as callescape(46)
+CALLCLOBBERED(48) = { ESCAPED NONLOCAL } same as callarg(49)
+callarg(49) = { ESCAPED NONLOCAL }
+_46 = { ESCAPED NONLOCAL } same as callescape(46)
+callescape(51) = { STRING ESCAPED NONLOCAL }
+CALLUSED(52) = { STRING ESCAPED NONLOCAL } same as callescape(51)
+CALLCLOBBERED(53) = { STRING } same as callarg(54)
+callarg(54) = { STRING }
+callescape(55) = { ESCAPED NONLOCAL }
+CALLUSED(56) = { ESCAPED NONLOCAL } same as callescape(55)
+CALLCLOBBERED(57) = { ESCAPED NONLOCAL } same as callarg(58)
+callarg(58) = { ESCAPED NONLOCAL }
+_47 = { ESCAPED NONLOCAL } same as callescape(55)
+callescape(60) = { STRING ESCAPED NONLOCAL }
+CALLUSED(61) = { STRING ESCAPED NONLOCAL } same as callescape(60)
+CALLCLOBBERED(62) = { STRING } same as callarg(63)
+callarg(63) = { STRING }
+dump = { }
+callescape(65) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLUSED(66) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(67) = { }
+cmp_ts = { }
+callescape(69) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLUSED(70) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(71) = { }
+_3 = { ESCAPED NONLOCAL } same as callescape(9)
+write_v = { }
+callescape(74) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLUSED(75) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(76) = { }
+_4 = { ESCAPED NONLOCAL } same as callescape(9)
+_5 = { }
+encode_video_36 = { }
+write_a = { }
+callescape(81) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLUSED(82) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(83) = { }
+_6 = { ESCAPED NONLOCAL } same as callescape(9)
+_7 = { }
+encode_audio_38 = { }
+encode_video_13 = { NULL NONLOCAL } same as have_video_11
+encode_audio_14 = { NULL NONLOCAL } same as have_video_11
+_8 = { NULL NONLOCAL } same as have_video_11
+callescape(90) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLUSED(91) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(92) = { }
+trailer = { }
+callescape(94) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLUSED(95) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(96) = { }
+close_s = { }
+callescape(98) = { ESCAPED NONLOCAL }
+CALLUSED(99) = { ESCAPED NONLOCAL } same as callescape(98)
+CALLCLOBBERED(100) = { ESCAPED NONLOCAL } same as callarg(101)
+callarg(101) = { ESCAPED NONLOCAL }
+callescape(102) = { ESCAPED NONLOCAL }
+CALLUSED(103) = { ESCAPED NONLOCAL } same as callescape(102)
+CALLCLOBBERED(104) = { ESCAPED NONLOCAL } same as callarg(105)
+callarg(105) = { ESCAPED NONLOCAL }
+_9 = { ESCAPED }
+_10 = { ESCAPED } same as _9
+callescape(108) = { ESCAPED NONLOCAL }
+CALLUSED(109) = { ESCAPED NONLOCAL } same as callescape(108)
+CALLCLOBBERED(110) = { ESCAPED NONLOCAL } same as callarg(111)
+callarg(111) = { ESCAPED NONLOCAL }
+main_like = { }
+
+
+Alias information for main_like
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+fmt_28, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+int main_like ()
+{
+  struct fmt * fmt;
+  int encode_audio;
+  int encode_video;
+  int have_audio;
+  int have_video;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  _Bool _5;
+  int _6;
+  _Bool _7;
+  int _8;
+  int _9;
+  int _10;
+  int _44;
+  int _45;
+  int _46;
+  int _47;
+
+  <bb 2> [local count: 1073741824]:
+  fmt_28 = get_fmt ();
+  _1 = fmt_28->vcodec;
+  if (_1 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  add_stream (_1);
+
+  <bb 4> [local count: 1073741824]:
+  # have_video_11 = PHI <0(2), 1(3)>
+  _2 = fmt_28->acodec;
+  if (_2 != 0)
+    goto <bb 5>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 5> [local count: 354334800]:
+  add_stream (_2);
+
+  <bb 6> [local count: 1073741824]:
+  # have_audio_12 = PHI <0(4), 1(5)>
+  if (have_video_11 != 0)
+    goto <bb 7>; [33.00%]
+  else
+    goto <bb 11>; [67.00%]
+
+  <bb 7> [local count: 354334800]:
+  _44 = open_codec (1);
+  if (_44 < 0)
+    goto <bb 8>; [0.04%]
+  else
+    goto <bb 9>; [99.96%]
+
+  <bb 8> [local count: 141734]:
+  die ("video");
+
+  <bb 9> [local count: 354193067]:
+  _45 = open_codec (3);
+  if (_45 < 0)
+    goto <bb 10>; [0.04%]
+  else
+    goto <bb 11>; [99.96%]
+
+  <bb 10> [local count: 141677]:
+  die ("frame");
+
+  <bb 11> [local count: 1073458415]:
+  if (have_audio_12 != 0)
+    goto <bb 12>; [33.00%]
+  else
+    goto <bb 16>; [67.00%]
+
+  <bb 12> [local count: 354241275]:
+  _46 = open_codec (2);
+  if (_46 < 0)
+    goto <bb 13>; [0.04%]
+  else
+    goto <bb 14>; [99.96%]
+
+  <bb 13> [local count: 141696]:
+  die ("audio");
+
+  <bb 14> [local count: 354099578]:
+  _47 = open_codec (4);
+  if (_47 < 0)
+    goto <bb 15>; [0.04%]
+  else
+    goto <bb 16>; [99.96%]
+
+  <bb 15> [local count: 141640]:
+  die ("resampler");
+
+  <bb 16> [local count: 1073175079]:
+  dump ();
+  if (have_video_11 != 0)
+    goto <bb 17>; [50.00%]
+  else
+    goto <bb 20>; [50.00%]
+
+  <bb 17> [local count: 536587539]:
+  if (have_audio_12 == 0)
+    goto <bb 19>; [50.00%]
+  else
+    goto <bb 18>; [50.00%]
+
+  <bb 18> [local count: 268293770]:
+  _3 = cmp_ts ();
+  if (_3 <= 0)
+    goto <bb 19>; [41.00%]
+  else
+    goto <bb 20>; [59.00%]
+
+  <bb 19> [local count: 378294214]:
+  _4 = write_v ();
+  _5 = _4 == 0;
+  encode_video_36 = (int) _5;
+  goto <bb 22>; [100.00%]
+
+  <bb 20> [local count: 694880865]:
+  if (have_audio_12 != 0)
+    goto <bb 21>; [33.00%]
+  else
+    goto <bb 22>; [67.00%]
+
+  <bb 21> [local count: 229310684]:
+  _6 = write_a ();
+  _7 = _6 == 0;
+  encode_audio_38 = (int) _7;
+
+  <bb 22> [local count: 1073175079]:
+  # encode_video_13 = PHI <encode_video_36(19), have_video_11(20), have_video_11(21)>
+  # encode_audio_14 = PHI <have_audio_12(19), have_audio_12(20), encode_audio_38(21)>
+  _8 = encode_video_13 | encode_audio_14;
+  if (_8 != 0)
+    goto <bb 23>; [33.00%]
+  else
+    goto <bb 24>; [67.00%]
+
+  <bb 23> [local count: 354147774]:
+  dump ();
+
+  <bb 24> [local count: 1073175079]:
+  trailer ();
+  if (have_video_11 != 0)
+    goto <bb 25>; [33.00%]
+  else
+    goto <bb 26>; [67.00%]
+
+  <bb 25> [local count: 354147774]:
+  close_s (1);
+
+  <bb 26> [local count: 1073175079]:
+  if (have_audio_12 != 0)
+    goto <bb 27>; [33.00%]
+  else
+    goto <bb 28>; [67.00%]
+
+  <bb 27> [local count: 354147774]:
+  close_s (2);
+
+  <bb 28> [local count: 1073175079]:
+  _9 = fmt_28->flags;
+  _10 = _9 & 1;
+  if (_10 == 0)
+    goto <bb 29>; [33.00%]
+  else
+    goto <bb 30>; [67.00%]
+
+  <bb 29> [local count: 354147774]:
+  close_s (3);
+
+  <bb 30> [local count: 1073175079]:
+  return 0;
+
+}
+
+

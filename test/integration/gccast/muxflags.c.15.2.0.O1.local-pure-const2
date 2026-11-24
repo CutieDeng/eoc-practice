@@ -1,0 +1,271 @@
+
+;; Function main_like (main_like, funcdef_no=2, decl_uid=4492, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of main_like/3
+   scanning: fmt_28 = get_fmt ();
+  scanning: _1 = fmt_28->vcodec;
+    Indirect ref read is not const
+  scanning: if (_1 != 0)
+  scanning: add_stream (_1);
+  scanning: _2 = fmt_28->acodec;
+    Indirect ref read is not const
+  scanning: if (_2 != 0)
+  scanning: _44 = open_codec (1);
+  scanning: if (_44 < 0)
+  scanning: die ("video");
+  scanning: _45 = open_codec (3);
+  scanning: if (_45 < 0)
+  scanning: die ("frame");
+  scanning: _46 = open_codec (2);
+  scanning: if (_46 < 0)
+  scanning: die ("audio");
+  scanning: _47 = open_codec (4);
+  scanning: if (_47 < 0)
+  scanning: die ("resampler");
+  scanning: _3 = cmp_ts ();
+  scanning: if (_3 <= 0)
+  scanning: dump ();
+  scanning: trailer ();
+  scanning: if (have_video_85 != 0)
+  scanning: close_s (1);
+  scanning: if (have_audio_96 != 0)
+  scanning: close_s (2);
+  scanning: _9 = fmt_28->flags;
+    Indirect ref read is not const
+  scanning: _10 = _9 & 1;
+  scanning: if (_10 == 0)
+  scanning: close_s (3);
+  scanning: return 0;
+  scanning: trailer ();
+  scanning: dump ();
+  scanning: if (have_video_82 != 0)
+  scanning: _77 = fmt_28->acodec;
+    Indirect ref read is not const
+  scanning: if (_77 != 0)
+  scanning: trailer ();
+  scanning: write_v ();
+  scanning: write_a ();
+  scanning: _6 = write_a ();
+  scanning: if (_6 == 0)
+  scanning: dump ();
+  scanning: dump ();
+  scanning: _4 = write_v ();
+  scanning: if (_4 == 0)
+  scanning: if (have_audio_88 != 0)
+  scanning: add_stream (_77);
+  scanning: add_stream (_2);
+Function is locally looping.
+int main_like ()
+{
+  struct fmt * fmt;
+  int encode_audio;
+  int encode_video;
+  int have_audio;
+  int have_video;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _6;
+  int _9;
+  int _10;
+  int _44;
+  int _45;
+  int _46;
+  int _47;
+  int _77;
+
+  <bb 2> [local count: 1073741824]:
+  fmt_28 = get_fmt ();
+  _1 = fmt_28->vcodec;
+  if (_1 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 22>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  add_stream (_1);
+  _2 = fmt_28->acodec;
+  if (_2 != 0)
+    goto <bb 31>; [33.00%]
+  else
+    goto <bb 32>; [67.00%]
+
+  <bb 32> [local count: 237404317]:
+
+  <bb 4> [local count: 354334800]:
+  # have_audio_88 = PHI <0(32), 1(31)>
+  _44 = open_codec (1);
+  if (_44 < 0)
+    goto <bb 5>; [0.04%]
+  else
+    goto <bb 6>; [99.96%]
+
+  <bb 5> [local count: 141734]:
+  die ("video");
+
+  <bb 6> [local count: 354193066]:
+  _45 = open_codec (3);
+  if (_45 < 0)
+    goto <bb 7>; [0.04%]
+  else
+    goto <bb 29>; [99.96%]
+
+  <bb 7> [local count: 141677]:
+  die ("frame");
+
+  <bb 40> [local count: 116836955]:
+
+  <bb 8> [local count: 354334800]:
+  # have_video_82 = PHI <1(40), 0(30)>
+  _46 = open_codec (2);
+  if (_46 < 0)
+    goto <bb 9>; [0.04%]
+  else
+    goto <bb 10>; [99.96%]
+
+  <bb 9> [local count: 141734]:
+  die ("audio");
+
+  <bb 10> [local count: 354193066]:
+  _47 = open_codec (4);
+  if (_47 < 0)
+    goto <bb 11>; [0.04%]
+  else
+    goto <bb 21>; [99.96%]
+
+  <bb 11> [local count: 141677]:
+  die ("resampler");
+
+  <bb 12> [local count: 268435456]:
+  _3 = cmp_ts ();
+  if (_3 <= 0)
+    goto <bb 24>; [41.00%]
+  else
+    goto <bb 25>; [59.00%]
+
+  <bb 37> [local count: 71054864]:
+
+  <bb 13> [local count: 354334800]:
+  # have_video_85 = PHI <0(37), 1(39), 1(24), 1(25)>
+  # have_audio_93 = PHI <1(37), 0(39), 1(24), 1(25)>
+  dump ();
+  trailer ();
+  if (have_video_85 != 0)
+    goto <bb 33>; [28.43%]
+  else
+    goto <bb 34>; [71.57%]
+
+  <bb 34> [local count: 253590975]:
+  goto <bb 15>; [100.00%]
+
+  <bb 33> [local count: 100743825]:
+
+  <bb 14> [local count: 354334800]:
+  # have_audio_95 = PHI <have_audio_93(33), 0(20)>
+  close_s (1);
+
+  <bb 15> [local count: 1073741824]:
+  # have_audio_96 = PHI <have_audio_93(34), have_audio_95(14), have_audio_63(23)>
+  if (have_audio_96 != 0)
+    goto <bb 16>; [33.00%]
+  else
+    goto <bb 35>; [67.00%]
+
+  <bb 35> [local count: 719407024]:
+  goto <bb 17>; [100.00%]
+
+  <bb 16> [local count: 354334800]:
+  close_s (2);
+
+  <bb 17> [local count: 1073741824]:
+  _9 = fmt_28->flags;
+  _10 = _9 & 1;
+  if (_10 == 0)
+    goto <bb 18>; [33.00%]
+  else
+    goto <bb 36>; [67.00%]
+
+  <bb 36> [local count: 719407024]:
+  goto <bb 19>; [100.00%]
+
+  <bb 18> [local count: 354334800]:
+  close_s (3);
+
+  <bb 19> [local count: 1073741824]:
+  return 0;
+
+  <bb 20> [local count: 253590975]:
+  trailer ();
+  goto <bb 14>; [100.00%]
+
+  <bb 21> [local count: 354051389]:
+  dump ();
+  if (have_video_82 != 0)
+    goto <bb 12>; [75.82%]
+  else
+    goto <bb 26>; [24.18%]
+
+  <bb 22> [local count: 719407024]:
+  _77 = fmt_28->acodec;
+  if (_77 != 0)
+    goto <bb 30>; [33.00%]
+  else
+    goto <bb 27>; [67.00%]
+
+  <bb 38> [local count: 1]:
+
+  <bb 23> [local count: 465816050]:
+  # have_audio_63 = PHI <0(27), 1(38)>
+  trailer ();
+  goto <bb 15>; [100.00%]
+
+  <bb 24> [local count: 110058536]:
+  write_v ();
+  goto <bb 13>; [100.00%]
+
+  <bb 25> [local count: 158376920]:
+  write_a ();
+  goto <bb 13>; [100.00%]
+
+  <bb 26> [local count: 71054864]:
+  _6 = write_a ();
+  if (_6 == 0)
+    goto <bb 37>; [100.00%]
+  else
+    goto <bb 38>; [0.00%]
+
+  <bb 27> [local count: 482192591]:
+  dump ();
+  goto <bb 23>; [100.00%]
+
+  <bb 28> [local count: 268435456]:
+  dump ();
+  _4 = write_v ();
+  if (_4 == 0)
+    goto <bb 39>; [5.53%]
+  else
+    goto <bb 20>; [94.47%]
+
+  <bb 39> [local count: 14844482]:
+  goto <bb 13>; [100.00%]
+
+  <bb 29> [local count: 354051389]:
+  if (have_audio_88 != 0)
+    goto <bb 40>; [33.00%]
+  else
+    goto <bb 28>; [67.00%]
+
+  <bb 30> [local count: 237404317]:
+  add_stream (_77);
+  goto <bb 8>; [100.00%]
+
+  <bb 31> [local count: 116930483]:
+  add_stream (_2);
+  goto <bb 4>; [100.00%]
+
+}
+
+

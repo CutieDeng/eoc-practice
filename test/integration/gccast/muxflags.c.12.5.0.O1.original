@@ -1,0 +1,101 @@
+
+;; Function open_video (null)
+;; enabled by -tree-original
+
+
+{
+  if (open_codec (1) < 0)
+    {
+      die ((const char *) "video");
+    }
+  if (open_codec (3) < 0)
+    {
+      die ((const char *) "frame");
+    }
+}
+
+
+;; Function open_audio (null)
+;; enabled by -tree-original
+
+
+{
+  if (open_codec (2) < 0)
+    {
+      die ((const char *) "audio");
+    }
+  if (open_codec (4) < 0)
+    {
+      die ((const char *) "resampler");
+    }
+}
+
+
+;; Function main_like (null)
+;; enabled by -tree-original
+
+
+{
+  int have_video = 0;
+  int have_audio = 0;
+  int encode_video = 0;
+  int encode_audio = 0;
+  struct fmt * fmt = get_fmt ();
+
+    int have_video = 0;
+    int have_audio = 0;
+    int encode_video = 0;
+    int encode_audio = 0;
+    struct fmt * fmt = get_fmt ();
+  if (fmt->vcodec != 0)
+    {
+      add_stream (fmt->vcodec);
+      have_video = 1;
+      encode_video = 1;
+    }
+  if (fmt->acodec != 0)
+    {
+      add_stream (fmt->acodec);
+      have_audio = 1;
+      encode_audio = 1;
+    }
+  if (have_video != 0)
+    {
+      open_video ();
+    }
+  if (have_audio != 0)
+    {
+      open_audio ();
+    }
+  dump ();
+  if (encode_video != 0 && (encode_audio == 0 || cmp_ts () <= 0))
+    {
+      encode_video = write_v () == 0;
+    }
+  else
+    {
+      if (encode_audio != 0)
+        {
+          encode_audio = write_a () == 0;
+        }
+    }
+  if ((encode_video | encode_audio) != 0)
+    {
+      dump ();
+    }
+  trailer ();
+  if (have_video != 0)
+    {
+      close_s (1);
+    }
+  if (have_audio != 0)
+    {
+      close_s (2);
+    }
+  if ((fmt->flags & 1) == 0)
+    {
+      close_s (3);
+    }
+  return 0;
+}
+

@@ -1,0 +1,206 @@
+
+;; Function main_like (main_like, funcdef_no=2, decl_uid=3635, cgraph_uid=3, symbol_order=2)
+
+int main_like ()
+{
+  struct fmt * fmt;
+  int encode_audio;
+  int encode_video;
+  int have_audio;
+  int have_video;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  _Bool _5;
+  int _6;
+  _Bool _7;
+  int _8;
+  int _9;
+  int _10;
+  int _14;
+  int _44;
+  int _45;
+  int _46;
+  int _47;
+  int _59;
+  int _66;
+  int _77;
+
+  <bb 2> [local count: 1073741824]:
+  fmt_28 = get_fmt ();
+  _1 = fmt_28->vcodec;
+  if (_1 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 22>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  add_stream (_1);
+  _2 = fmt_28->acodec;
+  if (_2 != 0)
+    goto <bb 31>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 4> [local count: 354334800]:
+  # have_audio_88 = PHI <0(3), 1(31)>
+  _44 = open_codec (1);
+  if (_44 < 0)
+    goto <bb 5>; [0.04%]
+  else
+    goto <bb 6>; [99.96%]
+
+  <bb 5> [local count: 141734]:
+  die ("video");
+
+  <bb 6> [local count: 354193067]:
+  _45 = open_codec (3);
+  if (_45 < 0)
+    goto <bb 7>; [0.04%]
+  else
+    goto <bb 29>; [99.96%]
+
+  <bb 7> [local count: 141677]:
+  die ("frame");
+
+  <bb 8> [local count: 354241275]:
+  # have_video_82 = PHI <1(29), 0(30)>
+  _46 = open_codec (2);
+  if (_46 < 0)
+    goto <bb 9>; [0.04%]
+  else
+    goto <bb 10>; [99.96%]
+
+  <bb 9> [local count: 141696]:
+  die ("audio");
+
+  <bb 10> [local count: 354099578]:
+  _47 = open_codec (4);
+  if (_47 < 0)
+    goto <bb 11>; [0.04%]
+  else
+    goto <bb 21>; [99.96%]
+
+  <bb 11> [local count: 141640]:
+  die ("resampler");
+
+  <bb 12> [local count: 268293770]:
+  _3 = cmp_ts ();
+  if (_3 <= 0)
+    goto <bb 24>; [41.00%]
+  else
+    goto <bb 25>; [59.00%]
+
+  <bb 13> [local count: 354147774]:
+  # have_video_85 = PHI <0(26), 1(28), 1(24), 1(25)>
+  # have_audio_93 = PHI <1(26), 0(28), 1(24), 1(25)>
+  dump ();
+  trailer ();
+  if (have_video_85 != 0)
+    goto <bb 14>; [28.43%]
+  else
+    goto <bb 15>; [71.57%]
+
+  <bb 14> [local count: 354147774]:
+  # have_audio_95 = PHI <have_audio_93(13), 0(20)>
+  close_s (1);
+
+  <bb 15> [local count: 1073175079]:
+  # have_audio_96 = PHI <have_audio_93(13), have_audio_95(14), have_audio_63(23)>
+  if (have_audio_96 != 0)
+    goto <bb 16>; [33.00%]
+  else
+    goto <bb 17>; [67.00%]
+
+  <bb 16> [local count: 354147774]:
+  close_s (2);
+
+  <bb 17> [local count: 1073175079]:
+  _9 = fmt_28->flags;
+  _10 = _9 & 1;
+  if (_10 == 0)
+    goto <bb 18>; [33.00%]
+  else
+    goto <bb 19>; [67.00%]
+
+  <bb 18> [local count: 354147774]:
+  close_s (3);
+
+  <bb 19> [local count: 1073175079]:
+  return 0;
+
+  <bb 20> [local count: 253457124]:
+  trailer ();
+  goto <bb 14>; [100.00%]
+
+  <bb 21> [local count: 353957938]:
+  dump ();
+  if (have_video_82 != 0)
+    goto <bb 12>; [75.80%]
+  else
+    goto <bb 26>; [24.20%]
+
+  <bb 22> [local count: 719407024]:
+  _77 = fmt_28->acodec;
+  if (_77 != 0)
+    goto <bb 30>; [33.00%]
+  else
+    goto <bb 27>; [67.00%]
+
+  <bb 23> [local count: 465570182]:
+  # have_audio_63 = PHI <0(27), 1(26)>
+  trailer ();
+  goto <bb 15>; [100.00%]
+
+  <bb 24> [local count: 110000445]:
+  _66 = write_v ();
+  goto <bb 13>; [100.00%]
+
+  <bb 25> [local count: 158293325]:
+  _14 = write_a ();
+  goto <bb 13>; [100.00%]
+
+  <bb 26> [local count: 71017360]:
+  _6 = write_a ();
+  _7 = _6 == 0;
+  encode_audio_38 = (int) _7;
+  _8 = encode_audio_38;
+  if (_8 != 0)
+    goto <bb 13>; [100.00%]
+  else
+    goto <bb 23>; [0.00%]
+
+  <bb 27> [local count: 482002707]:
+  dump ();
+  goto <bb 23>; [100.00%]
+
+  <bb 28> [local count: 268293769]:
+  dump ();
+  _4 = write_v ();
+  _5 = _4 == 0;
+  encode_video_36 = (int) _5;
+  _59 = encode_video_36;
+  if (_59 != 0)
+    goto <bb 13>; [5.53%]
+  else
+    goto <bb 20>; [94.47%]
+
+  <bb 29> [local count: 354051390]:
+  # have_audio_108 = PHI <have_audio_88(6)>
+  if (have_audio_108 != 0)
+    goto <bb 8>; [33.00%]
+  else
+    goto <bb 28>; [67.00%]
+
+  <bb 30> [local count: 237404317]:
+  add_stream (_77);
+  goto <bb 8>; [100.00%]
+
+  <bb 31> [local count: 116930483]:
+  add_stream (_2);
+  goto <bb 4>; [100.00%]
+
+}
+
+

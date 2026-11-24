@@ -1,0 +1,271 @@
+
+;; Function main_like (main_like, funcdef_no=2, decl_uid=4492, cgraph_uid=3, symbol_order=2)
+
+int main_like ()
+{
+  struct fmt * fmt;
+  int encode_audio;
+  int encode_video;
+  int have_audio;
+  int have_video;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  _Bool _5;
+  int _6;
+  _Bool _7;
+  int _8;
+  int _9;
+  int _10;
+  int _44;
+  int _45;
+  int _46;
+  int _47;
+  int _59;
+  int _77;
+  int _78;
+
+  <bb 2> [local count: 1073741824]:
+  fmt_28 = get_fmt ();
+  _1 = fmt_28->vcodec;
+  if (_1 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 29>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  add_stream (_1);
+  _2 = fmt_28->acodec;
+  if (_2 != 0)
+    goto <bb 30>; [33.00%]
+  else
+    goto <bb 31>; [67.00%]
+
+  <bb 31> [local count: 237404317]:
+  goto <bb 5>; [100.00%]
+
+  <bb 30> [local count: 116930483]:
+
+  <bb 4> [local count: 354334800]:
+  # _78 = PHI <_2(30), _77(50)>
+  # have_video_79 = PHI <1(30), 0(50)>
+  add_stream (_78);
+  if (have_video_79 != 0)
+    goto <bb 32>; [33.00%]
+  else
+    goto <bb 33>; [67.00%]
+
+  <bb 33> [local count: 237404317]:
+  goto <bb 10>; [100.00%]
+
+  <bb 32> [local count: 116930483]:
+
+  <bb 5> [local count: 354334800]:
+  # have_video_80 = PHI <1(31), have_video_79(32)>
+  # have_audio_88 = PHI <0(31), 1(32)>
+  _44 = open_codec (1);
+  if (_44 < 0)
+    goto <bb 6>; [0.04%]
+  else
+    goto <bb 7>; [99.96%]
+
+  <bb 6> [local count: 141734]:
+  die ("video");
+
+  <bb 7> [local count: 354193066]:
+  _45 = open_codec (3);
+  if (_45 < 0)
+    goto <bb 8>; [0.04%]
+  else
+    goto <bb 34>; [99.96%]
+
+  <bb 8> [local count: 141677]:
+  die ("frame");
+
+  <bb 34> [local count: 354051389]:
+
+  <bb 9> [local count: 836337507]:
+  # have_video_81 = PHI <0(51), have_video_80(34)>
+  # have_audio_89 = PHI <0(51), have_audio_88(34)>
+  if (have_audio_89 != 0)
+    goto <bb 35>; [13.98%]
+  else
+    goto <bb 28>; [86.02%]
+
+  <bb 35> [local count: 116930481]:
+
+  <bb 10> [local count: 354334800]:
+  # have_video_82 = PHI <have_video_81(35), have_video_79(33)>
+  # have_audio_90 = PHI <have_audio_89(35), 1(33)>
+  _46 = open_codec (2);
+  if (_46 < 0)
+    goto <bb 11>; [0.04%]
+  else
+    goto <bb 12>; [99.96%]
+
+  <bb 11> [local count: 141734]:
+  die ("audio");
+
+  <bb 12> [local count: 354193066]:
+  _47 = open_codec (4);
+  if (_47 < 0)
+    goto <bb 13>; [0.04%]
+  else
+    goto <bb 27>; [99.96%]
+
+  <bb 13> [local count: 141677]:
+  die ("resampler");
+
+  <bb 14> [local count: 268435456]:
+  _3 = cmp_ts ();
+  if (_3 <= 0)
+    goto <bb 36>; [41.00%]
+  else
+    goto <bb 37>; [59.00%]
+
+  <bb 36> [local count: 110058536]:
+
+  <bb 15> [local count: 378493992]:
+  # have_video_83 = PHI <have_video_81(48), have_video_82(36)>
+  # have_audio_91 = PHI <have_audio_89(48), have_audio_90(36)>
+  _4 = write_v ();
+  _5 = _4 == 0;
+  encode_video_36 = (int) _5;
+  _59 = encode_video_36 | have_audio_91;
+  if (_59 != 0)
+    goto <bb 38>; [33.00%]
+  else
+    goto <bb 25>; [67.00%]
+
+  <bb 38> [local count: 124903017]:
+  goto <bb 17>; [100.00%]
+
+  <bb 37> [local count: 158376920]:
+
+  <bb 16> [local count: 229431784]:
+  # have_video_84 = PHI <have_video_87(45), have_video_82(37)>
+  # have_audio_92 = PHI <have_audio_97(45), have_audio_90(37)>
+  _6 = write_a ();
+  _7 = _6 == 0;
+  encode_audio_38 = (int) _7;
+  _8 = encode_audio_38 | have_video_84;
+  if (_8 != 0)
+    goto <bb 39>; [100.00%]
+  else
+    goto <bb 40>; [0.00%]
+
+  <bb 40> [local count: 2]:
+  goto <bb 18>; [100.00%]
+
+  <bb 39> [local count: 229431784]:
+
+  <bb 17> [local count: 354334800]:
+  # have_video_85 = PHI <have_video_84(39), have_video_83(38)>
+  # have_audio_93 = PHI <have_audio_92(39), have_audio_91(38)>
+  dump ();
+
+  <bb 18> [local count: 820150849]:
+  # have_video_86 = PHI <have_video_84(40), have_video_85(17), have_video_87(46)>
+  # have_audio_94 = PHI <have_audio_92(40), have_audio_93(17), have_audio_97(46)>
+  trailer ();
+  if (have_video_86 != 0)
+    goto <bb 41>; [12.28%]
+  else
+    goto <bb 42>; [87.72%]
+
+  <bb 42> [local count: 719407024]:
+  goto <bb 20>; [100.00%]
+
+  <bb 41> [local count: 100743825]:
+
+  <bb 19> [local count: 354334800]:
+  # have_audio_95 = PHI <have_audio_94(41), have_audio_91(25)>
+  close_s (1);
+
+  <bb 20> [local count: 1073741824]:
+  # have_audio_96 = PHI <have_audio_94(42), have_audio_95(19)>
+  if (have_audio_96 != 0)
+    goto <bb 21>; [33.00%]
+  else
+    goto <bb 43>; [67.00%]
+
+  <bb 43> [local count: 719407024]:
+  goto <bb 22>; [100.00%]
+
+  <bb 21> [local count: 354334800]:
+  close_s (2);
+
+  <bb 22> [local count: 1073741824]:
+  _9 = fmt_28->flags;
+  _10 = _9 & 1;
+  if (_10 == 0)
+    goto <bb 23>; [33.00%]
+  else
+    goto <bb 44>; [67.00%]
+
+  <bb 44> [local count: 719407024]:
+  goto <bb 24>; [100.00%]
+
+  <bb 23> [local count: 354334800]:
+  close_s (3);
+
+  <bb 24> [local count: 1073741824]:
+  return 0;
+
+  <bb 25> [local count: 253590975]:
+  trailer ();
+  goto <bb 19>; [100.00%]
+
+  <bb 47> [local count: 85615934]:
+
+  <bb 26> [local count: 536870912]:
+  # have_video_87 = PHI <have_video_81(49), have_video_82(47)>
+  # have_audio_97 = PHI <have_audio_89(49), have_audio_90(47)>
+  if (have_audio_97 != 0)
+    goto <bb 45>; [13.23%]
+  else
+    goto <bb 46>; [86.77%]
+
+  <bb 46> [local count: 465816048]:
+  goto <bb 18>; [100.00%]
+
+  <bb 45> [local count: 71054864]:
+  goto <bb 16>; [100.00%]
+
+  <bb 27> [local count: 354051389]:
+  dump ();
+  if (have_video_82 != 0)
+    goto <bb 14>; [75.82%]
+  else
+    goto <bb 47>; [24.18%]
+
+  <bb 28> [local count: 719407024]:
+  dump ();
+  if (have_video_81 != 0)
+    goto <bb 48>; [37.31%]
+  else
+    goto <bb 49>; [62.69%]
+
+  <bb 49> [local count: 450971566]:
+  goto <bb 26>; [100.00%]
+
+  <bb 48> [local count: 268435458]:
+  goto <bb 15>; [100.00%]
+
+  <bb 29> [local count: 719407024]:
+  _77 = fmt_28->acodec;
+  if (_77 != 0)
+    goto <bb 50>; [33.00%]
+  else
+    goto <bb 51>; [67.00%]
+
+  <bb 51> [local count: 482002707]:
+  goto <bb 9>; [100.00%]
+
+  <bb 50> [local count: 237404317]:
+  goto <bb 4>; [100.00%]
+
+}
+
+

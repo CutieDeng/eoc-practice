@@ -1,0 +1,234 @@
+
+;; Function open_video (open_video, funcdef_no=0, decl_uid=3629, cgraph_uid=1, symbol_order=0)
+
+Iterations: 0
+void open_video ()
+{
+  int _1;
+  int _2;
+
+  <bb 2> :
+  _1 = open_codec (1);
+  if (_1 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  die ("video");
+
+  <bb 4> :
+  _2 = open_codec (3);
+  if (_2 < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  die ("frame");
+
+  <bb 6> :
+  return;
+
+}
+
+
+
+;; Function open_audio (open_audio, funcdef_no=1, decl_uid=3632, cgraph_uid=2, symbol_order=1)
+
+Iterations: 0
+void open_audio ()
+{
+  int _1;
+  int _2;
+
+  <bb 2> :
+  _1 = open_codec (2);
+  if (_1 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  die ("audio");
+
+  <bb 4> :
+  _2 = open_codec (4);
+  if (_2 < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  die ("resampler");
+
+  <bb 6> :
+  return;
+
+}
+
+
+
+;; Function main_like (main_like, funcdef_no=2, decl_uid=3635, cgraph_uid=3, symbol_order=2)
+
+Iterations: 0
+int main_like ()
+{
+  struct fmt * fmt;
+  int encode_audio;
+  int encode_video;
+  int have_audio;
+  int have_video;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _5;
+  int _6;
+  _Bool _7;
+  int _8;
+  _Bool _9;
+  int _10;
+  int _11;
+  int _12;
+  int _56;
+
+  <bb 2> :
+  have_video_30 = 0;
+  have_audio_31 = 0;
+  encode_video_32 = 0;
+  encode_audio_33 = 0;
+  fmt_36 = get_fmt ();
+  _1 = fmt_36->vcodec;
+  if (_1 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _2 = fmt_36->vcodec;
+  add_stream (_2);
+  have_video_38 = 1;
+  encode_video_39 = 1;
+
+  <bb 4> :
+  # have_video_13 = PHI <have_video_30(2), have_video_38(3)>
+  # encode_video_15 = PHI <encode_video_32(2), encode_video_39(3)>
+  _3 = fmt_36->acodec;
+  if (_3 != 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _4 = fmt_36->acodec;
+  add_stream (_4);
+  have_audio_41 = 1;
+  encode_audio_42 = 1;
+
+  <bb 6> :
+  # have_audio_14 = PHI <have_audio_31(4), have_audio_41(5)>
+  # encode_audio_17 = PHI <encode_audio_33(4), encode_audio_42(5)>
+  if (have_video_13 != 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  open_video ();
+
+  <bb 8> :
+  if (have_audio_14 != 0)
+    goto <bb 9>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 9> :
+  open_audio ();
+
+  <bb 10> :
+  dump ();
+  if (encode_video_15 != 0)
+    goto <bb 11>; [INV]
+  else
+    goto <bb 14>; [INV]
+
+  <bb 11> :
+  if (encode_audio_17 == 0)
+    goto <bb 13>; [INV]
+  else
+    goto <bb 12>; [INV]
+
+  <bb 12> :
+  _5 = cmp_ts ();
+  if (_5 <= 0)
+    goto <bb 13>; [INV]
+  else
+    goto <bb 14>; [INV]
+
+  <bb 13> :
+  _6 = write_v ();
+  _7 = _6 == 0;
+  encode_video_48 = (int) _7;
+  goto <bb 16>; [INV]
+
+  <bb 14> :
+  if (encode_audio_17 != 0)
+    goto <bb 15>; [INV]
+  else
+    goto <bb 16>; [INV]
+
+  <bb 15> :
+  _8 = write_a ();
+  _9 = _8 == 0;
+  encode_audio_50 = (int) _9;
+
+  <bb 16> :
+  # encode_video_16 = PHI <encode_video_48(13), encode_video_15(14), encode_video_15(15)>
+  # encode_audio_18 = PHI <encode_audio_17(13), encode_audio_17(14), encode_audio_50(15)>
+  _10 = encode_video_16 | encode_audio_18;
+  if (_10 != 0)
+    goto <bb 17>; [INV]
+  else
+    goto <bb 18>; [INV]
+
+  <bb 17> :
+  dump ();
+
+  <bb 18> :
+  trailer ();
+  if (have_video_13 != 0)
+    goto <bb 19>; [INV]
+  else
+    goto <bb 20>; [INV]
+
+  <bb 19> :
+  close_s (1);
+
+  <bb 20> :
+  if (have_audio_14 != 0)
+    goto <bb 21>; [INV]
+  else
+    goto <bb 22>; [INV]
+
+  <bb 21> :
+  close_s (2);
+
+  <bb 22> :
+  _11 = fmt_36->flags;
+  _12 = _11 & 1;
+  if (_12 == 0)
+    goto <bb 23>; [INV]
+  else
+    goto <bb 24>; [INV]
+
+  <bb 23> :
+  close_s (3);
+
+  <bb 24> :
+  _56 = 0;
+  return _56;
+
+}
+
+
