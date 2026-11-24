@@ -1,0 +1,78 @@
+int first ()
+{
+  int D.4486;
+  char * * list;
+
+  _1 = get_handle ();
+  _2 = (long int) _1;
+  list = (char * *) _2;
+  if (list != 0B) goto <D.4484>; else goto <D.4485>;
+  <D.4484>:
+  _3 = *list;
+  use (_3);
+  _4 = list + 8;
+  _5 = *_4;
+  use (_5);
+  D.4486 = 2;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4486;
+  <D.4485>:
+  D.4486 = 0;
+  return D.4486;
+}
+
+
+int same ()
+{
+  int D.4490;
+  char * p;
+
+  _1 = get_word ();
+  p = (char *) _1;
+  if (p == 0B) goto <D.4488>; else goto <D.4489>;
+  <D.4488>:
+  D.4490 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4490;
+  <D.4489>:
+  use (p);
+  D.4490 = 0;
+  return D.4490;
+}
+
+
+int narrow ()
+{
+  int D.4494;
+  char * p;
+
+  _1 = get_handle ();
+  _2 = (short int) _1;
+  _3 = (long int) _2;
+  p = (char *) _3;
+  if (p != 0B) goto <D.4492>; else goto <D.4493>;
+  <D.4492>:
+  use (p);
+  <D.4493>:
+  D.4494 = 0;
+  return D.4494;
+}
+
+
+int direct ()
+{
+  int D.4498;
+  char * q;
+
+  _1 = get_handle ();
+  _2 = (long int) _1;
+  q = (char *) _2;
+  if (q != 0B) goto <D.4496>; else goto <D.4497>;
+  <D.4496>:
+  use (q);
+  <D.4497>:
+  D.4498 = 0;
+  return D.4498;
+}
+
+

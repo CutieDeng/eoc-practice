@@ -16,7 +16,8 @@
 ;; bit_and / bit_ior / bit_xor, min, max, ssa_name (identity),
 ;; integer_cst, pointer_plus.  Pointers are ranges over their unsigned
 ;; bits (prange is not ported): pointer_plus knows nonzero / zero /
-;; varying only.
+;; varying only; from GCC 15 a cast to a pointer gives one interval (the
+;; bounds of the cast range, as prange::set does).
 ;;
 ;; The base fold_range (wi_fold_in_parts per pair, the union over pair
 ;; products, value_range_with_overflow, update_known_bitmask through
@@ -738,7 +739,14 @@
   (define t (tinfo st type))
   (case code
     [(ssa_name integer_cst) (if (ir-undefined? lh) lh (ir-cast-type lh t))]
-    [(nop_expr convert_expr) (cast-fold t lh)]
+    ;; GCC >= 15: a pointer result is a prange, one interval
+    ;; (operator_cast::fold_range into a prange: r.set (type,
+    ;; lower_bound, upper_bound), then the bitmask of the cast range)
+    [(nop_expr convert_expr)
+     (define r (cast-fold t lh))
+     (if (and (>= (current-ro-major) 15) (pointer-type-p st type) (ir-range? r) (> (ir-num-pairs r) 1))
+         (ir-update-bitmask (ir-set t (ir-lower r) (ir-upper r)) (ir-get-bitmask r))
+         r)]
     [(negate_expr) (if (or (ir-undefined? lh) (ir-undefined? rh)) (ir-varying t) (base-fold 'minus_expr t (ir-zero t) lh))]
     [(bit_not_expr)
      (cond

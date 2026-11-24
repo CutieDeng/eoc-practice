@@ -1,0 +1,143 @@
+
+;; Function first (first, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+Iterations: 0
+int first ()
+{
+  char * * list;
+  int _1;
+  long int _2;
+  char * _3;
+  char * * _4;
+  char * _5;
+  int _6;
+  int _11;
+  int _14;
+
+  <bb 2> :
+  _1 = get_handle ();
+  _2 = (long int) _1;
+  list_10 = (char * *) _2;
+  if (list_10 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _3 = *list_10;
+  use (_3);
+  _4 = list_10 + 8;
+  _5 = *_4;
+  use (_5);
+  _14 = 2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _11 = 0;
+
+  <bb 5> :
+  # _6 = PHI <_14(3), _11(4)>
+  return _6;
+
+}
+
+
+
+;; Function same (same, funcdef_no=1, decl_uid=4472, cgraph_uid=2, symbol_order=1)
+
+Iterations: 0
+int same ()
+{
+  char * p;
+  long int _1;
+  int _2;
+  int _8;
+  int _9;
+
+  <bb 2> :
+  _1 = get_word ();
+  p_6 = (char *) _1;
+  if (p_6 == 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _9 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  use (p_6);
+  _8 = 0;
+
+  <bb 5> :
+  # _2 = PHI <_9(3), _8(4)>
+  return _2;
+
+}
+
+
+
+;; Function narrow (narrow, funcdef_no=2, decl_uid=4476, cgraph_uid=3, symbol_order=2)
+
+Iterations: 0
+int narrow ()
+{
+  char * p;
+  int _1;
+  short int _2;
+  long int _3;
+  int _9;
+
+  <bb 2> :
+  _1 = get_handle ();
+  _2 = (short int) _1;
+  _3 = (long int) _2;
+  p_7 = (char *) _3;
+  if (p_7 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  use (p_7);
+
+  <bb 4> :
+  _9 = 0;
+  return _9;
+
+}
+
+
+
+;; Function direct (direct, funcdef_no=3, decl_uid=4480, cgraph_uid=4, symbol_order=3)
+
+Iterations: 0
+int direct ()
+{
+  char * q;
+  int _1;
+  long int _2;
+  int _8;
+
+  <bb 2> :
+  _1 = get_handle ();
+  _2 = (long int) _1;
+  q_6 = (char *) _2;
+  if (q_6 != 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  use (q_6);
+
+  <bb 4> :
+  _8 = 0;
+  return _8;
+
+}
+
+

@@ -884,6 +884,16 @@
             (and (memq ac '(nop_expr convert_expr)) ta (nop-conversion-types? st ta (tree-type (v a1)))
                  (tree-expr-nonzero? st (v a1))))
         (bool-cst (eq? code 'ne_expr)))
+   ;; PR70920 (12.5 and 15.2 alike): (cmp (convert @0) INTEGER_CST@1) for
+   ;; cmp eq / ne, one of @0 and @1 a pointer (not to a function) and the
+   ;; other integral, of the same precision -> (cmp @0 (convert @1))
+   (and (memq code '(eq_expr ne_expr)) (icst? b) (memq ac '(nop_expr convert_expr))
+        (let* ([x0 (v a1)] [t0 (tree-type x0)] [tb (tree-type b)])
+          (define (ptr-not-fn? t) (and (pointer-type-p st t) (not (func-or-method-type-p st (type-type st t)))))
+          (and (or (and (ptr-not-fn? t0) (integral-type-p st tb))
+                   (and (integral-type-p st t0) (ptr-not-fn? tb)))
+               (= (type-precision* st t0) (type-precision* st tb))
+               (bin code x0 (fold-convert st t0 b)))))
    ;; comparisons with the type's extremes
    (extreme-compare st code a b bool-cst)
    ;; X +- C1 cmp C2

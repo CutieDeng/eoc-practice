@@ -1,0 +1,169 @@
+
+;; Function first (first, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of first/1
+   scanning: _1 = get_handle ();
+  scanning: _2 = (long int) _1;
+  scanning: list_10 = (char * *) _2;
+  scanning: if (_1 != 0)
+  scanning: _3 = *list_10;
+    Indirect ref read is not const
+  scanning: use (_3);
+  scanning: _5 = MEM[(char * *)list_10 + 8B];
+    Indirect ref read is not const
+  scanning: use (_5);
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: return _6;
+Function is locally looping.
+int first ()
+{
+  char * * list;
+  int _1;
+  long int _2;
+  char * _3;
+  char * _5;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = get_handle ();
+  _2 = (long int) _1;
+  list_10 = (char * *) _2;
+  if (_1 != 0)
+    goto <bb 3>; [12.02%]
+  else
+    goto <bb 4>; [87.98%]
+
+  <bb 3> [local count: 129063768]:
+  _3 = *list_10;
+  use (_3);
+  _5 = MEM[(char * *)list_10 + 8B];
+  use (_5);
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _6 = PHI <2(3), 0(2)>
+  return _6;
+
+}
+
+
+
+;; Function same (same, funcdef_no=1, decl_uid=4472, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of same/2
+   scanning: _1 = get_word ();
+  scanning: p_6 = (char *) _1;
+  scanning: if (_1 == 0)
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: use (p_6);
+  scanning: return _2;
+Function is locally looping.
+int same ()
+{
+  char * p;
+  long int _1;
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = get_word ();
+  p_6 = (char *) _1;
+  if (_1 == 0)
+    goto <bb 3>; [2.09%]
+  else
+    goto <bb 4>; [97.91%]
+
+  <bb 3> [local count: 22441208]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 1051300616]:
+  use (p_6);
+
+  <bb 5> [local count: 1073741824]:
+  # _2 = PHI <-1(3), 0(4)>
+  return _2;
+
+}
+
+
+
+;; Function narrow (narrow, funcdef_no=2, decl_uid=4476, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of narrow/3
+   scanning: _1 = get_handle ();
+  scanning: _2 = (short int) _1;
+  scanning: _3 = (long int) _2;
+  scanning: p_7 = (char *) _3;
+  scanning: if (_2 != 0)
+  scanning: use (p_7);
+  scanning: return 0;
+Function is locally looping.
+int narrow ()
+{
+  char * p;
+  int _1;
+  short int _2;
+  long int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = get_handle ();
+  _2 = (short int) _1;
+  _3 = (long int) _2;
+  p_7 = (char *) _3;
+  if (_2 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  use (p_7);
+
+  <bb 4> [local count: 1073741824]:
+  return 0;
+
+}
+
+
+
+;; Function direct (direct, funcdef_no=3, decl_uid=4480, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of direct/4
+   scanning: _1 = get_handle ();
+  scanning: _2 = (long int) _1;
+  scanning: q_6 = (char *) _2;
+  scanning: if (_1 != 0)
+  scanning: use (q_6);
+  scanning: return 0;
+Function is locally looping.
+int direct ()
+{
+  char * q;
+  int _1;
+  long int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = get_handle ();
+  _2 = (long int) _1;
+  q_6 = (char *) _2;
+  if (_1 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  use (q_6);
+
+  <bb 4> [local count: 1073741824]:
+  return 0;
+
+}
+
+

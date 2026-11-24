@@ -1,0 +1,67 @@
+
+;; Function first (null)
+;; enabled by -tree-original
+
+
+{
+  char * * list = (char * *) (long int) get_handle ();
+
+    char * * list = (char * *) (long int) get_handle ();
+  if (list != 0B)
+    {
+      use (*list);
+      use (*(list + 8));
+      return 2;
+    }
+  return 0;
+}
+
+
+;; Function same (null)
+;; enabled by -tree-original
+
+
+{
+  char * p = (char *) get_word ();
+
+    char * p = (char *) get_word ();
+  if (p == 0B)
+    {
+      return -1;
+    }
+  use (p);
+  return 0;
+}
+
+
+;; Function narrow (null)
+;; enabled by -tree-original
+
+
+{
+  char * p = (char *) (long int) (short int) get_handle ();
+
+    char * p = (char *) (long int) (short int) get_handle ();
+  if (p != 0B)
+    {
+      use (p);
+    }
+  return 0;
+}
+
+
+;; Function direct (null)
+;; enabled by -tree-original
+
+
+{
+  char * q = (char *) (long int) get_handle ();
+
+    char * q = (char *) (long int) get_handle ();
+  if (q != 0B)
+    {
+      use (q);
+    }
+  return 0;
+}
+
