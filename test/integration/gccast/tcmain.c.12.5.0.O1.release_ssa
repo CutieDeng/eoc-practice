@@ -1,0 +1,164 @@
+
+;; Function setup_graph (setup_graph, funcdef_no=1, decl_uid=4076, cgraph_uid=2, symbol_order=1)
+
+Released 2 names, 8.00%, removed 2 holes
+int setup_graph (int k, const char * spec)
+{
+  int ret;
+  void * g;
+  void * i;
+  void * o;
+  char buf[64];
+  char args[512];
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+
+  <bb 2> [local count: 1073741824]:
+  o_8 = alloc_io ();
+  i_10 = alloc_io ();
+  g_12 = alloc_graph ();
+  _1 = o_8 == 0B;
+  _2 = i_10 == 0B;
+  _3 = _1 | _2;
+  if (_3 != 0)
+    goto <bb 4>; [1.04%]
+  else
+    goto <bb 3>; [98.96%]
+
+  <bb 3> [local count: 1062574913]:
+  if (g_12 == 0B)
+    goto <bb 4>; [0.91%]
+  else
+    goto <bb 5>; [99.09%]
+
+  <bb 4> [local count: 20836341]:
+  // predicted unlikely by goto predictor.
+  goto <bb 7>; [100.00%]
+
+  <bb 5> [local count: 1052905484]:
+  __builtin_snprintf (&args, 512, "k=%d:%s", k_13(D), spec_14(D));
+  __builtin_snprintf (&buf, 64, "%d", k_13(D));
+  ret_18 = configure (g_12, &args);
+  if (ret_18 >= 0)
+    goto <bb 6>; [41.48%]
+  else
+    goto <bb 7>; [58.52%]
+
+  <bb 6> [local count: 436745198]:
+  ret_20 = configure (g_12, &buf);
+
+  <bb 7> [local count: 1073741824]:
+  # ret_4 = PHI <-12(4), ret_18(5), ret_20(6)>
+end:
+  release (i_10);
+  release (o_8);
+  args ={v} {CLOBBER(eol)};
+  buf ={v} {CLOBBER(eol)};
+  return ret_4;
+
+}
+
+
+
+;; Function setup_all (setup_all, funcdef_no=2, decl_uid=4086, cgraph_uid=3, symbol_order=2)
+
+Released 3 names, 25.00%, removed 3 holes
+int setup_all (struct ctx * c)
+{
+  int ret;
+  unsigned int i;
+  int i.0_1;
+  unsigned int _2;
+  int _4;
+
+  <bb 2> [local count: 114863530]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 1014686026]:
+  i.0_1 = (int) i_3;
+  ret_10 = setup_graph (i.0_1, "spec");
+  if (ret_10 != 0)
+    goto <bb 6>; [5.50%]
+  else
+    goto <bb 4>; [94.50%]
+
+  <bb 4> [local count: 958878296]:
+  i_11 = i_3 + 1;
+
+  <bb 5> [local count: 1073741824]:
+  # i_3 = PHI <0(2), i_11(4)>
+  _2 = c_8(D)->n;
+  if (_2 > i_3)
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 6>; [5.50%]
+
+  <bb 6> [local count: 114863531]:
+  # _4 = PHI <ret_10(3), 0(5)>
+  return _4;
+
+}
+
+
+
+;; Function main (main, funcdef_no=3, decl_uid=4095, cgraph_uid=4, symbol_order=3) (executed once)
+
+Released 4 names, 16.00%, removed 4 holes
+int main ()
+{
+  int ret;
+  char msg[1024];
+  unsigned int i;
+  struct ctx * c;
+  unsigned int _1;
+  struct st * _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  struct st * _5;
+  void * * _6;
+  long unsigned int _7;
+  void * * _8;
+  void * _9;
+  unsigned int _10;
+  int _12;
+
+  <bb 2> [local count: 160390549]:
+  c_17 = get_ctx ();
+  ret_19 = setup_all (c_17);
+  _1 = c_17->n;
+  __builtin_snprintf (&msg, 1024, "%u streams", _1);
+  puts (&msg);
+  if (ret_19 < 0)
+    goto <bb 5>; [26.36%]
+  else
+    goto <bb 4>; [73.64%]
+
+  <bb 3> [local count: 955630226]:
+  _2 = c_17->s;
+  _3 = (long unsigned int) i_11;
+  _4 = _3 * 12;
+  _5 = _2 + _4;
+  _6 = c_17->items;
+  _7 = _3 * 8;
+  _8 = _6 + _7;
+  _9 = *_8;
+  use_st (_5, _9);
+  i_23 = i_11 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_11 = PHI <0(2), i_23(3)>
+  _10 = c_17->n;
+  if (_10 > i_11)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 160390549]:
+  # _12 = PHI <1(2), 0(4)>
+  msg ={v} {CLOBBER(eol)};
+  return _12;
+
+}
+
+

@@ -529,6 +529,22 @@
        [(and must-check-rslt (scev-probably-wraps? #f new-base new-step at l #f)) (values #f #f #f)]
        [else (values #t new-base new-step)])]))
 
+;; scev_var_range_cant_overflow (12.5 and 15.2): VAR, evaluated in every
+;; iteration (its definition dominates the latch), has a global range
+;; leaving room for one more STEP in its type
+(define (scev-var-range-cant-overflow? var step l)
+  (define t (tree-type var))
+  (define def-bb (def-bb-of var))
+  (and (ty-int? t) def-bb (dominated-by? (loop-latch l) def-bb)
+       (let ([r (global-range var)])
+         (and r
+              (let* ([prec (ty-prec (tree-type step))]
+                     [v (modulo (icst-val step) (arithmetic-shift 1 prec))]
+                     [neg? (bitwise-bit-set? v (sub1 prec))]
+                     [mag (if neg? (- (arithmetic-shift 1 prec) v) v)]
+                     [diff (if neg? (- (car r) (ty-min t)) (- (ty-max t) (cdr r)))])
+                (>= diff mag))))))
+
 ;; scev_probably_wraps_p: an IV of a type whose overflow is undefined does
 ;; not wrap when the language semantics may be used; otherwise only an
 ;; IV whose type range covers BASE + STEP * (niter + 1) is known not to
@@ -538,7 +554,11 @@
     [(chrec-contains-undetermined? step) #t]
     [(integer-zerop step) #f]
     [(and use-ovf (nowrap-type-p (tree-type base))) #f]
+    ;; an upper bound on the step is needed for the estimates
+    [(not (icst? step)) #t]
+    [(and var (Tree? var) (eq? (tree-code var) 'ssa_name) l (scev-var-range-cant-overflow? var step l)) #f]
     [else
+     ;; loop_exits_before_overflow, for a constant number of iterations
      (define nit (and l (number-of-latch-executions l)))
      (cond
        [(and (icst? base) (icst? step) nit (icst? nit))

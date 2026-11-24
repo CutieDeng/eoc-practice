@@ -1,0 +1,174 @@
+
+;; Function setup_graph (setup_graph, funcdef_no=1, decl_uid=4076, cgraph_uid=2, symbol_order=1)
+
+int setup_graph (int k, const char * spec)
+{
+  int ret;
+  void * g;
+  void * i;
+  void * o;
+  char buf[64];
+  char args[512];
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+
+  <bb 2> :
+  o_8 = alloc_io ();
+  i_10 = alloc_io ();
+  g_12 = alloc_graph ();
+  _1 = o_8 == 0B;
+  _2 = i_10 == 0B;
+  _3 = _1 | _2;
+  if (_3 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  if (g_12 == 0B)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  // predicted unlikely by goto predictor.
+  goto <bb 7>; [INV]
+
+  <bb 5> :
+  __builtin_snprintf (&args, 512, "k=%d:%s", k_13(D), spec_14(D));
+  __builtin_snprintf (&buf, 64, "%d", k_13(D));
+  ret_18 = configure (g_12, &args);
+  if (ret_18 >= 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  ret_20 = configure (g_12, &buf);
+
+  <bb 7> :
+  # ret_4 = PHI <-12(4), ret_18(5), ret_20(6)>
+end:
+  release (i_10);
+  release (o_8);
+  args ={v} {CLOBBER(eol)};
+  buf ={v} {CLOBBER(eol)};
+  return ret_4;
+
+}
+
+
+
+;; Function setup_all (setup_all, funcdef_no=2, decl_uid=4086, cgraph_uid=3, symbol_order=2)
+
+Removing basic block 7
+int setup_all (struct ctx * c)
+{
+  int ret;
+  unsigned int i;
+  int i.0_1;
+  unsigned int _2;
+  int _4;
+
+  <bb 2> :
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  i.0_1 = (int) i_3;
+  ret_12 = setup_graph (i.0_1, "spec");
+  if (ret_12 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 5> :
+  i_13 = i_3 + 1;
+
+  <bb 6> :
+  # i_3 = PHI <0(2), i_13(5)>
+  _2 = c_9(D)->n;
+  if (i_3 < _2)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  # _4 = PHI <ret_12(4), 0(6)>
+  return _4;
+
+}
+
+
+
+;; Function main (main, funcdef_no=3, decl_uid=4095, cgraph_uid=4, symbol_order=3)
+
+Removing basic block 4
+Removing basic block 7
+int main ()
+{
+  int ret;
+  char msg[1024];
+  unsigned int i;
+  struct ctx * c;
+  unsigned int _1;
+  struct st * _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  struct st * _5;
+  void * * _6;
+  long unsigned int _7;
+  long unsigned int _8;
+  void * * _9;
+  void * _10;
+  unsigned int _11;
+  int _13;
+
+  <bb 2> :
+  c_18 = get_ctx ();
+  ret_20 = setup_all (c_18);
+  _1 = c_18->n;
+  __builtin_snprintf (&msg, 1024, "%u streams", _1);
+  puts (&msg);
+  if (ret_20 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 6>; [INV]
+
+  <bb 4> :
+  _2 = c_18->s;
+  _3 = (long unsigned int) i_12;
+  _4 = _3 * 12;
+  _5 = _2 + _4;
+  _6 = c_18->items;
+  _7 = (long unsigned int) i_12;
+  _8 = _7 * 8;
+  _9 = _6 + _8;
+  _10 = *_9;
+  use_st (_5, _10);
+  i_26 = i_12 + 1;
+
+  <bb 5> :
+  # i_12 = PHI <0(2), i_26(4)>
+  _11 = c_18->n;
+  if (i_12 < _11)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  # _13 = PHI <1(3), 0(5)>
+  msg ={v} {CLOBBER(eol)};
+  return _13;
+
+}
+
+

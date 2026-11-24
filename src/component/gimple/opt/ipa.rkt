@@ -296,20 +296,36 @@
   (define self-stack (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) (estimated-self-stack-size st (vector-ref f 2)))))
   (define est-stack (make-hasheqv))
   (for ([(u v) (in-hash self-stack)]) (hash-set! est-stack u v))
+  ;; a function inlined into its only caller (cgraph inlined_to): the
+  ;; chain from a caller up to the function it ended up in
+  (define inlined-into (make-hasheqv))
+  (define (chain uid)
+    (let loop ([u uid] [acc '()])
+      (define next (hash-ref inlined-into u #f))
+      (if (and next (not (memv next acc)) (not (= next uid))) (loop next (cons u acc)) (reverse (cons u acc)))))
+  ;; ipa_merge_fn_summary_after_inlining: the callee's frame sits at
+  ;; ipa_get_stack_frame_offset (the self frames from the caller up to the
+  ;; root); the root's estimate is the larger of its own and that peak
   (define (record-stack! caller-uid callee-uid)
-    (hash-set! est-stack caller-uid (max (hash-ref est-stack caller-uid 0)
-                                         (+ (hash-ref self-stack caller-uid 0) (hash-ref est-stack callee-uid 0)))))
-  ;; caller_growth_limits' stack frame check (the caller not inlined
-  ;; itself: offset 0): #t when it passes
+    (define ch (chain caller-uid))
+    (define root (last ch))
+    (define offset (for/sum ([u (in-list ch)]) (hash-ref self-stack u 0)))
+    (hash-set! est-stack root (max (hash-ref est-stack root 0) (+ offset (hash-ref est-stack callee-uid 0)))))
+  ;; caller_growth_limits' stack frame check: the limit is the largest self
+  ;; frame on the way from the caller to the function it is inlined into,
+  ;; the new frame (ipa_get_stack_frame_offset of that root is 0) is the
+  ;; caller's own plus the callee's estimate, compared with the root's
+  ;; estimate: #t when it passes
   (define (stack-ok? caller-uid callee-uid)
     (define what (hash-ref est-stack callee-uid 0))
     (cond
       [(zero? what) #t]
       [else
-       (define self (hash-ref self-stack caller-uid 0))
-       (define limit (+ self (quotient (* self param-stack-frame-growth) 100)))
-       (define inlined (+ self what))
-       (not (and (> inlined limit) (> inlined (hash-ref est-stack caller-uid 0)) (> inlined param-large-stack-frame)))]))
+       (define ch (chain caller-uid))
+       (define self-max (for/fold ([m 0]) ([u (in-list ch)]) (max m (hash-ref self-stack u 0))))
+       (define limit (+ self-max (quotient (* self-max param-stack-frame-growth) 100)))
+       (define inlined (+ (hash-ref self-stack caller-uid 0) what))
+       (not (and (> inlined limit) (> inlined (hash-ref est-stack (last ch) 0)) (> inlined param-large-stack-frame)))]))
   ;; callers: callee uid -> list of (vector caller-uid call-size bb)
   (define callers (make-hasheqv))
   (define address-taken (make-hasheqv))
@@ -447,11 +463,15 @@
         (record-stack! (vector-ref c 0) uid)
         (set! decisions (cons (cons (vector-ref c 0) d) decisions))
         (hash-update! plan (vector-ref c 0) (lambda (h) (hash-set h uid f)) (hasheqv)))
-      (when (= (length taken) (length cs)) (hash-set! inlined uid #t))))
+      (when (= (length taken) (length cs))
+        (hash-set! inlined uid #t)
+        (when (= 1 (length cs)) (hash-set! inlined-into uid (vector-ref (car cs) 0))))))
   (for* ([cold (in-list '(#f #t))] [f (in-list (reverse fns))])
     (define d (vector-ref f 0))
     (when (and (not (hash-ref inlined (decl-uid d) #f)) (want-all-callers? d cold))
       (hash-set! inlined (decl-uid d) #t)
+      (let ([cs (hash-ref callers (decl-uid d) '())])
+        (when (= 1 (length cs)) (hash-set! inlined-into (decl-uid d) (vector-ref (car cs) 0))))
       (for ([c (in-list (hash-ref callers (decl-uid d) '()))])
         (record-stack! (vector-ref c 0) (decl-uid d))
         (set! decisions (cons (cons (vector-ref c 0) d) decisions))

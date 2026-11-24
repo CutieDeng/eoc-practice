@@ -1,0 +1,531 @@
+
+;; Function main (main, funcdef_no=3, decl_uid=4095, cgraph_uid=4, symbol_order=3) (executed once)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+callescape(9) = NONLOCAL
+CALLUSED(10) = callescape(9)
+c_17 = NONLOCAL
+i.0_26 = i_25
+callescape(16) = NONLOCAL
+CALLUSED(17) = callescape(16)
+o_31 = NONLOCAL
+callescape(20) = NONLOCAL
+CALLUSED(21) = callescape(20)
+i_32 = NONLOCAL
+callescape(25) = NONLOCAL
+CALLUSED(26) = callescape(25)
+g_33 = NONLOCAL
+_36 = _34
+_36 = _35
+callescape(33) = NONLOCAL
+CALLUSED(34) = callescape(33)
+callarg(36) = &args
+callarg(36) = callarg(36) + UNKNOWN
+callarg(36) = *callarg(36) + UNKNOWN
+CALLUSED(34) = callarg(36)
+*callarg(36) = callescape(33)
+CALLCLOBBERED(35) = callarg(36)
+callescape(33) = callarg(36)
+ESCAPED = &args
+callarg(38) = &NONLOCAL
+callarg(38) = callarg(38) + UNKNOWN
+callarg(38) = *callarg(38) + UNKNOWN
+CALLUSED(34) = callarg(38)
+*callarg(38) = callescape(33)
+CALLCLOBBERED(35) = callarg(38)
+callescape(33) = callarg(38)
+ESCAPED = &NONLOCAL
+callarg(39) = &STRING
+callarg(39) = callarg(39) + UNKNOWN
+callarg(39) = *callarg(39) + UNKNOWN
+CALLUSED(34) = callarg(39)
+*callarg(39) = callescape(33)
+CALLCLOBBERED(35) = callarg(39)
+callescape(33) = callarg(39)
+ESCAPED = &STRING
+callarg(40) = i.0_26
+callarg(40) = callarg(40) + UNKNOWN
+callarg(40) = *callarg(40) + UNKNOWN
+CALLUSED(34) = callarg(40)
+*callarg(40) = callescape(33)
+CALLCLOBBERED(35) = callarg(40)
+callescape(33) = callarg(40)
+ESCAPED = i.0_26
+callarg(41) = &STRING
+callarg(41) = callarg(41) + UNKNOWN
+callarg(41) = *callarg(41) + UNKNOWN
+CALLUSED(34) = callarg(41)
+*callarg(41) = callescape(33)
+CALLCLOBBERED(35) = callarg(41)
+callescape(33) = callarg(41)
+ESCAPED = &STRING
+callescape(42) = NONLOCAL
+CALLUSED(43) = callescape(42)
+callarg(45) = &buf
+callarg(45) = callarg(45) + UNKNOWN
+callarg(45) = *callarg(45) + UNKNOWN
+CALLUSED(43) = callarg(45)
+*callarg(45) = callescape(42)
+CALLCLOBBERED(44) = callarg(45)
+callescape(42) = callarg(45)
+ESCAPED = &buf
+callarg(47) = &NONLOCAL
+callarg(47) = callarg(47) + UNKNOWN
+callarg(47) = *callarg(47) + UNKNOWN
+CALLUSED(43) = callarg(47)
+*callarg(47) = callescape(42)
+CALLCLOBBERED(44) = callarg(47)
+callescape(42) = callarg(47)
+ESCAPED = &NONLOCAL
+callarg(48) = &STRING
+callarg(48) = callarg(48) + UNKNOWN
+callarg(48) = *callarg(48) + UNKNOWN
+CALLUSED(43) = callarg(48)
+*callarg(48) = callescape(42)
+CALLCLOBBERED(44) = callarg(48)
+callescape(42) = callarg(48)
+ESCAPED = &STRING
+callarg(49) = i.0_26
+callarg(49) = callarg(49) + UNKNOWN
+callarg(49) = *callarg(49) + UNKNOWN
+CALLUSED(43) = callarg(49)
+*callarg(49) = callescape(42)
+CALLCLOBBERED(44) = callarg(49)
+callescape(42) = callarg(49)
+ESCAPED = i.0_26
+callescape(51) = NONLOCAL
+CALLUSED(52) = callescape(51)
+callarg(54) = g_33
+callarg(54) = callarg(54) + UNKNOWN
+callarg(54) = *callarg(54) + UNKNOWN
+CALLUSED(52) = callarg(54)
+*callarg(54) = callescape(51)
+CALLCLOBBERED(53) = callarg(54)
+callescape(51) = callarg(54)
+ESCAPED = g_33
+callarg(55) = &args
+callarg(55) = callarg(55) + UNKNOWN
+callarg(55) = *callarg(55) + UNKNOWN
+CALLUSED(52) = callarg(55)
+*callarg(55) = callescape(51)
+CALLCLOBBERED(53) = callarg(55)
+callescape(51) = callarg(55)
+ESCAPED = &args
+ret_37 = NONLOCAL
+ret_37 = callarg(54)
+ret_37 = callarg(55)
+callescape(57) = NONLOCAL
+CALLUSED(58) = callescape(57)
+callarg(60) = g_33
+callarg(60) = callarg(60) + UNKNOWN
+callarg(60) = *callarg(60) + UNKNOWN
+CALLUSED(58) = callarg(60)
+*callarg(60) = callescape(57)
+CALLCLOBBERED(59) = callarg(60)
+callescape(57) = callarg(60)
+ESCAPED = g_33
+callarg(61) = &buf
+callarg(61) = callarg(61) + UNKNOWN
+callarg(61) = *callarg(61) + UNKNOWN
+CALLUSED(58) = callarg(61)
+*callarg(61) = callescape(57)
+CALLCLOBBERED(59) = callarg(61)
+callescape(57) = callarg(61)
+ESCAPED = &buf
+ret_38 = NONLOCAL
+ret_38 = callarg(60)
+ret_38 = callarg(61)
+ret_39 = &NONLOCAL
+ret_39 = ret_37
+ret_39 = ret_38
+ret_39 = &NONLOCAL
+callescape(65) = NONLOCAL
+CALLUSED(66) = callescape(65)
+callarg(68) = i_32
+callarg(68) = callarg(68) + UNKNOWN
+callarg(68) = *callarg(68) + UNKNOWN
+CALLUSED(66) = callarg(68)
+*callarg(68) = callescape(65)
+CALLCLOBBERED(67) = callarg(68)
+callescape(65) = callarg(68)
+ESCAPED = i_32
+callescape(69) = NONLOCAL
+CALLUSED(70) = callescape(69)
+callarg(72) = o_31
+callarg(72) = callarg(72) + UNKNOWN
+callarg(72) = *callarg(72) + UNKNOWN
+CALLUSED(70) = callarg(72)
+*callarg(72) = callescape(69)
+CALLCLOBBERED(71) = callarg(72)
+callescape(69) = callarg(72)
+ESCAPED = o_31
+i_28 = i_25
+i_28 = &NONLOCAL
+i_25 = &NULL
+i_25 = i_28
+_29 = *c_17
+_30 = ret_39
+_30 = &NULL
+_1 = *c_17
+callescape(77) = NONLOCAL
+CALLUSED(78) = callescape(77)
+callarg(80) = &msg
+callarg(80) = callarg(80) + UNKNOWN
+callarg(80) = *callarg(80) + UNKNOWN
+CALLUSED(78) = callarg(80)
+*callarg(80) = callescape(77)
+CALLCLOBBERED(79) = callarg(80)
+callescape(77) = callarg(80)
+ESCAPED = &msg
+callarg(82) = &NONLOCAL
+callarg(82) = callarg(82) + UNKNOWN
+callarg(82) = *callarg(82) + UNKNOWN
+CALLUSED(78) = callarg(82)
+*callarg(82) = callescape(77)
+CALLCLOBBERED(79) = callarg(82)
+callescape(77) = callarg(82)
+ESCAPED = &NONLOCAL
+callarg(83) = &STRING
+callarg(83) = callarg(83) + UNKNOWN
+callarg(83) = *callarg(83) + UNKNOWN
+CALLUSED(78) = callarg(83)
+*callarg(83) = callescape(77)
+CALLCLOBBERED(79) = callarg(83)
+callescape(77) = callarg(83)
+ESCAPED = &STRING
+callarg(84) = _1
+callarg(84) = callarg(84) + UNKNOWN
+callarg(84) = *callarg(84) + UNKNOWN
+CALLUSED(78) = callarg(84)
+*callarg(84) = callescape(77)
+CALLCLOBBERED(79) = callarg(84)
+callescape(77) = callarg(84)
+ESCAPED = _1
+callescape(86) = NONLOCAL
+CALLUSED(87) = callescape(86)
+callarg(89) = &msg
+callarg(89) = callarg(89) + UNKNOWN
+callarg(89) = *callarg(89) + UNKNOWN
+CALLUSED(87) = callarg(89)
+*callarg(89) = callescape(86)
+CALLCLOBBERED(88) = callarg(89)
+callescape(86) = callarg(89)
+ESCAPED = &msg
+_2 = *c_17 + 128
+_3 = i_11
+_4 = _3
+_4 = &NONLOCAL
+_5 = _2
+_6 = *c_17 + 64
+_7 = _3
+_7 = &NONLOCAL
+_8 = _6
+_9 = *_8
+callescape(100) = NONLOCAL
+CALLUSED(101) = callescape(100)
+callarg(103) = _5
+callarg(103) = callarg(103) + UNKNOWN
+callarg(103) = *callarg(103) + UNKNOWN
+CALLUSED(101) = callarg(103)
+*callarg(103) = callescape(100)
+CALLCLOBBERED(102) = callarg(103)
+callescape(100) = callarg(103)
+ESCAPED = _5
+callarg(104) = _9
+callarg(104) = callarg(104) + UNKNOWN
+callarg(104) = *callarg(104) + UNKNOWN
+CALLUSED(101) = callarg(104)
+*callarg(104) = callescape(100)
+CALLCLOBBERED(102) = callarg(104)
+callescape(100) = callarg(104)
+ESCAPED = _9
+i_23 = i_11
+i_23 = &NONLOCAL
+i_11 = &NULL
+i_11 = i_23
+_10 = *c_17
+_12 = &NONLOCAL
+_12 = &NULL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL STRING ESCAPED NONLOCAL args buf msg } same as _29
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(9)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+args = { ESCAPED NONLOCAL args }
+buf = { ESCAPED NONLOCAL buf }
+msg = { ESCAPED NONLOCAL msg }
+get_ctx = { }
+callescape(9) = { ESCAPED NONLOCAL }
+CALLUSED(10) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(11) = { }
+c_17 = { ESCAPED NONLOCAL } same as callescape(9)
+i.0_26 = { NULL NONLOCAL }
+i_25 = { NULL NONLOCAL } same as i.0_26
+alloc_io = { }
+callescape(16) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLUSED(17) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(18) = { }
+o_31 = { ESCAPED NONLOCAL } same as callescape(9)
+callescape(20) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLUSED(21) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(22) = { }
+i_32 = { ESCAPED NONLOCAL } same as callescape(9)
+alloc_graph = { }
+callescape(25) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLUSED(26) = { ESCAPED NONLOCAL } same as callescape(9)
+CALLCLOBBERED(27) = { }
+g_33 = { ESCAPED NONLOCAL } same as callescape(9)
+_34 = { }
+_35 = { }
+_36 = { }
+snprintf = { }
+callescape(33) = { NULL STRING ESCAPED NONLOCAL args }
+CALLUSED(34) = { NULL STRING ESCAPED NONLOCAL args } same as callescape(33)
+CALLCLOBBERED(35) = { NULL STRING ESCAPED NONLOCAL args }
+callarg(36) = { ESCAPED NONLOCAL args }
+callarg(38) = { ESCAPED NONLOCAL }
+callarg(39) = { STRING }
+callarg(40) = { NULL ESCAPED NONLOCAL }
+callarg(41) = { STRING }
+callescape(42) = { NULL STRING ESCAPED NONLOCAL buf }
+CALLUSED(43) = { NULL STRING ESCAPED NONLOCAL buf } same as callescape(42)
+CALLCLOBBERED(44) = { NULL STRING ESCAPED NONLOCAL buf }
+callarg(45) = { ESCAPED NONLOCAL buf }
+callarg(47) = { ESCAPED NONLOCAL }
+callarg(48) = { STRING }
+callarg(49) = { NULL ESCAPED NONLOCAL }
+configure = { }
+callescape(51) = { ESCAPED NONLOCAL args }
+CALLUSED(52) = { ESCAPED NONLOCAL args } same as callescape(51)
+CALLCLOBBERED(53) = { ESCAPED NONLOCAL args } same as callescape(51)
+callarg(54) = { ESCAPED NONLOCAL }
+callarg(55) = { ESCAPED NONLOCAL args }
+ret_37 = { ESCAPED NONLOCAL args } same as callescape(51)
+callescape(57) = { ESCAPED NONLOCAL buf }
+CALLUSED(58) = { ESCAPED NONLOCAL buf } same as callescape(57)
+CALLCLOBBERED(59) = { ESCAPED NONLOCAL buf } same as callescape(57)
+callarg(60) = { ESCAPED NONLOCAL }
+callarg(61) = { ESCAPED NONLOCAL buf }
+ret_38 = { ESCAPED NONLOCAL buf } same as callescape(57)
+ret_39 = { ESCAPED NONLOCAL args buf }
+release = { }
+callescape(65) = { ESCAPED NONLOCAL }
+CALLUSED(66) = { ESCAPED NONLOCAL } same as callescape(65)
+CALLCLOBBERED(67) = { ESCAPED NONLOCAL } same as callescape(65)
+callarg(68) = { ESCAPED NONLOCAL } same as callescape(65)
+callescape(69) = { ESCAPED NONLOCAL }
+CALLUSED(70) = { ESCAPED NONLOCAL } same as callescape(69)
+CALLCLOBBERED(71) = { ESCAPED NONLOCAL } same as callescape(69)
+callarg(72) = { ESCAPED NONLOCAL } same as callescape(69)
+i_28 = { NULL NONLOCAL } same as i.0_26
+_29 = { NULL STRING ESCAPED NONLOCAL args buf msg }
+_30 = { NULL ESCAPED NONLOCAL args buf }
+_1 = { NULL STRING ESCAPED NONLOCAL args buf msg } same as _29
+callescape(77) = { STRING ESCAPED NONLOCAL msg }
+CALLUSED(78) = { STRING ESCAPED NONLOCAL msg } same as callescape(77)
+CALLCLOBBERED(79) = { STRING ESCAPED NONLOCAL msg } same as callescape(77)
+callarg(80) = { ESCAPED NONLOCAL msg }
+callarg(82) = { ESCAPED NONLOCAL }
+callarg(83) = { STRING }
+callarg(84) = { ESCAPED }
+puts = { }
+callescape(86) = { ESCAPED NONLOCAL msg }
+CALLUSED(87) = { ESCAPED NONLOCAL msg } same as callescape(86)
+CALLCLOBBERED(88) = { ESCAPED NONLOCAL msg } same as callarg(89)
+callarg(89) = { ESCAPED NONLOCAL msg }
+_2 = { ESCAPED }
+_3 = { NULL NONLOCAL } same as i.0_26
+i_11 = { NULL NONLOCAL } same as i.0_26
+_4 = { NULL NONLOCAL } same as i.0_26
+_5 = { ESCAPED } same as _2
+_6 = { ESCAPED }
+_7 = { NULL NONLOCAL } same as i.0_26
+_8 = { ESCAPED } same as _6
+_9 = { ESCAPED }
+use_st = { }
+callescape(100) = { ESCAPED NONLOCAL }
+CALLUSED(101) = { ESCAPED NONLOCAL } same as callescape(100)
+CALLCLOBBERED(102) = { ESCAPED }
+callarg(103) = { ESCAPED }
+callarg(104) = { ESCAPED }
+i_23 = { NULL NONLOCAL } same as i.0_26
+_10 = { NULL STRING ESCAPED NONLOCAL args buf msg } same as _29
+_12 = { NULL NONLOCAL } same as i.0_26
+main = { }
+
+
+Alias information for main
+
+Aliased symbols
+
+args, UID D.4135, char[512], is addressable
+buf, UID D.4136, char[64], is addressable
+msg, UID D.4099, char[1024], is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { D.4099 D.4135 D.4136 } (escaped)
+
+Flow-insensitive points-to information
+
+_2, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_5, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_6, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_8, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_9, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+c_17, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+o_31, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+i_32, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+g_33, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+int main ()
+{
+  char args[512];
+  char buf[64];
+  void * o;
+  void * i;
+  void * g;
+  int ret;
+  int D.4142;
+  unsigned int i;
+  int ret;
+  int D.4132;
+  int ret;
+  char msg[1024];
+  unsigned int i;
+  struct ctx * c;
+  unsigned int _1;
+  struct st * _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  struct st * _5;
+  void * * _6;
+  long unsigned int _7;
+  void * * _8;
+  void * _9;
+  unsigned int _10;
+  int _12;
+  int i.0_26;
+  unsigned int _29;
+  int _30;
+  _Bool _34;
+  _Bool _35;
+  _Bool _36;
+
+  <bb 2> [local count: 160390549]:
+  c_17 = get_ctx ();
+  goto <bb 9>; [100.00%]
+
+  <bb 3> [local count: 1416864394]:
+  i.0_26 = (int) i_25;
+  o_31 = alloc_io ();
+  i_32 = alloc_io ();
+  g_33 = alloc_graph ();
+  _34 = o_31 == 0B;
+  _35 = i_32 == 0B;
+  _36 = _34 | _35;
+  if (_36 != 0)
+    goto <bb 7>; [1.04%]
+  else
+    goto <bb 4>; [98.96%]
+
+  <bb 4> [local count: 1402129009]:
+  if (g_33 == 0B)
+    goto <bb 7>; [0.91%]
+  else
+    goto <bb 5>; [99.09%]
+
+  <bb 5> [local count: 1389369638]:
+  __builtin_snprintf (&args, 512, "k=%d:%s", i.0_26, "spec");
+  __builtin_snprintf (&buf, 64, "%d", i.0_26);
+  ret_37 = configure (g_33, &args);
+  if (ret_37 >= 0)
+    goto <bb 6>; [41.48%]
+  else
+    goto <bb 7>; [58.52%]
+
+  <bb 6> [local count: 576310530]:
+  ret_38 = configure (g_33, &buf);
+
+  <bb 7> [local count: 1416864394]:
+  # ret_39 = PHI <-12(4), ret_37(5), ret_38(6), -12(3)>
+end:
+  release (i_32);
+  release (o_31);
+  args ={v} {CLOBBER(eol)};
+  buf ={v} {CLOBBER(eol)};
+  if (ret_39 != 0)
+    goto <bb 10>; [5.50%]
+  else
+    goto <bb 8>; [94.50%]
+
+  <bb 8> [local count: 1338936851]:
+  i_28 = i_25 + 1;
+
+  <bb 9> [local count: 1499327399]:
+  # i_25 = PHI <0(2), i_28(8)>
+  _29 = c_17->n;
+  if (i_25 < _29)
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 10>; [5.50%]
+
+  <bb 10> [local count: 160390548]:
+  # _30 = PHI <ret_39(7), 0(9)>
+  _1 = c_17->n;
+  __builtin_snprintf (&msg, 1024, "%u streams", _1);
+  puts (&msg);
+  if (_30 < 0)
+    goto <bb 13>; [26.36%]
+  else
+    goto <bb 12>; [73.64%]
+
+  <bb 11> [local count: 955630220]:
+  _2 = c_17->s;
+  _3 = (long unsigned int) i_11;
+  _4 = _3 * 12;
+  _5 = _2 + _4;
+  _6 = c_17->items;
+  _7 = _3 * 8;
+  _8 = _6 + _7;
+  _9 = *_8;
+  use_st (_5, _9);
+  i_23 = i_11 + 1;
+
+  <bb 12> [local count: 1073741819]:
+  # i_11 = PHI <0(10), i_23(11)>
+  _10 = c_17->n;
+  if (_10 > i_11)
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 160390548]:
+  # _12 = PHI <1(10), 0(12)>
+  msg ={v} {CLOBBER(eol)};
+  return _12;
+
+}
+
+

@@ -1,0 +1,166 @@
+
+;; Function main (main, funcdef_no=3, decl_uid=4952, cgraph_uid=4, symbol_order=3) (executed once)
+
+Removing basic block 13
+Removing basic block 14
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+Removing basic block 18
+Removing basic block 19
+Removing basic block 20
+Removing basic block 21
+Removing basic block 22
+Removing basic block 23
+Removing basic block 24
+int main ()
+{
+  long unsigned int ivtmp.10;
+  unsigned long ivtmp.8;
+  char args[512];
+  char buf[64];
+  void * o;
+  void * i;
+  void * g;
+  int ret;
+  unsigned int i;
+  char msg[1024];
+  unsigned int i;
+  struct ctx * c;
+  unsigned int _1;
+  struct st * _2;
+  long unsigned int _4;
+  struct st * _5;
+  void * * _6;
+  long unsigned int _7;
+  void * * _8;
+  void * _9;
+  unsigned int _10;
+  int _12;
+  unsigned int _18;
+  int i.0_26;
+  unsigned int _29;
+  int _30;
+  _Bool _34;
+  _Bool _35;
+  _Bool _36;
+  unsigned int _40;
+  _Bool _54;
+  _Bool _55;
+  unsigned int _58;
+  long unsigned int _80;
+
+  <bb 2> [local count: 160390549]:
+  c_17 = get_ctx ();
+  _58 = c_17->n;
+  if (_58 != 0)
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 11>; [5.50%]
+
+  <bb 3> [local count: 1416864418]:
+  # i_61 = PHI <i_28(6), 0(2)>
+  o_31 = alloc_io ();
+  i_32 = alloc_io ();
+  g_33 = alloc_graph ();
+  _34 = o_31 == 0B;
+  _35 = i_32 == 0B;
+  _36 = _34 | _35;
+  _55 = g_33 == 0B;
+  _54 = _36 | _55;
+  if (_54 != 0)
+    goto <bb 12>; [1.94%]
+  else
+    goto <bb 4>; [98.06%]
+
+  <bb 4> [local count: 1389369661]:
+  i.0_26 = (int) i_61;
+  __builtin_snprintf (&args, 512, "k=%d:%s", i.0_26, "spec");
+  __builtin_snprintf (&buf, 64, "%d", i.0_26);
+  ret_37 = configure (g_33, &args);
+  if (ret_37 >= 0)
+    goto <bb 5>; [41.48%]
+  else
+    goto <bb 12>; [58.52%]
+
+  <bb 5> [local count: 1338936875]:
+  ret_38 = configure (g_33, &buf);
+  release (i_32);
+  release (o_31);
+  args ={v} {CLOBBER(eos)};
+  buf ={v} {CLOBBER(eos)};
+  if (ret_38 != 0)
+    goto <bb 7>; [0.00%]
+  else
+    goto <bb 6>; [100.00%]
+
+  <bb 6> [local count: 1338936877]:
+  i_28 = i_61 + 1;
+  _29 = c_17->n;
+  if (i_28 < _29)
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 7>; [5.50%]
+
+  <bb 7> [local count: 151569070]:
+  # _30 = PHI <ret_38(5), 0(6), ret_56(12)>
+  _1 = c_17->n;
+  __builtin_snprintf (&msg, 1024, "%u streams", _1);
+  puts (&msg);
+  if (_30 < 0)
+    goto <bb 10>; [27.89%]
+  else
+    goto <bb 8>; [72.11%]
+
+  <bb 8> [local count: 118111601]:
+  _18 = c_17->n;
+  if (_18 != 0)
+    goto <bb 9>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 9> [local count: 955630225]:
+  # ivtmp.8_76 = PHI <ivtmp.8_77(9), 0(8)>
+  # ivtmp.10_78 = PHI <ivtmp.10_79(9), 0(8)>
+  _2 = c_17->s;
+  _4 = ivtmp.10_78;
+  _5 = _2 + _4;
+  _6 = c_17->items;
+  _80 = ivtmp.8_76 * 8;
+  _7 = _80;
+  _8 = _6 + _7;
+  _9 = *_8;
+  use_st (_5, _9);
+  _10 = c_17->n;
+  ivtmp.8_77 = ivtmp.8_76 + 1;
+  ivtmp.10_79 = ivtmp.10_78 + 12;
+  i_81 = (unsigned int) ivtmp.8_77;
+  if (_10 > i_81)
+    goto <bb 9>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 10> [local count: 160390549]:
+  # _12 = PHI <1(7), 0(9), 0(8)>
+  msg ={v} {CLOBBER(eos)};
+  return _12;
+
+  <bb 11> [local count: 8821480]:
+  _40 = c_17->n;
+  __builtin_snprintf (&msg, 1024, "%u streams", _40);
+  puts (&msg);
+  goto <bb 8>; [100.00%]
+
+  <bb 12> [local count: 77927543]:
+  # ret_56 = PHI <ret_37(4), -12(3)>
+  # o_74 = PHI <o_31(4), o_31(3)>
+  # i_75 = PHI <i_32(4), i_32(3)>
+  release (i_75);
+  release (o_74);
+  args ={v} {CLOBBER(eos)};
+  buf ={v} {CLOBBER(eos)};
+  goto <bb 7>; [100.00%]
+
+}
+
+

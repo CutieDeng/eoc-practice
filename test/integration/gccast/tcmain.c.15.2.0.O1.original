@@ -1,0 +1,114 @@
+
+;; Function __sputc (null)
+;; enabled by -tree-original
+
+
+{
+  if ( --_p->_w >= 0 || _p->_w >= _p->_lbfsize && (signed char) _c != 10)
+    {
+      return (int) (*_p->_p++  = (unsigned char) _c);
+    }
+  else
+    {
+      return __swbuf (_c, _p);
+    }
+}
+
+
+;; Function setup_graph (null)
+;; enabled by -tree-original
+
+
+{
+  char args[512];
+  char buf[64];
+  void * o = alloc_io ();
+  void * i = alloc_io ();
+  void * g = alloc_graph ();
+  int ret;
+  void end = <<< error >>>;
+
+    char args[512];
+    char buf[64];
+    void * o = alloc_io ();
+    void * i = alloc_io ();
+    void * g = alloc_graph ();
+    int ret;
+  if ((o == 0B || i == 0B) || g == 0B)
+    {
+      ret = -12;
+      // predicted unlikely by goto predictor.;
+      goto end;
+    }
+  __builtin___snprintf_chk ((char *) &args, 512, 0, __builtin_object_size ((const void *) &args, 1), (const char *) "k=%d:%s", k, spec);
+  __builtin___snprintf_chk ((char *) &buf, 64, 0, __builtin_object_size ((const void *) &buf, 1), (const char *) "%d", k);
+  ret = configure (g, (const char *) &args);
+  if (ret >= 0)
+    {
+      ret = configure (g, (const char *) &buf);
+    }
+  end:;
+  release (i);
+  release (o);
+  return ret;
+}
+
+
+;; Function setup_all (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int i;
+  int ret;
+
+    unsigned int i;
+    int ret;
+  i = 0;
+  goto <D.4950>;
+  <D.4949>:;
+  ret = setup_graph ((int) i, (const char *) "spec");
+  if (ret != 0)
+    {
+      return ret;
+    }
+  i++ ;
+  <D.4950>:;
+  if (c->n > i) goto <D.4949>; else goto <D.4947>;
+  <D.4947>:;
+  return 0;
+}
+
+
+;; Function main (null)
+;; enabled by -tree-original
+
+
+{
+  struct ctx * c = get_ctx ();
+  unsigned int i;
+  char msg[1024];
+  int ret = setup_all (c);
+
+    struct ctx * c = get_ctx ();
+    unsigned int i;
+    char msg[1024];
+    int ret = setup_all (c);
+  __builtin___snprintf_chk ((char *) &msg, 1024, 0, __builtin_object_size ((const void *) &msg, 1), (const char *) "%u streams", c->n);
+  puts ((const char *) &msg);
+  if (ret < 0)
+    {
+      return 1;
+    }
+  i = 0;
+  goto <D.4961>;
+  <D.4960>:;
+  use_st (c->s + (sizetype) ((long unsigned int) i * 12), *(c->items + (sizetype) ((long unsigned int) i * 8)));
+  i++ ;
+  <D.4961>:;
+  if (c->n > i) goto <D.4960>; else goto <D.4958>;
+  <D.4958>:;
+  return 0;
+}
+return 0;
+

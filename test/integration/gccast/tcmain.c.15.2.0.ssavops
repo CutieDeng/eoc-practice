@@ -1,0 +1,233 @@
+
+;; Function setup_graph (setup_graph, funcdef_no=1, decl_uid=4933, cgraph_uid=2, symbol_order=1)
+
+int setup_graph (int k, const char * spec)
+{
+  int ret;
+  void * g;
+  void * i;
+  void * o;
+  char buf[64];
+  char args[512];
+  int D.4969;
+  int _21;
+
+  <bb 2> :
+  # .MEM_4 = VDEF <.MEM_3(D)>
+  o_5 = alloc_io ();
+  # .MEM_6 = VDEF <.MEM_4>
+  i_7 = alloc_io ();
+  # .MEM_8 = VDEF <.MEM_6>
+  g_9 = alloc_graph ();
+  if (o_5 == 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  if (i_7 == 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+  if (g_9 == 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  ret_18 = -12;
+  // predicted unlikely by goto predictor.
+  goto <bb 8>; [INV]
+
+  <bb 6> :
+  # .MEM_12 = VDEF <.MEM_8>
+  __builtin_snprintf (&args, 512, "k=%d:%s", k_10(D), spec_11(D));
+  # .MEM_13 = VDEF <.MEM_12>
+  __builtin_snprintf (&buf, 64, "%d", k_10(D));
+  # .MEM_14 = VDEF <.MEM_13>
+  ret_15 = configure (g_9, &args);
+  if (ret_15 >= 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  # .MEM_16 = VDEF <.MEM_14>
+  ret_17 = configure (g_9, &buf);
+
+  <bb 8> :
+  # ret_1 = PHI <ret_18(5), ret_15(6), ret_17(7)>
+  # .MEM_2 = PHI <.MEM_8(5), .MEM_14(6), .MEM_16(7)>
+end:
+  # .MEM_19 = VDEF <.MEM_2>
+  release (i_7);
+  # .MEM_20 = VDEF <.MEM_19>
+  release (o_5);
+  _21 = ret_1;
+  # .MEM_22 = VDEF <.MEM_20>
+  args ={v} {CLOBBER(eos)};
+  # .MEM_23 = VDEF <.MEM_22>
+  buf ={v} {CLOBBER(eos)};
+
+  <bb 9> :
+<L8>:
+  # VUSE <.MEM_23>
+  return _21;
+
+}
+
+
+
+;; Function setup_all (setup_all, funcdef_no=2, decl_uid=4943, cgraph_uid=3, symbol_order=2)
+
+int setup_all (struct ctx * c)
+{
+  int ret;
+  unsigned int i;
+  int D.4974;
+  int i.0_1;
+  unsigned int _2;
+  int _4;
+  int _10;
+  int _14;
+
+  <bb 2> :
+  i_7 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  i.0_1 = (int) i_3;
+  # .MEM_11 = VDEF <.MEM_5>
+  ret_12 = setup_graph (i.0_1, "spec");
+  if (ret_12 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  _14 = ret_12;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 5> :
+  i_13 = i_3 + 1;
+
+  <bb 6> :
+  # i_3 = PHI <i_7(2), i_13(5)>
+  # .MEM_5 = PHI <.MEM_8(D)(2), .MEM_11(5)>
+  # VUSE <.MEM_5>
+  _2 = c_9(D)->n;
+  if (i_3 < _2)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  _10 = 0;
+
+  <bb 8> :
+  # _4 = PHI <_14(4), _10(7)>
+  # .MEM_6 = PHI <.MEM_11(4), .MEM_5(7)>
+<L5>:
+  # VUSE <.MEM_6>
+  return _4;
+
+}
+
+
+
+;; Function main (main, funcdef_no=3, decl_uid=4952, cgraph_uid=4, symbol_order=3)
+
+int main ()
+{
+  int ret;
+  char msg[1024];
+  unsigned int i;
+  struct ctx * c;
+  int D.4978;
+  unsigned int _1;
+  struct st * _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  struct st * _5;
+  void * * _6;
+  long unsigned int _7;
+  long unsigned int _8;
+  void * * _9;
+  void * _10;
+  unsigned int _11;
+  int _13;
+  int _24;
+  int _27;
+
+  <bb 2> :
+  # .MEM_17 = VDEF <.MEM_16(D)>
+  c_18 = get_ctx ();
+  # .MEM_19 = VDEF <.MEM_17>
+  ret_20 = setup_all (c_18);
+  # VUSE <.MEM_19>
+  _1 = c_18->n;
+  # .MEM_21 = VDEF <.MEM_19>
+  __builtin_snprintf (&msg, 1024, "%u streams", _1);
+  # .MEM_22 = VDEF <.MEM_21>
+  puts (&msg);
+  if (ret_20 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _27 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 4> :
+  i_23 = 0;
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  # VUSE <.MEM_14>
+  _2 = c_18->s;
+  _3 = (long unsigned int) i_12;
+  _4 = _3 * 12;
+  _5 = _2 + _4;
+  # VUSE <.MEM_14>
+  _6 = c_18->items;
+  _7 = (long unsigned int) i_12;
+  _8 = _7 * 8;
+  _9 = _6 + _8;
+  # VUSE <.MEM_14>
+  _10 = *_9;
+  # .MEM_25 = VDEF <.MEM_14>
+  use_st (_5, _10);
+  i_26 = i_12 + 1;
+
+  <bb 6> :
+  # i_12 = PHI <i_23(4), i_26(5)>
+  # .MEM_14 = PHI <.MEM_22(4), .MEM_25(5)>
+  # VUSE <.MEM_14>
+  _11 = c_18->n;
+  if (i_12 < _11)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  _24 = 0;
+
+  <bb 8> :
+  # _13 = PHI <_27(3), _24(7)>
+  # .MEM_15 = PHI <.MEM_22(3), .MEM_14(7)>
+  # .MEM_28 = VDEF <.MEM_15>
+  msg ={v} {CLOBBER(eos)};
+
+  <bb 9> :
+<L6>:
+  # VUSE <.MEM_28>
+  return _13;
+
+}
+
+

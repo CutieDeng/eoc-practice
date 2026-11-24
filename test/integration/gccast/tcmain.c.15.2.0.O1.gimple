@@ -1,0 +1,129 @@
+int main ()
+{
+  int D.4965;
+
+  {
+    struct ctx * c;
+    unsigned int i;
+    char msg[1024];
+    int ret;
+
+    try
+      {
+        c = get_ctx ();
+        ret = setup_all (c);
+        _1 = c->n;
+        __builtin___snprintf_chk (&msg, 1024, 0, 1024, "%u streams", _1);
+        puts (&msg);
+        if (ret < 0) goto <D.4963>; else goto <D.4964>;
+        <D.4963>:
+        D.4965 = 1;
+        // predicted unlikely by early return (on trees) predictor.
+        return D.4965;
+        <D.4964>:
+        i = 0;
+        goto <D.4961>;
+        <D.4960>:
+        _2 = c->s;
+        _3 = (long unsigned int) i;
+        _4 = _3 * 12;
+        _5 = _2 + _4;
+        _6 = c->items;
+        _7 = (long unsigned int) i;
+        _8 = _7 * 8;
+        _9 = _6 + _8;
+        _10 = *_9;
+        use_st (_5, _10);
+        i = i + 1;
+        <D.4961>:
+        _11 = c->n;
+        if (i < _11) goto <D.4960>; else goto <D.4958>;
+        <D.4958>:
+        D.4965 = 0;
+        return D.4965;
+      }
+    finally
+      {
+        msg = {CLOBBER(eos)};
+      }
+  }
+  D.4965 = 0;
+  return D.4965;
+}
+
+
+int setup_all (struct ctx * c)
+{
+  int D.4970;
+  unsigned int i;
+  int ret;
+
+  i = 0;
+  goto <D.4950>;
+  <D.4949>:
+  i.0_1 = (int) i;
+  ret = setup_graph (i.0_1, "spec");
+  if (ret != 0) goto <D.4968>; else goto <D.4969>;
+  <D.4968>:
+  D.4970 = ret;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4970;
+  <D.4969>:
+  i = i + 1;
+  <D.4950>:
+  _2 = c->n;
+  if (i < _2) goto <D.4949>; else goto <D.4947>;
+  <D.4947>:
+  D.4970 = 0;
+  return D.4970;
+}
+
+
+int setup_graph (int k, const char * spec)
+{
+  int D.4977;
+  char args[512];
+  char buf[64];
+  void * o;
+  void * i;
+  void * g;
+  int ret;
+  void end = <<< error >>>;
+
+  try
+    {
+      o = alloc_io ();
+      i = alloc_io ();
+      g = alloc_graph ();
+      _1 = o == 0B;
+      _2 = i == 0B;
+      _3 = _1 | _2;
+      if (_3 != 0) goto <D.4972>; else goto <D.4974>;
+      <D.4974>:
+      if (g == 0B) goto <D.4972>; else goto <D.4973>;
+      <D.4972>:
+      ret = -12;
+      // predicted unlikely by goto predictor.
+      goto end;
+      <D.4973>:
+      __builtin___snprintf_chk (&args, 512, 0, 512, "k=%d:%s", k, spec);
+      __builtin___snprintf_chk (&buf, 64, 0, 64, "%d", k);
+      ret = configure (g, &args);
+      if (ret >= 0) goto <D.4975>; else goto <D.4976>;
+      <D.4975>:
+      ret = configure (g, &buf);
+      <D.4976>:
+      end:
+      release (i);
+      release (o);
+      D.4977 = ret;
+      return D.4977;
+    }
+  finally
+    {
+      args = {CLOBBER(eos)};
+      buf = {CLOBBER(eos)};
+    }
+}
+
+

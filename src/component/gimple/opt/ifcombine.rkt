@@ -296,21 +296,53 @@
                       (print-cond (if (>= major 13) folded t)) '())]
             [(not (only-condition? inner (gcond-lhs ig) (gcond-rhs ig))) #f]
             [else
-             ;; t1 && t2, inverted: !t1 | !t2 (gimplified operand by operand)
-             (define-values (c1 c2 op) (if result-inv (values (invert ic) (invert oc) 'bit_ior_expr) (values ic oc 'bit_and_expr)))
-             (define-values (n1 st1) (make-ssa-name st (boolean-type st)))
-             (define-values (n2 st2) (make-ssa-name st1 (boolean-type st)))
-             (define-values (n3 st3) (make-ssa-name st2 (boolean-type st)))
+             ;; t1 = fold_build2 (inner), t2 = fold_build2 (outer); t = t1 && t2,
+             ;; inverted when RESULT-INV (fold_truth_not_expr: !t1 || !t2),
+             ;; then gimplified operand by operand
+             (define (op-of c a b) (fold-bool-cmp c a b))
+             (define (neg o)
+               (case (car o)
+                 [(cmp) (list 'cmp (invert (cadr o)) (caddr o) (cadddr o))]
+                 [(name) (list 'not (cadr o))]
+                 [(not) (list 'name (cadr o))]))
+             (define o1* (op-of ic (gcond-lhs ig) (gcond-rhs ig)))
+             (define o2* (op-of oc (gcond-lhs og) (gcond-rhs og)))
+             (define-values (o1 o2 op) (if result-inv (values (neg o1*) (neg o2*) 'bit_ior_expr) (values o1* o2* 'bit_and_expr)))
+             ;; gimplify an operand to a value: a comparison or a negation
+             ;; becomes a new boolean temporary
+             (define new '())
+             (define (val! o)
+               (case (car o)
+                 [(name) (cadr o)]
+                 [else
+                  (define-values (n st1) (make-ssa-name st (boolean-type st)))
+                  (set! st st1)
+                  (set! new (append new (list (if (eq? (car o) 'cmp)
+                                                  (gassign #f (hasheq) n (cadr o) (caddr o) (cadddr o) #f)
+                                                  (gassign #f (hasheq) n 'bit_not_expr (cadr o) #f #f)))))
+                  n]))
+             (define v1 (val! o1))
+             (define v2 (val! o2))
+             (define-values (n3 st3) (make-ssa-name st (boolean-type st)))
              (set! st st3)
-             (define-values (x y) (if (> (ssa-name-version n1) (ssa-name-version n2)) (values n2 n1) (values n1 n2)))
-             (define new (list (gassign #f (hasheq) n1 c1 (gcond-lhs ig) (gcond-rhs ig) #f)
-                               (gassign #f (hasheq) n2 c2 (gcond-lhs og) (gcond-rhs og) #f)
-                               (gassign #f (hasheq) n3 op x y #f)))
-             (define shown
-               (if (>= major 13)
-                   (format "~a && ~a" (print-cond (cmp ic (gcond-lhs ig) (gcond-rhs ig))) (print-cond (cmp oc (gcond-lhs og) (gcond-rhs og))))
-                   (print-expr st n3)))
+             (define-values (x y) (if (> (ssa-name-version v1) (ssa-name-version v2)) (values v2 v1) (values v1 v2)))
+             (set! new (append new (list (gassign #f (hasheq) n3 op x y #f))))
+             (define (show o)
+               (case (car o)
+                 [(cmp) (print-cond (cmp (cadr o) (caddr o) (cadddr o)))]
+                 [(name) (print-expr st (cadr o))]
+                 [(not) (string-append "!" (print-expr st (cadr o)))]))
+             (define shown (if (>= major 13) (format "~a && ~a" (show o1*) (show o2*)) (print-expr st n3)))
              (finish! inner ig outer og outer-inv (cmp 'ne_expr n3 (build-int-cst st (boolean-type st) 0)) shown new)])])]))
+  ;; fold_binary_loc on EQ_EXPR / NE_EXPR with a BOOLEAN_TYPE operand:
+  ;; bool != 0 and bool == 1 are the operand, bool == 0 and bool != 1 its
+  ;; negation (TRUTH_NOT_EXPR)
+  (define (fold-bool-cmp c a b)
+    (cond
+      [(and (memq c '(eq_expr ne_expr)) (ssa-name? a) (eq? (type-code st (tree-type a)) 'boolean_type) (icst? b)
+            (memv (integer-cst-value b) '(0 1)))
+       (if (eq? (eq? c 'ne_expr) (zero? (integer-cst-value b))) (list 'name a) (list 'not a))]
+      [else (list 'cmp c a b)]))
   (define (invert-cond t)
     (cond
       [(icst? t) (bool-cst (zero? (integer-cst-value t)))]

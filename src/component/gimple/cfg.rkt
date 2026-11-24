@@ -281,7 +281,9 @@
   (define pf (GCfg-profile c3))
   (define c4
     (if pf
-        (cfg-set-profile c3 (GProf (intmap-set (GProf-counts pf) nb (or (intmap-ref (GProf-counts pf) bb #f) 0))
+        ;; split_block: new_bb->count = bb->count (an uninitialized count stays so)
+        (cfg-set-profile c3 (GProf (let ([n (intmap-ref (GProf-counts pf) bb #f)])
+                                     (if n (intmap-set (GProf-counts pf) nb n) (GProf-counts pf)))
                                    (hash-set (GProf-probs pf) (cons bb nb) 134217728)))
         c3))
   (values nb c4))
