@@ -1,0 +1,42 @@
+
+;; Function get_b (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) p->b;
+}
+
+
+;; Function set_a (null)
+;; enabled by -tree-original
+
+
+{
+  p->a = v;
+}
+
+
+;; Function addk (null)
+;; enabled by -tree-original
+
+
+{
+  return k + x;
+}
+
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  struct pair s;
+
+    struct pair s;
+  set_a (&s, v);
+  s.b = addk (v, 5);
+  use (&s);
+  return get_b ((const struct pair *) &s);
+}
+

@@ -1,0 +1,50 @@
+
+;; Function f (f, funcdef_no=3, decl_uid=4478, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'f/4' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: v_2(D)
+  Analyzing stmt: _3 = v_2(D) + 5;
+    Analyzing flags of ssa name: _3
+      Analyzing stmt: s.b = _3;
+      ssa name saved to memory
+      current flags of _3
+    flags of ssa name _3
+  current flags of v_2(D)
+flags of ssa name v_2(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing store: s.a
+   - Read-only or local, ignoring.
+ - Analyzing store: s.b
+   - Read-only or local, ignoring.
+ - Analyzing call:use (&s);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int f (int v)
+{
+  struct pair s;
+  int _3;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  s.a = v_2(D);
+  _3 = v_2(D) + 5;
+  s.b = _3;
+  use (&s);
+  _6 = s.b;
+  s ={v} {CLOBBER(eos)};
+  return _6;
+
+}
+
+

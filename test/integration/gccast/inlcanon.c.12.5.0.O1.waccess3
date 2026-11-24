@@ -1,0 +1,30 @@
+
+;; Function f (f, funcdef_no=3, decl_uid=3621, cgraph_uid=4, symbol_order=3)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int f (int v)
+{
+  struct pair s;
+  int _3;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  s.a = v_2(D);
+  _3 = v_2(D) + 5;
+  s.b = _3;
+  use (&s);
+  _6 = s.b;
+  s ={v} {CLOBBER(eol)};
+  return _6;
+
+}
+
+

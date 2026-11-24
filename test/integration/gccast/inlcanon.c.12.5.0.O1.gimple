@@ -1,0 +1,45 @@
+int f (int v)
+{
+  int D.3625;
+  struct pair s;
+
+  try
+    {
+      set_a (&s, v);
+      _1 = addk (v, 5);
+      s.b = _1;
+      use (&s);
+      D.3625 = get_b (&s);
+      return D.3625;
+    }
+  finally
+    {
+      s = {CLOBBER(eol)};
+    }
+}
+
+
+void set_a (struct pair * p, int v)
+{
+  p->a = v;
+}
+
+
+int addk (int x, int k)
+{
+  int D.3628;
+
+  D.3628 = k + x;
+  return D.3628;
+}
+
+
+int get_b (const struct pair * p)
+{
+  int D.3630;
+
+  D.3630 = p->b;
+  return D.3630;
+}
+
+

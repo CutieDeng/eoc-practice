@@ -1,0 +1,99 @@
+
+;; Function get_b (get_b, funcdef_no=0, decl_uid=3610, cgraph_uid=1, symbol_order=0)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int get_b (const struct pair * p)
+{
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = p_2(D)->b;
+  return _3;
+
+}
+
+
+
+;; Function set_a (set_a, funcdef_no=1, decl_uid=3614, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+void set_a (struct pair * p, int v)
+{
+  <bb 2> [local count: 1073741824]:
+  p_2(D)->a = v_3(D);
+  return;
+
+}
+
+
+
+;; Function addk (addk, funcdef_no=2, decl_uid=3618, cgraph_uid=3, symbol_order=2)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int addk (int x, int k)
+{
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = k_1(D) + x_2(D);
+  return _3;
+
+}
+
+
+
+;; Function f (f, funcdef_no=3, decl_uid=3621, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int f (int v)
+{
+  int D.3643;
+  int D.3640;
+  struct pair s;
+  int _5;
+  int _8;
+
+  <bb 2> [local count: 1073741824]:
+  s.a = v_3(D);
+  _5 = v_3(D) + 5;
+  s.b = _5;
+  use (&s);
+  _8 = s.b;
+  s ={v} {CLOBBER(eol)};
+  return _8;
+
+}
+
+

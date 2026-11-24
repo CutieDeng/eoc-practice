@@ -1,0 +1,65 @@
+
+;; Function get_b (get_b, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
+
+Released 0 names, 0.00%, removed 0 holes
+int get_b (const struct pair * p)
+{
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = p_2(D)->b;
+  return _3;
+
+}
+
+
+
+;; Function set_a (set_a, funcdef_no=1, decl_uid=4471, cgraph_uid=2, symbol_order=1)
+
+Released 0 names, 0.00%, removed 0 holes
+void set_a (struct pair * p, int v)
+{
+  <bb 2> [local count: 1073741824]:
+  p_2(D)->a = v_3(D);
+  return;
+
+}
+
+
+
+;; Function addk (addk, funcdef_no=2, decl_uid=4475, cgraph_uid=3, symbol_order=2)
+
+Released 0 names, 0.00%, removed 0 holes
+int addk (int x, int k)
+{
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = k_1(D) + x_2(D);
+  return _3;
+
+}
+
+
+
+;; Function f (f, funcdef_no=3, decl_uid=4478, cgraph_uid=4, symbol_order=3)
+
+Released 5 names, 55.56%, removed 5 holes
+int f (int v)
+{
+  struct pair s;
+  int _3;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  s.a = v_2(D);
+  _3 = v_2(D) + 5;
+  s.b = _3;
+  use (&s);
+  _6 = s.b;
+  s ={v} {CLOBBER(eos)};
+  return _6;
+
+}
+
+

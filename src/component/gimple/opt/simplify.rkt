@@ -1821,7 +1821,20 @@
 ;; fold_stmt with no_follow_ssa_edges (replace_uses_by, the gimplifier's
 ;; maybe_fold_stmt): gimple_simplify
 ;; of an assignment's right-hand side or a condition, operands as they are
-(define (fold-stmt-no-follow st g)
+(define (fold-stmt-no-follow st g00)
+  ;; fold_stmt_1's first steps: the references (maybe_canonicalize_mem_ref_addr)
+  ;; and the operand order of commutative codes and comparisons
+  (define g
+    (cond
+      [(or (gcall? g00) (and (gassign? g00) (gassign-single-p st g00)))
+       (let-values ([(g1 _ch) (canonicalize-stmt-refs st g00)]) g1)]
+      [(and (gassign? g00) (eq? (gimple-rhs-class st (gassign-code g00)) 'binary))
+       (define-values (code1 a b swapped?) (canonicalize-binary st (gassign-code g00) (gassign-rhs1 g00) (gassign-rhs2 g00)))
+       (if swapped? (gassign (gassign-loc g00) (gassign-flags g00) (gassign-lhs g00) code1 a b (gassign-rhs3 g00)) g00)]
+      [(gcond? g00)
+       (define-values (code1 a b swapped?) (canonicalize-binary st (gcond-code g00) (gcond-lhs g00) (gcond-rhs g00)))
+       (if swapped? (gcond (gcond-loc g00) (gcond-flags g00) code1 a b (gcond-true-label g00) (gcond-false-label g00)) g00)]
+      [else g00]))
   (parameterize ([follow-ssa-edges? #f])
     (cond
       [(gassign? g)
