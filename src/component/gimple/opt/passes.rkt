@@ -102,7 +102,21 @@
   ;; the dominator son order recorded by a CFG cleanup is this pass's only
   (define-values (cfg1 st1) (parameterize ([ssa-pass-log log] [replace-uses-folder fold-stmt-no-follow])
                               ((pass-fn p) (set-decl-flag st decl 'dom-sons #f) decl cfg)))
-  (define st2 (gs-set-fndecl st1 decl))
+  ;; GCC keeps CDI_DOMINATORS across passes: the son order a CFG cleanup
+  ;; left (computed in update_ssa, then updated in place) survives until a
+  ;; pass frees it.  'dom-sons-kept = (shape . sons) is this pass's
+  ;; recorded tree, else the previous one while the CFG shape is unchanged;
+  ;; #f after a pass that frees the dominators unconditionally (ccp: do_ssa_ccp
+  ;; ends with free_dominance_info) or changes the CFG without recording.
+  ;; A consumer without it computes the tree afresh.
+  (define shape1 (cfg-shape cfg1))
+  (define kept
+    (cond
+      [(decl-flag st1 decl 'dom-sons #f) => (lambda (sons) (cons shape1 sons))]
+      [(memq (pass-name p) '(ccp1 ccp2 ccp3 ccp4)) #f]
+      [(let ([k (decl-flag st decl 'dom-sons-kept #f)]) (and k (equal? (car k) shape1) k)) => values]
+      [else #f]))
+  (define st2 (set-decl-flag (gs-set-fndecl st1 decl) decl 'dom-sons-kept kept))
   (cond
     [(eq? (pass-name p) 'release_ssa) (values cfg1 (ssa-clear-free st2))]
     [else

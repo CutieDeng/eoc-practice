@@ -35,6 +35,7 @@
          "tree.rkt"
          "gimple.rkt"
          "../../driver/dominance/dom.rkt"
+         (only-in "domfix.rkt" iterate-fix-dominators!)
          (only-in "gimplify.rkt" tree-swap-operands-p))
 
 (provide stmt-defs-for-release build-cfg cleanup-tree-cfg current-loop-father-override loops-rerank make-forwarder-block fix-loop-structure loops-move-header loops-move-latch loops-duplicate-block loops-mark-removed loops-add loops-header? loops-num-of cfg-set-loops find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
@@ -48,7 +49,7 @@
          split-edge/st split-edges-for-insertion
          cfg-dom (struct-out Loop) find-loops loop-inside? loop-of replace-uses-by bb-set-last-stmt delete-basic-block replace-uses-folder
          cleanup-dead-labels redirect-edge-and-branch bb-remove-last-stmt loop-protected-forwarder? label-nonlocal?
-         domtrack-sons domtrack-fresh domtrack-split-edge)
+         domtrack-sons domtrack-fresh domtrack-split-edge cfg-shape)
 
 ;; ------------------------------------------------------------
 ;; Edge flags (subset of EDGE_*; values are our own)
@@ -1551,7 +1552,8 @@
 ;; become the newest son of A) update it in place.  idom: bb -> bb;
 ;; sons: bb -> sons, newest first.  A CFG change in the altered-block
 ;; loop (cleanup_control_flow_bb: remove_edge_and_dominated_blocks,
-;; iterate_fix_dominators) is not modelled: the tree is then dropped.
+;; iterate_fix_dominators) is modelled by domtrack-remove-edge
+;; (domfix.rkt); the tree is dropped when that model does not fit.
 (struct domtrack (idom sons))
 (define (domtrack-fresh c)
   (define d (cfg-dom c))
@@ -1591,6 +1593,62 @@
 ;; merge_blocks (A, B)
 (define (domtrack-merge t a b)
   (domtrack-delete (for/fold ([t t]) ([s (in-list (hash-ref (domtrack-sons t) b '()))]) (domtrack-set-idom t s a)) b))
+;; remove_edge_and_dominated_blocks (tree-cfg.cc, 12.5 and 15.2 alike for
+;; the dominators) of the edge SRC -> DEST.  C-BEFORE: the CFG with the
+;; edge; C-AFTER: without it and without the blocks GCC deletes.  When
+;; DEST has a predecessor other than SRC it does not dominate, nothing is
+;; deleted and DF_IDOM is {idom (DEST)}; else the blocks DEST dominates
+;; (get_all_dominated_blocks: breadth first, sons newest first) go and
+;; DF_IDOM holds the immediate dominators of their other successors.
+;; The sons of the DF_IDOM blocks (ascending index, newest first) are fixed
+;; by iterate_fix_dominators (conservative).  -> the new tree, or #f when
+;; C-AFTER disagrees about the deleted blocks
+(define (domtrack-remove-edge t c-before c-after src dest)
+  (cond
+    [(= dest EXIT) t]
+    [else
+     (define idom (domtrack-idom t))
+     (define none-removed?
+       (for/or ([p (in-pvector (cfg-preds c-before dest))] #:unless (= p src)) (not (domtrack-dominated? t p dest))))
+     (define removed
+       (if none-removed?
+           '()
+           (let bfs ([queue (list dest)] [acc '()])
+             (if (null? queue) (reverse acc)
+                 (bfs (append (cdr queue) (hash-ref (domtrack-sons t) (car queue) '())) (cons (car queue) acc))))))
+     (define df-idom
+       (if none-removed?
+           (list (hash-ref idom dest #f))
+           (let* ([df (for*/list ([b (in-list removed)] [e (in-pvector (cfg-succs c-before b))]
+                                  #:unless (= (GEdge-dest e) EXIT) #:unless (memv (GEdge-dest e) removed))
+                        (GEdge-dest e))])
+             (remove-duplicates (for/list ([b (in-list df)]) (hash-ref idom b #f))))))
+     (cond
+       [(or (memv #f df-idom) (for/or ([b (in-list removed)]) (cfg-block c-after b))) #f]
+       [else
+        (define t1 (for/fold ([t t]) ([b (in-list (reverse removed))]) (domtrack-delete t b)))
+        (define T (cons (hash-copy (domtrack-idom t1)) (hash-copy (domtrack-sons t1))))
+        (define fix (for*/list ([x (in-list (sort df-idom <))] [s (in-list (hash-ref (domtrack-sons t1) x '()))]) s))
+        (iterate-fix-dominators! T
+                                 (lambda (b) (for/list ([p (in-pvector (cfg-preds c-after b))]) p))
+                                 (lambda (a b) (and (find-edge c-after a b) #t))
+                                 ENTRY fix)
+        (domtrack (for/hasheqv ([(k v) (in-hash (car T))]) (values k v))
+                  (for/hasheqv ([(k v) (in-hash (cdr T))]) (values k v)))])]))
+
+;; the blocks in chain order with their successors (the CFG shape a kept
+;; dominator tree belongs to)
+(define (cfg-shape c)
+  (for/list ([b (in-pvector (cfg-bbs c))])
+    (cons b (for/list ([e (in-pvector (cfg-succs c b))]) (GEdge-dest e)))))
+;; a dominator tree from its son lists (sons newest first)
+(define (domtrack-from-sons sons)
+  (domtrack (for*/hasheqv ([(p ss) (in-hash sons)] [s (in-list ss)]) (values s p)) sons))
+
+;; the CFG's edges as (src . dest) pairs, per block in chain order
+(define (edge-pairs c)
+  (for*/list ([b (in-pvector (cfg-bbs c))] [e (in-pvector (cfg-succs c b))]) (cons b (GEdge-dest e))))
+
 ;; compact_blocks' renumbering
 (define (domtrack-remap t r)
   (domtrack (for/hasheqv ([(k v) (in-hash (domtrack-idom t))]) (values (r k) (r v)))
@@ -1726,7 +1784,14 @@
   ;; (update_ssa) releases the unregistered ones before its own
   (define pre-released (let ([l (logged)]) (reverse (take l (- (length l) logged0)))))
   (define-values (c1 st) (if after-pre (after-pre st0* c1a pre-released) (values c1a st0*)))
-  (define dt (domtrack-fresh c1))
+  ;; calculate_dominance_info when they are not available: a tree kept
+  ;; from earlier (passes.rkt 'dom-sons-kept, for this very CFG shape)
+  ;; survives unless cleanup_control_flow_pre changed something (it then
+  ;; frees them); update_ssa or the merging loop computes it otherwise
+  (define kept
+    (let* ([fn0 (GS-fndecl st0*)] [k (and fn0 (decl-flag st0* fn0 'dom-sons-kept #f))])
+      (and k (equal? (car k) (cfg-shape c0)) (equal? (cfg-shape c0) (cfg-shape c1)) (cdr k))))
+  (define dt (if kept (domtrack-from-sons kept) (domtrack-fresh c1)))
   ;; cleanup_tree_cfg_bb, the dominator tree updated as GCC does
   (define (tracked-bb st c i)
     (define succ (and (single-succ-p c i) (single-succ c i)))
@@ -1753,7 +1818,22 @@
          (cond
            [(and (>= i 2) (cfg-block c1 i))
             (define-values (_ch c2) (cleanup-control-flow-bb st c1 i cond->string))
-            (unless (equal? (GCfg-edges c2) (GCfg-edges c1)) (set! dt #f))
+            ;; cleanup_control_expr_graph / remove_fallthru_edge remove the
+            ;; edges one by one through remove_edge_and_dominated_blocks
+            (unless (equal? (GCfg-edges c2) (GCfg-edges c1))
+              (define gone (for/list ([e (in-pvector (cfg-succs c1 i))] #:unless (find-edge c2 i (GEdge-dest e))) (GEdge-dest e)))
+              (set! dt
+                    (and dt
+                         (let loop ([t dt] [c c1] [gone gone])
+                           (cond
+                             [(not t) #f]
+                             [(null? gone) (and (equal? (edge-pairs c) (edge-pairs c2)) t)]
+                             [else
+                              (define c-next
+                                (let ([c (remove-edge c i (car gone))])
+                                  (for/fold ([c c]) ([b (in-range 2 (last-basic-block c))] #:when (and (cfg-block c b) (not (cfg-block c2 b))))
+                                    (delete-basic-block c b))))
+                              (loop (domtrack-remove-edge t c c-next i (car gone)) c-next (cdr gone))])))))
             (define-values (_ch2 c3 st3) (tracked-bb st c2 i))
             (loop c3 st3)]
            [else (loop c1 st)])])))

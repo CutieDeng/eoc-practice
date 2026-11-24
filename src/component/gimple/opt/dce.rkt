@@ -156,6 +156,24 @@
     (for ([d (in-list (if (gphi? g) (list (gphi-result g)) (append (if vd (list vd) '()) (let ([l (stmt-ssa-lhs g)]) (if l (list l) '())))))])
       (set! released (cons (ssa-name-version d) released))))
   (define chain-pos (for/hasheqv ([b (in-pvector (cfg-bbs cfg))] [i (in-naturals)]) (values b i)))
+  ;; the dominator tree GCC kept from an earlier pass (passes.rkt
+  ;; 'dom-sons-kept: sons newest first) when it is the current one; else a
+  ;; fresh computation (et_set_father in block chain order: the last block
+  ;; in the chain is the first son)
+  (define kept
+    (let ([k (decl-flag st0 fndecl 'dom-sons-kept #f)])
+      (and k (equal? (car k) (cfg-shape cfg)) (cdr k))))
+  (define (fresh-sons bb)
+    (sort (for/list ([c (in-pvector (dom-children dom (dom-index dom bb)))]) (dom-node dom c))
+          > #:key (lambda (b) (hash-ref chain-pos b -1))))
+  (define kept-ok?
+    (and kept
+         (for/and ([b (in-pvector (cfg-bbs cfg))] #:when (dom-index dom b))
+           ;; EXIT is no node of GCC's tree (calculate_dominance_info
+           ;; attaches FOR_EACH_BB_FN blocks only)
+           (define fs (filter (lambda (x) (not (= x EXIT))) (fresh-sons b)))
+           (define ks (hash-ref kept b '()))
+           (and (= (length fs) (length ks)) (for/and ([x (in-list fs)]) (memv x ks)) #t))))
   (define blocks
     (let ([root (GEdge-dest (pvector-first (cfg-succs cfg ENTRY)))])
       (let bfs ([queue (list root)] [acc '()])
@@ -163,8 +181,7 @@
           [(null? queue) acc]                          ; ACC is the reverse of the BFS order
           [else
            (define bb (car queue))
-           (define sons (sort (for/list ([c (in-pvector (dom-children dom (dom-index dom bb)))]) (dom-node dom c))
-                              > #:key (lambda (b) (hash-ref chain-pos b -1))))
+           (define sons (if kept-ok? (hash-ref kept bb '()) (fresh-sons bb)))
            (bfs (append (cdr queue) sons) (cons bb acc))]))))
   (for ([bb (in-list blocks)] #:unless (= bb EXIT))
     (let loop ([id (mfn-last m bb)])

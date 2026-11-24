@@ -920,13 +920,9 @@
          (define n-uses (hash-ref uses i 0))
          (cond
            [(and (> n-uses 0) (or (not phi?) (not (= n-uses (hash-ref self i 0))))) (loop wl1)]
-           [(and (not phi?) (stmt-has-side-effects? (C-st c) t))
-            (cond
-              [(gcall? t)
-               (vector-set! (hash-ref stmts bb) k (gcall (gcall-loc t) (gcall-flags t) #f (gcall-fn t) (gcall-args t) (gcall-fntype t) (gcall-internal? t) (gcall-ecf t)))
-               (hash-set! released i #t)
-               (log-ssa-release! i)])
-            (loop wl1)]
+           ;; gimple_has_side_effects: kept as it is (12.5 .. 15.2 alike:
+           ;; the call keeps its unused LHS until DCE)
+           [(and (not phi?) (stmt-has-side-effects? (C-st c) t)) (loop wl1)]
            [else
             (define used (if phi? (map cdr (phi-ssa-args t)) (stmt-real-uses t)))
             (define wl2
