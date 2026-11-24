@@ -1,0 +1,68 @@
+
+;; Function flip (null)
+;; enabled by -tree-original
+
+
+{
+  struct pt r;
+
+    struct pt r;
+  r.x = q.y;
+  r.y = q.x;
+  return r;
+}
+
+
+;; Function sum_param (null)
+;; enabled by -tree-original
+
+
+{
+  return p.x * p.x + p.y * p.y;
+}
+
+
+;; Function zero_init (null)
+;; enabled by -tree-original
+
+
+{
+  struct pt s = {.x=0};
+
+    struct pt s = {.x=0};
+  s.y = a;
+  sink (s.x);
+  return s.x + s.y;
+}
+
+
+;; Function copy_pair (null)
+;; enabled by -tree-original
+
+
+{
+  struct pt u;
+  struct pt v;
+
+    struct pt u;
+    struct pt v;
+  u.x = a;
+  u.y = b;
+  sink (u.x);
+  v = u;
+  sink (v.y);
+  return v.x;
+}
+
+
+;; Function set_two (null)
+;; enabled by -tree-original
+
+
+{
+  struct two D.4490 = {.a=*p, .b={.x=1, .y=2}};
+
+  *t = <<< Unknown tree: compound_literal_expr
+        struct two D.4490 = {.a=*p, .b={.x=1, .y=2}}; >>>;
+}
+

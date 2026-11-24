@@ -1,0 +1,104 @@
+struct pt flip (struct pt q)
+{
+  struct pt D.3635;
+  struct pt r;
+
+  try
+    {
+      _1 = q.y;
+      r.x = _1;
+      _2 = q.x;
+      r.y = _2;
+      D.3635 = r;
+      return D.3635;
+    }
+  finally
+    {
+      r = {CLOBBER(eol)};
+    }
+}
+
+
+int sum_param (struct pt p)
+{
+  int D.3638;
+
+  _1 = p.x;
+  _2 = p.x;
+  _3 = _1 * _2;
+  _4 = p.y;
+  _5 = p.y;
+  _6 = _4 * _5;
+  D.3638 = _3 + _6;
+  return D.3638;
+}
+
+
+int zero_init (int a)
+{
+  int D.3640;
+  struct pt s;
+
+  try
+    {
+      s = {};
+      s.y = a;
+      _1 = s.x;
+      sink (_1);
+      _2 = s.x;
+      _3 = s.y;
+      D.3640 = _2 + _3;
+      return D.3640;
+    }
+  finally
+    {
+      s = {CLOBBER(eol)};
+    }
+}
+
+
+int copy_pair (int a, int b)
+{
+  int D.3643;
+  struct pt u;
+  struct pt v;
+
+  try
+    {
+      u.x = a;
+      u.y = b;
+      _1 = u.x;
+      sink (_1);
+      v = u;
+      _2 = v.y;
+      sink (_2);
+      D.3643 = v.x;
+      return D.3643;
+    }
+  finally
+    {
+      u = {CLOBBER(eol)};
+      v = {CLOBBER(eol)};
+    }
+}
+
+
+void set_two (struct two * t, struct pt * p)
+{
+  struct pt D.3646;
+  struct two D.3633 = {.a=D.3646, .b={.x=1, .y=2}};
+
+  try
+    {
+      D.3646 = *p;
+      t->a = D.3646;
+      t->b.x = 1;
+      t->b.y = 2;
+    }
+  finally
+    {
+      D.3633 = {CLOBBER(eol)};
+    }
+}
+
+

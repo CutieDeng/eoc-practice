@@ -1,0 +1,187 @@
+
+;; Function flip (flip, funcdef_no=0, decl_uid=3610, cgraph_uid=1, symbol_order=0)
+
+Created a replacement for r offset: 0, size: 32: r$xD.3652
+Created a replacement for r offset: 32, size: 32: r$yD.3653
+Removing load: D.3635 = r;
+
+Symbols to be put in SSA form
+{ D.3647 D.3652 D.3653 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 3
+Number of blocks to update: 2 ( 67%)
+
+
+struct pt flip (struct pt q)
+{
+  int r$y;
+  int r$x;
+  struct pt r;
+  struct pt D.3635;
+  int _1;
+  int _2;
+
+  <bb 2> :
+  _1 = q.y;
+  r$x_8 = _1;
+  _2 = q.x;
+  r$y_9 = _2;
+  D.3635.x = r$x_8;
+  D.3635.y = r$y_9;
+  return D.3635;
+
+}
+
+
+
+;; Function sum_param (sum_param, funcdef_no=1, decl_uid=3614, cgraph_uid=2, symbol_order=1)
+
+Created a replacement for p offset: 0, size: 32: p$xD.3655
+Created a replacement for p offset: 32, size: 32: p$yD.3656
+
+Symbols to be put in SSA form
+{ D.3648 D.3655 D.3656 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 3
+Number of blocks to update: 2 ( 67%)
+
+
+int sum_param (struct pt p)
+{
+  int p$y;
+  int p$x;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _5;
+  int _6;
+  int _8;
+
+  <bb 2> :
+  p$x_9 = p.x;
+  p$y_10 = p.y;
+  _1 = p$x_9;
+  _2 = p$x_9;
+  _3 = _1 * _2;
+  _4 = p$y_10;
+  _5 = p$y_10;
+  _6 = _4 * _5;
+  _8 = _3 + _6;
+  return _8;
+
+}
+
+
+
+;; Function zero_init (zero_init, funcdef_no=2, decl_uid=3617, cgraph_uid=3, symbol_order=2)
+
+Created a replacement for s offset: 0, size: 32: s$xD.3658
+Created a replacement for s offset: 32, size: 32: s$yD.3659
+
+Symbols to be put in SSA form
+{ D.3658 D.3659 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 3
+Number of blocks to update: 2 ( 67%)
+
+
+int zero_init (int a)
+{
+  int s$y;
+  int s$x;
+  struct pt s;
+  int _1;
+  int _2;
+  int _3;
+  int _9;
+
+  <bb 2> :
+  s$x_11 = 0;
+  s$y_12 = 0;
+  s$y_13 = a_6(D);
+  _1 = s$x_11;
+  sink (_1);
+  _2 = s$x_11;
+  _3 = s$y_13;
+  _9 = _2 + _3;
+  return _9;
+
+}
+
+
+
+;; Function copy_pair (copy_pair, funcdef_no=3, decl_uid=3622, cgraph_uid=4, symbol_order=3)
+
+Created a replacement for u offset: 0, size: 32: u$xD.3661
+Created a replacement for u offset: 32, size: 32: u$yD.3662
+Created a replacement for v offset: 0, size: 32: v$xD.3663
+Created a replacement for v offset: 32, size: 32: v$yD.3664
+
+Symbols to be put in SSA form
+{ D.3661 D.3662 D.3663 D.3664 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 3
+Number of blocks to update: 2 ( 67%)
+
+
+int copy_pair (int a, int b)
+{
+  int v$y;
+  int v$x;
+  int u$y;
+  int u$x;
+  struct pt v;
+  struct pt u;
+  int _1;
+  int _2;
+  int _11;
+
+  <bb 2> :
+  u$x_14 = a_4(D);
+  u$y_15 = b_6(D);
+  _1 = u$x_14;
+  sink (_1);
+  v$x_16 = u$x_14;
+  v$y_17 = u$y_15;
+  _2 = v$y_17;
+  sink (_2);
+  _11 = v$x_16;
+  return _11;
+
+}
+
+
+
+;; Function set_two (set_two, funcdef_no=4, decl_uid=3631, cgraph_uid=5, symbol_order=4)
+
+Created a replacement for D.3646 offset: 0, size: 32: SR.14D.3666
+Created a replacement for D.3646 offset: 32, size: 32: SR.15D.3667
+Removing load: t_4(D)->a = D.3646;
+
+Symbols to be put in SSA form
+{ D.3651 D.3666 D.3667 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 3
+Number of blocks to update: 2 ( 67%)
+
+
+void set_two (struct two * t, struct pt * p)
+{
+  int SR.15;
+  int SR.14;
+  struct pt D.3646;
+
+  <bb 2> :
+  D.3646 = *p_2(D);
+  SR.14_8 = MEM <int> [(struct pt *)p_2(D)];
+  SR.15_9 = MEM <int> [(struct pt *)p_2(D) + 4B];
+  MEM <int> [(struct two *)t_4(D)] = SR.14_8;
+  MEM <int> [(struct two *)t_4(D) + 4B] = SR.15_9;
+  t_4(D)->b.x = 1;
+  t_4(D)->b.y = 2;
+  return;
+
+}
+
+

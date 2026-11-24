@@ -48,6 +48,7 @@
          "ivcanon.rkt"
          "cunroll.rkt"
          "einline.rkt"
+         "sra.rkt"
          "sprintf.rkt"
          "ivopts.rkt"
          "switchlower.rkt"
@@ -218,7 +219,7 @@
    (list (p 'fixup_cfg2 fixup-cfg-pass) (p 'einline einline) (p 'early_objsz early-objsz-pass) (p 'ccp1 (todo-address-taken ccp))
          (p 'forwprop1 forwprop)
          (p 'ethread ethread)
-         (p 'esra identity-pass)
+         (p 'esra early-sra)
          (p 'ealias ealias))
    (if (>= major 13) (list (p 'phiprop1 identity-pass)) '())
    (list (p 'fre1 fre)
