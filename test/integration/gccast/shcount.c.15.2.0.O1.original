@@ -1,0 +1,54 @@
+
+;; Function fdbit (null)
+;; enabled by -tree-original
+
+
+{
+  return 1 << ((long unsigned int) fd & 31);
+}
+
+
+;; Function lsum (null)
+;; enabled by -tree-original
+
+
+{
+  return v << a + b;
+}
+
+
+;; Function rneg (null)
+;; enabled by -tree-original
+
+
+{
+  return v >> -n;
+}
+
+
+;; Function cshift (null)
+;; enabled by -tree-original
+
+
+{
+  return v << (long unsigned int) c;
+}
+
+
+;; Function kshift (null)
+;; enabled by -tree-original
+
+
+{
+  return v >> 3;
+}
+
+
+;; Function mixed (null)
+;; enabled by -tree-original
+
+
+{
+  return v << (((long unsigned int) k ^ m) & 7);
+}
+

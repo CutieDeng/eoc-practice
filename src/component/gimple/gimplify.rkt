@@ -1801,15 +1801,21 @@
 
 (define (c-gimplify-expr st e pre post)
   (case (tree-code e)
+    ;; the shift count goes to unsigned_type_node through the C front end's
+    ;; convert unless its main variant is compatible with unsigned int or
+    ;; int (12.5 and 15.2)
     [(lshift_expr rshift_expr lrotate_expr rrotate_expr)
      (define op1 (tree-operand e 1))
      (define t (type-main-variant st (tree-type op1)))
-     (cond
-       [(or (vector-type-p st t) (and (integral-type-p st t) (eqv? (type-attr st t 'precision) int-precision) (not (boolean-type-p st t))))
-        (values e GS-UNHANDLED pre post st)]
-       [else
-        (let/st st ([ut (unsigned-type-for st (size-type st))])
-          (values (tree-set-operand e 1 (fold-convert st ut op1)) GS-UNHANDLED pre post st))])]
+     (let/st st ([ut (unsigned-type-for st (integer-type st))])
+       (cond
+         [(or (vector-type-p st t)
+              (types-compatible-p st t (type-main-variant st ut))
+              (types-compatible-p st t (type-main-variant st (integer-type st))))
+          (values e GS-UNHANDLED pre post st)]
+         [else
+          (let/st st ([c (c-convert st ut op1)])
+            (values (tree-set-operand e 1 c) GS-UNHANDLED pre post st))]))]
     [(preincrement_expr predecrement_expr postincrement_expr postdecrement_expr)
      (define type (tree-type (tree-operand e 0)))
      (cond
@@ -1818,6 +1824,200 @@
           (gimplify-self-mod-expr st e pre post #t at))]
        [else (values e GS-UNHANDLED pre post st)])]
     [else (values e GS-UNHANDLED pre post st)]))
+
+;; ------------------------------------------------------------
+;; convert (c-convert.cc c_convert) to an integral type, for c_gimplify_expr's
+;; shift counts: convert.cc convert_to_integer_1 (integral operands only;
+;; 12.5 and 15.2 alike apart from sanitizers and _BitInt), do_narrow,
+;; tree.cc get_unwidened; c_common_type_for_size by the standard C types.
+;; Not ported (an error if reached): non-integral sources, a COMPOUND_EXPR,
+;; a target narrower than its mode or an enumeral target, TRUNC_DIV_EXPR.
+;; -> (values tree st)
+;; ------------------------------------------------------------
+(define (c-convert st type expr)
+  (cond
+    [(eqv? type (tree-type expr)) (values expr st)]
+    [(eqv? (type-main-variant st type) (type-main-variant st (tree-type expr))) (values (fold-convert st type expr) st)]
+    [else
+     (define e (strip-type-nops expr))
+     (unless (and (integral-type-p st type) (integral-type-p st (tree-type e)))
+       (error 'c-convert "a non-integral conversion is not ported"))
+     (convert-to-integer st type e)]))
+
+(define (tprec st t) (type-attr st t 'precision))
+(define (tuns? st t) (and (type-attr st t 'unsigned #f) #t))
+(define (mode-precision st t)
+  (case (type-attr st t 'mode #f) [("QI") 8] [("HI") 16] [("SI") 32] [("DI") 64] [("TI") 128] [else #f]))
+
+;; c_common_type_for_size: the standard type of exactly BITS bits
+(define (c-type-for-size st bits uns?)
+  (define names
+    (case bits
+      [(32) (if uns? '("unsigned int") '("int"))]
+      [(8) (if uns? '("unsigned char") '("signed char"))]
+      [(16) (if uns? '("short unsigned int") '("short int"))]
+      [(64) (if uns? '("long unsigned int") '("long int"))]
+      [(128) (if uns? '("__int128 unsigned") '("__int128"))]
+      [else '()]))
+  (or (for/first ([p (in-list (intmap->literal-datum (GS-types st)))]
+                  #:when (let ([t (cdr p)])
+                           (and (eq? (tree-code t) 'integer_type) (not (tree-attr t 'main-variant #f))
+                                (zero? (tree-attr t 'quals 0))
+                                (member (type-name-string st (car p)) names))))
+        (car p))
+      (error 'c-type-for-size "no standard integer type of ~a bits" bits)))
+
+(define (signed-type-for st t)
+  (if (not (tuns? st t)) (values t st) (values (c-type-for-size st (tprec st t) #f) st)))
+
+;; get_unwidened (OP, FOR-TYPE)
+(define (get-unwidened st op for-type)
+  (define type (tree-type op))
+  (define final-prec (tprec st (or for-type type)))
+  (let loop ([op op] [win op] [uns (and for-type (not (eqv? for-type type)) (> final-prec (tprec st type)) (tuns? st type))])
+    (cond
+      [(and (convert-expr-p op) (integral-type-p st (tree-type (tree-operand op 0))))
+       (define inner (tree-operand op 0))
+       (define bitschange (- (tprec st (tree-type op)) (tprec st (tree-type inner))))
+       (cond
+         [(and (< bitschange 0) (> final-prec (tprec st (tree-type op)))) (finish-unwidened st win for-type final-prec)]
+         [(> bitschange 0)
+          (define win1 (if (or (not uns) (<= final-prec (tprec st (tree-type inner)))) inner win))
+          (if (and (or uns (convert-expr-p inner)) (tuns? st (tree-type inner)))
+              (loop inner inner #t)
+              (loop inner win1 uns))]
+         [else (loop inner win uns)])]
+      [else (finish-unwidened st win for-type final-prec)])))
+(define (finish-unwidened st win for-type final-prec)
+  (cond
+    [(eq? (tree-code win) 'integer_cst)
+     (define wtype (tree-type win))
+     (define v (integer-cst-value win))
+     (define minp (if (tuns? st wtype)
+                      (integer-length (max v 0))
+                      (add1 (integer-length v))))
+     (define prec (if for-type (max minp final-prec) minp))
+     (cond
+       [(< prec (tprec st wtype))
+        (define t (c-type-for-size st prec (tuns? st wtype)))
+        (if (< (tprec st t) (tprec st wtype)) (fold-convert st t win) win)]
+       [else win])]
+    [else win]))
+
+;; convert_to_integer_1 (dofold) for an integral EXPR
+(define (convert-to-integer st type expr)
+  (define ex (tree-code expr))
+  (define intype (tree-type expr))
+  (define inprec (tprec st intype))
+  (define outprec (tprec st type))
+  (define (default st)
+    (if (eq? ex 'integer_cst)
+        (values (fold-convert st type expr) st)
+        (values (build1 st 'convert_expr type expr) st)))
+  (define (trunc1 st)
+    (define arg0 (get-unwidened st (tree-operand expr 0) type))
+    (define arg1 (get-unwidened st (tree-operand expr 1) type))
+    (cond
+      [(and (eq? ex 'minus_expr) (convert-expr-p arg0) (convert-expr-p arg1)
+            (pointer-type-p st (tree-type (tree-operand arg0 0))) (pointer-type-p st (tree-type (tree-operand arg1 0))))
+       (default st)]
+      [else
+       (define-values (r st1) (do-narrow st ex type arg0 arg1 expr inprec outprec))
+       (if r (values r st1) (default st1))]))
+  (cond
+    [(eq? ex 'compound_expr) (error 'convert-to-integer "COMPOUND_EXPR is not ported")]
+    [(eq? (tree-code-class st ex) 'tcc_comparison) (values (tree-set-type expr type) st)]
+    [(>= outprec inprec)
+     (define code (if (and (not (eq? (tuns? st type) (tuns? st intype)))
+                           (not (eqv? (tprec st intype) (mode-precision st intype))))
+                      'convert_expr 'nop_expr))
+     (values (fold-build1 st code type expr) st)]
+    [(or (eq? (type-code st type) 'enumeral_type) (not (eqv? outprec (mode-precision st type))))
+     (error 'convert-to-integer "an enumeral or partial-mode target is not ported")]
+    [else
+     (case ex
+       [(rshift_expr)
+        (define c (tree-operand expr 1))
+        (if (and (eq? (tree-code c) 'integer_cst) (<= (integer-cst-value c) 0)) (trunc1 st) (default st))]
+       [(lshift_expr)
+        (define c (tree-operand expr 1))
+        (cond
+          [(and (eq? (tree-code c) 'integer_cst) (>= (integer-cst-value c) 0) (tuns? st type))
+           (if (< (integer-cst-value c) outprec)
+               (trunc1 st)
+               (if (tree-side-effects expr)
+                   (values (build2 st 'compound_expr type expr (build-int-cst st type 0)) st)
+                   (values (build-int-cst st type 0) st)))]
+          [else (default st)])]
+       [(trunc_div_expr) (error 'convert-to-integer "TRUNC_DIV_EXPR narrowing is not ported")]
+       [(max_expr min_expr mult_expr)
+        (define arg0 (get-unwidened st (tree-operand expr 0) type))
+        (define arg1 (get-unwidened st (tree-operand expr 1) type))
+        (if (and (>= outprec (tprec st (tree-type arg0))) (>= outprec (tprec st (tree-type arg1)))
+                 (eq? (tuns? st (tree-type arg0)) (tuns? st (tree-type arg1))))
+            (trunc1 st)
+            (default st))]
+       [(plus_expr minus_expr bit_and_expr bit_ior_expr bit_xor_expr) (trunc1 st)]
+       [(negate_expr bit_not_expr)
+        (let*-values ([(typex st) (if (tuns? st type) (values type st) (unsigned-type-for st type))]
+                      [(a st) (c-convert st typex (tree-operand expr 0))])
+          (c-convert st type (fold-build1 st ex typex a)))]
+       [(nop_expr convert_expr)
+        (c-convert st type (get-unwidened st (tree-operand expr 0) type))]
+       [(cond_expr)
+        (define (arm st x) (if (void-type-p st (tree-type x)) (values x st) (c-convert st type x)))
+        (let*-values ([(a st) (arm st (tree-operand expr 1))]
+                      [(b st) (arm st (tree-operand expr 2))])
+          (values (fold-build3 st 'cond_expr type (tree-operand expr 0) a b) st))]
+       [else (default st)])]))
+
+;; do_narrow: the operation in TYPEX (unsigned when the result type or both
+;; operands are unsigned, for a left shift, or when a signed PLUS / MINUS /
+;; MULT could overflow in OUTPREC), converted to TYPE; #f when TYPEX is as
+;; wide as the input
+(define (do-narrow st ex type arg0 arg1 expr inprec outprec)
+  (cond
+    [(= (tprec st type) inprec) (values #f st)]
+    [else
+     (define t0 (tree-type arg0)) (define t1 (tree-type arg1))
+     (define (wraps? t) (and (integral-type-p st t) (tuns? st t)))
+     (define want-uns?
+       (or (tuns? st (tree-type expr))
+           (and (tuns? st t0) (or (tuns? st t1) (memq ex '(lshift_expr rshift_expr lrotate_expr rrotate_expr))))
+           (eq? ex 'lshift_expr)
+           (and (or (not (wraps? t0)) (not (wraps? t1)))
+                (or (> (* 2 (tprec st t0)) outprec) (> (* 2 (tprec st t1)) outprec))
+                (memq ex '(plus_expr minus_expr mult_expr)))))
+     (let*-values ([(typex st) (if want-uns?
+                                   (if (tuns? st type) (values type st) (unsigned-type-for st type))
+                                   (signed-type-for st type))]
+                   [(a st) (c-convert st typex arg0)]
+                   [(b st) (c-convert st typex arg1)])
+       ;; fold_binary puts the operands of a commutative code in canonical
+       ;; order (tree_swap_operands_p)
+       (define-values (x y)
+         (if (and (memq ex '(plus_expr mult_expr min_expr max_expr bit_and_expr bit_ior_expr bit_xor_expr))
+                  (tree-swap-operands? st a b))
+             (values b a) (values a b)))
+       (c-convert st type (fold-build2 st ex typex x y)))]))
+
+;; tree_swap_operands_p (fold-const.cc, 12.5 and 15.2)
+(define (tree-swap-operands? st a0 b0)
+  (cond
+    [(constant-class-p st b0) #f]
+    [(constant-class-p st a0) #t]
+    [else
+     (define a (strip-nops st a0)) (define b (strip-nops st b0))
+     (define (ssa? t) (eq? (tree-code t) 'ssa_name))
+     (cond
+       [(tree-attr b 'constant #f) #f]
+       [(tree-attr a 'constant #f) #t]
+       [(and (ssa? a) (ssa? b) (> (ssa-name-version a) (ssa-name-version b))) #t]
+       [(ssa? b) #f]
+       [(ssa? a) #t]
+       [(decl-p st b) #f]
+       [(decl-p st a) #t]
+       [else #f])]))
 
 ;; ------------------------------------------------------------
 ;; gimplify_expr

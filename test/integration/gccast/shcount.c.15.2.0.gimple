@@ -1,0 +1,66 @@
+long unsigned int fdbit (int fd)
+{
+  long unsigned int D.4486;
+
+  fd.0_1 = (unsigned int) fd;
+  _2 = fd.0_1 & 31;
+  D.4486 = 1 << _2;
+  return D.4486;
+}
+
+
+int lsum (int v, long int a, long int b)
+{
+  int D.4488;
+
+  _1 = (unsigned int) a;
+  _2 = (unsigned int) b;
+  _3 = _1 + _2;
+  D.4488 = v << _3;
+  return D.4488;
+}
+
+
+unsigned int rneg (unsigned int v, long int n)
+{
+  unsigned int D.4490;
+
+  _1 = (unsigned int) n;
+  _2 = -_1;
+  D.4490 = v >> _2;
+  return D.4490;
+}
+
+
+int cshift (int v, unsigned char c)
+{
+  int D.4492;
+
+  _1 = (unsigned int) c;
+  D.4492 = v << _1;
+  return D.4492;
+}
+
+
+long int kshift (long int v)
+{
+  long int D.4494;
+
+  D.4494 = v >> 3;
+  return D.4494;
+}
+
+
+int mixed (int v, long unsigned int m, int k)
+{
+  int D.4496;
+
+  _1 = (unsigned int) m;
+  k.1_2 = (unsigned int) k;
+  _3 = _1 ^ k.1_2;
+  _4 = _3 & 7;
+  D.4496 = v << _4;
+  return D.4496;
+}
+
+
