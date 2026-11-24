@@ -1,0 +1,179 @@
+
+;; Function show (show, funcdef_no=2, decl_uid=3623, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+c = &NONLOCAL
+callescape(10) = NONLOCAL
+CALLUSED(11) = callescape(10)
+callarg(13) = &NULL
+callarg(13) = callarg(13) + UNKNOWN
+callarg(13) = *callarg(13) + UNKNOWN
+CALLUSED(11) = callarg(13)
+*callarg(13) = callescape(10)
+CALLCLOBBERED(12) = callarg(13)
+callescape(10) = callarg(13)
+ESCAPED = &NULL
+verbose = NONLOCAL
+verbose.0_10 = verbose
+callescape(16) = NONLOCAL
+CALLUSED(17) = callescape(16)
+callarg(19) = i_6
+callarg(19) = callarg(19) + UNKNOWN
+callarg(19) = *callarg(19) + UNKNOWN
+CALLUSED(17) = callarg(19)
+*callarg(19) = callescape(16)
+CALLCLOBBERED(18) = callarg(19)
+callescape(16) = callarg(19)
+ESCAPED = i_6
+_11 = *c + UNKNOWN
+_12 = i_6
+_12 = _11
+callescape(23) = NONLOCAL
+CALLUSED(24) = callescape(23)
+callarg(26) = _12
+callarg(26) = callarg(26) + UNKNOWN
+callarg(26) = *callarg(26) + UNKNOWN
+CALLUSED(24) = callarg(26)
+*callarg(26) = callescape(23)
+CALLCLOBBERED(25) = callarg(26)
+callescape(23) = callarg(26)
+ESCAPED = _12
+i_8 = i_6
+i_8 = &NONLOCAL
+i_6 = &NULL
+i_6 = i_8
+_9 = *c
+callescape(29) = NONLOCAL
+CALLUSED(30) = callescape(29)
+callarg(32) = _9
+callarg(32) = callarg(32) + UNKNOWN
+callarg(32) = *callarg(32) + UNKNOWN
+CALLUSED(30) = callarg(32)
+*callarg(32) = callescape(29)
+CALLCLOBBERED(31) = callarg(32)
+callescape(29) = callarg(32)
+ESCAPED = _9
+callescape(33) = NONLOCAL
+CALLUSED(34) = callescape(33)
+callarg(36) = &NONLOCAL
+callarg(36) = callarg(36) + UNKNOWN
+callarg(36) = *callarg(36) + UNKNOWN
+CALLUSED(34) = callarg(36)
+*callarg(36) = callescape(33)
+CALLCLOBBERED(35) = callarg(36)
+callescape(33) = callarg(36)
+ESCAPED = &NONLOCAL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as verbose
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+c = { NONLOCAL }
+report = { }
+callescape(10) = { NULL ESCAPED NONLOCAL }
+CALLUSED(11) = { NULL ESCAPED NONLOCAL } same as callescape(10)
+CALLCLOBBERED(12) = { NULL } same as callarg(13)
+callarg(13) = { NULL }
+verbose.0_10 = { ESCAPED NONLOCAL } same as verbose
+verbose = { ESCAPED NONLOCAL }
+callescape(16) = { NULL ESCAPED NONLOCAL }
+CALLUSED(17) = { NULL ESCAPED NONLOCAL } same as callescape(16)
+CALLCLOBBERED(18) = { NULL ESCAPED NONLOCAL } same as callarg(19)
+callarg(19) = { NULL ESCAPED NONLOCAL }
+i_6 = { NULL NONLOCAL }
+_11 = { ESCAPED NONLOCAL }
+_12 = { NULL ESCAPED NONLOCAL }
+callescape(23) = { NULL ESCAPED NONLOCAL }
+CALLUSED(24) = { NULL ESCAPED NONLOCAL } same as callescape(23)
+CALLCLOBBERED(25) = { NULL ESCAPED NONLOCAL } same as callarg(26)
+callarg(26) = { NULL ESCAPED NONLOCAL }
+i_8 = { NULL NONLOCAL } same as i_6
+_9 = { ESCAPED NONLOCAL }
+callescape(29) = { ESCAPED NONLOCAL }
+CALLUSED(30) = { ESCAPED NONLOCAL } same as callescape(29)
+CALLCLOBBERED(31) = { ESCAPED NONLOCAL } same as callarg(32)
+callarg(32) = { ESCAPED NONLOCAL }
+callescape(33) = { ESCAPED NONLOCAL }
+CALLUSED(34) = { ESCAPED NONLOCAL } same as callescape(33)
+CALLCLOBBERED(35) = { ESCAPED NONLOCAL } same as callarg(36)
+callarg(36) = { ESCAPED NONLOCAL }
+
+
+Alias information for show
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+c_3(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void show (const struct cfg * c)
+{
+  int i;
+  int _9;
+  int verbose.0_10;
+  int _11;
+  int _12;
+
+  <bb 2> [local count: 1073741824]:
+  report (0);
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 8687547547]:
+  verbose.0_10 = verbose;
+  if (verbose.0_10 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 4> [local count: 2866890670]:
+  report (i_6);
+
+  <bb 5> [local count: 8687547547]:
+  _11 = MEM <const struct cfg> [(const int *)c_3(D)].vals[i_6];
+  _12 = i_6 + _11;
+  report (_12);
+  i_8 = i_6 + 1;
+
+  <bb 6> [local count: 9761289362]:
+  # i_6 = PHI <0(2), i_8(5)>
+  _9 = c_3(D)->n;
+  if (i_6 < _9)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 1073741824]:
+  report (_9);
+  report (-1);
+  return;
+
+}
+
+

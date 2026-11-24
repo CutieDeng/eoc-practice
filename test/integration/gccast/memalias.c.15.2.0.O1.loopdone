@@ -1,0 +1,64 @@
+
+;; Function show (show, funcdef_no=2, decl_uid=4480, cgraph_uid=3, symbol_order=2)
+
+Removing basic block 7
+Removing basic block 8
+Removing basic block 9
+Removing basic block 10
+Removing basic block 11
+void show (const struct cfg * c)
+{
+  unsigned long ivtmp.7;
+  int i;
+  int _9;
+  int verbose.0_10;
+  int _11;
+  int _12;
+  int _18;
+  int _20;
+  const struct cfg * _23;
+  unsigned int _24;
+
+  <bb 2> [local count: 1073741824]:
+  report (0);
+  _18 = c_3(D)->n;
+  if (_18 > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 3> [local count: 8687547538]:
+  # ivtmp.7_4 = PHI <ivtmp.7_7(5), 0(2)>
+  _24 = (unsigned int) ivtmp.7_4;
+  i_19 = (int) _24;
+  verbose.0_10 = verbose;
+  if (verbose.0_10 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 4> [local count: 2866890672]:
+  report (i_19);
+
+  <bb 5> [local count: 8687547538]:
+  _23 = c_3(D) + 4;
+  _11 = MEM[(int *)_23 + ivtmp.7_4 * 4];
+  _12 = _11 + i_19;
+  report (_12);
+  _9 = c_3(D)->n;
+  ivtmp.7_7 = ivtmp.7_4 + 1;
+  i_25 = (int) ivtmp.7_7;
+  if (i_25 < _9)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 1073741824]:
+  # _20 = PHI <_9(5), _18(2)>
+  report (_20);
+  report (-1);
+  return;
+
+}
+
+

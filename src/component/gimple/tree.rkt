@@ -452,9 +452,13 @@
 ;; of a conversion through generic_simplify; else NOP_EXPR
 (define (fold-convert st type e)
   (cond
-    [(or (eqv? type (tree-type e)) (useless-type-conversion-p st type (tree-type e))) e]
+    [(eqv? type (tree-type e)) e]
+    ;; fold_convert_loc: an INTEGER_CST becomes a constant of TYPE itself
+    ;; (fold_convert_const) even when the conversion is useless, e.g. the
+    ;; zero offset of a MEM_REF taking another alias pointer type
     [(and (eq? (tree-code e) 'integer_cst) (or (integral-type-p st type) (pointer-type-p st type)))
      (build-int-cst st type (integer-cst-value e))]
+    [(useless-type-conversion-p st type (tree-type e)) e]
     [(and (eq? (tree-code e) 'integer_cst) (scalar-float-type-p st type))
      (build-real-cst type (exact->inexact (integer-cst-value e)))]
     [(and (eq? (tree-code e) 'real_cst) (real-cst-value e) (integral-type-p st type))

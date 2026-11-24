@@ -1,0 +1,83 @@
+
+;; Function show (show, funcdef_no=2, decl_uid=3623, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 7 3 4 5 8 6
+;;
+;; Loop 1
+;;  header 3, latch 8
+;;  depth 1, outer 0
+;;  nodes: 3 8 5 4
+;; 2 succs { 7 6 }
+;; 7 succs { 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 5 }
+;; 5 succs { 8 6 }
+;; 8 succs { 3 }
+;; 6 succs { 1 }
+void show (const struct cfg * c)
+{
+  int i;
+  int _9;
+  int verbose.0_10;
+  int _11;
+  int _12;
+  int _18;
+  int _20;
+
+  <bb 2> [local count: 1073741824]:
+  report (0);
+  _18 = c_3(D)->n;
+  if (_18 > 0)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 7> [local count: 955630224]:
+
+  <bb 3> [local count: 8687547547]:
+  # i_19 = PHI <i_8(8), 0(7)>
+  verbose.0_10 = verbose;
+  if (verbose.0_10 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 10>; [67.00%]
+
+  <bb 10> [local count: 5820656872]:
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 2866890670]:
+  report (i_19);
+
+  <bb 5> [local count: 8687547547]:
+  _11 = MEM <const struct cfg> [(const int *)c_3(D)].vals[i_19];
+  _12 = _11 + i_19;
+  report (_12);
+  i_8 = i_19 + 1;
+  _9 = c_3(D)->n;
+  if (i_8 < _9)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 955630225]:
+  goto <bb 6>; [100.00%]
+
+  <bb 8> [local count: 7731917322]:
+  goto <bb 3>; [100.00%]
+
+  <bb 9> [local count: 118111600]:
+
+  <bb 6> [local count: 1073741824]:
+  # _20 = PHI <_9(11), _18(9)>
+  report (_20);
+  report (-1);
+  return;
+
+}
+
+

@@ -1,0 +1,77 @@
+
+;; Function show_item (show_item, funcdef_no=0, decl_uid=4469, cgraph_uid=1, symbol_order=0)
+
+Released 0 names, 0.00%, removed 0 holes
+void show_item (const int * p, int i)
+{
+  int verbose.0_1;
+  int _2;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  verbose.0_1 = verbose;
+  if (verbose.0_1 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  report (i_6(D));
+
+  <bb 4> [local count: 1073741824]:
+  _2 = *p_8(D);
+  _3 = _2 + i_6(D);
+  report (_3);
+  return;
+
+}
+
+
+
+;; Function show_cfg (show_cfg, funcdef_no=1, decl_uid=4472, cgraph_uid=2, symbol_order=1)
+
+Released 2 names, 20.00%, removed 2 holes
+void show_cfg (const struct cfg * c)
+{
+  int i;
+  const int * _1;
+  int _2;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  _1 = &c_6(D)->vals[i_3];
+  show_item (_1, i_3);
+  i_9 = i_3 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_3 = PHI <0(2), i_9(3)>
+  _2 = c_6(D)->n;
+  if (_2 > i_3)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  report (_2);
+  return;
+
+}
+
+
+
+;; Function show (show, funcdef_no=2, decl_uid=4480, cgraph_uid=3, symbol_order=2)
+
+Released 0 names, 0.00%, removed 0 holes
+void show (const struct cfg * c)
+{
+  <bb 2> [local count: 1073741824]:
+  report (0);
+  show_cfg (c_3(D));
+  report (-1);
+  return;
+
+}
+
+

@@ -1,0 +1,42 @@
+void show_item (const int * p, int i)
+{
+  verbose.0_1 = verbose;
+  if (verbose.0_1 != 0) goto <D.4483>; else goto <D.4484>;
+  <D.4483>:
+  report (i);
+  <D.4484>:
+  _2 = *p;
+  _3 = i + _2;
+  report (_3);
+}
+
+
+void show_cfg (const struct cfg * c)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.4478>;
+    <D.4477>:
+    _1 = &c->vals[i];
+    show_item (_1, i);
+    i = i + 1;
+    <D.4478>:
+    _2 = c->n;
+    if (i < _2) goto <D.4477>; else goto <D.4475>;
+    <D.4475>:
+  }
+  _3 = c->n;
+  report (_3);
+}
+
+
+void show (const struct cfg * c)
+{
+  report (0);
+  show_cfg (c);
+  report (-1);
+}
+
+

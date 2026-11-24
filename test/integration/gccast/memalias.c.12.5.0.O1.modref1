@@ -1,0 +1,171 @@
+
+;; Function show_item (show_item, funcdef_no=0, decl_uid=3612, cgraph_uid=1, symbol_order=0)
+
+
+
+modref analyzing 'show_item/0' (ipa=0)
+Analyzing flags of ssa name: p_8(D)
+  Analyzing stmt: _2 = *p_8(D);
+    Analyzing flags of ssa name: _2
+      Analyzing stmt: _3 = _2 + i_6(D);
+        Analyzing flags of ssa name: _3
+          Analyzing stmt: report (_3);
+          current flags of _3
+        flags of ssa name _3
+      current flags of _2
+    flags of ssa name _2
+  current flags of p_8(D) no_direct_clobber no_direct_escape not_returned_directly
+flags of ssa name p_8(D) no_direct_clobber no_direct_escape not_returned_directly
+Analyzing flags of ssa name: i_6(D)
+  Analyzing stmt: _3 = _2 + i_6(D);
+  current flags of i_6(D)
+flags of ssa name i_6(D)
+ - Analyzing load: verbose
+   - Recording base_set=0 ref_set=0 
+ - Analyzing call:report (i_6(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: *p_8(D)
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:0 size:32 max_size:32
+ - Analyzing call:report (_3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_direct_escape
+void show_item (const int * p, int i)
+{
+  int verbose.0_1;
+  int _2;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  verbose.0_1 = verbose;
+  if (verbose.0_1 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  report (i_6(D));
+
+  <bb 4> [local count: 1073741824]:
+  _2 = *p_8(D);
+  _3 = _2 + i_6(D);
+  report (_3);
+  return;
+
+}
+
+
+
+;; Function show_cfg (show_cfg, funcdef_no=1, decl_uid=3615, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'show_cfg/1' (ipa=0)
+Analyzing flags of ssa name: c_8(D)
+  Analyzing stmt: _1 = &c_8(D)->vals[i_4];
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: show_item (_1, i_4);
+      current flags of _1 no_direct_clobber no_direct_escape not_returned_directly
+    flags of ssa name _1 no_direct_clobber no_direct_escape not_returned_directly
+  current flags of c_8(D) no_direct_clobber no_direct_escape not_returned_directly
+  Analyzing stmt: _2 = c_8(D)->n;
+    Analyzing flags of ssa name: _2
+      Analyzing stmt: report (_2);
+      current flags of _2
+    flags of ssa name _2
+  current flags of c_8(D) no_direct_clobber no_direct_escape not_returned_directly
+flags of ssa name c_8(D) no_direct_clobber no_direct_escape not_returned_directly
+ - Analyzing call:show_item (_1, i_4);
+ - Merging side effects of show_item/0
+ - merging side effects.
+ - merging nondeterministic.
+   Parm map: 0 -1
+ - Analyzing load: c_8(D)->n
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:0 size:32 max_size:32
+ - Analyzing call:report (_2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_direct_escape
+void show_cfg (const struct cfg * c)
+{
+  int i;
+  const int * _1;
+  int _2;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630225]:
+  _1 = &c_8(D)->vals[i_4];
+  show_item (_1, i_4);
+  i_11 = i_4 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_4 = PHI <0(2), i_11(3)>
+  _2 = c_8(D)->n;
+  if (_2 > i_4)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  report (_2);
+  return;
+
+}
+
+
+
+;; Function show (show, funcdef_no=2, decl_uid=3623, cgraph_uid=3, symbol_order=2)
+
+
+
+modref analyzing 'show/2' (ipa=0)
+Analyzing flags of ssa name: c_3(D)
+  Analyzing stmt: show_cfg (c_3(D));
+  current flags of c_3(D) no_direct_clobber no_direct_escape not_returned_directly
+flags of ssa name c_3(D) no_direct_clobber no_direct_escape not_returned_directly
+ - Analyzing call:report (0);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:show_cfg (c_3(D));
+ - Merging side effects of show_cfg/1
+   Parm map: 0 offset:0
+ - Analyzing call:report (-1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_direct_escape
+void show (const struct cfg * c)
+{
+  <bb 2> [local count: 1073741824]:
+  report (0);
+  show_cfg (c_3(D));
+  report (-1);
+  return;
+
+}
+
+

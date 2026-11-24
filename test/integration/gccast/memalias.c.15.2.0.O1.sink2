@@ -1,0 +1,83 @@
+
+;; Function show (show, funcdef_no=2, decl_uid=4480, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 7 3 4 5 8 6
+;;
+;; Loop 1
+;;  header 3, latch 8
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 7
+;;  iterations by profile: 8.090909 (unreliable) entry count:955630224 (estimated locally, freq 0.8900)
+;;  nodes: 3 8 5 4
+;; 2 succs { 7 6 }
+;; 7 succs { 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 5 }
+;; 5 succs { 8 6 }
+;; 8 succs { 3 }
+;; 6 succs { 1 }
+Removing basic block 7
+Removing basic block 8
+Removing basic block 9
+Removing basic block 10
+Removing basic block 11
+void show (const struct cfg * c)
+{
+  unsigned long ivtmp.7;
+  int i;
+  int _9;
+  int verbose.0_10;
+  int _11;
+  int _12;
+  int _18;
+  int _20;
+  const struct cfg * _23;
+
+  <bb 2> [local count: 1073741824]:
+  report (0);
+  _18 = c_3(D)->n;
+  if (_18 > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 3> [local count: 8687547538]:
+  # ivtmp.7_4 = PHI <ivtmp.7_7(5), 0(2)>
+  i_19 = (int) ivtmp.7_4;
+  verbose.0_10 = verbose;
+  if (verbose.0_10 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 4> [local count: 2866890672]:
+  report (i_19);
+
+  <bb 5> [local count: 8687547538]:
+  _23 = c_3(D) + 4;
+  _11 = MEM[(int *)_23 + ivtmp.7_4 * 4];
+  _12 = _11 + i_19;
+  report (_12);
+  _9 = c_3(D)->n;
+  ivtmp.7_7 = ivtmp.7_4 + 1;
+  i_25 = (int) ivtmp.7_7;
+  if (_9 > i_25)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 1073741824]:
+  # _20 = PHI <_9(5), _18(2)>
+  report (_20);
+  report (-1);
+  return;
+
+}
+
+

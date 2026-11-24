@@ -1,0 +1,45 @@
+
+;; Function show_item (null)
+;; enabled by -tree-original
+
+
+{
+  if (verbose != 0)
+    {
+      report (i);
+    }
+  report ((int) *p + i);
+}
+
+
+;; Function show_cfg (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.3621>;
+    <D.3620>:;
+    show_item (&c->vals[i], i);
+    i++ ;
+    <D.3621>:;
+    if ((int) c->n > i) goto <D.3620>; else goto <D.3618>;
+    <D.3618>:;
+  }
+  report ((int) c->n);
+}
+
+
+;; Function show (null)
+;; enabled by -tree-original
+
+
+{
+  report (0);
+  show_cfg (c);
+  report (-1);
+}
+

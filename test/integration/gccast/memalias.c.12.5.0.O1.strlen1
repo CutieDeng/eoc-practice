@@ -1,0 +1,83 @@
+
+;; Function show (show, funcdef_no=2, decl_uid=3623, cgraph_uid=3, symbol_order=2)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 7 3 4 5 8 6
+;;
+;; Loop 1
+;;  header 3, latch 8
+;;  depth 1, outer 0
+;;  nodes: 3 8 5 4
+;; 2 succs { 7 6 }
+;; 7 succs { 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 5 }
+;; 5 succs { 8 6 }
+;; 8 succs { 3 }
+;; 6 succs { 1 }
+void show (const struct cfg * c)
+{
+  unsigned long ivtmp.7;
+  int i;
+  const struct cfg * _7;
+  int _9;
+  int verbose.0_10;
+  int _11;
+  int _12;
+  int _18;
+  int _20;
+  unsigned int _23;
+
+  <bb 2> [local count: 1073741824]:
+  report (0);
+  _18 = c_3(D)->n;
+  if (_18 > 0)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 7> [local count: 955630224]:
+
+  <bb 3> [local count: 8687547547]:
+  # ivtmp.7_6 = PHI <ivtmp.7_4(8), 0(7)>
+  _23 = (unsigned int) ivtmp.7_6;
+  i_19 = (int) _23;
+  verbose.0_10 = verbose;
+  if (verbose.0_10 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 4> [local count: 2866890670]:
+  report (i_19);
+
+  <bb 5> [local count: 8687547547]:
+  _7 = c_3(D) + 4;
+  _11 = MEM[(const int *)_7 + ivtmp.7_6 * 4];
+  _12 = _11 + i_19;
+  report (_12);
+  _9 = c_3(D)->n;
+  ivtmp.7_4 = ivtmp.7_6 + 1;
+  i_24 = (int) ivtmp.7_4;
+  if (i_24 < _9)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 8> [local count: 7731917322]:
+  goto <bb 3>; [100.00%]
+
+  <bb 6> [local count: 1073741824]:
+  # _20 = PHI <_9(5), _18(2)>
+  report (_20);
+  report (-1);
+  return;
+
+}
+
+
