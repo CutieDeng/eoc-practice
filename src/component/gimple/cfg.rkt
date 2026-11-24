@@ -912,7 +912,14 @@
     (define stmts*
       (for/pvector ([g (in-pvector (caddr r))] [old (in-pvector (GBlock-stmts b))] [k (in-naturals)])
         (stmt-set-flag g 'stamp (hash-ref new-stamp (list 'stmt i k) (lambda () (stmt-stamp old))))))
-    (set-block c (block-set-stmts (block-set-phis b phis*) stmts*))))
+    (define c1 (set-block c (block-set-stmts (block-set-phis b phis*) stmts*)))
+    ;; "Mark the block if we changed the last stmt in it"
+    ;; (cfgcleanup_altered_bbs; outside cleanup_tree_cfg the set is reset
+    ;; before use)
+    (define last-k (sub1 (pvector-length stmts*)))
+    (if (and (>= last-k 0) (hash-ref new-stamp (list 'stmt i last-k) #f) (stmt-ends-bb? (pvector-ref stmts* last-k)))
+        (altered c1 i)
+        c1)))
 
 ;; fold_stmt (no SSA edges followed) on a statement whose uses were
 ;; replaced: the folder installed by the pass driver
