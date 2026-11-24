@@ -333,7 +333,9 @@
            [(and retvar rv (not (eq? (tree-code rv) 'result_decl))
                  (not (and (ssa-name? rv) (ssa-name-var rv) (eq? (tree-code (ssa-name-var rv)) 'result_decl))))
             (define r (remap rv))
-            (stamped (gassign (greturn-loc g) (hasheq) retvar (tree-code r) r #f #f))]
+            ;; remap_gimple_stmt builds `retvar = val' (operands scanned: an
+            ;; aggregate store gets bare `.MEM' operands)
+            (stamped (with-bare-vops (gassign (greturn-loc g) (hasheq) retvar (tree-code r) r #f #f)))]
            [else #f])]
         [(glabel? g) (stamped (glabel (glabel-loc g) (hasheq) (remap-decl (glabel-label g))))]
         [else
@@ -502,7 +504,9 @@
                          #:after-pre
                          (lambda (st c _pre)
                            (define-values (c1 st1) (update-ssa-vars st fndecl c new-vars #:vop fn-vop))
-                           (values (if ssa-dump? (ssa-update-messages c1 (append (if marked-vop (list marked-vop) '()) new-vars)) c1)
+                           ;; update_ssa marks the bare decls among the SSA operands: register
+                           ;; variables, not aggregate copies
+                           (values (if ssa-dump? (ssa-update-messages c1 (append (if marked-vop (list marked-vop) '()) (filter (lambda (v) (is-gimple-reg st v)) new-vars))) c1)
                                    st1))))])
          (values (loops-rerank c) s)))
      ;; GCC 12.5: TODO_rebuild_frequencies (a guessed profile is

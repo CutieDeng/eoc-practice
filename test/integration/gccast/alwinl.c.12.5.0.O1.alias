@@ -1,0 +1,220 @@
+
+;; Function setup (setup, funcdef_no=2, decl_uid=3627, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+s = &NONLOCAL
+flag = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+c_5 = NONLOCAL
+a$num_12 = *s + 32
+a$den_1 = *s + 64
+*c_5 = a$den_1
+*c_5 = a$num_12
+_11 = flag
+_11 = &NONLOCAL
+*c_5 + 32 = _11
+callescape(19) = NONLOCAL
+CALLUSED(20) = callescape(19)
+callarg(22) = c_5
+callarg(22) = callarg(22) + UNKNOWN
+callarg(22) = *callarg(22) + UNKNOWN
+CALLUSED(20) = callarg(22)
+*callarg(22) = callescape(19)
+CALLCLOBBERED(21) = callarg(22)
+callescape(19) = callarg(22)
+ESCAPED = c_5
+_10 = *c_5 + 96
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(11)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+s = { NONLOCAL }
+flag = { NONLOCAL } same as s
+mk = { }
+callescape(11) = { ESCAPED NONLOCAL }
+CALLUSED(12) = { ESCAPED NONLOCAL } same as callescape(11)
+CALLCLOBBERED(13) = { }
+c_5 = { ESCAPED NONLOCAL } same as callescape(11)
+a$num_12 = { ESCAPED NONLOCAL }
+a$den_1 = { ESCAPED NONLOCAL }
+_11 = { NONLOCAL } same as s
+use = { }
+callescape(19) = { ESCAPED NONLOCAL }
+CALLUSED(20) = { ESCAPED NONLOCAL } same as callescape(19)
+CALLCLOBBERED(21) = { ESCAPED NONLOCAL } same as callescape(19)
+callarg(22) = { ESCAPED NONLOCAL } same as callescape(19)
+_10 = { ESCAPED }
+setup = { }
+
+
+Alias information for setup
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+c_5, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+s_8(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int setup (struct src * s, int flag)
+{
+  int a$den;
+  int a$num;
+  struct ctx * c;
+  int _10;
+  int _11;
+
+  <bb 2> [local count: 1073741824]:
+  c_5 = mk ();
+  if (flag_6(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870913]:
+  a$num_12 = s_8(D)->fr.num;
+  a$den_1 = s_8(D)->fr.den;
+  MEM <int> [(struct ctx *)c_5 + 4B] = a$den_1;
+  MEM <int> [(struct ctx *)c_5 + 8B] = a$num_12;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 536870913]:
+  _11 = flag_6(D) + 1;
+  c_5->tb.num = _11;
+
+  <bb 5> [local count: 1073741824]:
+  use (c_5);
+  _10 = c_5->y;
+  return _10;
+
+}
+
+
+
+;; Function only_always (only_always, funcdef_no=3, decl_uid=3631, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+s = &NONLOCAL
+callescape(10) = NONLOCAL
+CALLUSED(11) = callescape(10)
+c_3 = NONLOCAL
+a$num_5 = *s + 32
+a$den_8 = *s + 64
+*c_3 = a$den_8
+*c_3 = a$num_5
+callescape(17) = NONLOCAL
+CALLUSED(18) = callescape(17)
+callarg(20) = c_3
+callarg(20) = callarg(20) + UNKNOWN
+callarg(20) = *callarg(20) + UNKNOWN
+CALLUSED(18) = callarg(20)
+*callarg(20) = callescape(17)
+CALLCLOBBERED(19) = callarg(20)
+callescape(17) = callarg(20)
+ESCAPED = c_3
+_7 = *c_3
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL } same as _7
+NONLOCAL = { ESCAPED NONLOCAL } same as callescape(10)
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+s = { NONLOCAL }
+mk = { }
+callescape(10) = { ESCAPED NONLOCAL }
+CALLUSED(11) = { ESCAPED NONLOCAL } same as callescape(10)
+CALLCLOBBERED(12) = { }
+c_3 = { ESCAPED NONLOCAL } same as callescape(10)
+a$num_5 = { ESCAPED NONLOCAL }
+a$den_8 = { ESCAPED NONLOCAL }
+use = { }
+callescape(17) = { ESCAPED NONLOCAL }
+CALLUSED(18) = { ESCAPED NONLOCAL } same as callescape(17)
+CALLCLOBBERED(19) = { ESCAPED NONLOCAL } same as callescape(17)
+callarg(20) = { ESCAPED NONLOCAL } same as callescape(17)
+_7 = { ESCAPED NONLOCAL }
+only_always = { }
+
+
+Alias information for only_always
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+c_3, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+s_4(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int only_always (struct src * s)
+{
+  int a$den;
+  int a$num;
+  struct ctx * c;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  c_3 = mk ();
+  a$num_5 = s_4(D)->fr.num;
+  a$den_8 = s_4(D)->fr.den;
+  MEM <int> [(struct ctx *)c_3 + 4B] = a$den_8;
+  MEM <int> [(struct ctx *)c_3 + 8B] = a$num_5;
+  use (c_3);
+  _7 = c_3->x;
+  return _7;
+
+}
+
+

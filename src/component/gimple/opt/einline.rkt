@@ -26,10 +26,16 @@
 ;; with TODO_update_ssa | TODO_cleanup_cfg; the dump has "Iterations: N"
 ;; first, then update_ssa's symbol block and the CFG cleanup's lines.
 ;;
+;; inline_always_inline_functions comes first: the always_inline
+;; (DECL_DISREGARD_INLINE_LIMITS) callees are inlined without the
+;; declared-inline and growth tests, and "Iterations" counts only the
+;; incremental walk after it; GCC 12 does no incremental inlining (and
+;; prints no "Iterations") in an always_inline function.  Both steps' calls
+;; are expanded together (GCC expands the first step's before the walk; a
+;; call inside such a body that the walk would take is an error).
 ;; Not ported: the size predicates (ipa-fnsummary conditions on parameters
 ;; and the call's known arguments: every entry counts as executed),
-;; inline_always_inline_functions as a separate step (always_inline
-;; callees are taken in the same walk), inline_forbidden_p (alloca,
+;; inline_forbidden_p (alloca,
 ;; setjmp, va_start, ...), can_inline_edge_by_limits_p (stack and large
 ;; function growth), the profile-based hotness of the edge (a cold caller
 ;; or callee is not hot; everything else is), flatten.
@@ -99,14 +105,41 @@
                    #:when (and (gcall? g) (not (gcall-internal? g)) (gcall-fndecl g)))
          g))
      (define cold? (and (member "cold" (attrs fndecl)) #t))
-     ;; early_inline_small_functions: the callees list, newest edge first
-     (define chosen
+     (define (disregard? d) (or (tree-attr d 'disregard-inline-limits #f) (member "always_inline" (attrs d))))
+     (define (rec-of g) (hash-ref bodies (decl-uid (gcall-fndecl g)) #f))
+     ;; inline_always_inline_functions: the DECL_DISREGARD_INLINE_LIMITS
+     ;; callees that can_early_inline_edge_p accepts, callees list order
+     (define always
        (for/list ([g (in-list (reverse calls))]
-                  #:when (let* ([callee (gcall-fndecl g)]
-                                [rec (hash-ref bodies (decl-uid callee) #f)])
-                           (and rec (want? st0 fndecl g rec cold?))))
+                  #:when (let ([rec (rec-of g)])
+                           (and rec (disregard? (vector-ref rec 0)) (can-early-inline? st0 fndecl g rec))))
          g))
-     (define c0 (cfg-add-message (cfg-clear-messages cfg) (format "Iterations: ~a" (if (null? chosen) 0 1))))
+     ;; GCC 12: no incremental inlining into an always_inline function (and
+     ;; no "Iterations" line)
+     (define incremental? (not (and (< (gcc-major-version st0) 13) (disregard? fndecl) (member "always_inline" (attrs fndecl)))))
+     ;; early_inline_small_functions: the callees list, newest edge first;
+     ;; the always_inline calls are already inlined
+     (define small
+       (if incremental?
+           (for/list ([g (in-list (reverse calls))]
+                      #:unless (memq g always)
+                      #:when (let ([rec (rec-of g)]) (and rec (want? st0 fndecl g rec cold?))))
+             g)
+           '()))
+     ;; GCC expands the always_inline bodies first (optimize_inline_calls)
+     ;; and then walks the callees again, the inlined bodies' calls included:
+     ;; a call there that the walk could take is not ported
+     (when incremental?
+       (for ([g (in-list always)])
+         (define ccfg (vector-ref (rec-of g) 1))
+         (when (for*/or ([bb (in-pvector (cfg-bbs ccfg))] [h (in-pvector (GBlock-stmts (cfg-block ccfg bb)))])
+                 (and (gcall? h) (not (gcall-internal? h)) (gcall-fndecl h)
+                      (let ([rec (hash-ref bodies (decl-uid (gcall-fndecl h)) #f)]) (and rec (want? st0 fndecl h rec cold?)))))
+           (error 'early-inline "a call inside an inlined always_inline body that the incremental walk would inline is not ported"))))
+     (define chosen (for/list ([g (in-list (reverse calls))] #:when (or (memq g always) (memq g small))) g))
+     (define c0 (if incremental?
+                    (cfg-add-message (cfg-clear-messages cfg) (format "Iterations: ~a" (if (null? small) 0 1)))
+                    (cfg-clear-messages cfg)))
      (cond
        [(null? chosen) (values c0 st)]
        [else
@@ -120,6 +153,15 @@
         ;; driver prunes the local declarations when 'einline-inlined is set
         (values c1 (set-decl-flag (set-decl-flag st1 fndecl 'added-locals (append (decl-flag st1 fndecl 'added-locals '()) added))
                                   fndecl 'einline-inlined #t))])]))
+
+;; can_early_inline_edge_p (the callee's early passes are done: REC exists)
+(define (can-early-inline? st fndecl g rec)
+  (define callee (vector-ref rec 0))
+  (define a (attrs callee))
+  (cond
+    [(= (decl-uid callee) (decl-uid fndecl)) #f]
+    [(or (tree-attr callee 'uninlinable #f) (member "noinline" a) (decl-flag st callee 'uninlinable #f)) #f]
+    [else #t]))
 
 ;; can_early_inline_edge_p + want_early_inline_function_p
 (define (want? st fndecl g rec cold?)

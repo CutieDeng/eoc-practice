@@ -1,0 +1,144 @@
+
+;; Function inv (inv, funcdef_no=0, decl_uid=4476, cgraph_uid=1, symbol_order=0)
+
+Iterations: 0
+__attribute__((always_inline))
+struct q inv (struct q a)
+{
+  struct q r;
+  struct q D.4497;
+  int _1;
+  int _2;
+
+  <bb 2> :
+  _1 = a.den;
+  r.num = _1;
+  _2 = a.num;
+  r.den = _2;
+  D.4497 = r;
+  r ={v} {CLOBBER(eos)};
+  return D.4497;
+
+}
+
+
+
+;; Function add1 (add1, funcdef_no=1, decl_uid=4480, cgraph_uid=2, symbol_order=1)
+
+Iterations: 0
+int add1 (int v)
+{
+  int _2;
+
+  <bb 2> :
+  _2 = v_1(D) + 1;
+  return _2;
+
+}
+
+
+
+;; Function setup (setup, funcdef_no=2, decl_uid=4484, cgraph_uid=3, symbol_order=2)
+
+Iterations: 1
+
+Symbols to be put in SSA form
+{ D.4506 D.4516 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 10
+Number of blocks to update: 9 ( 90%)
+
+
+Merging blocks 3 and 7
+Removing basic block 4
+Merging blocks 9 and 8
+Merging blocks 3 and 6
+int setup (struct src * s, int flag)
+{
+  int D.4516;
+  struct q D.4514;
+  struct q D.4513;
+  struct q a;
+  struct ctx * c;
+  int _1;
+  int _7;
+  int _12;
+  int _13;
+  int _14;
+  int _22;
+
+  <bb 2> :
+  c_5 = mk ();
+  if (flag_6(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  a = s_9(D)->fr;
+  _7 = a.den;
+  _13 = a.num;
+  D.4514.num = _7;
+  D.4514.den = _13;
+  D.4513 = D.4514;
+  a ={v} {CLOBBER(eos)};
+  c_5->tb = D.4513;
+  D.4513 ={v} {CLOBBER(eos)};
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _14 = flag_6(D) + 1;
+  _22 = _14;
+  _1 = _22;
+  c_5->tb.num = _1;
+
+  <bb 5> :
+  use (c_5);
+  _12 = c_5->y;
+  return _12;
+
+}
+
+
+
+;; Function only_always (only_always, funcdef_no=3, decl_uid=4488, cgraph_uid=4, symbol_order=3)
+
+Iterations: 0
+
+Symbols to be put in SSA form
+{ D.4507 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 5
+Number of blocks to update: 4 ( 80%)
+
+
+Merging blocks 2 and 4
+Merging blocks 2 and 3
+int only_always (struct src * s)
+{
+  struct q D.4526;
+  struct q D.4525;
+  struct q a;
+  struct ctx * c;
+  int _7;
+  int _8;
+  int _9;
+
+  <bb 2> :
+  c_3 = mk ();
+  a = s_4(D)->fr;
+  _8 = a.den;
+  _9 = a.num;
+  D.4526.num = _8;
+  D.4526.den = _9;
+  D.4525 = D.4526;
+  a ={v} {CLOBBER(eos)};
+  c_3->tb = D.4525;
+  D.4525 ={v} {CLOBBER(eos)};
+  use (c_3);
+  _7 = c_3->x;
+  return _7;
+
+}
+
+

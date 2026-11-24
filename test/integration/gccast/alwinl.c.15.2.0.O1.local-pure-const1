@@ -1,0 +1,151 @@
+
+;; Function inv (inv, funcdef_no=0, decl_uid=4476, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of inv/1
+   scanning: _1 = a.den;
+  scanning: _2 = a.num;
+  scanning: D.4497.num = _1;
+  scanning: D.4497.den = _2;
+  scanning: return D.4497;
+Function is locally const.
+Function found to be const: inv/1
+Declaration updated to be const: inv/1
+__attribute__((always_inline))
+struct q inv (struct q a)
+{
+  struct q D.4497;
+  int _1;
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = a.den;
+  _2 = a.num;
+  D.4497.num = _1;
+  D.4497.den = _2;
+  return D.4497;
+
+}
+
+
+
+;; Function add1 (add1, funcdef_no=1, decl_uid=4480, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of add1/2
+   scanning: _2 = v_1(D) + 1;
+  scanning: return _2;
+Function is locally const.
+Function found to be const: add1/2
+Declaration updated to be const: add1/2
+int add1 (int v)
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = v_1(D) + 1;
+  return _2;
+
+}
+
+
+
+;; Function setup (setup, funcdef_no=2, decl_uid=4484, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of setup/3
+   scanning: c_5 = mk ();
+  scanning: if (flag_6(D) != 0)
+  scanning: a$num_22 = s_9(D)->fr.num;
+    Indirect ref read is not const
+  scanning: a$den_1 = s_9(D)->fr.den;
+    Indirect ref read is not const
+  scanning: MEM <int> [(struct ctx *)c_5 + 4B] = a$den_1;
+    Indirect ref write is not const/pure
+  scanning: MEM <int> [(struct ctx *)c_5 + 8B] = a$num_22;
+    Indirect ref write is not const/pure
+  scanning: _14 = flag_6(D) + 1;
+  scanning: c_5->tb.num = _14;
+    Indirect ref write is not const/pure
+  scanning: use (c_5);
+  scanning: _12 = c_5->y;
+    Indirect ref read is not const
+  scanning: return _12;
+Function is locally looping.
+int setup (struct src * s, int flag)
+{
+  int a$den;
+  int a$num;
+  struct ctx * c;
+  int _12;
+  int _14;
+
+  <bb 2> [local count: 1073741824]:
+  c_5 = mk ();
+  if (flag_6(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  a$num_22 = s_9(D)->fr.num;
+  a$den_1 = s_9(D)->fr.den;
+  MEM <int> [(struct ctx *)c_5 + 4B] = a$den_1;
+  MEM <int> [(struct ctx *)c_5 + 8B] = a$num_22;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 536870912]:
+  _14 = flag_6(D) + 1;
+  c_5->tb.num = _14;
+
+  <bb 5> [local count: 1073741824]:
+  use (c_5);
+  _12 = c_5->y;
+  return _12;
+
+}
+
+
+
+;; Function only_always (only_always, funcdef_no=3, decl_uid=4488, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of only_always/4
+   scanning: c_3 = mk ();
+  scanning: a$num_5 = s_4(D)->fr.num;
+    Indirect ref read is not const
+  scanning: a$den_17 = s_4(D)->fr.den;
+    Indirect ref read is not const
+  scanning: MEM <int> [(struct ctx *)c_3 + 4B] = a$den_17;
+    Indirect ref write is not const/pure
+  scanning: MEM <int> [(struct ctx *)c_3 + 8B] = a$num_5;
+    Indirect ref write is not const/pure
+  scanning: use (c_3);
+  scanning: _7 = c_3->x;
+    Indirect ref read is not const
+  scanning: return _7;
+Function is locally looping.
+int only_always (struct src * s)
+{
+  int a$den;
+  int a$num;
+  struct ctx * c;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  c_3 = mk ();
+  a$num_5 = s_4(D)->fr.num;
+  a$den_17 = s_4(D)->fr.den;
+  MEM <int> [(struct ctx *)c_3 + 4B] = a$den_17;
+  MEM <int> [(struct ctx *)c_3 + 8B] = a$num_5;
+  use (c_3);
+  _7 = c_3->x;
+  return _7;
+
+}
+
+

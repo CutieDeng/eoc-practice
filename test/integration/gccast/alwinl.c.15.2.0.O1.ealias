@@ -1,0 +1,162 @@
+
+;; Function inv (inv, funcdef_no=0, decl_uid=4476, cgraph_uid=1, symbol_order=0)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+__attribute__((always_inline))
+struct q inv (struct q a)
+{
+  int r$den;
+  int r$num;
+  struct q r;
+  struct q D.4497;
+  int _1;
+  int _2;
+
+  <bb 2> :
+  _1 = a.den;
+  r$num_8 = _1;
+  _2 = a.num;
+  r$den_9 = _2;
+  D.4497.num = r$num_8;
+  D.4497.den = r$den_9;
+  return D.4497;
+
+}
+
+
+
+;; Function add1 (add1, funcdef_no=1, decl_uid=4480, cgraph_uid=2, symbol_order=1)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int add1 (int v)
+{
+  int _2;
+
+  <bb 2> :
+  _2 = v_1(D) + 1;
+  return _2;
+
+}
+
+
+
+;; Function setup (setup, funcdef_no=2, decl_uid=4484, cgraph_uid=3, symbol_order=2)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int setup (struct src * s, int flag)
+{
+  int SR.9;
+  int SR.8;
+  int SR.7;
+  int SR.6;
+  int a$den;
+  int a$num;
+  int D.4516;
+  struct q D.4514;
+  struct q D.4513;
+  struct q a;
+  struct ctx * c;
+  int _7;
+  int _12;
+  int _13;
+  int _14;
+
+  <bb 2> :
+  c_5 = mk ();
+  if (flag_6(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  a$num_22 = s_9(D)->fr.num;
+  a$den_1 = s_9(D)->fr.den;
+  _7 = a$den_1;
+  _13 = a$num_22;
+  SR.8_10 = _7;
+  SR.9_23 = _13;
+  SR.6_24 = SR.8_10;
+  SR.7_25 = SR.9_23;
+  MEM <int> [(struct ctx *)c_5 + 4B] = SR.6_24;
+  MEM <int> [(struct ctx *)c_5 + 8B] = SR.7_25;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _14 = flag_6(D) + 1;
+  c_5->tb.num = _14;
+
+  <bb 5> :
+  use (c_5);
+  _12 = c_5->y;
+  return _12;
+
+}
+
+
+
+;; Function only_always (only_always, funcdef_no=3, decl_uid=4488, cgraph_uid=4, symbol_order=3)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int only_always (struct src * s)
+{
+  int SR.16;
+  int SR.15;
+  int SR.14;
+  int SR.13;
+  int a$den;
+  int a$num;
+  struct q D.4526;
+  struct q D.4525;
+  struct q a;
+  struct ctx * c;
+  int _7;
+  int _8;
+  int _9;
+
+  <bb 2> :
+  c_3 = mk ();
+  a$num_5 = s_4(D)->fr.num;
+  a$den_17 = s_4(D)->fr.den;
+  _8 = a$den_17;
+  _9 = a$num_5;
+  SR.15_18 = _8;
+  SR.16_19 = _9;
+  SR.13_20 = SR.15_18;
+  SR.14_21 = SR.16_19;
+  MEM <int> [(struct ctx *)c_3 + 4B] = SR.13_20;
+  MEM <int> [(struct ctx *)c_3 + 8B] = SR.14_21;
+  use (c_3);
+  _7 = c_3->x;
+  return _7;
+
+}
+
+

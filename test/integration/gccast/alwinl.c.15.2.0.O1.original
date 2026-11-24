@@ -1,0 +1,58 @@
+
+;; Function inv (null)
+;; enabled by -tree-original
+
+
+{
+  struct q r;
+
+    struct q r;
+  r.num = a.den;
+  r.den = a.num;
+  return r;
+}
+
+
+;; Function add1 (null)
+;; enabled by -tree-original
+
+
+{
+  return v + 1;
+}
+
+
+;; Function setup (null)
+;; enabled by -tree-original
+
+
+{
+  struct ctx * c = mk ();
+
+    struct ctx * c = mk ();
+  if (flag != 0)
+    {
+      c->tb = inv (s->fr);
+    }
+  else
+    {
+      c->tb.num = add1 (flag);
+    }
+  use (c);
+  return c->y;
+}
+
+
+;; Function only_always (null)
+;; enabled by -tree-original
+
+
+{
+  struct ctx * c = mk ();
+
+    struct ctx * c = mk ();
+  c->tb = inv (s->fr);
+  use (c);
+  return c->x;
+}
+

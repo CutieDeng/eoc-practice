@@ -88,7 +88,9 @@
         (define pure? (not (zero? (bitwise-and flags ECF-PURE))))
         (define g1
           (cond
-            [(and (or const? pure?) (stmt-vdef g))
+            ;; a store lhs keeps the VDEF (get_expr_operands of the lhs)
+            [(and (or const? pure?) (stmt-vdef g)
+                  (not (let ([l (gcall-lhs g)]) (and l (not (ssa-name? l)) (tree-touches-memory? st0* l)))))
              (mfn-unlink-vdef! m id)
              (mfn-release-name! m (stmt-vdef g))
              (set! released (cons (ssa-name-version (stmt-vdef g)) released))

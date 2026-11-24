@@ -1,0 +1,173 @@
+
+;; Function inv (inv, funcdef_no=0, decl_uid=3619, cgraph_uid=1, symbol_order=0)
+
+Created a replacement for r offset: 0, size: 32: r$numD.3651
+Created a replacement for r offset: 32, size: 32: r$denD.3652
+Removing load: D.3640 = r;
+
+Symbols to be put in SSA form
+{ D.3647 D.3651 D.3652 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 3
+Number of blocks to update: 2 ( 67%)
+
+
+__attribute__((always_inline))
+struct q inv (struct q a)
+{
+  int r$den;
+  int r$num;
+  struct q r;
+  struct q D.3640;
+  int _1;
+  int _2;
+
+  <bb 2> :
+  _1 = a.den;
+  r$num_8 = _1;
+  _2 = a.num;
+  r$den_9 = _2;
+  D.3640.num = r$num_8;
+  D.3640.den = r$den_9;
+  return D.3640;
+
+}
+
+
+
+;; Function add1 (add1, funcdef_no=1, decl_uid=3623, cgraph_uid=2, symbol_order=1)
+
+int add1 (int v)
+{
+  int _2;
+
+  <bb 2> :
+  _2 = v_1(D) + 1;
+  return _2;
+
+}
+
+
+
+;; Function setup (setup, funcdef_no=2, decl_uid=3627, cgraph_uid=3, symbol_order=2)
+
+Created a replacement for a offset: 0, size: 32: a$numD.3660
+Created a replacement for a offset: 32, size: 32: a$denD.3661
+Created a replacement for D.3656 offset: 0, size: 32: SR.6D.3662
+Created a replacement for D.3656 offset: 32, size: 32: SR.7D.3663
+Created a replacement for D.3657 offset: 0, size: 32: SR.8D.3664
+Created a replacement for D.3657 offset: 32, size: 32: SR.9D.3665
+Removing load: c_5->tb = D.3656;
+
+Symbols to be put in SSA form
+{ D.3649 D.3660 D.3661 D.3662 D.3663 D.3664 D.3665 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 6
+Number of blocks to update: 5 ( 83%)
+
+
+int setup (struct src * s, int flag)
+{
+  int SR.9;
+  int SR.8;
+  int SR.7;
+  int SR.6;
+  int a$den;
+  int a$num;
+  int D.3659;
+  struct q D.3657;
+  struct q D.3656;
+  struct q a;
+  struct ctx * c;
+  int _7;
+  int _12;
+  int _13;
+  int _14;
+
+  <bb 2> :
+  c_5 = mk ();
+  if (flag_6(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  a = s_9(D)->fr;
+  a$num_15 = s_9(D)->fr.num;
+  a$den_1 = s_9(D)->fr.den;
+  _7 = a$den_1;
+  _13 = a$num_15;
+  SR.8_10 = _7;
+  SR.9_23 = _13;
+  SR.6_24 = SR.8_10;
+  SR.7_25 = SR.9_23;
+  MEM <int> [(struct ctx *)c_5 + 4B] = SR.6_24;
+  MEM <int> [(struct ctx *)c_5 + 8B] = SR.7_25;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _14 = flag_6(D) + 1;
+  c_5->tb.num = _14;
+
+  <bb 5> :
+  use (c_5);
+  _12 = c_5->y;
+  return _12;
+
+}
+
+
+
+;; Function only_always (only_always, funcdef_no=3, decl_uid=3631, cgraph_uid=4, symbol_order=3)
+
+Created a replacement for a offset: 0, size: 32: a$numD.3670
+Created a replacement for a offset: 32, size: 32: a$denD.3671
+Created a replacement for D.3668 offset: 0, size: 32: SR.13D.3672
+Created a replacement for D.3668 offset: 32, size: 32: SR.14D.3673
+Created a replacement for D.3669 offset: 0, size: 32: SR.15D.3674
+Created a replacement for D.3669 offset: 32, size: 32: SR.16D.3675
+Removing load: c_3->tb = D.3668;
+
+Symbols to be put in SSA form
+{ D.3650 D.3670 D.3671 D.3672 D.3673 D.3674 D.3675 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 3
+Number of blocks to update: 2 ( 67%)
+
+
+int only_always (struct src * s)
+{
+  int SR.16;
+  int SR.15;
+  int SR.14;
+  int SR.13;
+  int a$den;
+  int a$num;
+  struct q D.3669;
+  struct q D.3668;
+  struct q a;
+  struct ctx * c;
+  int _7;
+  int _8;
+  int _9;
+
+  <bb 2> :
+  c_3 = mk ();
+  a = s_4(D)->fr;
+  a$num_5 = s_4(D)->fr.num;
+  a$den_17 = s_4(D)->fr.den;
+  _8 = a$den_17;
+  _9 = a$num_5;
+  SR.15_18 = _8;
+  SR.16_19 = _9;
+  SR.13_20 = SR.15_18;
+  SR.14_21 = SR.16_19;
+  MEM <int> [(struct ctx *)c_3 + 4B] = SR.13_20;
+  MEM <int> [(struct ctx *)c_3 + 8B] = SR.14_21;
+  use (c_3);
+  _7 = c_3->x;
+  return _7;
+
+}
+
+

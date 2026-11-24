@@ -84,6 +84,12 @@
 (define (live-versions cfg)
   (for/hasheqv ([n (in-pvector (ssa-names-in-version-order cfg))] #:unless (tree-attr n 'default-def #f))
     (values (ssa-name-version n) #t)))
+;; ... plus the default definitions in the function's ssa_default_def
+;; table (get_or_create_ssa_default_def: kept even when unused, never
+;; released by the pass)
+(define (live-versions/defaults st decl cfg)
+  (for/fold ([h (live-versions cfg)]) ([p (in-list (decl-flag st decl 'default-defs '()))])
+    (hash-set h (ssa-name-version (cdr p)) #t)))
 ;; o1-skip-passes (default: O1_SKIP_PASSES="ivopts ..."): the named passes
 ;; leave the function unchanged, so the stages before an unported case can
 ;; still be compared with GCC's dumps
@@ -121,7 +127,7 @@
   (cond
     [(eq? (pass-name p) 'release_ssa) (values cfg1 (ssa-clear-free st2))]
     [else
-     (define after (live-versions cfg1))
+     (define after (live-versions/defaults st2 decl cfg1))
      (define queued (ssa-free-queue st2))
      ;; the CFG cleanup's releases (merged PHIs, removed blocks) and the
      ;; pass's own, in the order they happened (FREE_SSANAMES_QUEUE); a

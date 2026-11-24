@@ -1,0 +1,64 @@
+int setup (struct src * s, int flag)
+{
+  int D.3638;
+  struct ctx * c;
+
+  c = mk ();
+  if (flag != 0) goto <D.3635>; else goto <D.3636>;
+  <D.3635>:
+  c->tb = inv (s->fr);
+  goto <D.3637>;
+  <D.3636>:
+  _1 = add1 (flag);
+  c->tb.num = _1;
+  <D.3637>:
+  use (c);
+  D.3638 = c->y;
+  return D.3638;
+}
+
+
+__attribute__((always_inline))
+struct q inv (struct q a)
+{
+  struct q D.3640;
+  struct q r;
+
+  try
+    {
+      _1 = a.den;
+      r.num = _1;
+      _2 = a.num;
+      r.den = _2;
+      D.3640 = r;
+      return D.3640;
+    }
+  finally
+    {
+      r = {CLOBBER(eol)};
+    }
+}
+
+
+int add1 (int v)
+{
+  int D.3643;
+
+  D.3643 = v + 1;
+  return D.3643;
+}
+
+
+int only_always (struct src * s)
+{
+  int D.3645;
+  struct ctx * c;
+
+  c = mk ();
+  c->tb = inv (s->fr);
+  use (c);
+  D.3645 = c->x;
+  return D.3645;
+}
+
+
