@@ -1,0 +1,53 @@
+
+;; Function run (null)
+;; enabled by -tree-original
+
+
+{
+  int have_v = 0;
+  int have_a = 0;
+
+    int have_v = 0;
+    int have_a = 0;
+  if (vc != 0)
+    {
+      add_v ();
+      have_v = 1;
+    }
+  if (ac != 0)
+    {
+      add_a ();
+      have_a = 1;
+    }
+  if (have_v != 0)
+    {
+      open_v ();
+    }
+  if (have_a != 0)
+    {
+      open_a ();
+    }
+  goto <D.3625>;
+  <D.3626>:;
+  if (have_v != 0)
+    {
+      have_v = pick_v ();
+    }
+  else
+    {
+      have_a = pick_a ();
+    }
+  <D.3625>:;
+  if ((have_v | have_a) != 0) goto <D.3626>; else goto <D.3624>;
+  <D.3624>:;
+  if (have_v != 0)
+    {
+      fin (1);
+    }
+  if (have_a != 0)
+    {
+      fin (2);
+    }
+  return 0;
+}
+

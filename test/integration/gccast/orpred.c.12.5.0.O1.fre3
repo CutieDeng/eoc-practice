@@ -1,0 +1,100 @@
+
+;; Function run (run, funcdef_no=0, decl_uid=3620, cgraph_uid=1, symbol_order=0)
+
+int run (int vc, int ac)
+{
+  int have_a;
+  int have_v;
+  int _1;
+
+  <bb 2> [local count: 118111600]:
+  if (vc_14(D) != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 38976828]:
+  add_v ();
+
+  <bb 4> [local count: 118111600]:
+  # have_v_2 = PHI <0(2), 1(3)>
+  if (ac_18(D) != 0)
+    goto <bb 5>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 5> [local count: 38976828]:
+  add_a ();
+
+  <bb 6> [local count: 118111600]:
+  # have_a_4 = PHI <0(4), 1(5)>
+  if (have_v_2 != 0)
+    goto <bb 7>; [33.00%]
+  else
+    goto <bb 8>; [67.00%]
+
+  <bb 7> [local count: 38976828]:
+  open_v ();
+
+  <bb 8> [local count: 118111600]:
+  if (have_a_4 != 0)
+    goto <bb 9>; [33.00%]
+  else
+    goto <bb 20>; [67.00%]
+
+  <bb 9> [local count: 38976828]:
+  open_a ();
+
+  <bb 20> [local count: 118111600]:
+  goto <bb 21>; [100.00%]
+
+  <bb 10> [local count: 955630225]:
+  if (have_v_3 != 0)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 11> [local count: 477815112]:
+  have_v_27 = pick_v ();
+  goto <bb 14>; [100.00%]
+
+  <bb 12> [local count: 477815112]:
+  have_a_25 = pick_a ();
+
+  <bb 14> [local count: 955630225]:
+  # have_v_30 = PHI <have_v_3(12), have_v_27(11)>
+  # have_a_28 = PHI <have_a_25(12), have_a_5(11)>
+
+  <bb 21> [local count: 1073741824]:
+  # have_v_3 = PHI <have_v_2(20), have_v_30(14)>
+  # have_a_5 = PHI <have_a_4(20), have_a_28(14)>
+  _1 = have_v_3 | have_a_5;
+  if (_1 != 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 15>; [11.00%]
+
+  <bb 15> [local count: 118111600]:
+  if (have_v_3 != 0)
+    goto <bb 16>; [33.00%]
+  else
+    goto <bb 17>; [67.00%]
+
+  <bb 16> [local count: 38976828]:
+  fin (1);
+
+  <bb 17> [local count: 118111600]:
+  if (have_a_5 != 0)
+    goto <bb 18>; [33.00%]
+  else
+    goto <bb 19>; [67.00%]
+
+  <bb 18> [local count: 38976828]:
+  fin (2);
+
+  <bb 19> [local count: 118111600]:
+  return 0;
+
+}
+
+

@@ -450,7 +450,9 @@
     [(eq_expr) (ins 'lt_expr F) (ins 'gt_expr F)]
     [else (void)]))
 
-;; insert_predicates_for_cond
+;; insert_predicates_for_cond (GCC 15; 12.5 records the same inline in
+;; process_bb, without the recursion through the condition's definition:
+;; (A CMP B) !=/== 0 and (a | b) ==/!= 0 are GCC >= 15)
 (define (insert-predicates-for-cond! v code0 lhs0 rhs0 true-dest false-dest)
   (define st (V-st v)) (define bool (boolean-type st))
   (when (or true-dest false-dest)
@@ -468,7 +470,7 @@
       (when (integral-type-p st (tree-type lhs))
         (when true-dest (insert-related-predicates! v code ops true-dest))
         (when (and false-dest icode) (insert-related-predicates! v icode ops false-dest)))
-      (when (and (integer-zerop rhs) (memq code '(ne_expr eq_expr)))
+      (when (and (>= (gcc-major-version st) 15) (integer-zerop rhs) (memq code '(ne_expr eq_expr)))
         (define dg (mfn-def-stmt (V-m v) lhs))
         (when (and dg (gassign? dg))
           (cond

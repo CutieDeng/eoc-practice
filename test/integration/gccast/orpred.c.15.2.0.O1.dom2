@@ -1,0 +1,150 @@
+
+;; Function run (run, funcdef_no=0, decl_uid=4477, cgraph_uid=1, symbol_order=0)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 10 16 11 12 13 14 17 15
+;;
+;; Loop 1
+;;  header 11, latch 17
+;;  depth 1, outer 0
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 11 17 14 12 13
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 5 6 }
+;; 5 succs { 6 }
+;; 6 succs { 7 8 }
+;; 7 succs { 8 }
+;; 8 succs { 9 10 }
+;; 9 succs { 10 }
+;; 10 succs { 16 15 }
+;; 16 succs { 11 }
+;; 11 succs { 12 13 }
+;; 12 succs { 14 }
+;; 13 succs { 14 }
+;; 14 succs { 17 15 }
+;; 17 succs { 11 }
+;; 15 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: have_a_25 = [irange] int [0, 1]
+Global Exported: _30 = [irange] int [0, 1] MASK 0x1 VALUE 0x0
+========= Done =============
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+_3 -> { _30 }
+.MEM_5 -> { .MEM_24 }
+have_a_9 -> { have_a_25 }
+.MEM_27 -> { .MEM_8 }
+.MEM_28 -> { .MEM_8 }
+have_v_29 -> { have_v_19 }
+Incremental SSA update started at block: 6
+Number of blocks in CFG: 20
+Number of blocks to update: 9 ( 45%)
+
+
+Merging blocks 7 and 8
+Removing basic block 16
+Removing basic block 17
+int run (int vc, int ac)
+{
+  int have_a;
+  int have_v;
+  int _1;
+  int _3;
+  int _30;
+
+  <bb 2> [local count: 118111600]:
+  if (vc_12(D) != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 38976828]:
+  add_v ();
+
+  <bb 4> [local count: 118111600]:
+  # have_v_2 = PHI <0(2), 1(3)>
+  if (ac_15(D) != 0)
+    goto <bb 5>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 5> [local count: 38976828]:
+  add_a ();
+
+  <bb 6> [local count: 118111600]:
+  # have_a_4 = PHI <0(4), 1(5)>
+  if (have_v_2 != 0)
+    goto <bb 7>; [33.00%]
+  else
+    goto <bb 16>; [67.00%]
+
+  <bb 7> [local count: 38976828]:
+  open_v ();
+  if (have_a_4 != 0)
+    goto <bb 8>; [0.00%]
+  else
+    goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 38976828]:
+  open_a ();
+
+  <bb 9> [local count: 105119324]:
+  # have_v_19 = PHI <have_v_2(7), have_v_2(8)>
+  # have_a_25 = PHI <0(7), 1(8)>
+  _30 = have_v_2 | have_a_25;
+  if (_30 != 0)
+    goto <bb 10>; [100.00%]
+  else
+    goto <bb 14>; [0.00%]
+
+  <bb 10> [local count: 955630224]:
+  # have_v_31 = PHI <have_v_26(13), have_v_2(9)>
+  # have_a_32 = PHI <have_a_11(13), have_a_25(9)>
+  if (have_v_31 != 0)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 11> [local count: 477815112]:
+  have_v_23 = pick_v ();
+  goto <bb 13>; [100.00%]
+
+  <bb 12> [local count: 477815112]:
+  have_a_21 = pick_a ();
+
+  <bb 13> [local count: 955630224]:
+  # have_v_26 = PHI <have_v_23(11), 0(12)>
+  # have_a_11 = PHI <have_a_32(11), have_a_21(12)>
+  _1 = have_a_11 | have_v_26;
+  if (_1 != 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 14>; [11.00%]
+
+  <bb 14> [local count: 118111600]:
+  return 0;
+
+  <bb 15> [local count: 12992276]:
+  # have_v_29 = PHI <have_v_2(16)>
+  # have_a_9 = PHI <0(16)>
+  _3 = have_v_2 | have_a_9;
+  goto <bb 14>; [100.00%]
+
+  <bb 16> [local count: 79134772]:
+  if (have_a_4 != 0)
+    goto <bb 8>; [83.58%]
+  else
+    goto <bb 15>; [16.42%]
+
+}
+
+

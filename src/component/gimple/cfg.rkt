@@ -1690,7 +1690,9 @@
 ;; moves the latch edges to the new block, which becomes the header.  No
 ;; dump message.  A latch edge is one whose source the header dominates
 ;; (GCC: dominance when available, else EDGE_DFS_BACK; the same on
-;; reducible loops).  (values cfg st)
+;; reducible loops).  A predecessor unreachable from ENTRY is an entry
+;; edge: mark_dfs_back_edges never marks its edges (after jump threading
+;; the dominators are freed, so cleanup takes that route).  (values cfg st)
 (define (ensure-single-loop-entries st c0)
   ;; only with loop structures (current_loops): not in build_cfg's cleanup,
   ;; which runs before loop_optimizer_init (the loop array is #f until then)
@@ -1702,7 +1704,7 @@
       [else
        (define dom (cfg-dom c))
        (define preds (pvector->list (cfg-preds c h)))
-       (define (latch? p) (and (not (= p ENTRY)) (dominates? dom h p)))
+       (define (latch? p) (and (not (= p ENTRY)) (dom-reachable? dom p) (dominates? dom h p)))
        (define abnormal? (for/or ([p (in-list preds)])
                            (let ([e (find-edge c p h)]) (and e (not (zero? (bitwise-and (GEdge-flags e) EDGE-ABNORMAL)))))))
        (define n (for/sum ([p (in-list preds)] #:unless (latch? p)) 1))

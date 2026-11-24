@@ -1,0 +1,106 @@
+
+;; Function run (run, funcdef_no=0, decl_uid=3620, cgraph_uid=1, symbol_order=0)
+
+int run (int vc, int ac)
+{
+  int have_a;
+  int have_v;
+  int D.3643;
+  int _1;
+  int _26;
+
+  <bb 2> :
+  have_v_13 = 0;
+  have_a_14 = 0;
+  if (vc_15(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  add_v ();
+  have_v_18 = 1;
+
+  <bb 4> :
+  # have_v_2 = PHI <have_v_13(2), have_v_18(3)>
+  if (ac_19(D) != 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  add_a ();
+  have_a_21 = 1;
+
+  <bb 6> :
+  # have_a_4 = PHI <have_a_14(4), have_a_21(5)>
+  if (have_v_2 != 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  open_v ();
+
+  <bb 8> :
+  if (have_a_4 != 0)
+    goto <bb 9>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 9> :
+  open_a ();
+
+  <bb 10> :
+  goto <bb 14>; [INV]
+
+  <bb 11> :
+  if (have_v_3 != 0)
+    goto <bb 12>; [INV]
+  else
+    goto <bb 13>; [INV]
+
+  <bb 12> :
+  have_v_30 = pick_v ();
+  goto <bb 14>; [INV]
+
+  <bb 13> :
+  have_a_28 = pick_a ();
+
+  <bb 14> :
+  # have_v_3 = PHI <have_v_2(10), have_v_30(12), have_v_3(13)>
+  # have_a_5 = PHI <have_a_4(10), have_a_5(12), have_a_28(13)>
+  _1 = have_v_3 | have_a_5;
+  if (_1 != 0)
+    goto <bb 11>; [INV]
+  else
+    goto <bb 15>; [INV]
+
+  <bb 15> :
+  if (have_v_3 != 0)
+    goto <bb 16>; [INV]
+  else
+    goto <bb 17>; [INV]
+
+  <bb 16> :
+  fin (1);
+
+  <bb 17> :
+  if (have_a_5 != 0)
+    goto <bb 18>; [INV]
+  else
+    goto <bb 19>; [INV]
+
+  <bb 18> :
+  fin (2);
+
+  <bb 19> :
+  _26 = 0;
+
+  <bb 20> :
+<L18>:
+  return _26;
+
+}
+
+
