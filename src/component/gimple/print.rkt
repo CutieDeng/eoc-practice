@@ -319,12 +319,28 @@
    (cond [(and (tree-attr v 'public #f) (tree-attr v 'external #f)) "extern "]
          [static? "static "]
          [else ""])
-   (print-declarator st (tree-type v) (decl-print-name st v))
+   (if (eq? (tree-code v) 'function_decl)
+       ;; the return type, the name, dump_function_declaration
+       (string-append (print-type st (type-type st (tree-type v))) " " (decl-print-name st v)
+                      " (" (function-declaration-args st (tree-type v)) ")")
+       (print-declarator st (tree-type v) (decl-print-name st v)))
    (cond
+     ;; a function's DECL_INITIAL only tells declared from defined
+     [(eq? (tree-code v) 'function_decl) ""]
      [(and init (Tree? init)) (string-append " = " (print-expr st init))]
      ;; a defined user label's DECL_INITIAL is error_mark_node
      [(eq? (tree-code v) 'label_decl) " = <<< error >>>"]
      [else ""])))
+
+;; dump_function_declaration's argument list: the types, "void" for an
+;; empty prototype, ", ..." for a variadic one, nothing when unprototyped
+(define (function-declaration-args st fty)
+  (let loop ([p (type-attr st fty 'arg-types)] [acc '()])
+    (cond
+      [(not p) (string-append (string-join (reverse acc) ", ") (if (null? acc) "" ", ..."))]
+      [(and (void-type-p st (tree-value p)) (not (tree-chain p)))
+       (if (null? acc) "void" (string-join (reverse acc) ", "))]
+      [else (loop (tree-chain p) (cons (print-type st (tree-value p)) acc))])))
 
 ;; dump_generic_node's test (MEM_REF, and a COMPONENT_REF's MEM_REF base)
 ;; for printing MEM[p] as *p / p->f: offset zero, the pointer not a

@@ -1,0 +1,20 @@
+int use_all (int x)
+{
+  int D.3620;
+  extern int none ();
+  extern int two (int, char *);
+  extern long int empty (void);
+  extern int vary (const char *, ...);
+
+  _1 = none ();
+  _2 = two (x, 0B);
+  _3 = _1 + _2;
+  _4 = empty ();
+  _5 = (int) _4;
+  _6 = _3 + _5;
+  _7 = vary ("%d", x);
+  D.3620 = _6 + _7;
+  return D.3620;
+}
+
+

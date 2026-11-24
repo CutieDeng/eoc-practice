@@ -1,0 +1,14 @@
+
+;; Function use_all (null)
+;; enabled by -tree-original
+
+
+{
+  extern int none (void);
+  extern int two (int, char *);
+  extern long int empty (void);
+  extern int vary (const char *, ...);
+
+  return ((none () + two (x, 0B)) + (int) empty ()) + vary ((const char *) "%d", x);
+}
+
