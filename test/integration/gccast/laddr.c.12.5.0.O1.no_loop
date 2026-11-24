@@ -1,0 +1,39 @@
+
+;; Function touch (touch, funcdef_no=3, decl_uid=3629, cgraph_uid=4, symbol_order=4)
+
+void touch (int r, int k, int * out)
+{
+  int * row;
+  int _1;
+  int _2;
+  long unsigned int _3;
+  long unsigned int _4;
+  int * _5;
+  int _6;
+  sizetype _15;
+  sizetype _16;
+  sizetype _17;
+  sizetype _18;
+  sizetype _19;
+
+  <bb 2> [local count: 1073741824]:
+  _15 = (sizetype) k_8(D);
+  _16 = (sizetype) r_7(D);
+  _17 = _16 * 6;
+  _18 = _15 + _17;
+  _19 = _18 * 4;
+  row_9 = &grid + _19;
+  _1 = MEM <int[4][6]> [(int *)&grid][r_7(D)][k_8(D)];
+  *out_11(D) = _1;
+  _2 = MEM[(int *)row_9 + 8B];
+  MEM[(int *)out_11(D) + 4B] = _2;
+  _3 = (long unsigned int) k_8(D);
+  _4 = _3 * 4;
+  _5 = &grid[1][2] + _4;
+  _6 = *_5;
+  MEM[(int *)out_11(D) + 8B] = _6;
+  return;
+
+}
+
+

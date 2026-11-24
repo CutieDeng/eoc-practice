@@ -1,0 +1,69 @@
+
+;; Function show (show, funcdef_no=2, decl_uid=4480, cgraph_uid=3, symbol_order=2)
+
+Removing basic block 7
+Removing basic block 8
+Removing basic block 9
+Removing basic block 10
+Removing basic block 11
+void show (const struct cfg * c)
+{
+  unsigned long ivtmp.8;
+  int i;
+  int _9;
+  int verbose.0_10;
+  int _11;
+  int _12;
+  int _13;
+  int _21;
+  int _23;
+  const struct cfg * _29;
+  unsigned int _30;
+  const struct cfg * _32;
+
+  <bb 2> [local count: 1073741824]:
+  report (0);
+  _21 = c_3(D)->n;
+  if (_21 > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 3> [local count: 8687547538]:
+  # ivtmp.8_27 = PHI <ivtmp.8_28(5), 0(2)>
+  _30 = (unsigned int) ivtmp.8_27;
+  i_22 = (int) _30;
+  verbose.0_10 = verbose;
+  if (verbose.0_10 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 4> [local count: 2866890672]:
+  report (i_22);
+
+  <bb 5> [local count: 8687547538]:
+  _29 = c_3(D) + 4;
+  _11 = MEM[(int *)_29 + ivtmp.8_27 * 4];
+  report (_11);
+  _32 = c_3(D) + 8;
+  _12 = MEM[(const int *)_32 + ivtmp.8_27 * 4];
+  _13 = _12 + i_22;
+  report (_13);
+  _9 = c_3(D)->n;
+  ivtmp.8_28 = ivtmp.8_27 + 1;
+  i_31 = (int) ivtmp.8_28;
+  if (i_31 < _9)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 1073741824]:
+  # _23 = PHI <_9(5), _21(2)>
+  report (_23);
+  report (-1);
+  return;
+
+}
+
+

@@ -1,0 +1,119 @@
+
+;; Function show_item (show_item, funcdef_no=0, decl_uid=3612, cgraph_uid=1, symbol_order=0)
+
+Iterations: 0
+void show_item (const int * p, int i)
+{
+  int verbose.0_1;
+  int _2;
+  const int * _3;
+  int _4;
+  int _5;
+
+  <bb 2> :
+  verbose.0_1 = verbose;
+  if (verbose.0_1 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  report (i_8(D));
+
+  <bb 4> :
+  _2 = *p_10(D);
+  report (_2);
+  _3 = p_10(D) + 4;
+  _4 = *_3;
+  _5 = i_8(D) + _4;
+  report (_5);
+  return;
+
+}
+
+
+
+;; Function show_cfg (show_cfg, funcdef_no=1, decl_uid=3615, cgraph_uid=2, symbol_order=1)
+
+Iterations: 0
+void show_cfg (const struct cfg * c)
+{
+  int i;
+  const int * _1;
+  int _2;
+  int _3;
+
+  <bb 2> :
+  i_6 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = &c_8(D)->vals[i_4];
+  show_item (_1, i_4);
+  i_11 = i_4 + 1;
+
+  <bb 4> :
+  # i_4 = PHI <i_6(2), i_11(3)>
+  _2 = c_8(D)->n;
+  if (i_4 < _2)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  _3 = c_8(D)->n;
+  report (_3);
+  return;
+
+}
+
+
+
+;; Function show (show, funcdef_no=2, decl_uid=3623, cgraph_uid=3, symbol_order=2)
+
+Iterations: 0
+void show (const struct cfg * c)
+{
+  <bb 2> :
+  report (0);
+  show_cfg (c_3(D));
+  report (-1);
+  return;
+
+}
+
+
+
+;; Function touch (touch, funcdef_no=3, decl_uid=3629, cgraph_uid=4, symbol_order=4)
+
+Iterations: 0
+void touch (int r, int k, int * out)
+{
+  int * row;
+  int _1;
+  int * _2;
+  int _3;
+  long unsigned int _4;
+  long unsigned int _5;
+  int * _6;
+  int * _7;
+  int _8;
+
+  <bb 2> :
+  row_11 = &grid[r_9(D)][k_10(D)];
+  _1 = *row_11;
+  *out_13(D) = _1;
+  _2 = out_13(D) + 4;
+  _3 = MEM[(int *)row_11 + 8B];
+  *_2 = _3;
+  _4 = (long unsigned int) k_10(D);
+  _5 = _4 * 4;
+  _6 = &grid[1][2] + _5;
+  _7 = out_13(D) + 8;
+  _8 = *_6;
+  *_7 = _8;
+  return;
+
+}
+
+

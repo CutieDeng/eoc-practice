@@ -1,0 +1,293 @@
+
+;; Function show (show, funcdef_no=2, decl_uid=3623, cgraph_uid=3, symbol_order=2)
+
+
+
+modref analyzing 'show/2' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_direct_escape
+Analyzing flags of ssa name: c_3(D)
+  Analyzing stmt: _9 = c_3(D)->n;
+    Analyzing flags of ssa name: _9
+      Analyzing stmt: _23 = PHI <_9(11), _21(8)>
+        Analyzing flags of ssa name: _23
+          Analyzing stmt: report (_23);
+          current flags of _23
+        flags of ssa name _23
+      current flags of _9
+    flags of ssa name _9
+  current flags of c_3(D) no_direct_clobber no_direct_escape not_returned_directly
+  Analyzing stmt: _31 = c_3(D) + 8;
+    Analyzing flags of ssa name: _31
+      Analyzing stmt: _12 = MEM[(const int *)_31 + ivtmp.8_26 * 4];
+        Analyzing flags of ssa name: _12
+          Analyzing stmt: _13 = _12 + i_22;
+            Analyzing flags of ssa name: _13
+              Analyzing stmt: report (_13);
+              current flags of _13
+            flags of ssa name _13
+          current flags of _12
+        flags of ssa name _12
+      current flags of _31 no_direct_clobber no_direct_escape not_returned_directly
+    flags of ssa name _31 no_direct_clobber no_direct_escape not_returned_directly
+  current flags of c_3(D) no_direct_clobber no_direct_escape not_returned_directly
+  Analyzing stmt: _28 = c_3(D) + 4;
+    Analyzing flags of ssa name: _28
+      Analyzing stmt: _11 = MEM[(const int *)_28 + ivtmp.8_26 * 4];
+        Analyzing flags of ssa name: _11
+          Analyzing stmt: report (_11);
+          current flags of _11
+        flags of ssa name _11
+      current flags of _28 no_direct_clobber no_direct_escape not_returned_directly
+    flags of ssa name _28 no_direct_clobber no_direct_escape not_returned_directly
+  current flags of c_3(D) no_direct_clobber no_direct_escape not_returned_directly
+  Analyzing stmt: _21 = c_3(D)->n;
+    Analyzing flags of ssa name: _21
+      Analyzing stmt: _23 = PHI <_9(11), _21(8)>
+      current flags of _21
+    flags of ssa name _21
+  current flags of c_3(D) no_direct_clobber no_direct_escape not_returned_directly
+flags of ssa name c_3(D) no_direct_clobber no_direct_escape not_returned_directly
+ - Analyzing call:report (0);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: c_3(D)->n
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:0 size:32 max_size:32
+ - Analyzing load: verbose
+   - Recording base_set=0 ref_set=0 
+ - Analyzing call:report (i_22);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: MEM[(const int *)_28 + ivtmp.8_26 * 4]
+   - Recording base_set=0 ref_set=0  Parm 0
+ - Analyzing call:report (_11);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: MEM[(const int *)_31 + ivtmp.8_26 * 4]
+   - Recording base_set=0 ref_set=0  Parm 0
+ - Analyzing call:report (_13);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing load: c_3(D)->n
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:0 size:32 max_size:32
+ - Analyzing call:report (_23);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:report (-1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_direct_escape
+void show (const struct cfg * c)
+{
+  unsigned long ivtmp.8;
+  int i;
+  int _9;
+  int verbose.0_10;
+  int _11;
+  int _12;
+  int _13;
+  int _21;
+  int _23;
+  const struct cfg * _28;
+  const struct cfg * _31;
+
+  <bb 2> [local count: 1073741824]:
+  report (0);
+  _21 = c_3(D)->n;
+  if (_21 > 0)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 118111600]:
+  goto <bb 6>; [100.00%]
+
+  <bb 7> [local count: 955630224]:
+
+  <bb 3> [local count: 8687547547]:
+  # ivtmp.8_26 = PHI <ivtmp.8_27(10), 0(7)>
+  i_22 = (int) ivtmp.8_26;
+  verbose.0_10 = verbose;
+  if (verbose.0_10 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 9>; [67.00%]
+
+  <bb 9> [local count: 5820656872]:
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 2866890670]:
+  report (i_22);
+
+  <bb 5> [local count: 8687547547]:
+  _28 = c_3(D) + 4;
+  _11 = MEM[(const int *)_28 + ivtmp.8_26 * 4];
+  report (_11);
+  _31 = c_3(D) + 8;
+  _12 = MEM[(const int *)_31 + ivtmp.8_26 * 4];
+  _13 = _12 + i_22;
+  report (_13);
+  _9 = c_3(D)->n;
+  ivtmp.8_27 = ivtmp.8_26 + 1;
+  i_30 = (int) ivtmp.8_27;
+  if (_9 > i_30)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 10> [local count: 7731917322]:
+  goto <bb 3>; [100.00%]
+
+  <bb 11> [local count: 955630225]:
+
+  <bb 6> [local count: 1073741824]:
+  # _23 = PHI <_9(11), _21(8)>
+  report (_23);
+  report (-1);
+  return;
+
+}
+
+
+
+;; Function touch (touch, funcdef_no=3, decl_uid=3629, cgraph_uid=4, symbol_order=4)
+
+
+
+modref analyzing 'touch/4' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Parm 2 param offset:0 offset:0 size:32 max_size:96
+  kills:
+     Parm 2 param offset:0 offset:0 size:96 max_size:96
+  Global memory read
+  Try dse
+  parm 0 flags: no_direct_clobber no_direct_escape
+  parm 1 flags: no_direct_clobber no_direct_escape
+  parm 2 flags: no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: r_7(D)
+  Analyzing stmt: _16 = (sizetype) r_7(D);
+    Analyzing flags of ssa name: _16
+      Analyzing stmt: _17 = _16 * 6;
+        Analyzing flags of ssa name: _17
+          Analyzing stmt: _18 = _15 + _17;
+            Analyzing flags of ssa name: _18
+              Analyzing stmt: _19 = _18 * 4;
+                Analyzing flags of ssa name: _19
+                  Analyzing stmt: row_9 = &grid + _19;
+                  current flags of _19 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+                flags of ssa name _19 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+              current flags of _18 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+            flags of ssa name _18 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+          current flags of _17 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _17 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _16 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _16 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of r_7(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: _1 = MEM <int[4][6]> [(int *)&grid][r_7(D)][k_8(D)];
+  current flags of r_7(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name r_7(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: k_8(D)
+  Analyzing stmt: _15 = (sizetype) k_8(D);
+    Analyzing flags of ssa name: _15
+      Analyzing stmt: _18 = _15 + _17;
+      current flags of _15 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: _4 = _15 * 4;
+        Analyzing flags of ssa name: _4
+          Analyzing stmt: _5 = &grid[1][2] + _4;
+          current flags of _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _15 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _15 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of k_8(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: _1 = MEM <int[4][6]> [(int *)&grid][r_7(D)][k_8(D)];
+  current flags of k_8(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name k_8(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: out_11(D)
+  Analyzing stmt: MEM[(int *)out_11(D) + 8B] = _6;
+  current flags of out_11(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: MEM[(int *)out_11(D) + 4B] = _2;
+  current flags of out_11(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: *out_11(D) = _1;
+  current flags of out_11(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name out_11(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - Analyzing load: MEM <int[4][6]> [(int *)&grid][r_7(D)][k_8(D)]
+   - Recording base_set=0 ref_set=0 
+ - Analyzing store: *out_11(D)
+   - Recording base_set=0 ref_set=0  Parm 2 param offset:0 offset:0 size:32 max_size:32
+   - Recording kill
+ - Analyzing load: MEM[(int *)row_9 + 8B]
+   - Recording base_set=0 ref_set=0 
+ - Analyzing store: MEM[(int *)out_11(D) + 4B]
+   - Recording base_set=0 ref_set=0  Parm 2 param offset:4 offset:0 size:32 max_size:32
+   - Recording kill
+ - Analyzing load: *_5
+   - Recording base_set=0 ref_set=0 
+ - Analyzing store: MEM[(int *)out_11(D) + 8B]
+   - Recording base_set=0 ref_set=0  Parm 2 param offset:8 offset:0 size:32 max_size:32
+   - Recording kill
+ - modref done with result: tracked.
+  loads:
+    Every base
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Parm 2 param offset:0 offset:0 size:32 max_size:96
+  kills:
+     Parm 2 param offset:0 offset:0 size:96 max_size:96
+  Global memory read
+  Try dse
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  parm 2 flags: no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  Flags for param 0 improved: no_direct_clobber no_direct_escape ->  no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  Flags for param 1 improved: no_direct_clobber no_direct_escape ->  no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void touch (int r, int k, int * out)
+{
+  int * row;
+  int _1;
+  int _2;
+  long unsigned int _4;
+  int * _5;
+  int _6;
+  sizetype _15;
+  sizetype _16;
+  sizetype _17;
+  sizetype _18;
+  sizetype _19;
+
+  <bb 2> [local count: 1073741824]:
+  _15 = (sizetype) k_8(D);
+  _16 = (sizetype) r_7(D);
+  _17 = _16 * 6;
+  _18 = _15 + _17;
+  _19 = _18 * 4;
+  row_9 = &grid + _19;
+  _1 = MEM <int[4][6]> [(int *)&grid][r_7(D)][k_8(D)];
+  *out_11(D) = _1;
+  _2 = MEM[(int *)row_9 + 8B];
+  MEM[(int *)out_11(D) + 4B] = _2;
+  _4 = _15 * 4;
+  _5 = &grid[1][2] + _4;
+  _6 = *_5;
+  MEM[(int *)out_11(D) + 8B] = _6;
+  return;
+
+}
+
+

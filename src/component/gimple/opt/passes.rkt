@@ -60,6 +60,7 @@
          (only-in "threadbackward.rkt" ethread)
          (only-in "mergephi.rkt" mergephi)
          (only-in "lim.rkt" lim-pass)
+         (only-in "laddress.rkt" laddress-pass)
          (only-in "ssa-ops.rkt" stmt-real-uses stmt-has-side-effects?)
          "../../../driver/dominance/dom.rkt")
 
@@ -272,7 +273,7 @@
          (p 'copyprop2 copyprop) (p 'reassoc1 (reassoc-pass #t)) (p 'dce3 dce) (p 'forwprop3 forwprop)
          (p 'phiopt3 (phiopt #f)) (p 'ccp3 (todo-address-taken ccp2))
          ;; pass_cse_pow (GCC 15) / pass_cse_sincos (before): no pow / sincos calls on the fixtures
-         (p (if (>= major 15) 'pow 'sincos) identity-pass) (p 'laddress identity-pass)
+         (p (if (>= major 15) 'pow 'sincos) identity-pass) (p 'laddress laddress-pass)
          ;; pass_lim: loop_optimizer_init (LOOPS_NORMAL), invariant motion
          (p 'lim2 (lim-pass #f)) (p 'walloca2 identity-pass)
          (p 'sink1 (sink-pass #f)) (p 'dse3 dse) (p 'dce4 dce) (p 'fix_loops identity-pass)

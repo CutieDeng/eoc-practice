@@ -32,7 +32,8 @@
 ;;   (T)(A +- B) for nested conversions (the "two conversions in a row"
 ;;   rules), (T)x with T the type of x
 ;;   A - B -> A + (-B) and (-A) - B -> (-B) - A for negate_expr_p B
-;;   (A * C) +- A, (A * C1) +- (A * C2), (A * C) +- C (fold_plusminus_mult_expr)
+;;   (A * C) +- A, (A * C1) +- (A * C2), (A * C) +- C, and a common
+;;   power-of-two factor of A * C1 +- B * C2 (fold_plusminus_mult_expr)
 ;;   MULT_EXPR rules of match.pd in their order: (A * C1) * C2 (kept on
 ;;   overflow when the type wraps), GCC 15 (A * C1 + C2) * C3 for
 ;;   wrapping types, (-A) * negatable B, (X /[ex] A) * A, GCC 15
@@ -854,6 +855,9 @@
                 (gf-convert t (assoc var con)))))))
 
 ;; fold_plusminus_mult_expr: (A * C) +- (B * C) -> (A+-B) * C, (A * C) +- A -> A * (C+-1)
+;; tree_fits_shwi_p of an INTEGER_CST
+(define (shwi? x) (and (icst? x) (< (abs (icst-val x)) (expt 2 63))))
+(define (pow2? n) (and (> n 0) (zero? (bitwise-and n (sub1 n)))))
 (define (plusminus-mult code0 t arg0 arg1)
   (define code code0)
   (define-values (arg00 arg01)
@@ -873,6 +877,21 @@
           [(operand-equal? arg01 arg11) (values arg01 arg00 arg10)]
           [(operand-equal? arg00 arg11) (values arg00 arg01 arg10)]
           [(operand-equal? arg01 arg10) (values arg01 arg00 arg11)]
+          ;; no identical multiplicands: a common power-of-two factor of
+          ;; two constant multipliers (multi-dimensional array accesses);
+          ;; the smaller one in absolute value is the factor
+          [(and (shwi? arg01) (shwi? arg11))
+           (define swap? (< (abs (icst-val arg01)) (abs (icst-val arg11))))
+           (define-values (int01 int11 a00 a10 maybe-same)
+             (if swap?
+                 (values (icst-val arg11) (icst-val arg01) arg10 arg00 arg01)
+                 (values (icst-val arg01) (icst-val arg11) arg00 arg10 arg11)))
+           (define factor (abs int11))
+           (cond
+             [(and (> factor 1) (pow2? factor) (zero? (bitwise-and int01 (sub1 factor))) (not (icst? a10)))
+              (define a0 (gf-build2 'mult_expr (tree-type a00) a00 (icst (tree-type a00) (quotient int01 int11))))
+              (if swap? (values maybe-same a10 a0) (values maybe-same a0 a10))]
+             [else (values #f #f #f)])]
           [else (values #f #f #f)]))
   (cond
     [(not same) #f]

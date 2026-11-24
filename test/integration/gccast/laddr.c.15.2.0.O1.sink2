@@ -1,0 +1,132 @@
+
+;; Function show (show, funcdef_no=2, decl_uid=4480, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 7 3 4 5 8 6
+;;
+;; Loop 1
+;;  header 3, latch 8
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2147483647
+;;  likely_upper_bound 7
+;;  iterations by profile: 8.090909 (unreliable) entry count:955630224 (estimated locally, freq 0.8900)
+;;  nodes: 3 8 5 4
+;; 2 succs { 7 6 }
+;; 7 succs { 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 5 }
+;; 5 succs { 8 6 }
+;; 8 succs { 3 }
+;; 6 succs { 1 }
+Removing basic block 7
+Removing basic block 8
+Removing basic block 9
+Removing basic block 10
+Removing basic block 11
+void show (const struct cfg * c)
+{
+  unsigned long ivtmp.8;
+  int i;
+  int _9;
+  int verbose.0_10;
+  int _11;
+  int _12;
+  int _13;
+  int _21;
+  int _23;
+  const struct cfg * _29;
+  const struct cfg * _32;
+
+  <bb 2> [local count: 1073741824]:
+  report (0);
+  _21 = c_3(D)->n;
+  if (_21 > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 3> [local count: 8687547538]:
+  # ivtmp.8_27 = PHI <ivtmp.8_28(5), 0(2)>
+  i_22 = (int) ivtmp.8_27;
+  verbose.0_10 = verbose;
+  if (verbose.0_10 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 4> [local count: 2866890672]:
+  report (i_22);
+
+  <bb 5> [local count: 8687547538]:
+  _29 = c_3(D) + 4;
+  _11 = MEM[(int *)_29 + ivtmp.8_27 * 4];
+  report (_11);
+  _32 = c_3(D) + 8;
+  _12 = MEM[(const int *)_32 + ivtmp.8_27 * 4];
+  _13 = _12 + i_22;
+  report (_13);
+  _9 = c_3(D)->n;
+  ivtmp.8_28 = ivtmp.8_27 + 1;
+  i_31 = (int) ivtmp.8_28;
+  if (_9 > i_31)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 1073741824]:
+  # _23 = PHI <_9(5), _21(2)>
+  report (_23);
+  report (-1);
+  return;
+
+}
+
+
+
+;; Function touch (touch, funcdef_no=3, decl_uid=4486, cgraph_uid=5, symbol_order=4)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+void touch (int r, int k, int * out)
+{
+  int * row;
+  int _1;
+  int _2;
+  long unsigned int _4;
+  int * _5;
+  int _6;
+  sizetype _15;
+  sizetype _16;
+  sizetype _17;
+  sizetype _18;
+  sizetype _19;
+
+  <bb 2> [local count: 1073741824]:
+  _15 = (sizetype) k_8(D);
+  _16 = (sizetype) r_7(D);
+  _17 = _16 * 6;
+  _18 = _15 + _17;
+  _19 = _18 * 4;
+  row_9 = &grid + _19;
+  _1 = MEM <int[4][6]> [(int *)&grid][r_7(D)][k_8(D)];
+  *out_11(D) = _1;
+  _2 = MEM[(int *)row_9 + 8B];
+  MEM[(int *)out_11(D) + 4B] = _2;
+  _4 = _15 * 4;
+  _5 = &grid[1][2] + _4;
+  _6 = *_5;
+  MEM[(int *)out_11(D) + 8B] = _6;
+  return;
+
+}
+
+

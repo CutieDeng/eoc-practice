@@ -80,8 +80,13 @@
                             (let ([q (quals-prefix st ty)]) (if (string=? q "") "" (string-append " " (string-trim q))))
                             ;; TYPE_REF_CAN_ALIAS_ALL
                             (if (type-attr st ty 'ref-all #f) " {ref-all}" ""))])]
+    ;; dump_generic_node: the innermost element type, then the dimensions
+    ;; from the outermost array inwards (int[4][6])
     [(array_type)
-     (string-append (print-type st (type-type st ty)) "[" (array-dim st ty) "]")]
+     (let loop ([t ty] [dims '()])
+       (if (eq? (type-code st t) 'array_type)
+           (loop (type-type st t) (cons (string-append "[" (array-dim st t) "]") dims))
+           (apply string-append (print-type st t) (reverse dims))))]
     [(function_type method_type)
      (string-append (print-type st (type-type st ty)) " (" (print-arg-types st ty) ")")]
     [else (format "<~a>" code)]))
