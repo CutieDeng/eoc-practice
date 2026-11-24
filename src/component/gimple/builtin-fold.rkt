@@ -98,6 +98,12 @@
         "BUILT_IN_PUTCHAR" '("putchar" int (int) ())
         "BUILT_IN_PUTS"    '("puts" int (ptr) ("nonnull"))
         "BUILT_IN_STRCPY"  '("strcpy" ptr (ptr ptr) ("nothrow" "leaf" "nonnull"))
+        "BUILT_IN_STPCPY"  '("stpcpy" ptr (ptr ptr) ("nothrow" "leaf" "nonnull"))
+        "BUILT_IN_STRNCPY" '("strncpy" ptr (ptr ptr size) ("nothrow" "leaf" "nonnull"))
+        "BUILT_IN_STPNCPY" '("stpncpy" ptr (ptr ptr size) ("nothrow" "leaf" "nonnull"))
+        "BUILT_IN_STRCPY_CHK"  '("__strcpy_chk" ptr (ptr ptr size) ("nothrow" "leaf" "nonnull"))
+        "BUILT_IN_STRNCPY_CHK" '("__strncpy_chk" ptr (ptr ptr size size) ("nothrow" "leaf" "nonnull"))
+        "BUILT_IN_MEMCPY_CHK"  '("__memcpy_chk" ptr (ptr ptr size size) ("nothrow" "leaf" "nonnull"))
         "BUILT_IN_MEMCPY"  '("memcpy" ptr (ptr ptr size) ("nothrow" "leaf" "nonnull"))
         "BUILT_IN_MEMMOVE" '("memmove" ptr (ptr ptr size) ("nothrow" "leaf" "nonnull"))
         "BUILT_IN_MEMSET"  '("memset" ptr (ptr int size) ("nothrow" "leaf" "nonnull"))
@@ -208,6 +214,13 @@
     [(equal? code "BUILT_IN_MEMCPY") (fold-memcpy st g)]
     [(equal? code "BUILT_IN_MEMSET") (fold-memset st g)]
     [(hash-ref memory-chk-targets (or code "") #f) (fold-memory-chk st g)]
+    [(and (member code '("BUILT_IN_STRCPY_CHK" "BUILT_IN_STPCPY_CHK")) (= n 3)) (fold-stxcpy-chk st fndecl g code)]
+    [(and (member code '("BUILT_IN_STRNCPY_CHK" "BUILT_IN_STPNCPY_CHK")) (= n 4)) (fold-stxncpy-chk st fndecl g code)]
+    [(and (equal? code "BUILT_IN_STRCPY") (= n 2)) (fold-strcpy st fndecl g)]
+    [(and (equal? code "BUILT_IN_STRNCPY") (= n 3)) (fold-strncpy st fndecl g)]
+    ;; gimple_fold_builtin_bzero: memset (DEST, 0, LEN), folded in turn
+    [(and (equal? code "BUILT_IN_BZERO") (= n 2))
+     (repl/lhs st fndecl g "BUILT_IN_MEMSET" (list (first args) (build-int-cst st (integer-type st) 0) (second args)))]
     [(gcall-lhs g) (no)]
     [(and (equal? code "BUILT_IN_FPRINTF") (memv n '(2 3)))
      (define fp (first args)) (define fmt (second args)) (define arg (and (= n 3) (third args)))
@@ -255,6 +268,91 @@
         (repl st1 "BUILT_IN_FWRITE" (list (first args) (build-int-cst st1 (sizetype st1) 1)
                                           (build-int-cst st1 len-t (bytes-length s)) (second args)))])]
     [else (no)]))
+
+;; ------------------------------------------------------------
+;; strcpy / strncpy and their _chk forms (gimple-fold.cc, 12.5 and 15.2:
+;; GCC 15's bail-outs for a call without a VDEF apply only in SSA form, and
+;; these folds run in lowering).  c_strlen / get_maxval_strlen see constant
+;; strings only (no SSA definitions yet) and known_lower constants only.
+;; The replacement keeps the lhs (replace_call_with_call_and_fold) and is
+;; folded in turn; replace_call_with_value gives `lhs = DEST' or nothing.
+;; ------------------------------------------------------------
+(define m64 (sub1 (expt 2 64)))
+(define (repl/lhs st fndecl g code args)
+  (let*-values ([(c st) (build-builtin-call st g code args)])
+    (define c* (gcall (gcall-loc c) (gcall-flags c) (gcall-lhs g) (gcall-fn c) (gcall-args c) (gcall-fntype c) #f 0))
+    (let-values ([(r st) (fold-builtin-call st fndecl c*)])
+      (values (or r (list c*)) st))))
+(define (repl-value st g v)
+  (values (list (if (gcall-lhs g) (gassign (gcall-loc g) (gcall-flags g) (gcall-lhs g) (tree-code v) v #f #f) (gimple-build-nop))) st))
+(define (size-all-ones? t) (let ([v (int-value t)]) (and v (= (bitwise-and v m64) m64))))
+(define (cst-u t) (let ([v (int-value t)]) (and v (bitwise-and v m64))))
+
+;; gimple_fold_builtin_stxcpy_chk: __st{r,p}cpy_chk (DEST, SRC, SIZE)
+(define (fold-stxcpy-chk st fndecl g code)
+  (define args (pvector->list (gcall-args g)))
+  (define dest (first args)) (define src (second args)) (define size (third args))
+  (define ignore? (not (gcall-lhs g)))
+  (define stp? (equal? code "BUILT_IN_STPCPY_CHK"))
+  (cond
+    [(and (not stp?) (equal? src dest)) (repl-value st g dest)]
+    [else
+     (define s (c-getstr src))
+     (define len (and s (bytes-length s)))
+     (define sz (cst-u size))
+     (cond
+       ;; known_lower (strict) of c_strlen or the maximal length
+       [(and (not (size-all-ones? size)) (not (and len sz (< len sz))))
+        (cond
+          [stp? (if ignore? (repl/lhs st fndecl g "BUILT_IN_STRCPY_CHK" (list dest src size)) (values #f st))]
+          [(not len) (values #f st)]
+          ;; a length not provably below SIZE: __memcpy_chk (DEST, SRC, LEN + 1, SIZE)
+          [else (repl/lhs st fndecl g "BUILT_IN_MEMCPY_CHK" (list dest src (build-int-cst st (size-type st) (add1 len)) size))])]
+       [else (repl/lhs st fndecl g (if (and stp? (not ignore?)) "BUILT_IN_STPCPY" "BUILT_IN_STRCPY") (list dest src))])]))
+
+;; gimple_fold_builtin_stxncpy_chk: __st{r,p}ncpy_chk (DEST, SRC, LEN, SIZE)
+(define (fold-stxncpy-chk st fndecl g code)
+  (define args (pvector->list (gcall-args g)))
+  (define dest (first args)) (define src (second args)) (define len (third args)) (define size (fourth args))
+  (define ignore? (not (gcall-lhs g)))
+  (define stp? (equal? code "BUILT_IN_STPNCPY_CHK"))
+  (define lv (cst-u len)) (define sz (cst-u size))
+  (cond
+    ;; known_lower (not strict) of LEN (get_maxval_strlen SRK_INT_VALUE: LEN itself)
+    [(and (not (size-all-ones? size)) (not (and lv sz (<= lv sz))))
+     (if (and stp? ignore?) (repl/lhs st fndecl g "BUILT_IN_STRNCPY_CHK" (list dest src len size)) (values #f st))]
+    [else (repl/lhs st fndecl g (if (and stp? (not ignore?)) "BUILT_IN_STPNCPY" "BUILT_IN_STRNCPY") (list dest src len))]))
+
+;; gimple_fold_builtin_strcpy: SRC equal to DEST gives DEST; a constant
+;; string of length L becomes memcpy (DEST, SRC, L + 1) unless the function
+;; is optimized for size
+(define (fold-strcpy st fndecl g)
+  (define args (pvector->list (gcall-args g)))
+  (define dest (first args)) (define src (second args))
+  (cond
+    [(equal? src dest) (repl-value st g dest)]
+    [(optimize-for-size? fndecl) (values #f st)]
+    [else
+     (define s (c-getstr src))
+     (if s
+         (repl/lhs st fndecl g "BUILT_IN_MEMCPY" (list dest src (build-int-cst st (size-type st) (add1 (bytes-length s)))))
+         (values #f st))]))
+
+;; gimple_fold_builtin_strncpy: a zero LEN gives DEST; a constant LEN at most
+;; the constant string's size (with its NUL) becomes memcpy (DEST, SRC, LEN)
+(define (fold-strncpy st fndecl g)
+  (define args (pvector->list (gcall-args g)))
+  (define dest (first args)) (define src (second args)) (define len (third args))
+  (define lv (int-value len))
+  (cond
+    [(and lv (zero? lv)) (repl-value st g dest)]
+    [(not lv) (values #f st)]
+    [else
+     (define s (c-getstr src))
+     (cond
+       [(not s) (values #f st)]
+       [(< (add1 (bytes-length s)) lv) (values #f st)]
+       [else (repl/lhs st fndecl g "BUILT_IN_MEMCPY" (list dest src (build-int-cst st (size-type st) lv)))])]))
 
 ;; gimple_fold_builtin_snprintf_chk (fold_stmt, 12.5 and 15.2):
 ;; __builtin___snprintf_chk (dest, len, flag, size, fmt, ...) becomes

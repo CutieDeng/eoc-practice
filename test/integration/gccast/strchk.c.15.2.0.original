@@ -1,0 +1,44 @@
+
+;; Function copies (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[64];
+  char tiny[4];
+  char * s = src_of (k);
+  char * r;
+
+    char buf[64];
+    char tiny[4];
+    char * s = src_of (k);
+    char * r;
+  __builtin___strcpy_chk ((char *) &buf, (const char *) "quit", 64);
+  sink ((char *) &buf);
+  __builtin___strcpy_chk ((char *) &buf, (const char *) s, 64);
+  sink ((char *) &buf);
+  __builtin___strcpy_chk ((char *) &tiny, (const char *) "toolong", 4);
+  sink ((char *) &tiny);
+  __builtin___strcpy_chk (s, (const char *) "x", 18446744073709551615);
+  __builtin___stpcpy_chk ((char *) &buf, (const char *) "ab", 64);
+  sink ((char *) &buf);
+  __builtin___strncpy_chk ((char *) &buf, (const char *) s, 10, 64);
+  sink ((char *) &buf);
+  __builtin___strncpy_chk ((char *) &buf, (const char *) "abc", 3, 64);
+  sink ((char *) &buf);
+  __builtin___strncpy_chk ((char *) &buf, (const char *) s, 100, 64);
+  sink ((char *) &buf);
+  r = __builtin_strcpy ((char *) &buf, (const char *) "hi");
+  sink (r);
+  __builtin___strcpy_chk ((char *) &tiny, (const char *) "abcd", 4);
+  sink ((char *) &tiny);
+  __builtin___stpcpy_chk ((char *) &tiny, (const char *) "wxyz", 4);
+  sink ((char *) &tiny);
+  __builtin___strncpy_chk ((char *) &buf, (const char *) s, 64, 64);
+  sink ((char *) &buf);
+  __builtin___strncpy_chk ((char *) &buf, (const char *) "abc", 4, 64);
+  sink ((char *) &buf);
+  __builtin_bzero ((void *) &buf, 64);
+  sink ((char *) &buf);
+}
+

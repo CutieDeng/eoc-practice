@@ -70,6 +70,7 @@
          "range-op.rkt"
          "range-info.rkt"
          (only-in "fold.rkt" type-precision* type-unsigned?*)
+         (only-in "fnspec.rkt" call-fnspec fnspec-known? fnspec-returns-arg)
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent))
 
 (provide ranger-evrp-phis? ranger-loop-info make-ranger rg-range-of-expr rg-range-of-expr-global rg-range-of-stmt rg-range-on-edge rg-range-on-entry
@@ -553,6 +554,10 @@
       [(and (gassign? g) (eq? (gassign-code g) 'addr_expr)) (range-of-address r g src)]
       [(handler? st g) (range-of-range-op r g src)]
       [(gphi? g) (range-of-phi r sid g src)]
+      ;; gimple_range_op_handler::maybe_builtin_call (GCC >= 13): a call
+      ;; whose fnspec returns its first argument folds to that argument's
+      ;; range (cfn_pass_through_arg1)
+      [(and (gcall? g) (pass-through-arg r g)) => (lambda (a) ((src-q-operand src) a))]
       [(gcall? g) (range-of-call r g)]
       [else #f]))
   (cond
@@ -722,6 +727,20 @@
           (define ar ((src-q-operand src) single))
           (if (ir-singleton ar) ar acc)]
          [else acc]))]))
+
+;; the first argument of a call cfn_pass_through_arg1 applies to, or #f
+;; (the lhs and the argument of a supported type; GORI's op1_range through
+;; it is not modelled)
+(define (pass-through-arg r g)
+  (define st (st-of r))
+  (define lhs (gcall-lhs g))
+  (define args (gcall-args g))
+  (and (>= (major r) 13) lhs (> (pvector-length args) 0)
+       (supported-type? st (tree-type lhs))
+       (supported-type? st (tree-type (pvector-ref args 0)))
+       (let ([spec (call-fnspec st g)])
+         (and (fnspec-known? spec) (eqv? (fnspec-returns-arg spec) 0)))
+       (pvector-ref args 0)))
 
 (define (range-of-call r g)
   (define st (st-of r))

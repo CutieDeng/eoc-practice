@@ -1,0 +1,303 @@
+
+;; Function copies (copies, funcdef_no=0, decl_uid=3617, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+k = &NONLOCAL
+callescape(10) = NONLOCAL
+CALLUSED(11) = callescape(10)
+callarg(13) = k
+callarg(13) = callarg(13) + UNKNOWN
+callarg(13) = *callarg(13) + UNKNOWN
+CALLUSED(11) = callarg(13)
+*callarg(13) = callescape(10)
+CALLCLOBBERED(12) = callarg(13)
+callescape(10) = callarg(13)
+ESCAPED = k
+s_4 = NONLOCAL
+s_4 = callarg(13)
+callescape(17) = NONLOCAL
+CALLUSED(18) = callescape(17)
+callarg(20) = &buf
+callarg(20) = callarg(20) + UNKNOWN
+callarg(20) = *callarg(20) + UNKNOWN
+CALLUSED(18) = callarg(20)
+*callarg(20) = callescape(17)
+CALLCLOBBERED(19) = callarg(20)
+callescape(17) = callarg(20)
+ESCAPED = &buf
+buf = *s_4
+callescape(21) = NONLOCAL
+CALLUSED(22) = callescape(21)
+callarg(24) = &buf
+callarg(24) = callarg(24) + UNKNOWN
+callarg(24) = *callarg(24) + UNKNOWN
+CALLUSED(22) = callarg(24)
+*callarg(24) = callescape(21)
+CALLCLOBBERED(23) = callarg(24)
+callescape(21) = callarg(24)
+ESCAPED = &buf
+callescape(26) = NONLOCAL
+CALLUSED(27) = callescape(26)
+callarg(29) = &tiny
+callarg(29) = callarg(29) + UNKNOWN
+callarg(29) = *callarg(29) + UNKNOWN
+CALLUSED(27) = callarg(29)
+*callarg(29) = callescape(26)
+CALLCLOBBERED(28) = callarg(29)
+callescape(26) = callarg(29)
+ESCAPED = &tiny
+callescape(30) = NONLOCAL
+CALLUSED(31) = callescape(30)
+callarg(33) = &buf
+callarg(33) = callarg(33) + UNKNOWN
+callarg(33) = *callarg(33) + UNKNOWN
+CALLUSED(31) = callarg(33)
+*callarg(33) = callescape(30)
+CALLCLOBBERED(32) = callarg(33)
+callescape(30) = callarg(33)
+ESCAPED = &buf
+buf = *s_4
+callescape(34) = NONLOCAL
+CALLUSED(35) = callescape(34)
+callarg(37) = &buf
+callarg(37) = callarg(37) + UNKNOWN
+callarg(37) = *callarg(37) + UNKNOWN
+CALLUSED(35) = callarg(37)
+*callarg(37) = callescape(34)
+CALLCLOBBERED(36) = callarg(37)
+callescape(34) = callarg(37)
+ESCAPED = &buf
+callescape(38) = NONLOCAL
+CALLUSED(39) = callescape(38)
+callarg(41) = &buf
+callarg(41) = callarg(41) + UNKNOWN
+callarg(41) = *callarg(41) + UNKNOWN
+CALLUSED(39) = callarg(41)
+*callarg(41) = callescape(38)
+CALLCLOBBERED(40) = callarg(41)
+callescape(38) = callarg(41)
+ESCAPED = &buf
+buf = *s_4
+callescape(42) = NONLOCAL
+CALLUSED(43) = callescape(42)
+callarg(45) = &buf
+callarg(45) = callarg(45) + UNKNOWN
+callarg(45) = *callarg(45) + UNKNOWN
+CALLUSED(43) = callarg(45)
+*callarg(45) = callescape(42)
+CALLCLOBBERED(44) = callarg(45)
+callescape(42) = callarg(45)
+ESCAPED = &buf
+r_21 = &buf
+callescape(47) = NONLOCAL
+CALLUSED(48) = callescape(47)
+callarg(50) = r_21
+callarg(50) = callarg(50) + UNKNOWN
+callarg(50) = *callarg(50) + UNKNOWN
+CALLUSED(48) = callarg(50)
+*callarg(50) = callescape(47)
+CALLCLOBBERED(49) = callarg(50)
+callescape(47) = callarg(50)
+ESCAPED = r_21
+callescape(51) = NONLOCAL
+CALLUSED(52) = callescape(51)
+callarg(54) = &tiny
+callarg(54) = callarg(54) + UNKNOWN
+callarg(54) = *callarg(54) + UNKNOWN
+CALLUSED(52) = callarg(54)
+*callarg(54) = callescape(51)
+CALLCLOBBERED(53) = callarg(54)
+callescape(51) = callarg(54)
+ESCAPED = &tiny
+callescape(55) = NONLOCAL
+CALLUSED(56) = callescape(55)
+callarg(58) = &tiny
+callarg(58) = callarg(58) + UNKNOWN
+callarg(58) = *callarg(58) + UNKNOWN
+CALLUSED(56) = callarg(58)
+*callarg(58) = callescape(55)
+CALLCLOBBERED(57) = callarg(58)
+callescape(55) = callarg(58)
+ESCAPED = &tiny
+buf = *s_4
+callescape(59) = NONLOCAL
+CALLUSED(60) = callescape(59)
+callarg(62) = &buf
+callarg(62) = callarg(62) + UNKNOWN
+callarg(62) = *callarg(62) + UNKNOWN
+CALLUSED(60) = callarg(62)
+*callarg(62) = callescape(59)
+CALLCLOBBERED(61) = callarg(62)
+callescape(59) = callarg(62)
+ESCAPED = &buf
+callescape(63) = NONLOCAL
+CALLUSED(64) = callescape(63)
+callarg(66) = &buf
+callarg(66) = callarg(66) + UNKNOWN
+callarg(66) = *callarg(66) + UNKNOWN
+CALLUSED(64) = callarg(66)
+*callarg(66) = callescape(63)
+CALLCLOBBERED(65) = callarg(66)
+callescape(63) = callarg(66)
+ESCAPED = &buf
+buf = &NULL
+callescape(67) = NONLOCAL
+CALLUSED(68) = callescape(67)
+callarg(70) = &buf
+callarg(70) = callarg(70) + UNKNOWN
+callarg(70) = *callarg(70) + UNKNOWN
+CALLUSED(68) = callarg(70)
+*callarg(70) = callescape(67)
+CALLCLOBBERED(69) = callarg(70)
+callescape(67) = callarg(70)
+ESCAPED = &buf
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL buf tiny }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+buf = { NULL ESCAPED NONLOCAL buf tiny } same as ESCAPED
+tiny = { ESCAPED NONLOCAL tiny }
+k = { NONLOCAL }
+src_of = { }
+callescape(10) = { ESCAPED NONLOCAL }
+CALLUSED(11) = { ESCAPED NONLOCAL } same as callescape(10)
+CALLCLOBBERED(12) = { ESCAPED NONLOCAL } same as callarg(13)
+callarg(13) = { ESCAPED NONLOCAL }
+s_4 = { ESCAPED NONLOCAL } same as callescape(10)
+sink = { }
+callescape(17) = { NULL ESCAPED NONLOCAL buf tiny }
+CALLUSED(18) = { NULL ESCAPED NONLOCAL buf tiny } same as callescape(17)
+CALLCLOBBERED(19) = { NULL ESCAPED NONLOCAL buf tiny } same as callarg(20)
+callarg(20) = { NULL ESCAPED NONLOCAL buf tiny }
+callescape(21) = { NULL ESCAPED NONLOCAL buf tiny }
+CALLUSED(22) = { NULL ESCAPED NONLOCAL buf tiny } same as callescape(21)
+CALLCLOBBERED(23) = { NULL ESCAPED NONLOCAL buf tiny } same as callarg(24)
+callarg(24) = { NULL ESCAPED NONLOCAL buf tiny }
+callescape(26) = { ESCAPED NONLOCAL tiny }
+CALLUSED(27) = { ESCAPED NONLOCAL tiny } same as callescape(26)
+CALLCLOBBERED(28) = { ESCAPED NONLOCAL tiny } same as callarg(29)
+callarg(29) = { ESCAPED NONLOCAL tiny }
+callescape(30) = { NULL ESCAPED NONLOCAL buf tiny }
+CALLUSED(31) = { NULL ESCAPED NONLOCAL buf tiny } same as callescape(30)
+CALLCLOBBERED(32) = { NULL ESCAPED NONLOCAL buf tiny } same as callarg(33)
+callarg(33) = { NULL ESCAPED NONLOCAL buf tiny }
+callescape(34) = { NULL ESCAPED NONLOCAL buf tiny }
+CALLUSED(35) = { NULL ESCAPED NONLOCAL buf tiny } same as callescape(34)
+CALLCLOBBERED(36) = { NULL ESCAPED NONLOCAL buf tiny } same as callarg(37)
+callarg(37) = { NULL ESCAPED NONLOCAL buf tiny }
+callescape(38) = { NULL ESCAPED NONLOCAL buf tiny }
+CALLUSED(39) = { NULL ESCAPED NONLOCAL buf tiny } same as callescape(38)
+CALLCLOBBERED(40) = { NULL ESCAPED NONLOCAL buf tiny } same as callarg(41)
+callarg(41) = { NULL ESCAPED NONLOCAL buf tiny }
+callescape(42) = { NULL ESCAPED NONLOCAL buf tiny }
+CALLUSED(43) = { NULL ESCAPED NONLOCAL buf tiny } same as callescape(42)
+CALLCLOBBERED(44) = { NULL ESCAPED NONLOCAL buf tiny } same as callarg(45)
+callarg(45) = { NULL ESCAPED NONLOCAL buf tiny }
+r_21 = { buf }
+callescape(47) = { NULL ESCAPED NONLOCAL buf tiny }
+CALLUSED(48) = { NULL ESCAPED NONLOCAL buf tiny } same as callescape(47)
+CALLCLOBBERED(49) = { NULL ESCAPED NONLOCAL buf tiny } same as callarg(50)
+callarg(50) = { NULL ESCAPED NONLOCAL buf tiny }
+callescape(51) = { ESCAPED NONLOCAL tiny }
+CALLUSED(52) = { ESCAPED NONLOCAL tiny } same as callescape(51)
+CALLCLOBBERED(53) = { ESCAPED NONLOCAL tiny } same as callarg(54)
+callarg(54) = { ESCAPED NONLOCAL tiny }
+callescape(55) = { ESCAPED NONLOCAL tiny }
+CALLUSED(56) = { ESCAPED NONLOCAL tiny } same as callescape(55)
+CALLCLOBBERED(57) = { ESCAPED NONLOCAL tiny } same as callarg(58)
+callarg(58) = { ESCAPED NONLOCAL tiny }
+callescape(59) = { NULL ESCAPED NONLOCAL buf tiny }
+CALLUSED(60) = { NULL ESCAPED NONLOCAL buf tiny } same as callescape(59)
+CALLCLOBBERED(61) = { NULL ESCAPED NONLOCAL buf tiny } same as callarg(62)
+callarg(62) = { NULL ESCAPED NONLOCAL buf tiny }
+callescape(63) = { NULL ESCAPED NONLOCAL buf tiny }
+CALLUSED(64) = { NULL ESCAPED NONLOCAL buf tiny } same as callescape(63)
+CALLCLOBBERED(65) = { NULL ESCAPED NONLOCAL buf tiny } same as callarg(66)
+callarg(66) = { NULL ESCAPED NONLOCAL buf tiny }
+callescape(67) = { NULL ESCAPED NONLOCAL buf tiny }
+CALLUSED(68) = { NULL ESCAPED NONLOCAL buf tiny } same as callescape(67)
+CALLCLOBBERED(69) = { NULL ESCAPED NONLOCAL buf tiny } same as callarg(70)
+callarg(70) = { NULL ESCAPED NONLOCAL buf tiny }
+
+
+Alias information for copies
+
+Aliased symbols
+
+tiny, UID D.3620, char[4], is addressable
+buf, UID D.3619, char[64], is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { D.3619 D.3620 } (escaped)
+
+Flow-insensitive points-to information
+
+s_4, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+r_21, points-to NULL, points-to vars: { D.3619 } (escaped)
+
+void copies (int k)
+{
+  char * r;
+  char * s;
+  char tiny[4];
+  char buf[64];
+
+  <bb 2> :
+  s_4 = src_of (k_2(D));
+  __builtin_memcpy (&buf, "quit", 5);
+  sink (&buf);
+  __builtin___strcpy_chk (&buf, s_4, 64);
+  sink (&buf);
+  __builtin___memcpy_chk (&tiny, "toolong", 8, 4);
+  sink (&tiny);
+  __builtin_memcpy (s_4, "x", 2);
+  __builtin_memcpy (&buf, "ab", 3);
+  sink (&buf);
+  __builtin_strncpy (&buf, s_4, 10);
+  sink (&buf);
+  __builtin_memcpy (&buf, "abc", 3);
+  sink (&buf);
+  __builtin___strncpy_chk (&buf, s_4, 100, 64);
+  sink (&buf);
+  r_21 = __builtin_memcpy (&buf, "hi", 3);
+  sink (r_21);
+  __builtin___memcpy_chk (&tiny, "abcd", 5, 4);
+  sink (&tiny);
+  __builtin___memcpy_chk (&tiny, "wxyz", 5, 4);
+  sink (&tiny);
+  __builtin_strncpy (&buf, s_4, 64);
+  sink (&buf);
+  __builtin_memcpy (&buf, "abc", 4);
+  sink (&buf);
+  __builtin_memset (&buf, 0, 64);
+  sink (&buf);
+  buf ={v} {CLOBBER(eol)};
+  tiny ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+

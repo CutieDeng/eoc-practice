@@ -1,0 +1,46 @@
+void copies (int k)
+{
+  char buf[64];
+  char tiny[4];
+  char * s;
+  char * r;
+
+  try
+    {
+      s = src_of (k);
+      __builtin___strcpy_chk (&buf, "quit", 64);
+      sink (&buf);
+      __builtin___strcpy_chk (&buf, s, 64);
+      sink (&buf);
+      __builtin___strcpy_chk (&tiny, "toolong", 4);
+      sink (&tiny);
+      __builtin___strcpy_chk (s, "x", 18446744073709551615);
+      __builtin___stpcpy_chk (&buf, "ab", 64);
+      sink (&buf);
+      __builtin___strncpy_chk (&buf, s, 10, 64);
+      sink (&buf);
+      __builtin___strncpy_chk (&buf, "abc", 3, 64);
+      sink (&buf);
+      __builtin___strncpy_chk (&buf, s, 100, 64);
+      sink (&buf);
+      r = __builtin_strcpy (&buf, "hi");
+      sink (r);
+      __builtin___strcpy_chk (&tiny, "abcd", 4);
+      sink (&tiny);
+      __builtin___stpcpy_chk (&tiny, "wxyz", 4);
+      sink (&tiny);
+      __builtin___strncpy_chk (&buf, s, 64, 64);
+      sink (&buf);
+      __builtin___strncpy_chk (&buf, "abc", 4, 64);
+      sink (&buf);
+      __builtin_bzero (&buf, 64);
+      sink (&buf);
+    }
+  finally
+    {
+      buf = {CLOBBER(eol)};
+      tiny = {CLOBBER(eol)};
+    }
+}
+
+
