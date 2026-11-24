@@ -1,0 +1,62 @@
+
+;; Function show (show, funcdef_no=2, decl_uid=3624, cgraph_uid=3, symbol_order=2)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  nodes: 4 3
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 3 5 }
+;; 5 succs { 1 }
+void show (const struct cfg * c)
+{
+  int i;
+  int _9;
+  int _10;
+  int _11;
+  int _12;
+  int _13;
+  int _14;
+  int _15;
+
+  <bb 2> [local count: 1073741824]:
+  keep (c_2(D));
+  report (0);
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 8687547547]:
+  _10 = c_2(D)->vals[0];
+  _11 = i_7 + _10;
+  report (_11);
+  _12 = c_2(D)->vals[1];
+  _13 = _12 - i_7;
+  report (_13);
+  _14 = c_2(D)->vals[2];
+  _15 = i_7 * _14;
+  report (_15);
+  i_8 = i_7 + 1;
+
+  <bb 4> [local count: 9761289362]:
+  # i_7 = PHI <0(2), i_8(3)>
+  _9 = c_2(D)->n;
+  if (i_7 < _9)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 1073741824]:
+  report (_9);
+  report (-1);
+  return;
+
+}
+
+

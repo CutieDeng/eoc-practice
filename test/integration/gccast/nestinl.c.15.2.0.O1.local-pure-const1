@@ -1,0 +1,109 @@
+
+;; Function show_item (show_item, funcdef_no=0, decl_uid=4470, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of show_item/1
+   scanning: _1 = c_8(D)->vals[0];
+    Indirect ref read is not const
+  scanning: _2 = _1 + i_9(D);
+  scanning: report (_2);
+  scanning: _3 = c_8(D)->vals[1];
+    Indirect ref read is not const
+  scanning: _4 = _3 - i_9(D);
+  scanning: report (_4);
+  scanning: _5 = c_8(D)->vals[2];
+    Indirect ref read is not const
+  scanning: _6 = _5 * i_9(D);
+  scanning: report (_6);
+  scanning: return;
+Function is locally looping.
+void show_item (const struct cfg * c, int i)
+{
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _5;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = c_8(D)->vals[0];
+  _2 = _1 + i_9(D);
+  report (_2);
+  _3 = c_8(D)->vals[1];
+  _4 = _3 - i_9(D);
+  report (_4);
+  _5 = c_8(D)->vals[2];
+  _6 = _5 * i_9(D);
+  report (_6);
+  return;
+
+}
+
+
+
+;; Function show_cfg (show_cfg, funcdef_no=1, decl_uid=4473, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of show_cfg/2
+   scanning: show_item (c_7(D), i_3);
+  scanning: i_10 = i_3 + 1;
+  scanning: _1 = c_7(D)->n;
+    Indirect ref read is not const
+  scanning: if (_1 > i_3)
+  scanning: report (_1);
+  scanning: return;
+Function is locally looping.
+void show_cfg (const struct cfg * c)
+{
+  int i;
+  int _1;
+
+  <bb 2> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 955630224]:
+  show_item (c_7(D), i_3);
+  i_10 = i_3 + 1;
+
+  <bb 4> [local count: 1073741824]:
+  # i_3 = PHI <0(2), i_10(3)>
+  _1 = c_7(D)->n;
+  if (_1 > i_3)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  report (_1);
+  return;
+
+}
+
+
+
+;; Function show (show, funcdef_no=2, decl_uid=4481, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of show/3
+   scanning: keep (c_2(D));
+  scanning: report (0);
+  scanning: show_cfg (c_2(D));
+  scanning: report (-1);
+  scanning: return;
+Function is locally looping.
+void show (const struct cfg * c)
+{
+  <bb 2> [local count: 1073741824]:
+  keep (c_2(D));
+  report (0);
+  show_cfg (c_2(D));
+  report (-1);
+  return;
+
+}
+
+

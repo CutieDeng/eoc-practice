@@ -62,7 +62,7 @@
          "pure-const.rkt"
          "fnspec.rkt")
 
-(provide modref modref-merge-after-inlining modref-summary-info modref-try-dse-stores acc-call-ao-ref acc-parm-index*)
+(provide modref modref-merge-after-inlining ipa-arg-class modref-summary-info modref-try-dse-stores acc-call-ao-ref acc-parm-index*)
 
 ;; modref_access_node::get_ao_ref (ao_ref_init_from_ptr_and_range) for
 ;; call G: #f unless the parameter offset is known and the argument is a
@@ -867,11 +867,15 @@
 ;; early summary already merged the call's (merge_call_side_effects).
 ;; an IPA inline decision also takes the call edge out of the
 ;; propagation (!inline_failed): 'ipa-inlined counts them per callee
-(define (modref-merge-after-inlining st0 caller callee)
+;; ARG-MAP: for a call inside a body already inlined into CALLER, the
+;; argument classes compute_parm_map gets from the composed jump functions
+;; (opt/ipa.rkt): per argument 'local, a CALLER parameter index or
+;; 'unknown; #f for a call in CALLER's own body (its recorded edge)
+(define (modref-merge-after-inlining st0 caller callee #:arg-map [arg-map #f])
   (define counts (decl-flag st0 caller 'ipa-inlined (hasheqv)))
   (define st (set-decl-flag st0 caller 'ipa-inlined (hash-update counts (decl-uid callee) add1 0)))
-  (modref-merge-after-inlining* st caller callee))
-(define (modref-merge-after-inlining* st caller callee)
+  (modref-merge-after-inlining* st caller callee arg-map))
+(define (modref-merge-after-inlining* st caller callee [arg-map #f])
   (define major (gcc-major-version st))
   (define (summary-of d) (or (decl-flag st d 'modref #f) (decl-flag st d 'modref-ipa #f)))
   (define to0 (summary-of caller))
@@ -928,6 +932,14 @@
        (for/first ([e (in-list (msum-edges to0))] #:when (and (eq? (car e) 'avail) (decl-eq? (list-ref e 1) callee)))
          (list-ref e 3)))
      (define caller-params (pvector->list (decl-arguments caller)))
+     ;; the class of the callee's argument I: 'local, a caller parameter
+     ;; index or 'unknown
+     (define (arg-class i)
+       (cond
+         [arg-map (if (< i (length arg-map)) (list-ref arg-map i) 'unknown)]
+         [else
+          (define arg (and call-args (< i (length call-args)) (list-ref call-args i)))
+          (or (and arg (ipa-arg-class arg caller-params)) 'unknown)]))
      (define (map-tree t)
        (cond
          [(or (not t) (mtree-every-base? t)) t]
@@ -936,21 +948,19 @@
           (define (l x) (if x (dyn->list x) '()))
           (for* ([b (in-list (l (mtree-bases t)))] [r (in-list (l (base-node-refs b)))] [a (in-list (l (ref-node-accesses r)))])
             (define i (acc-parm-index a))
-            (define arg (and (>= i 0) call-args (< i (length call-args)) (list-ref call-args i)))
             (define mapped
               (cond
                 [(< i 0) a]
-                [(and arg (eq? (tree-code arg) 'addr_expr)
-                      (let ([d (get-base-address* (tree-operand arg 0))]) (and (Tree? d) (auto-var? d))))
-                 #f]
-                [(and arg (ssa-name? arg) (ssa-default-def? arg) (ssa-name-var arg) (eq? (tree-code (ssa-name-var arg)) 'parm_decl))
-                 (define k (for/first ([p (in-list caller-params)] [j (in-naturals)] #:when (decl-eq? p (ssa-name-var arg))) j))
-                 (if k (let ([c (copy-acc a)]) (set-acc-parm-index! c k) c) (acc 0 -1 -1 0 UNKNOWN-PARM #f 0))]
-                [else (acc 0 -1 -1 0 UNKNOWN-PARM #f 0)]))
+                [else
+                 (define k (arg-class i))
+                 (cond
+                   [(eq? k 'local) #f]
+                   [(exact-integer? k) (let ([c (copy-acc a)]) (set-acc-parm-index! c k) c)]
+                   [else (acc 0 -1 -1 0 UNKNOWN-PARM #f 0)])]))
             (when mapped (tree-insert! out (base-node-base b) (ref-node-ref r) mapped #f)))
           out]))
      (define raw-callee*
-       (and raw-callee call-args
+       (and raw-callee (or arg-map call-args)
             (let ([c (struct-copy msum raw-callee)])
               (set-msum-loads! c (map-tree (msum-loads raw-callee)))
               (set-msum-stores! c (map-tree (msum-stores raw-callee)))
@@ -986,6 +996,19 @@
 
 ;; the callee's summary (get_modref_function_summary)
 (define (callee-summary st d) (and d (decl-flag st d 'modref #f)))
+
+;; an argument as compute_parm_map sees it in a function with parameters
+;; PARAMS: the address of an automatic variable is local memory, a
+;; parameter's default definition passes through (its index), anything
+;; else is unknown
+(define (ipa-arg-class arg params)
+  (cond
+    [(and (eq? (tree-code arg) 'addr_expr)
+          (let ([d (get-base-address* (tree-operand arg 0))]) (and (Tree? d) (auto-var? d))))
+     'local]
+    [(and (ssa-name? arg) (ssa-default-def? arg) (ssa-name-var arg) (eq? (tree-code (ssa-name-var arg)) 'parm_decl))
+     (or (for/first ([p (in-list params)] [j (in-naturals)] #:when (decl-eq? p (ssa-name-var arg))) j) 'unknown)]
+    [else 'unknown]))
 
 ;; ------------------------------------------------------------
 ;; the pass

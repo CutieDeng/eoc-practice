@@ -57,7 +57,7 @@
          "mfn.rkt"
          "loops.rkt"
          "pure-const.rkt"
-         (only-in "modref.rkt" modref-merge-after-inlining)
+         (only-in "modref.rkt" modref-merge-after-inlining ipa-arg-class)
          (only-in "cdtor.rkt" static-cdtor-p))
 
 (provide ipa-stage estimate-num-insns summarize fsum-min-size fsum-inlined-size fsum-calls)
@@ -485,15 +485,47 @@
   ;; a decision whose caller is itself inlined into all its callers acts on
   ;; the inline clones: the summary merged is the one of the function the
   ;; clone ended up in (edge->caller->inlined_to)
-  (define (inlined-to uid [seen '()])
+  ;; the paths (target ... uid) from the functions UID ended up in
+  (define (inlined-paths uid [seen '()])
     (cond
-      [(or (memv uid seen) (not (hash-ref inlined uid #f))) (list uid)]
+      [(or (memv uid seen) (not (hash-ref inlined uid #f))) (list (list uid))]
       [else (remove-duplicates
-             (append* (for/list ([c (in-list (hash-ref callers uid '()))]) (inlined-to (vector-ref c 0) (cons uid seen)))))]))
+             (append* (for/list ([c (in-list (hash-ref callers uid '()))])
+                        (for/list ([p (in-list (inlined-paths (vector-ref c 0) (cons uid seen)))]) (append p (list uid))))))]))
+  ;; compute_parm_map on an edge inside inlined bodies: the jump functions
+  ;; were composed when the bodies were inlined, so an argument that is a
+  ;; parameter of the inlined function passes through to the argument of
+  ;; the call one level up.  PATH: target ... direct caller
+  (define (first-call-args from-uid to-decl)
+    (define f (hash-ref by-uid from-uid #f))
+    (and f
+         (let ([cfg (vector-ref f 1)])
+           (for*/first ([bb (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg bb)))]
+                        #:when (and (gcall? g) (gcall-fndecl g) (= (decl-uid (gcall-fndecl g)) (decl-uid to-decl))))
+             (pvector->list (gcall-args g))))))
+  (define (composed-arg-map path callee)
+    (define rpath (reverse path))                 ; direct caller ... target
+    (define args (first-call-args (car rpath) callee))
+    (and args
+         (for/list ([a (in-list args)])
+           (let up ([cls (ipa-arg-class a (pvector->list (decl-arguments (vector-ref (hash-ref by-uid (car rpath)) 0))))]
+                    [rp rpath])
+             (cond
+               [(or (not (exact-integer? cls)) (null? (cdr rp))) cls]
+               [else
+                (define fn (vector-ref (hash-ref by-uid (car rp)) 0))
+                (define outer (first-call-args (cadr rp) fn))
+                (define oa (and outer (< cls (length outer)) (list-ref outer cls)))
+                (if oa
+                    (up (ipa-arg-class oa (pvector->list (decl-arguments (vector-ref (hash-ref by-uid (cadr rp)) 0)))) (cdr rp))
+                    'unknown)])))))
   (define st-m
-    (for*/fold ([st st]) ([dc (in-list (reverse decisions))] [target (in-list (inlined-to (car dc)))])
-      (define caller (hash-ref by-uid target #f))
-      (if caller (modref-merge-after-inlining st (vector-ref caller 0) (cdr dc)) st)))
+    (for*/fold ([st st]) ([dc (in-list (reverse decisions))] [path (in-list (inlined-paths (car dc)))])
+      (define caller (hash-ref by-uid (car path) #f))
+      (cond
+        [(not caller) st]
+        [(null? (cdr path)) (modref-merge-after-inlining st (vector-ref caller 0) (cdr dc))]
+        [else (modref-merge-after-inlining st (vector-ref caller 0) (cdr dc) #:arg-map (composed-arg-map path (cdr dc)))])))
   ;; remove_unreachable_nodes: inlined static functions leave the unit
   (define remaining (for/list ([f (in-list fns)] #:unless (and (hash-ref inlined (decl-uid (vector-ref f 0)) #f) (removable? (vector-ref f 0)))) f))
   ;; ipa_discover_variable_flags over every body (the inlined ones included)

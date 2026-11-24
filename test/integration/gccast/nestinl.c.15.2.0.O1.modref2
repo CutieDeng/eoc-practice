@@ -1,0 +1,128 @@
+
+;; Function show (show, funcdef_no=2, decl_uid=4481, cgraph_uid=3, symbol_order=2)
+
+
+
+modref analyzing 'show/3' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: c_2(D)
+  Analyzing stmt: _9 = c_2(D)->n;
+    Analyzing flags of ssa name: _9
+      Analyzing stmt: _24 = PHI <_9(8), _22(6)>
+        Analyzing flags of ssa name: _24
+          Analyzing stmt: report (_24);
+          current flags of _24
+        flags of ssa name _24
+      current flags of _9
+    flags of ssa name _9
+  current flags of c_2(D) no_direct_clobber no_direct_escape not_returned_directly
+  Analyzing stmt: _14 = c_2(D)->vals[2];
+    Analyzing flags of ssa name: _14
+      Analyzing stmt: _15 = _14 * i_23;
+        Analyzing flags of ssa name: _15
+          Analyzing stmt: report (_15);
+          current flags of _15
+        flags of ssa name _15
+      current flags of _14
+    flags of ssa name _14
+  current flags of c_2(D) no_direct_clobber no_direct_escape not_returned_directly
+  Analyzing stmt: _12 = c_2(D)->vals[1];
+    Analyzing flags of ssa name: _12
+      Analyzing stmt: _13 = _12 - i_23;
+        Analyzing flags of ssa name: _13
+          Analyzing stmt: report (_13);
+          current flags of _13
+        flags of ssa name _13
+      current flags of _12
+    flags of ssa name _12
+  current flags of c_2(D) no_direct_clobber no_direct_escape not_returned_directly
+  Analyzing stmt: _10 = c_2(D)->vals[0];
+    Analyzing flags of ssa name: _10
+      Analyzing stmt: _11 = _10 + i_23;
+        Analyzing flags of ssa name: _11
+          Analyzing stmt: report (_11);
+          current flags of _11
+        flags of ssa name _11
+      current flags of _10
+    flags of ssa name _10
+  current flags of c_2(D) no_direct_clobber no_direct_escape not_returned_directly
+  Analyzing stmt: _22 = c_2(D)->n;
+    Analyzing flags of ssa name: _22
+      Analyzing stmt: _24 = PHI <_9(8), _22(6)>
+      current flags of _22
+    flags of ssa name _22
+  current flags of c_2(D) no_direct_clobber no_direct_escape not_returned_directly
+  Analyzing stmt: keep (c_2(D));
+  current flags of c_2(D)
+flags of ssa name c_2(D)
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:keep (c_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void show (const struct cfg * c)
+{
+  int i;
+  int _9;
+  int _10;
+  int _11;
+  int _12;
+  int _13;
+  int _14;
+  int _15;
+  int _22;
+  int _24;
+
+  <bb 2> [local count: 1073741824]:
+  keep (c_2(D));
+  report (0);
+  _22 = c_2(D)->n;
+  if (_22 > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 955630224]:
+
+  <bb 3> [local count: 8687547538]:
+  # i_23 = PHI <i_8(7), 0(5)>
+  _10 = c_2(D)->vals[0];
+  _11 = _10 + i_23;
+  report (_11);
+  _12 = c_2(D)->vals[1];
+  _13 = _12 - i_23;
+  report (_13);
+  _14 = c_2(D)->vals[2];
+  _15 = _14 * i_23;
+  report (_15);
+  i_8 = i_23 + 1;
+  _9 = c_2(D)->n;
+  if (i_8 < _9)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 7> [local count: 7731917314]:
+  goto <bb 3>; [100.00%]
+
+  <bb 8> [local count: 955630224]:
+
+  <bb 4> [local count: 1073741824]:
+  # _24 = PHI <_9(8), _22(6)>
+  report (_24);
+  report (-1);
+  return;
+
+}
+
+
