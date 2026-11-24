@@ -47,7 +47,8 @@
 ;; (forwprop); otherwise it must simplify to a value.
 ;; ============================================================
 
-(require racket/list
+(require "addr-nonzero.rkt"
+         racket/list
          (only-in "../builtin-fold.rkt" fold-snprintf-chk fold-object-size-call object-size-value fold-memory-chk)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
@@ -468,6 +469,7 @@
 (define (tree-expr-nonzero? st t)
   (cond
     [(icst? t) (not (zero? (integer-cst-value t)))]
+    [(eq? (tree-code t) 'addr_expr) (address-nonzero? st t)]
     [(and (ssa-name? t) (integral-type-p st (tree-type t))) (expr-not-equal-to? st t 0)]
     [else #f]))
 
@@ -869,6 +871,14 @@
    ;; (cmp (nop_convert? @0) integer_zerop) with tree_expr_nonzero_p (@0)
    ;; -> the constant (GCC >= 14; 12.5 and 13 have the form for an
    ;; ADDR_EXPR only)
+;; GCC 12.5 / 13: (cmp (convert? addr@0) integer_zerop) with
+   ;; tree_single_nonzero_warnv_p (@0)
+   (and (< (gcc-major-version st) 14) (memq code '(eq_expr ne_expr)) (icst? b) (integer-zerop b)
+        (let ([x (v a)])
+          (or (and (Tree? x) (eq? (tree-code x) 'addr_expr) (tree-expr-nonzero? st x))
+              (and (memq ac '(nop_expr convert_expr))
+                   (let ([y (v a1)]) (and (Tree? y) (eq? (tree-code y) 'addr_expr) (tree-expr-nonzero? st y))))))
+        (bool-cst (eq? code 'ne_expr)))
    (and (>= (gcc-major-version st) 14) (memq code '(eq_expr ne_expr)) (icst? b) (integer-zerop b)
         (or (tree-expr-nonzero? st (v a))
             (and (memq ac '(nop_expr convert_expr)) ta (nop-conversion-types? st ta (tree-type (v a1)))

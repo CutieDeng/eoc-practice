@@ -1,0 +1,69 @@
+
+;; Function a_strong (null)
+;; enabled by -tree-original
+
+
+{
+  if ((long unsigned int) strong_fn != 0)
+    {
+      return strong_fn (a);
+    }
+  return 1;
+}
+
+
+;; Function a_weak (null)
+;; enabled by -tree-original
+
+
+{
+  if ((long unsigned int) weak_fn != 0)
+    {
+      return weak_fn (a);
+    }
+  return 1;
+}
+
+
+;; Function a_svar (null)
+;; enabled by -tree-original
+
+
+{
+  if (&strong_var == 0B)
+    {
+      return 0;
+    }
+  return strong_var;
+}
+
+
+;; Function a_wvar (null)
+;; enabled by -tree-original
+
+
+{
+  if (&weak_var == 0B)
+    {
+      return 0;
+    }
+  return weak_var;
+}
+
+
+;; Function a_local (null)
+;; enabled by -tree-original
+
+
+{
+  int loc = a;
+
+    int loc = a;
+  sink (&loc);
+  if (1)
+    {
+      return loc;
+    }
+  return -1;
+}
+

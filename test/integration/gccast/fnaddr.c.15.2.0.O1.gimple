@@ -1,0 +1,87 @@
+int a_strong (int a)
+{
+  int D.4489;
+
+  strong_fn.0_1 = (long unsigned int) strong_fn;
+  if (strong_fn.0_1 != 0) goto <D.4487>; else goto <D.4488>;
+  <D.4487>:
+  D.4489 = strong_fn (a);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4489;
+  <D.4488>:
+  D.4489 = 1;
+  return D.4489;
+}
+
+
+int a_weak (int a)
+{
+  int D.4493;
+
+  weak_fn.1_1 = (long unsigned int) weak_fn;
+  if (weak_fn.1_1 != 0) goto <D.4491>; else goto <D.4492>;
+  <D.4491>:
+  D.4493 = weak_fn (a);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4493;
+  <D.4492>:
+  D.4493 = 1;
+  return D.4493;
+}
+
+
+int a_svar ()
+{
+  int D.4497;
+
+  if (&strong_var == 0B) goto <D.4495>; else goto <D.4496>;
+  <D.4495>:
+  D.4497 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4497;
+  <D.4496>:
+  D.4497 = strong_var;
+  return D.4497;
+}
+
+
+int a_wvar ()
+{
+  int D.4501;
+
+  if (&weak_var == 0B) goto <D.4499>; else goto <D.4500>;
+  <D.4499>:
+  D.4501 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4501;
+  <D.4500>:
+  D.4501 = weak_var;
+  return D.4501;
+}
+
+
+int a_local (int a)
+{
+  int D.4505;
+  int loc;
+
+  try
+    {
+      loc = a;
+      sink (&loc);
+      if (1 != 0) goto <D.4503>; else goto <D.4504>;
+      <D.4503>:
+      D.4505 = loc;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4505;
+      <D.4504>:
+      D.4505 = -1;
+      return D.4505;
+    }
+  finally
+    {
+      loc = {CLOBBER(eos)};
+    }
+}
+
+

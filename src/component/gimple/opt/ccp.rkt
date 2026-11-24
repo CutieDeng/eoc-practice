@@ -164,6 +164,10 @@
   ;; (pass_adjust_alignment's 'align flag, else TYPE_ALIGN)
   (define (base-align b)
     (cond
+      ;; get_object_alignment_2: a FUNCTION_DECL is 2-byte aligned only
+      ;; under ptrmemfunc_vbit_in_pfn (aarch64: in delta, so BITS_PER_UNIT);
+      ;; a LABEL_DECL is BITS_PER_UNIT
+      [(memq (tree-code b) '(function_decl label_decl)) 8]
       [(eq? (tree-code b) 'string_cst) (max (or (type-attr st (tree-type b) 'align #f) 8) 64)]
       [(and (decl-p st b) (tree-type b)) (or (decl-flag st b 'align #f) (type-attr st (tree-type b) 'align #f) 8)]
       [else 8]))

@@ -1,0 +1,186 @@
+
+;; Function a_strong (a_strong, funcdef_no=0, decl_uid=3614, cgraph_uid=1, symbol_order=0)
+
+
+
+modref analyzing 'a_strong/0' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: a_2(D)
+  Analyzing stmt: _4 = strong_fn (a_2(D));
+    Analyzing flags of ssa name: _4
+      Analyzing stmt: return _4;
+      current flags of _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of a_2(D)
+flags of ssa name a_2(D)
+ - Analyzing call:_4 = strong_fn (a_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int a_strong (int a)
+{
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  _4 = strong_fn (a_2(D));
+  return _4;
+
+}
+
+
+
+;; Function a_weak (a_weak, funcdef_no=1, decl_uid=3617, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'a_weak/1' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: a_5(D)
+  Analyzing stmt: _7 = weak_fn (a_5(D));
+    Analyzing flags of ssa name: _7
+      Analyzing stmt: _2 = PHI <_7(3), 1(5)>
+        Analyzing flags of ssa name: _2
+          Analyzing stmt: return _2;
+          current flags of _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of a_5(D)
+flags of ssa name a_5(D)
+ - Analyzing call:_7 = weak_fn (a_5(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int a_weak (int a)
+{
+  long unsigned int weak_fn.1_1;
+  int _2;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  weak_fn.1_1 = (long unsigned int) weak_fn;
+  if (weak_fn.1_1 != 0)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 5>; [79.76%]
+
+  <bb 5> [local count: 856416480]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 217325344]:
+  _7 = weak_fn (a_5(D));
+
+  <bb 4> [local count: 1073741824]:
+  # _2 = PHI <_7(3), 1(5)>
+  return _2;
+
+}
+
+
+
+;; Function a_svar (a_svar, funcdef_no=2, decl_uid=3620, cgraph_uid=3, symbol_order=2)
+
+
+
+modref analyzing 'a_svar/2' (ipa=0) (pure)
+ - Analyzing load: strong_var
+   - Recording base_set=0 ref_set=0 
+ - modref done with result: tracked.
+int a_svar ()
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = strong_var;
+  return _2;
+
+}
+
+
+
+;; Function a_wvar (a_wvar, funcdef_no=3, decl_uid=3623, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'a_wvar/3' (ipa=0) (pure)
+ - Analyzing load: weak_var
+   - Recording base_set=0 ref_set=0 
+ - modref done with result: tracked.
+int a_wvar ()
+{
+  int _1;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  if (&weak_var == 0B)
+    goto <bb 5>; [18.09%]
+  else
+    goto <bb 3>; [81.91%]
+
+  <bb 5> [local count: 194239896]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 879501929]:
+  _3 = weak_var;
+
+  <bb 4> [local count: 1073741824]:
+  # _1 = PHI <0(5), _3(3)>
+  return _1;
+
+}
+
+
+
+;; Function a_local (a_local, funcdef_no=4, decl_uid=3626, cgraph_uid=5, symbol_order=4)
+
+
+
+modref analyzing 'a_local/4' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: a_2(D)
+  Analyzing stmt: loc = a_2(D);
+  ssa name saved to memory
+  current flags of a_2(D)
+flags of ssa name a_2(D)
+ - Analyzing store: loc
+   - Read-only or local, ignoring.
+ - Analyzing call:sink (&loc);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int a_local (int a)
+{
+  int loc;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  loc = a_2(D);
+  sink (&loc);
+  _5 = loc;
+  loc ={v} {CLOBBER(eol)};
+  return _5;
+
+}
+
+

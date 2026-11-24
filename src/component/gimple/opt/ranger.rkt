@@ -71,6 +71,7 @@
          "range-info.rkt"
          (only-in "fold.rkt" type-precision* type-unsigned?*)
          (only-in "fnspec.rkt" call-fnspec fnspec-known? fnspec-returns-arg)
+         "addr-nonzero.rkt"
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent))
 
 (provide ranger-evrp-phis? ranger-loop-info make-ranger rg-range-of-expr rg-range-of-expr-global rg-range-of-stmt rg-range-on-edge rg-range-on-entry
@@ -182,7 +183,8 @@
      (define ti (tinfo st ty))
      (case (tree-code t)
        [(integer_cst) (ir-const ti (from-pattern (integer-cst-value t) ti))]
-       [(addr_expr) (ir-nonzero ti)]
+       ;; get_tree_range: &X nonzero when tree_single_nonzero_warnv_p says so
+       [(addr_expr) (if (address-nonzero? st t) (ir-nonzero ti) (ir-varying ti))]
        [else (ir-varying ti)])]))
 
 ;; ------------------------------------------------------------
@@ -775,7 +777,8 @@
        [(or (ir-undefined? p) (not (ir-contains? p 0))) (ir-nonzero t)]
        [off (ir-nonzero t)]
        [else (ir-varying t)])]
-    [(decl-p st base) (ir-nonzero t)]
+    ;; "= &a": tree_single_nonzero_warnv_p
+    [(address-nonzero? st e) (ir-nonzero t)]
     [else (ir-varying t)]))
 
 ;; gimple_stmt_nonnegative_warnv_p (the syntactic subset)

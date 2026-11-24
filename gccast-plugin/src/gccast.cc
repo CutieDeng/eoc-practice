@@ -260,6 +260,9 @@ struct Serializer {
     field_bool(o, "used", TREE_USED(t));
     field_bool(o, "ignored", DECL_IGNORED_P(t));
     field_bool(o, "register", DECL_REGISTER(t));
+    // symbol binding (symtab_node::nonzero_address), emitted only when set
+    if ((code == FUNCTION_DECL || VAR_P(t)) && DECL_WEAK(t)) field_bool(o, "weak", true);
+    if ((code == FUNCTION_DECL || VAR_P(t)) && DECL_COMDAT(t)) field_bool(o, "comdat", true);
     if (VAR_P(t) || code == PARM_DECL || code == RESULT_DECL)
       field_bool(o, "not-gimple-reg", DECL_NOT_GIMPLE_REG_P(t));
     // symtab numbers (symbol order, cgraph uid) are only final at the end of
