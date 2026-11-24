@@ -6,9 +6,11 @@
    its inverse.  In GCC >= 14 x | C folds to C when get_nonzero_bits (x)
    & ~C == 0, which lets the DOM threader resolve `_30 = have_v | have_a'
    on the path where have_a is 1 without asking the ranger (so no global
-   range is exported for the flag PHI).  12.5 dom3 threads into the loop
-   through its preheader, which is not ported, so the fixture stops at
-   dom3.  */
+   range is exported for the flag PHI).  GCC 12's dom3 threads into the
+   loop through its preheader: on the path where have_a is 1, the
+   copy-propagated `1 | have_v' has the singleton range [1, 1]
+   (dom_jt_simplifier::simplify of an assignment:
+   extract_range_from_stmt), so the loop entry test is known.  */
 extern int pick_v (void), pick_a (void);
 extern void add_v (void), add_a (void), open_v (void), open_a (void);
 extern void fin (int);

@@ -91,6 +91,7 @@
          "irange.rkt"
          "range-info.rkt"
          "ranger.rkt"
+         (only-in "range-op.rkt" ro-fold ro-supported?)
          "threadupdate.rkt"
          "thread-killed.rkt"
          (only-in "update-ssa.rkt" update-ssa)
@@ -889,6 +890,34 @@
   (define (builtin-call? g name)
     (and (gcall? g) (let ([d (call-fndecl g)]) (and d (call-fndecl-builtin? d) (equal? (decl-name d) name)))))
 
+  ;; GCC 12 dom_jt_simplifier::simplify of an assignment (after the
+  ;; available-expression lookup): vr_values::extract_range_from_stmt on
+  ;; the temporarily copy-propagated statement, its singleton.  The
+  ;; operands' ranges are the legacy ranges of the dominator chain of the
+  ;; path's first block (the ranges dom_jt_state pushes for the path's
+  ;; own equivalences are not ported; a copy-propagated constant operand
+  ;; is its own singleton)
+  (define (jt-assign-singleton g)
+    (define lhs (gassign-lhs g))
+    (define code (gassign-code g))
+    (define path (filter (lambda (x) (not (eq? x 'marker))) jt-blocks))
+    (and (ssa-name? lhs) (pair? path)
+         (let ([ty (tree-type lhs)]) (or (integral-type-p st ty) (pointer-type-p st ty)))
+         (memq (gimple-rhs-class st code) '(unary binary))
+         (ro-supported? code)
+         (let ()
+           (define (range-of x)
+             (cond
+               [(icst? x) (let ([t (tinfo st (tree-type x))]) (ir-set t (integer-cst-value x) (integer-cst-value x)))]
+               [(and (ssa-name? x) (let ([ty (tree-type x)]) (or (integral-type-p st ty) (pointer-type-p st ty))))
+                (let-values ([(lr _ir) (legacy-range-at x (car path))]) (lr->ir lr (tinfo st (tree-type x))))]
+               [else #f]))
+           (define r1 (range-of (gassign-rhs1 g)))
+           (define r2 (if (gassign-rhs2 g) (range-of (gassign-rhs2 g)) (ir-varying (tinfo st (tree-type lhs)))))
+           (define r (and r1 r2 (ro-fold st code (tree-type lhs) r1 r2)))
+           (define v (and r (not (ir-undefined? r)) (ir-singleton r)))
+           (and v (build-int-cst st (tree-type lhs) v)))))
+
   (define (register-equivs-stmt! id)
     (define g (mfn-stmt m id))
     (define lhs (if (gassign? g) (gassign-lhs g) (gcall-lhs g)))
@@ -906,7 +935,7 @@
          (define g0* (stmt-map-uses st g (lambda (t) (or (ssa-value t) t))))
          (define v (stmt-vuse g))
          (define g* (if (and v (ssa-name? v) (ssa-value v)) (stmt-set-flag g0* 'vuse (ssa-value v)) g0*))
-         (begin0 (lookup-avail-expr g* #f)
+         (begin0 (or (lookup-avail-expr g* #f) (and (< major 13) (gassign? g*) (jt-assign-singleton g*)))
                  (mfn-relink! m id))]
         [else cached0]))
     (when (and cached (or (ssa-name? cached) (is-gimple-min-invariant st cached)))
