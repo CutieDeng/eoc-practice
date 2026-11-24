@@ -1,0 +1,33 @@
+
+;; Function serve (null)
+;; enabled by -tree-original
+
+
+{
+  <D.4473>:;
+  {
+    int c = get ();
+
+        int c = get ();
+    if (c < 0)
+      {
+        stop (1);
+      }
+    put (c);
+  }
+  goto <D.4473>;
+}
+
+
+;; Function once (null)
+;; enabled by -tree-original
+
+
+{
+  if (n > 0)
+    {
+      put (n);
+    }
+  return get ();
+}
+

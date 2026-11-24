@@ -1,0 +1,90 @@
+
+;; Function serve (serve, funcdef_no=0, decl_uid=3611, cgraph_uid=1, symbol_order=0) (executed once)
+
+
+
+modref analyzing 'serve/0' (ipa=0) (pure)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+ - Analyzing call:c_4 = get ();
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:stop (1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:put (c_4);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void serve ()
+{
+  int c;
+
+  <bb 2> [local count: 118111600]:
+
+  <bb 3> [local count: 1073741824]:
+  c_4 = get ();
+  if (c_4 < 0)
+    goto <bb 4>; [11.00%]
+  else
+    goto <bb 5>; [89.00%]
+
+  <bb 4> [local count: 118111600]:
+  stop (1);
+
+  <bb 5> [local count: 955630225]:
+  put (c_4);
+  goto <bb 3>; [100.00%]
+
+}
+
+
+
+;; Function once (once, funcdef_no=1, decl_uid=3618, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'once/1' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: n_2(D)
+  Analyzing stmt: put (n_2(D));
+  current flags of n_2(D)
+flags of ssa name n_2(D)
+ - Analyzing call:put (n_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int once (int n)
+{
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  if (n_2(D) > 0)
+    goto <bb 3>; [41.48%]
+  else
+    goto <bb 5>; [58.52%]
+
+  <bb 5> [local count: 628353712]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 445388112]:
+  put (n_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  _6 = get ();
+  return _6;
+
+}
+
+

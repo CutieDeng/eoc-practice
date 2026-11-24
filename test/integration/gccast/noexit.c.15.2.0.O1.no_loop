@@ -1,0 +1,26 @@
+
+;; Function once (once, funcdef_no=1, decl_uid=4475, cgraph_uid=2, symbol_order=1)
+
+int once (int n)
+{
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  if (n_2(D) > 0)
+    goto <bb 3>; [41.48%]
+  else
+    goto <bb 5>; [58.52%]
+
+  <bb 5> [local count: 628353712]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 445388112]:
+  put (n_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  _6 = get ();
+  return _6;
+
+}
+
+

@@ -1,0 +1,63 @@
+
+;; Function serve (serve, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+void serve ()
+{
+  int c;
+
+  <bb 2> :
+  c_4 = get ();
+  if (c_4 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  stop (1);
+
+  <bb 4> :
+  put (c_4);
+  goto <bb 2>; [INV]
+
+}
+
+
+
+;; Function once (once, funcdef_no=1, decl_uid=4475, cgraph_uid=2, symbol_order=1)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int once (int n)
+{
+  int _6;
+
+  <bb 2> :
+  if (n_2(D) > 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  put (n_2(D));
+
+  <bb 4> :
+  _6 = get ();
+  return _6;
+
+}
+
+

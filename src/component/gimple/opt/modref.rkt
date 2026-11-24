@@ -1652,6 +1652,9 @@
        (when (and (gcall? g) (or (not ipa-mode?) (gcall-internal? g))) (analyze-call! g bb))]))
 
   ;; find_always_executed_bbs (assume_return_or_eh = true)
+  ;; find_always_executed_bbs's degenerate case (no path to EXIT) returns
+  ;; before its dump line
+  (define ae-degenerate? #f)
   (define (always-executed-bbs)
     (define visited (make-hasheqv))
     (let walk ([stack (list ENTRY)])
@@ -1668,7 +1671,7 @@
            ;; stack.safe_push in edge order: the last pushed is popped first
            (walk (append (reverse new) (cdr stack)))])))
     (cond
-      [(not (hash-ref visited EXIT #f)) (list (GEdge-dest (pvector-first (cfg-succs cfg ENTRY))))]
+      [(not (hash-ref visited EXIT #f)) (set! ae-degenerate? #t) (list (GEdge-dest (pvector-first (cfg-succs cfg ENTRY))))]
       [else
        (define state (make-hasheqv))        ; bb -> (vector pre post low high)
        (define next-dfs 1)
@@ -1763,7 +1766,7 @@
     useful)
   (define (access-analyze!)
     (define ae (always-executed-list))
-    (when (>= major 13)
+    (when (and (>= major 13) (not ae-degenerate?))
       (msg! "Always executed bbbs (assuming return or EH): ~a" (string-join (map number->string ae) ", ")))
     (define summary-useful (walk-statements! ae))
     (define st1 st0)

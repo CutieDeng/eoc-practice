@@ -1,0 +1,30 @@
+void serve ()
+{
+  <D.3616>:
+  {
+    int c;
+
+    c = get ();
+    if (c < 0) goto <D.3621>; else goto <D.3622>;
+    <D.3621>:
+    stop (1);
+    <D.3622>:
+    put (c);
+  }
+  goto <D.3616>;
+}
+
+
+int once (int n)
+{
+  int D.3625;
+
+  if (n > 0) goto <D.3623>; else goto <D.3624>;
+  <D.3623>:
+  put (n);
+  <D.3624>:
+  D.3625 = get ();
+  return D.3625;
+}
+
+

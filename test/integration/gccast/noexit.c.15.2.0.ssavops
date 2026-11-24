@@ -1,0 +1,59 @@
+
+;; Function serve (serve, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+void serve ()
+{
+  int c;
+
+  <bb 2> :
+  # .MEM_1 = PHI <.MEM_2(D)(0), .MEM_5(4)>
+  # .MEM_3 = VDEF <.MEM_1>
+  c_4 = get ();
+  if (c_4 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_3>
+  stop (1);
+
+  <bb 4> :
+  # .MEM_5 = VDEF <.MEM_3>
+  put (c_4);
+  goto <bb 2>; [INV]
+
+}
+
+
+
+;; Function once (once, funcdef_no=1, decl_uid=4475, cgraph_uid=2, symbol_order=1)
+
+int once (int n)
+{
+  int D.4482;
+  int _6;
+
+  <bb 2> :
+  if (n_2(D) > 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_4 = VDEF <.MEM_3(D)>
+  put (n_2(D));
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_3(D)(2), .MEM_4(3)>
+  # .MEM_5 = VDEF <.MEM_1>
+  _6 = get ();
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_5>
+  return _6;
+
+}
+
+
