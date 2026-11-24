@@ -1,0 +1,31 @@
+
+;; Function isset (null)
+;; enabled by -tree-original
+
+
+{
+  if (probe (fd) != 0)
+    {
+      return act (fd);
+    }
+  return 0;
+}
+
+
+;; Function caller (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 0;
+
+    int r = 0;
+  note (fd);
+  if (isset (fd) != 0)
+    {
+      r = 1;
+    }
+  note (r);
+  return r;
+}
+

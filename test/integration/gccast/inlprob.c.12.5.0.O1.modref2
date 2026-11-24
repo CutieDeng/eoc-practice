@@ -1,0 +1,58 @@
+
+;; Function caller (caller, funcdef_no=1, decl_uid=3614, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'caller/1' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: fd_3(D)
+  Analyzing stmt: _7 = act (fd_3(D));
+    Analyzing flags of ssa name: _7
+      Analyzing stmt: _11 = _7 != 0;
+      current flags of _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of fd_3(D)
+flags of ssa name fd_3(D)
+ - Analyzing call:note (fd_3(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int caller (int fd)
+{
+  int r;
+  int _6;
+  int _7;
+  _Bool _11;
+  int _12;
+
+  <bb 2> [local count: 1073741824]:
+  note (fd_3(D));
+  _6 = probe (fd_3(D));
+  if (_6 != 0)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 5>; [79.76%]
+
+  <bb 5> [local count: 856416480]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 217325344]:
+  _7 = act (fd_3(D));
+  _11 = _7 != 0;
+  _12 = (int) _11;
+
+  <bb 4> [local count: 1073741824]:
+  # r_1 = PHI <_12(3), 0(5)>
+  note (r_1);
+  return r_1;
+
+}
+
+

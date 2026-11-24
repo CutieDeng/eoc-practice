@@ -1109,7 +1109,17 @@
     (if (and (pvector-empty? s) (not (= i EXIT))) (pvector EXIT) s))
   (define pdom (compute-post-dom nodes EXIT succs+fake))
   (define-values (loops back) (find-loops cfg dom))
-  (define p (P st0 m cfg dom pdom loops back (make-hasheqv) (make-hash) (make-hash) (make-hasheqv) '()))
+;; edge probabilities already initialized (the blocks early inlining
+  ;; copied from an estimated callee keep theirs: combine_predictions_for_bb
+  ;; updates nothing when no successor probability is unknown)
+  (define probs0
+    (let ([h (make-hash)] [pf (GCfg-profile cfg)])
+      (when pf
+        (for* ([bb (in-pvector (cfg-bbs cfg))] [e (in-pvector (cfg-succs cfg bb))])
+          (define v (hash-ref (GProf-probs pf) (cons bb (GEdge-dest e)) #f))
+          (when v (hash-set! h (cons bb (GEdge-dest e)) v))))
+      h))
+  (define p (P st0 m cfg dom pdom loops back (make-hasheqv) probs0 (make-hash) (make-hasheqv) '()))
   (determine-unlikely-bbs! p)
   (tree-bb-level-predictions! p)
   (when (pair? loops) (predict-loops! p))

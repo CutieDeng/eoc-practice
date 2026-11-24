@@ -1,0 +1,77 @@
+
+;; Function isset (isset, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+__attribute__((always_inline))
+int isset (int fd)
+{
+  int D.4481;
+  int _1;
+  int _2;
+  int _7;
+  int _9;
+
+  <bb 2> :
+  # .MEM_6 = VDEF <.MEM_4(D)>
+  _1 = probe (fd_5(D));
+  if (_1 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_8 = VDEF <.MEM_6>
+  _9 = act (fd_5(D));
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _7 = 0;
+
+  <bb 5> :
+  # _2 = PHI <_9(3), _7(4)>
+  # .MEM_3 = PHI <.MEM_8(3), .MEM_6(4)>
+<L2>:
+  # VUSE <.MEM_3>
+  return _2;
+
+}
+
+
+
+;; Function caller (caller, funcdef_no=1, decl_uid=4471, cgraph_uid=2, symbol_order=1)
+
+int caller (int fd)
+{
+  int r;
+  int D.4477;
+  int _1;
+  int _10;
+
+  <bb 2> :
+  r_3 = 0;
+  # .MEM_6 = VDEF <.MEM_4(D)>
+  note (fd_5(D));
+  # .MEM_7 = VDEF <.MEM_6>
+  _1 = isset (fd_5(D));
+  if (_1 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  r_8 = 1;
+
+  <bb 4> :
+  # r_2 = PHI <r_3(2), r_8(3)>
+  # .MEM_9 = VDEF <.MEM_7>
+  note (r_2);
+  _10 = r_2;
+
+  <bb 5> :
+<L2>:
+  # VUSE <.MEM_9>
+  return _10;
+
+}
+
+
