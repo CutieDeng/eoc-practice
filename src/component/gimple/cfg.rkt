@@ -747,7 +747,9 @@
   (cond
     [(not g) (values #f c)]
     [(or (gcond? g) (gswitch? g)) (cleanup-control-expr-graph st c i cond->string)]
-    [(and (gcall? g) (gimple-call-noreturn-p g))
+    ;; gimple_call_noreturn_p reads the callee's current flags: a callee
+    ;; local-pure-const found noreturn makes its existing calls noreturn
+    [(and (gcall? g) (not (zero? (bitwise-and (call-ecf st g) ECF-NORETURN))))
      ;; remove_fallthru_edge (the flag is left as it is; GCC 13 and later
      ;; never clear it on a noreturn call)
      (define ft (find-fallthru-edge c i))

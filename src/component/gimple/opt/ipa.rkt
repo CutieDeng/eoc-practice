@@ -26,8 +26,10 @@
 ;;   its loads.
 ;;
 ;; * pure_const_generate_summary: analyze_function in IPA mode for each
-;;   function, kept only for what it leaves on the loops
-;;   (finite_function_p: iteration bounds, GCC >= 15 finite_p).
+;;   function (finite_function_p leaves iteration bounds, GCC >= 15
+;;   finite_p, on the loops); propagate_pure_const after the inliner sets
+;;   the const / pure / looping flags of the functions with an offline
+;;   copy (opt/pure-const.rkt ipa-pure-const-propagate).
 ;;
 ;; * The plan given to the inline transform is closed over nested
 ;;   decisions: a caller also expands the calls its inlined callees had
@@ -37,7 +39,7 @@
 ;;   or destructor is never removed.
 ;;
 ;; Not ported: inlining of functions declared inline, IPA propagation
-;; of pure/const / modref, profile propagation, ICF,
+;; of modref and nothrow / malloc / can_free, profile propagation, ICF,
 ;; devirtualization, IPA-CP / SRA (-O1 off), symbol visibility changes.
 ;; ============================================================
 
@@ -286,8 +288,11 @@
         (normalize-loops/st (gs-set-ssa-version (gs-set-fndecl st (vector-ref f 0)) (vector-ref f 3)) (vector-ref f 1)))
       (values (cons (vector (vector-ref f 0) (cfg-clear-messages c) (vector-ref f 2) (GS-ssa-version st*)) acc) st*)))
   ;; pure_const_generate_summary (its loop bounds and finite_p)
+  (define pc-sums (make-hasheqv))
   (define st (for/fold ([st st-loops]) ([f (in-list fns)])
-               (ipa-pure-const-summary (gs-set-ssa-version st (vector-ref f 3)) (vector-ref f 0) (vector-ref f 1))))
+               (define-values (st* sum) (ipa-pure-const-summary (gs-set-ssa-version st (vector-ref f 3)) (vector-ref f 0) (vector-ref f 1)))
+               (hash-set! pc-sums (decl-uid (vector-ref f 0)) sum)
+               st*))
   (define by-uid (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) f)))
   (define sums (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) (summarize st (vector-ref f 0) (vector-ref f 1)))))
   ;; estimated_self_stack_size, and estimated_stack_size as inlining grows
@@ -508,11 +513,16 @@
                               (lambda (b t) (when (var-p b) (note-static! b) (hash-set! written (decl-uid b) #t))))
       (for ([t (in-list (stmt-use-trees* g))]) (scan-addr t))
       (let ([l (stmt-get-lhs g)]) (when l (scan-addr l)))))
-  (define st1
+  (define st0
     (for/fold ([st st-m]) ([(uid d) (in-hash statics)])
       (if (and (not (hash-ref written uid #f)) (not (hash-ref addr uid #f)) (not (decl-flag st d 'readonly #f)))
           (set-decl-flag st d 'readonly #t)
           st)))
+  ;; pass_ipa_pure_const (after the inliner; the variable flags were
+  ;; discovered earlier, by pass_ipa_whole_program_visibility): an inline
+  ;; clone, a function left with no offline copy, keeps its declaration
+  (define offline (for/hasheqv ([f (in-list remaining)]) (values (decl-uid (vector-ref f 0)) #t)))
+  (define st1 (ipa-pure-const-propagate st0 fns pc-sums (lambda (d) (hash-ref offline (decl-uid d) #f))))
   ;; the inline transform expands the copied calls too (the copied blocks
   ;; follow the call and their edges are the callee's inline edges): a
   ;; caller's plan includes, transitively, the plans of the functions it

@@ -1,0 +1,41 @@
+
+;; Function die (null)
+;; enabled by -tree-original
+
+
+{
+  gv = c;
+  stop (c);
+}
+
+
+;; Function level (null)
+;; enabled by -tree-original
+
+
+{
+  return gv;
+}
+
+
+;; Function check (null)
+;; enabled by -tree-original
+
+
+{
+  if (n < 0)
+    {
+      die (n);
+    }
+  return n * 2;
+}
+
+
+;; Function use (null)
+;; enabled by -tree-original
+
+
+{
+  return check (n) + check (m);
+}
+

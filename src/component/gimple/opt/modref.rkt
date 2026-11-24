@@ -659,7 +659,10 @@
                     ;; #f, 'loads (the callee's stores are ignored) or 'all
                     ipa-collapse
                     ;; the call edges in statement order, for the IPA
-                    ;; propagation: (list 'unavail flags loads? stores?),
+                    ;; propagation: (list 'unavail flags loads? stores?)
+                    ;; (a builtin safe for const functions: const, looping
+                    ;; for prefetch, so propagate_unknown_call's early
+                    ;; return adds side effects only),
                     ;; (list 'avail callee flags args), (list 'indirect flags),
                     ;; (list 'recursive)
                     edges)
@@ -750,9 +753,15 @@
   (define (every-base) (let ([x (make-mtree)]) (set-mtree-every-base?! x #t) x))
   ;; the IPA-mode summary does not merge calls and the propagation merges
   ;; only the access trees: the kills are the function's own
+  ;; side_effects / nondeterministic are the IPA-mode summary's plus what
+  ;; the calls add, judged with the caller's flags after IPA pure-const
+  ;; (GCC 15 ignore_nondeterminism_p looks at the caller too)
   (define (sim)
     (define t (struct-copy msum s))
-    (when raw (set-msum-kills! t (dyn-copy (msum-kills raw))))
+    (when raw
+      (set-msum-kills! t (dyn-copy (msum-kills raw)))
+      (set-msum-side-effects! t side)
+      (set-msum-nondeterministic! t nondet))
     (when lc (set-msum-loads! t (every-base)))
     (when sc (set-msum-stores! t (every-base)))
     t)
@@ -1567,7 +1576,7 @@
         (k (void)))
       (let ([safe (builtin-safe-for-const callee)])
         (when safe
-          (edge! (list 'unavail (if (eq? safe 'looping) ECF-LOOPING ECF-CONST) #f #f))
+          (edge! (list 'unavail (if (eq? safe 'looping) (bitwise-ior ECF-CONST ECF-LOOPING) ECF-CONST) #f #f))
           (when (eq? safe 'looping) (set-side-effects!))
           (msg! " - Builtin is safe for const.")
           (k (void))))
@@ -1615,7 +1624,7 @@
       [(not callee) (and (not (gcall-internal? g)) (list 'indirect flags))]
       [(recursive-call? g) (list 'recursive)]
       [(builtin-safe-for-const callee)
-       => (lambda (safe) (list 'unavail (if (eq? safe 'looping) ECF-LOOPING ECF-CONST) #f #f))]
+       => (lambda (safe) (list 'unavail (if (eq? safe 'looping) (bitwise-ior ECF-CONST ECF-LOOPING) ECF-CONST) #f #f))]
       [(not (function-available? st0 callee))
        (let* ([spec (call-fnspec st0 g)]
               [none? (f? flags (bitwise-ior ECF-CONST ECF-NOVOPS))]

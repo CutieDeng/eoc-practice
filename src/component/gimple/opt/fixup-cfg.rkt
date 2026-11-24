@@ -106,13 +106,14 @@
         (mfn-replace! m id g2)
         (mfn-relink! m id))
       ;; fixup_noreturn_call: a noreturn call not marked control-altering
-      ;; (GCC 12's CFG cleanup clears the flag on leaf calls) gets the
-      ;; flag back, and TODO_cleanup_cfg follows
+      ;; (GCC 12's CFG cleanup clears the flag on leaf calls, and a callee
+      ;; local-pure-const found noreturn has calls without it) gets the
+      ;; flag back without update_stmt, and TODO_cleanup_cfg follows
       (when (not (zero? (bitwise-and flags ECF-NORETURN)))
         (define g3 (mfn-stmt m id))
         (unless (or (stmt-flag g3 'ctrl-altering #f)
                     (equal? (tree-attr (gcall-fndecl g3) 'built-in #f) "BUILT_IN_RETURN"))
-          (mfn-replace! m id (stmt-set-flag g3 'ctrl-altering #t))
+          (mfn-replace! m id (stmt-set-flag g3 'ctrl-altering #t) #:keep-stamp? #t)
           (set! todo #t)))))
   (define cfg1 (mfn->gcfg m))
   (define st0 (for/fold ([st st0*]) ([v (in-list (reverse released))]) (ssa-queue-release st v)))

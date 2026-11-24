@@ -150,10 +150,15 @@
              (or (not op) (memq (tree-code op) '(ssa_name integer_cst real_cst complex_cst vector_cst addr_expr)))))
       (stmt-set-flag g 'vuse #f)
       g))
-(define (mfn-replace! m id g00)
+;; KEEP-STAMP?: only a flag changed and GCC does not update_stmt (the
+;; statement keeps its use-list position)
+(define (mfn-replace! m id g00 #:keep-stamp? [keep-stamp? #f])
   (define g0 (drop-stale-vuse g00))
   (define c (cell-of m id))
-  (define-values (g n) (restamp (cell-stmt c) g0 (mfn-next-stamp m)))
+  (define-values (g n)
+    (if keep-stamp?
+        (values (stmt-set-flag g0 'stamp (stmt-flag (cell-stmt c) 'stamp #f)) (mfn-next-stamp m))
+        (restamp (cell-stmt c) g0 (mfn-next-stamp m))))
   (set-mfn-next-stamp! m n)
   (remove-tables! m id (cell-stmt c))
   (set-cell-stmt! c g)

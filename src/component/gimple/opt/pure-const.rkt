@@ -33,8 +33,15 @@
 ;; called by opt/ipa.rkt) runs the same analysis in IPA mode: accesses
 ;; to declarations and non-internal calls do not lower the state, so a
 ;; function with calls may still reach finite_function_p and record its
-;; loops' bounds; its dump (the IPA pass's) and the propagation are not
-;; reproduced.
+;; loops' bounds.  propagate_pure_const (ipa-pure-const-propagate, the
+;; same in 12.5 and 15.2) merges over the call graph's strongly
+;; connected components, callees first: the summaries, the direct call
+;; edges (an available callee's propagated state, an unavailable one's
+;; ECF flags; a call that cannot lead to return counts as looping
+;; pure), the indirect calls and the ipa_refs (a load of a writable
+;; global gives pure, a store neither), each bounded by the previously
+;; known state, and sets the declaration flags of the functions that
+;; stay offline.  The IPA pass has no dump under -fdump-tree-all.
 ;;
 ;; Not ported: exceptions (stmt_could_throw_p, nothrow discovery: the C
 ;; front end marks every function nothrow already), malloc discovery,
@@ -67,6 +74,7 @@
 (provide local-pure-const
          dump-name walk-stmt-loads-stores refs-local-or-readonly? points-to-local-or-readonly? auto-var? get-base-address*
          ipa-make-function-const ipa-make-function-pure finite-function? fixup-cfg ipa-pure-const-summary
+         ipa-pure-const-propagate
          binds-to-current-def? function-available?)
 
 ;; pure_const_state_e: IPA_CONST < IPA_PURE < IPA_NEITHER
@@ -247,9 +255,139 @@
 ;; propagation (ipa_ref) and calls other than internal ones to the call
 ;; graph, so a function with calls can still be a const / pure candidate
 ;; and run finite_function_p, which records the loop iteration bounds
-;; (and, GCC >= 15, finite_p) that later passes see.  The summary itself
-;; (IPA propagation) is not ported: -> st
+;; (and, GCC >= 15, finite_p) that later passes see: (values st pcsum)
 (define (ipa-pure-const-summary st fndecl cfg0) (pure-const-body st fndecl cfg0 #t))
+
+;; funct_state_d: the state after better_state with the previously known
+;; one, and that previously known state (state_from_flags of the
+;; declaration at summary time)
+(struct pcsum (state looping known known-looping) #:mutable #:transparent)
+
+;; better_state / worse_state (from / to: a const callee that is not
+;; TREE_READONLY and does not bind to the current definition is pure)
+(define (better-state s l s2 l2)
+  (cond
+    [(< (state-rank s2) (state-rank s)) (values s2 (if (eq? s 'neither) l2 (and l l2)))]
+    [(not (eq? s2 'neither)) (values s (and l l2))]
+    [else (values s l)]))
+
+;; cgraph_node::cannot_return_p without -fexceptions: ECF_NORETURN of the
+;; declaration (the noreturn attribute or what local-pure-const found)
+(define (fn-cannot-return? st d)
+  (or (not (zero? (bitwise-and (decl-ecf-flags st d) ECF-NORETURN))) (and (tree-this-volatile d) #t)))
+
+;; propagate_pure_const.  FNS: list of (vector decl cfg) of the defined
+;; functions; SUMS: hasheqv decl-uid -> pcsum; OFFLINE?: whether the
+;; function keeps an offline copy (an inline clone's declaration is not
+;; modified).  -> st
+(define (ipa-pure-const-propagate st fns sums offline?)
+  (define by-uid (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) f)))
+  ;; per function: direct edges (callee decl . call flags), indirect call
+  ;; flags, refs ('load / 'store . var decl)
+  (define (edges-of f)
+    (define cfg (vector-ref f 1))
+    (define direct '()) (define indirect '()) (define refs '())
+    (define (var-ref! kind t)
+      (define b (get-base-address* t))
+      (when (and (Tree? b) (eq? (tree-code b) 'var_decl) (or (tree-static b) (decl-external b)))
+        (set! refs (cons (cons kind b) refs))))
+    (for* ([bb (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg bb)))])
+      (walk-stmt-loads-stores st g (lambda (b t) (var-ref! 'load t)) (lambda (b t) (var-ref! 'store t)))
+      (when (and (gcall? g) (not (gcall-internal? g)))
+        (define d (call-fndecl g))
+        (if d
+            (set! direct (cons (cons d (call-ecf st g)) direct))
+            (set! indirect (cons (call-ecf st g) indirect)))))
+    (vector (reverse direct) (reverse indirect) (reverse refs)))
+  (define info (for/hasheqv ([f (in-list fns)]) (values (decl-uid (vector-ref f 0)) (edges-of f))))
+  (define (available? d) (and (hash-ref sums (decl-uid d) #f) (hash-ref by-uid (decl-uid d) #f) #t))
+  ;; ipa_reduced_postorder (Tarjan over the edges to available callees):
+  ;; strongly connected components, callees first
+  (define sccs '())
+  (let ([index (make-hasheqv)] [low (make-hasheqv)] [on (make-hasheqv)] [stack '()] [n 0])
+    (define (visit! u)
+      (hash-set! index u n) (hash-set! low u n) (set! n (add1 n))
+      (set! stack (cons u stack)) (hash-set! on u #t)
+      (for ([e (in-list (vector-ref (hash-ref info u) 0))] #:when (available? (car e)))
+        (define v (decl-uid (car e)))
+        (cond
+          [(not (hash-ref index v #f)) (visit! v) (hash-set! low u (min (hash-ref low u) (hash-ref low v)))]
+          [(hash-ref on v #f) (hash-set! low u (min (hash-ref low u) (hash-ref index v)))]))
+      (when (= (hash-ref low u) (hash-ref index u))
+        (let loop ([acc '()])
+          (define w (car stack))
+          (set! stack (cdr stack)) (hash-set! on w #f)
+          (if (= w u) (set! sccs (cons (cons w acc) sccs)) (loop (cons w acc))))))
+    (for ([f (in-list fns)])
+      (define u (decl-uid (vector-ref f 0)))
+      (when (and (hash-ref sums u #f) (not (hash-ref index u #f))) (visit! u))))
+  (for/fold ([st st]) ([scc (in-list (reverse sccs))])
+    (define state 'const) (define looping #f) (define count 0)
+    (define (worse! s2 l2 [to #f])
+      (define s2* (if (and to (eq? state 'const) (eq? s2 'const)
+                           (zero? (bitwise-and (decl-ecf-flags st to) ECF-CONST))
+                           (not (binds-to-current-def? st to)))
+                      'pure s2))
+      (set! state (state-max state s2*)) (set! looping (or looping l2)))
+    (let wloop ([ws scc])
+      (unless (or (null? ws) (eq? state 'neither))
+        (define u (car ws))
+        (define w (vector-ref (hash-ref by-uid u) 0))
+        (define wl (hash-ref sums u))
+        (define w-noret? (fn-cannot-return? st w))
+        (define (bounded s l) (better-state s l (pcsum-known wl) (pcsum-known-looping wl)))
+        (worse! (pcsum-state wl) (pcsum-looping wl))
+        (unless (eq? state 'neither)
+          (set! count (add1 count))
+          (when (> count 1) (set! looping #t))
+          (define es (hash-ref info u))
+          (for ([e (in-list (vector-ref es 0))] #:break (eq? state 'neither))
+            (define y (car e))
+            (when (= (decl-uid y) u) (set! looping #t))           ; e->recursive_p ()
+            (define lead-no-return? (or w-noret? (fn-cannot-return? st y)))
+            (define-values (es0 el0)
+              (cond
+                [(available? y)
+                 (define yl (hash-ref sums (decl-uid y)))
+                 (if (and (eq? (pcsum-state yl) 'neither) lead-no-return?)
+                     (values 'pure #t)
+                     (values (pcsum-state yl) (pcsum-looping yl)))]
+                [(builtin-safe-for-const y) => (lambda (k) (values 'const (eq? k 'looping)))]
+                [else (state-from-flags (bitwise-ior (cdr e) (decl-ecf-flags st y)) lead-no-return?)]))
+            (define-values (es1 el1) (bounded es0 el0))
+            (worse! es1 el1 y))
+          (for ([fl (in-list (vector-ref es 1))] #:break (eq? state 'neither))
+            (define-values (s0 l0) (state-from-flags fl (or w-noret? (not (zero? (bitwise-and fl ECF-NORETURN))))))
+            (define-values (s1 l1) (bounded s0 l0))
+            (worse! s1 l1))
+          (for ([r (in-list (vector-ref es 2))] #:break (eq? state 'neither))
+            (define rs
+              (case (car r)
+                [(load) (if (decl-flag st (cdr r) 'readonly #f) 'const 'pure)]
+                [else (if w-noret? 'const 'neither)]))
+            (define-values (s1 l1) (bounded rs #f))
+            (worse! s1 l1))
+          (wloop (cdr ws)))))
+    ;; copy back
+    (for/fold ([st st]) ([u (in-list scc)])
+      (define w (vector-ref (hash-ref by-uid u) 0))
+      (define wl (hash-ref sums u))
+      (define this-state state) (define this-looping looping)
+      (when (and (not (eq? (pcsum-known wl) 'neither)) (> (state-rank this-state) (state-rank (pcsum-known wl))))
+        (when (eq? this-state 'neither) (set! this-looping (pcsum-known-looping wl)))
+        (set! this-state (pcsum-known wl)))
+      (when (and (not this-looping)
+                 (for/or ([e (in-list (vector-ref (hash-ref info u) 0))]) (= (decl-uid (car e)) u)))
+        (set! this-looping #t))
+      (unless (pcsum-known-looping wl) (set! this-looping #f))
+      (set-pcsum-state! wl this-state)
+      (set-pcsum-looping! wl this-looping)
+      (define (quiet . _) (void))
+      (cond
+        [(not (offline? w)) st]
+        [(eq? this-state 'const) (let-values ([(_ch st) (ipa-make-function-const st w this-looping quiet)]) st)]
+        [(eq? this-state 'pure) (let-values ([(_ch st) (ipa-make-function-pure st w this-looping quiet)]) st)]
+        [else st]))))
 
 ;; state_from_flags
 (define (state-from-flags flags cannot-return?)
@@ -377,7 +515,12 @@
       [else st0]))
 
   (define st-f* (for/fold ([s st-f]) ([d (in-list introduced)]) (set-decl-flag s d 'node-introduced #t)))
-  (if ipa? st-f* (local-finish st-f* state looping cfg fndecl msg! msgs-box can-free)))
+  (cond
+    [ipa?
+     (define-values (ks kl) (state-from-flags (decl-ecf-flags st-f* fndecl) (fn-cannot-return? st-f* fndecl)))
+     (define-values (s l) (better-state state looping ks kl))
+     (values st-f* (pcsum s l ks kl))]
+    [else (local-finish st-f* state looping cfg fndecl msg! msgs-box can-free)]))
 
 (define (local-finish st-f state0 looping0 cfg fndecl msg! msgs-box [can-free #f])
   (define state state0) (define looping looping0)
@@ -387,11 +530,8 @@
   (define-values (known-state known-looping)
     (let ([flags (decl-ecf-flags st-f fndecl)])
       (state-from-flags flags (not (zero? (bitwise-and flags ECF-NORETURN))))))
-  (when (< (state-rank known-state) (state-rank state))
-    (set! looping (if (eq? state 'neither) known-looping (and looping known-looping)))
-    (set! state known-state))
-  (when (and (= (state-rank known-state) (state-rank state)) (not (eq? known-state 'neither)))
-    (set! looping (and looping known-looping)))
+  (let-values ([(s l) (better-state state looping known-state known-looping)])
+    (set! state s) (set! looping l))
 
   (when looping (msg! "Function is locally looping."))
   (when (eq? state 'const) (msg! "Function is locally const."))

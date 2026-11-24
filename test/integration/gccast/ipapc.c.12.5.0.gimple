@@ -1,0 +1,40 @@
+void die (int c)
+{
+  gv = c;
+  stop (c);
+}
+
+
+int level ()
+{
+  int D.3621;
+
+  D.3621 = gv;
+  return D.3621;
+}
+
+
+int check (int n)
+{
+  int D.3625;
+
+  if (n < 0) goto <D.3623>; else goto <D.3624>;
+  <D.3623>:
+  die (n);
+  <D.3624>:
+  D.3625 = n * 2;
+  return D.3625;
+}
+
+
+int use (int n, int m)
+{
+  int D.3627;
+
+  _1 = check (n);
+  _2 = check (m);
+  D.3627 = _1 + _2;
+  return D.3627;
+}
+
+
