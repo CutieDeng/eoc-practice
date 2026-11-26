@@ -1,0 +1,78 @@
+
+;; Function walk (walk, funcdef_no=0, decl_uid=3609, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of walk/0
+   scanning: list_11 = get_list ();
+  scanning: if (list_11 == 0B)
+  scanning: _19 = *list_11;
+    Indirect ref read is not const
+  scanning: if (_19 != 0B)
+  scanning: use (_20);
+  scanning: ivtmp.5_7 = ivtmp.5_15 + 1;
+  scanning: _14 = list_11 + 18446744073709551608;
+  scanning: _4 = MEM[(char * *)_14 + ivtmp.5_7 * 8];
+    Indirect ref read is not const
+  scanning: if (_4 != 0B)
+  scanning: i_13 = (int) ivtmp.5_15;
+  scanning: return _6;
+Function is locally looping.
+int walk ()
+{
+  sizetype ivtmp.5;
+  int i;
+  char * * list;
+  char * _4;
+  int _6;
+  char * * _14;
+  char * _19;
+  char * _20;
+
+  <bb 2> [local count: 144196801]:
+  list_11 = get_list ();
+  if (list_11 == 0B)
+    goto <bb 7>; [18.09%]
+  else
+    goto <bb 3>; [81.91%]
+
+  <bb 7> [local count: 26085201]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 118111600]:
+  _19 = *list_11;
+  if (_19 != 0B)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 9> [local count: 12992276]:
+  goto <bb 6>; [100.00%]
+
+  <bb 8> [local count: 105119324]:
+
+  <bb 4> [local count: 955630225]:
+  # _20 = PHI <_4(10), _19(8)>
+  # ivtmp.5_15 = PHI <ivtmp.5_7(10), 1(8)>
+  use (_20);
+  ivtmp.5_7 = ivtmp.5_15 + 1;
+  _14 = list_11 + 18446744073709551608;
+  _4 = MEM[(char * *)_14 + ivtmp.5_7 * 8];
+  if (_4 != 0B)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 10> [local count: 850510901]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 105119324]:
+  i_13 = (int) ivtmp.5_15;
+
+  <bb 6> [local count: 144196801]:
+  # _6 = PHI <0(7), i_13(5), 0(9)>
+  return _6;
+
+}
+
+

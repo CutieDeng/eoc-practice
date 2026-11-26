@@ -1,0 +1,26 @@
+
+;; Function walk (null)
+;; enabled by -tree-original
+
+
+{
+  char * * list = get_list ();
+  int i;
+
+    char * * list = get_list ();
+    int i;
+  if (list == 0B)
+    {
+      return 0;
+    }
+  i = 0;
+  goto <D.4473>;
+  <D.4472>:;
+  use (*(list + (sizetype) ((long unsigned int) i * 8)));
+  i++ ;
+  <D.4473>:;
+  if (*(list + (sizetype) ((long unsigned int) i * 8)) != 0B) goto <D.4472>; else goto <D.4470>;
+  <D.4470>:;
+  return i;
+}
+

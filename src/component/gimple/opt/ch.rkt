@@ -64,7 +64,7 @@
          (only-in "loop-bounds.rkt" loop-bound lbnd-upper adjust-loop-info-after-peeling)
          (only-in "mfn.rkt" gcfg->mfn)
          (only-in "ranger.rkt" make-ranger rg-path-range-of-cond)
-         (only-in "simplify.rkt" simplify-cond use-count-oracle gimple-fold-stmt-to-constant follow-ssa-edges?))
+         (only-in "simplify.rkt" simplify-cond simplify-assign-rhs use-count-oracle gimple-fold-stmt-to-constant follow-ssa-edges?))
 
 (provide ch-pass)
 
@@ -646,6 +646,26 @@
       [(and r (gval? (cadr r)) (gval? (caddr r)))
        (gcond (gcond-loc g) (gcond-flags g) (car r) (cadr r) (caddr r) (gcond-true-label g) (gcond-false-label g))]
       [else (fold-cond g)]))
+  ;; eliminate on an assignment whose uses were replaced: fold_stmt with
+  ;; follow_all_ssa_edges (12.5 tree-ssa-sccvn.cc eliminate_stmt; a
+  ;; result needing new statements is not taken).  Reached when the
+  ;; value has no available leader, e.g. GCC <= 13 keeps
+  ;; _101 = the_list_83 + _100 with _100 = 0 and folds it to a copy.
+  (define (fold-modified-assign g)
+    (cond
+      [(or (not (gassign? g)) (eq? (gimple-rhs-class st (gassign-code g)) 'single)) g]
+      [else
+       (define defs
+         (for*/fold ([h (hasheqv)]) ([bb (in-pvector (cfg-bbs cfg))] [x (in-pvector (block-stmts bb))])
+           (define l (stmt-ssa-lhs x))
+           (if l (hash-set h (ssa-name-version l) x) h)))
+       (define r (simplify-assign-rhs st (lambda (t) (hash-ref defs (ssa-name-version t) #f)) values
+                                      (tree-type (gassign-lhs g)) (gassign-code g)
+                                      (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g)))
+       (define (gval? t) (or (not t) (ssa-name? t) (is-gimple-min-invariant st t)))
+       (if (and r (andmap gval? (cdr r)))
+           (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (car r) (cadr r) (caddr r) (cadddr r))
+           g)]))
   ;; do_rpo_vn (entry, exit_bbs): the blocks reachable from the copied
   ;; header without entering the loop's exit blocks or the new header
   ;; eliminate's to_remove: the copied PHIs, released last-pushed first
@@ -745,9 +765,9 @@
                                                         #t))))))
                        (define changed #f)
                        (define g1 (map-uses g (lambda (t) (define v (value t)) (unless (eq? v t) (set! changed #t)) v)))
-                       (define g2 (cond [(not (gcond? g1)) g1]
-                                        [changed (fold-modified-cond g1)]
-                                        [else (fold-cond g1)]))
+                       (define g2 (cond [(gcond? g1) (if changed (fold-modified-cond g1) (fold-cond g1))]
+                                        [changed (fold-modified-assign g1)]
+                                        [else g1]))
                        ;; propagate_value: SET_USE relinks the replaced uses; a folded
                        ;; condition is updated as a whole
                        (cond
