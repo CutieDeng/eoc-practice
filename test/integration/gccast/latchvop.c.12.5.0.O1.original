@@ -1,0 +1,30 @@
+
+;; Function serve (null)
+;; enabled by -tree-original
+
+
+{
+  <D.3618>:;
+  <D.3617>:;
+  *s = poll1 ();
+  if (check (s) == 0)
+    {
+      // predicted unlikely by continue predictor.;
+      goto <D.3616>;
+    }
+  if ((*(s + 4) & 4) == 0)
+    {
+      // predicted unlikely by continue predictor.;
+      goto <D.3616>;
+    }
+  goto <D.3615>;
+  <D.3616>:;
+  goto <D.3617>;
+  <D.3615>:;
+  if (act () != 0)
+    {
+      return;
+    }
+  goto <D.3618>;
+}
+

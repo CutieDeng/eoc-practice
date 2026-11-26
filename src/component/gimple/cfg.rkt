@@ -1772,7 +1772,9 @@
         [else
          (define src (pvector-ref preds i))
          (cond
-           [(keep? src)
+           ;; KEEP? sees the edge's source before the split (redirect_edge_p
+           ;; tests the edge itself): a self-loop edge of HEADER now leaves NB
+           [(keep? (if (= src nb) header src))
             (define ec (edge-count c src header))
             (loop c st (add1 i) saved (and sum ec (+ sum ec)))]
            [else

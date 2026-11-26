@@ -1,0 +1,84 @@
+
+;; Function serve (serve, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+
+
+modref analyzing 'serve/1' (ipa=0)
+Analyzing flags of ssa name: s_10(D)
+  Analyzing stmt: _4 = MEM[(int *)s_10(D) + 4B];
+    Analyzing flags of ssa name: _4
+      Analyzing stmt: _5 = _4 & 4;
+        Analyzing flags of ssa name: _5
+          Analyzing stmt: if (_5 == 0)
+          current flags of _5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of s_10(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_indirect_read
+  Analyzing stmt: _2 = check (s_10(D));
+    Analyzing flags of ssa name: _2
+      Analyzing stmt: if (_2 == 0)
+      current flags of _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of s_10(D)
+flags of ssa name s_10(D)
+Always executed bbbs (assuming return or EH): 6, 7, 8
+ - Analyzing call:_1 = poll1 ();
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing store: *s_10(D)
+   - Recording base_set=0 ref_set=0  Parm 0 param offset:0 offset:0 size:32 max_size:32
+ - Analyzing call:_2 = check (s_10(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void serve (int * s)
+{
+  int _1;
+  int _2;
+  int _4;
+  int _5;
+  int _6;
+
+  <bb 8> [local count: 53020296]:
+  goto <bb 9>; [100.00%]
+
+  <bb 2> [local count: 1020721526]:
+
+  <bb 9> [local count: 1073741824]:
+  _1 = poll1 ();
+  *s_10(D) = _1;
+  _2 = check (s_10(D));
+  if (_2 == 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  // predicted unlikely by continue predictor.
+  goto <bb 2>; [100.00%]
+
+  <bb 4> [local count: 719407024]:
+  _4 = MEM[(int *)s_10(D) + 4B];
+  _5 = _4 & 4;
+  if (_5 == 0)
+    goto <bb 5>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 5> [local count: 237404317]:
+  // predicted unlikely by continue predictor.
+  goto <bb 2>; [100.00%]
+
+  <bb 6> [local count: 482002707]:
+  _6 = act ();
+  if (_6 != 0)
+    goto <bb 7>; [11.00%]
+  else
+    goto <bb 2>; [89.00%]
+
+  <bb 7> [local count: 53020298]:
+  // predicted unlikely by early return (on trees) predictor.
+  return;
+
+}
+
+

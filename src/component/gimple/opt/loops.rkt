@@ -119,8 +119,9 @@
               (let ([def-bb (make-hasheqv)])
                 (for* ([bb (in-pvector (cfg-bbs cfg))]
                        [g (in-sequences (in-pvector (GBlock-phis (cfg-block cfg bb))) (in-pvector (GBlock-stmts (cfg-block cfg bb))))])
-                  (define d (if (gphi? g) (gphi-result g) (stmt-get-lhs g)))
-                  (when (and d (Tree? d) (eq? (tree-code d) 'ssa_name)) (hash-set! def-bb (ssa-name-version d) bb)))
+                  ;; SSA_NAME_DEF_STMT: a statement defines its VDEF too
+                  (for ([d (in-list (if (gphi? g) (list (gphi-result g)) (list (stmt-get-lhs g) (stmt-flag g 'vdef #f))))])
+                    (when (and d (Tree? d) (eq? (tree-code d) 'ssa_name)) (hash-set! def-bb (ssa-name-version d) bb))))
                 (define body (loop-body-of cfg dom h))
                 (for/and ([ph (in-pvector (GBlock-phis (cfg-block cfg h)))])
                   (define (arg src) (for/first ([a (in-pvector (gphi-args ph))] #:when (= (car a) src)) (cdr a)))
