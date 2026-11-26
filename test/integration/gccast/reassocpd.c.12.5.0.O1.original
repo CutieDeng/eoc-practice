@@ -1,0 +1,36 @@
+
+;; Function noexit (null)
+;; enabled by -tree-original
+
+
+{
+  <D.3618>:;
+  {
+    int x = get ();
+
+        int x = get ();
+    if (x < 0)
+      {
+        stop ();
+      }
+    p->bits[(long unsigned int) x >> 5] = p->bits[(long unsigned int) x >> 5] | (int) (1 << ((unsigned int) x & 31));
+  }
+  goto <D.3618>;
+}
+
+
+;; Function spin (null)
+;; enabled by -tree-original
+
+
+{
+  <D.3625>:;
+  {
+    int x = get ();
+
+        int x = get ();
+    put (p->bits[(long unsigned int) x >> 5] & (int) (1 << ((unsigned int) x & 31)));
+  }
+  goto <D.3625>;
+}
+

@@ -1,0 +1,112 @@
+
+;; Function noexit (noexit, funcdef_no=0, decl_uid=3613, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of noexit/0
+   scanning: x_14 = get ();
+  scanning: if (x_14 < 0)
+  scanning: stop ();
+  scanning: _1 = (long unsigned int) x_14;
+  scanning: _2 = _1 >> 5;
+  scanning: _3 = p_15(D)->bits[_2];
+    Indirect ref read is not const
+  scanning: _18 = x_14 & 31;
+  scanning: _5 = (unsigned int) _18;
+  scanning: _6 = 1 << _5;
+  scanning: _7 = (int) _6;
+  scanning: _10 = _3 | _7;
+  scanning: p_15(D)->bits[_2] = _10;
+    Indirect ref write is not const/pure
+Function is locally looping.
+Function found to be noreturn: noexit
+void noexit (struct set * p)
+{
+  int x;
+  long unsigned int _1;
+  long unsigned int _2;
+  int _3;
+  unsigned int _5;
+  unsigned int _6;
+  int _7;
+  int _10;
+  int _18;
+
+  <bb 5> [local count: 118111600]:
+
+  <bb 2> [local count: 1073741824]:
+  x_14 = get ();
+  if (x_14 < 0)
+    goto <bb 3>; [11.00%]
+  else
+    goto <bb 4>; [89.00%]
+
+  <bb 3> [local count: 118111600]:
+  stop ();
+
+  <bb 4> [local count: 955630225]:
+  _1 = (long unsigned int) x_14;
+  _2 = _1 >> 5;
+  _3 = p_15(D)->bits[_2];
+  _18 = x_14 & 31;
+  _5 = (unsigned int) _18;
+  _6 = 1 << _5;
+  _7 = (int) _6;
+  _10 = _3 | _7;
+  p_15(D)->bits[_2] = _10;
+  goto <bb 2>; [100.00%]
+
+}
+
+
+
+;; Function spin (spin, funcdef_no=1, decl_uid=3620, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of spin/1
+   scanning: x_12 = get ();
+  scanning: _1 = (long unsigned int) x_12;
+  scanning: _2 = _1 >> 5;
+  scanning: _3 = p_13(D)->bits[_2];
+    Indirect ref read is not const
+  scanning: _15 = x_12 & 31;
+  scanning: _5 = (unsigned int) _15;
+  scanning: _6 = 1 << _5;
+  scanning: _7 = (int) _6;
+  scanning: _8 = _3 & _7;
+  scanning: put (_8);
+Function is locally looping.
+Function found to be noreturn: spin
+void spin (struct set * p)
+{
+  int x;
+  long unsigned int _1;
+  long unsigned int _2;
+  int _3;
+  unsigned int _5;
+  unsigned int _6;
+  int _7;
+  int _8;
+  int _15;
+
+  <bb 3> [local count: 10631108]:
+
+  <bb 2> [local count: 1073741824]:
+  x_12 = get ();
+  _1 = (long unsigned int) x_12;
+  _2 = _1 >> 5;
+  _3 = p_13(D)->bits[_2];
+  _15 = x_12 & 31;
+  _5 = (unsigned int) _15;
+  _6 = 1 << _5;
+  _7 = (int) _6;
+  _8 = _3 & _7;
+  put (_8);
+
+  <bb 4> [local count: 1073741824]:
+  goto <bb 2>; [100.00%]
+
+}
+
+

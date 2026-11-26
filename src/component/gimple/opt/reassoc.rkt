@@ -92,8 +92,8 @@
   (define (succs-of bb) (for/pvector ([e (in-pvector (cfg-succs cfg bb))]) (GEdge-dest e)))
   (define all-nodes (pvector-cons-left (pvector-cons-left (cfg-bbs cfg) EXIT) ENTRY))
   (define dom (compute-dom all-nodes ENTRY succs-of))
-  (define pdom (compute-post-dom all-nodes EXIT succs-of))
   (define-values (loops _b) (find-loops cfg dom))
+  (define pdom (compute-post-dom all-nodes EXIT (post-dom-succs cfg loops succs-of)))
   (define (loop-containing bb) (or (loop-of loops bb) 'root))
   (define (inside? l bb) (or (eq? l 'root) (loop-inside? l bb)))
 
@@ -858,6 +858,49 @@
   (repropagate-negates!)
   (values (mfn->gcfg m) st))
 
+
+;; calculate_dominance_info (CDI_POST_DOMINATORS), dom_info::calc_dfs_tree
+;; (12.5 and 15.2 alike): a block with no path to EXIT gets a fake edge to
+;; EXIT.  First every block without successors, last block to first; then,
+;; for each block still not reaching EXIT (an infinite loop), last to first,
+;; the block dfs_find_deadend reaches from it.  -> SUCCS with those edges
+(define (post-dom-succs cfg loops succs)
+  (define chain (reverse (pvector->list (cfg-bbs cfg))))
+  (define reached (make-hasheqv))
+  (define (mark! b)                     ; calc_dfs_tree_nonrec on the reversed graph
+    (let loop ([stack (list b)])
+      (unless (null? stack)
+        (define x (car stack))
+        (cond
+          [(hash-ref reached x #f) (loop (cdr stack))]
+          [else
+           (hash-set! reached x #t)
+           (loop (append (if (= x ENTRY) '() (pvector->list (cfg-preds cfg x))) (cdr stack)))]))))
+  (define fake (make-hasheqv))
+  (mark! EXIT)
+  (for ([b (in-list chain)] #:when (pvector-empty? (succs b)))
+    (hash-set! fake b #t)
+    (mark! b))
+  ;; dfs_find_deadend: follow the first successor (inside a loop, the
+  ;; first edge leaving the block's loop) until a block without
+  ;; successors, or the block before the first revisited one
+  (define (deadend b0)
+    (let loop ([bb b0] [next b0] [visited (hasheqv)])
+      (cond
+        [(pvector-empty? (succs next)) next]
+        [(hash-ref visited next #f) bb]
+        [else
+         (define l (loop-of loops next))
+         (define ss (pvector->list (succs next)))
+         (define nx (or (and l (for/first ([d (in-list ss)] #:unless (loop-inside? l d)) d)) (car ss)))
+         (loop next nx (hash-set visited next #t))])))
+  (for ([b (in-list chain)] #:unless (hash-ref reached b #f))
+    (define b2 (deadend b))
+    (hash-set! fake b2 #t)
+    (mark! b2))
+  (lambda (b)
+    (define s (succs b))
+    (if (hash-ref fake b #f) (pvector-cons-right s EXIT) s)))
 
 ;; every SSA name of the function (definitions and uses)
 (define (ssa-names-of cfg)

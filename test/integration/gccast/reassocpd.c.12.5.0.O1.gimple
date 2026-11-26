@@ -1,0 +1,48 @@
+void noexit (struct set * p)
+{
+  <D.3618>:
+  {
+    int x;
+
+    x = get ();
+    if (x < 0) goto <D.3627>; else goto <D.3628>;
+    <D.3627>:
+    stop ();
+    <D.3628>:
+    _1 = (long unsigned int) x;
+    _2 = _1 >> 5;
+    _3 = p->bits[_2];
+    x.0_4 = (unsigned int) x;
+    _5 = x.0_4 & 31;
+    _6 = 1 << _5;
+    _7 = (int) _6;
+    _8 = (long unsigned int) x;
+    _9 = _8 >> 5;
+    _10 = _3 | _7;
+    p->bits[_9] = _10;
+  }
+  goto <D.3618>;
+}
+
+
+void spin (struct set * p)
+{
+  <D.3625>:
+  {
+    int x;
+
+    x = get ();
+    _1 = (long unsigned int) x;
+    _2 = _1 >> 5;
+    _3 = p->bits[_2];
+    x.1_4 = (unsigned int) x;
+    _5 = x.1_4 & 31;
+    _6 = 1 << _5;
+    _7 = (int) _6;
+    _8 = _3 & _7;
+    put (_8);
+  }
+  goto <D.3625>;
+}
+
+
