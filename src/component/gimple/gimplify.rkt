@@ -777,7 +777,7 @@
                      e2*))
                (cond
                  [(not want-value)
-                  (values #f ret (pvector-cons-right pre (gimple-build-call-from-tree e3 fnptrtype)) st)]
+                  (values #f ret (pvector-cons-right pre (gimple-build-call-from-tree e3 (type-type st fnptrtype))) st)]
                  [else
                   (values (tree-set-operand e3 1 (build1 st 'nop_expr fnptrtype (call-expr-fn e3))) ret pre st)])]))]))]))
 
@@ -1658,7 +1658,7 @@
                                                [else
                                                 (define fnptrtype (tree-type (call-expr-fn from)))
                                                 (define from1 (tree-set-operand from 1 (strip-useless-type-conversion st (tree-operand (call-expr-fn from) 0))))
-                                                (values (gimple-build-call-from-tree from1 fnptrtype to) pre st)])]
+                                                (values (gimple-build-call-from-tree from1 (type-type st fnptrtype) to) pre st)])]
                                             [else (values (gimple-build-assign st to from (make-loc (tree-loc e6))) pre st)])])
                                (define pre1 (maybe-fold-stmt st (pvector-cons-right pre assign)))
                                (cond

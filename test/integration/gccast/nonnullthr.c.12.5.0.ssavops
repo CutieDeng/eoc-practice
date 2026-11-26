@@ -1,0 +1,167 @@
+
+;; Function strl (strl, funcdef_no=0, decl_uid=3616, cgraph_uid=1, symbol_order=0)
+
+int strl (char * t, int k)
+{
+  long unsigned int n;
+  int D.3634;
+  int _2;
+  int _10;
+  int _11;
+
+  <bb 2> :
+  n_4 = 0;
+  if (k_5(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # VUSE <.MEM_6(D)>
+  n_8 = strlen (t_7(D));
+
+  <bb 4> :
+  # n_1 = PHI <n_4(2), n_8(3)>
+  if (t_7(D) == 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _11 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 6> :
+  # .MEM_9 = VDEF <.MEM_6(D)>
+  sink (t_7(D));
+  _10 = (int) n_1;
+
+  <bb 7> :
+  # _2 = PHI <_11(5), _10(6)>
+  # .MEM_3 = PHI <.MEM_6(D)(5), .MEM_9(6)>
+<L4>:
+  # VUSE <.MEM_3>
+  return _2;
+
+}
+
+
+
+;; Function pos (pos, funcdef_no=1, decl_uid=3622, cgraph_uid=2, symbol_order=1)
+
+int pos (char * a, char * b, int k)
+{
+  int D.3640;
+  int _1;
+  int _10;
+  int _11;
+  int _12;
+
+  <bb 2> :
+  if (k_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_8 = VDEF <.MEM_5(D)>
+  put2 (a_6(D), b_7(D));
+
+  <bb 4> :
+  # .MEM_2 = PHI <.MEM_5(D)(2), .MEM_8(3)>
+  if (a_6(D) == 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _12 = -2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 6> :
+  if (b_7(D) == 0B)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  _11 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 8> :
+  # .MEM_9 = VDEF <.MEM_2>
+  sink (a_6(D));
+  _10 = 0;
+
+  <bb 9> :
+  # _1 = PHI <_12(5), _11(7), _10(8)>
+  # .MEM_3 = PHI <.MEM_2(5), .MEM_2(7), .MEM_9(8)>
+<L6>:
+  # VUSE <.MEM_3>
+  return _1;
+
+}
+
+
+
+;; Function all (all, funcdef_no=2, decl_uid=3627, cgraph_uid=3, symbol_order=2)
+
+int all (char * a, char * b, int k)
+{
+  int D.3648;
+  int _1;
+  int _10;
+  int _11;
+  int _12;
+
+  <bb 2> :
+  if (k_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_8 = VDEF <.MEM_5(D)>
+  putall (a_6(D), b_7(D));
+
+  <bb 4> :
+  # .MEM_2 = PHI <.MEM_5(D)(2), .MEM_8(3)>
+  if (a_6(D) == 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _12 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 6> :
+  if (b_7(D) == 0B)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  _11 = -2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 8> :
+  # .MEM_9 = VDEF <.MEM_2>
+  sink (b_7(D));
+  _10 = 0;
+
+  <bb 9> :
+  # _1 = PHI <_12(5), _11(7), _10(8)>
+  # .MEM_3 = PHI <.MEM_2(5), .MEM_2(7), .MEM_9(8)>
+<L6>:
+  # VUSE <.MEM_3>
+  return _1;
+
+}
+
+

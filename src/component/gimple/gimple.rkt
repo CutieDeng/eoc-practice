@@ -51,7 +51,9 @@
   (gassign loc no-flags lhs code a b c))
 
 ;; gimple_build_call_from_tree: fn is the (already gimplified) function operand;
-;; the statement takes the CALL_EXPR's location
+;; the statement takes the CALL_EXPR's location.  FNTYPE is
+;; gimple_call_fntype: the function type, TREE_TYPE of the CALL_EXPR_FN's
+;; pointer type (the callers pass the pointee)
 (define (gimple-build-call-from-tree call fntype [lhs #f])
   (gcall (make-loc (tree-loc call)) no-flags lhs (call-expr-fn call) (call-expr-args call) fntype
          (call-expr-internal? call) (tree-attr call 'flags 0)))

@@ -1,0 +1,169 @@
+
+;; Function strl (strl, funcdef_no=0, decl_uid=4473, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of strl/1
+   scanning: if (k_5(D) != 0)
+  scanning: n_8 = strlen (t_7(D));
+  scanning: if (t_7(D) == 0B)
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: sink (t_7(D));
+  scanning: _10 = (int) n_4;
+  scanning: return _2;
+Function is locally looping.
+int strl (char * t, int k)
+{
+  long unsigned int n;
+  int _2;
+  int _10;
+
+  <bb 2> [local count: 1073741824]:
+  if (k_5(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  n_8 = strlen (t_7(D));
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 536870912]:
+  if (t_7(D) == 0B)
+    goto <bb 5>; [0.45%]
+  else
+    goto <bb 6>; [99.55%]
+
+  <bb 5> [local count: 2415920]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 1071325904]:
+  # n_4 = PHI <0(4), n_8(3)>
+  sink (t_7(D));
+  _10 = (int) n_4;
+
+  <bb 7> [local count: 1073741824]:
+  # _2 = PHI <-1(5), _10(6)>
+  return _2;
+
+}
+
+
+
+;; Function pos (pos, funcdef_no=1, decl_uid=4479, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of pos/2
+   scanning: if (k_4(D) != 0)
+  scanning: put2 (a_6(D), b_7(D));
+  scanning: if (a_6(D) == 0B)
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: if (b_7(D) == 0B)
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: sink (a_6(D));
+  scanning: return _1;
+Function is locally looping.
+int pos (char * a, char * b, int k)
+{
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  if (k_4(D) != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  put2 (a_6(D), b_7(D));
+
+  <bb 4> [local count: 1073741824]:
+  if (a_6(D) == 0B)
+    goto <bb 5>; [0.45%]
+  else
+    goto <bb 6>; [99.55%]
+
+  <bb 5> [local count: 4831840]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [100.00%]
+
+  <bb 6> [local count: 1068909984]:
+  if (b_7(D) == 0B)
+    goto <bb 7>; [0.91%]
+  else
+    goto <bb 8>; [99.09%]
+
+  <bb 7> [local count: 9727078]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 1059182906]:
+  sink (a_6(D));
+
+  <bb 9> [local count: 1073741824]:
+  # _1 = PHI <-2(5), -1(7), 0(8)>
+  return _1;
+
+}
+
+
+
+;; Function all (all, funcdef_no=2, decl_uid=4484, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of all/3
+   scanning: if (k_4(D) != 0)
+  scanning: putall (a_6(D), b_7(D));
+  scanning: if (a_6(D) == 0B)
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: if (b_7(D) == 0B)
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: sink (b_7(D));
+  scanning: return _1;
+Function is locally looping.
+int all (char * a, char * b, int k)
+{
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  if (k_4(D) != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  putall (a_6(D), b_7(D));
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 719407024]:
+  if (a_6(D) == 0B)
+    goto <bb 5>; [0.45%]
+  else
+    goto <bb 6>; [99.55%]
+
+  <bb 5> [local count: 3237333]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [100.00%]
+
+  <bb 6> [local count: 1070504491]:
+  if (b_7(D) == 0B)
+    goto <bb 7>; [0.91%]
+  else
+    goto <bb 8>; [99.09%]
+
+  <bb 7> [local count: 9741588]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 1060762903]:
+  sink (b_7(D));
+
+  <bb 9> [local count: 1073741824]:
+  # _1 = PHI <-1(5), -2(7), 0(8)>
+  return _1;
+
+}
+
+

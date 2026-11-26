@@ -1,0 +1,65 @@
+
+;; Function strl (null)
+;; enabled by -tree-original
+
+
+{
+  long unsigned int n = 0;
+
+    long unsigned int n = 0;
+  if (k != 0)
+    {
+      n = strlen ((const char *) t);
+    }
+  if (t == 0B)
+    {
+      return -1;
+    }
+  sink ((const char *) t);
+  return (int) n;
+}
+
+
+;; Function pos (null)
+;; enabled by -tree-original
+
+
+{
+  if (k != 0)
+    {
+      put2 ((const char *) a, (const char *) b);
+    }
+  if (a == 0B)
+    {
+      return -2;
+    }
+  if (b == 0B)
+    {
+      return -1;
+    }
+  sink ((const char *) a);
+  return 0;
+}
+
+
+;; Function all (null)
+;; enabled by -tree-original
+
+
+{
+  if (k != 0)
+    {
+      putall ((const char *) a, (const char *) b);
+    }
+  if (a == 0B)
+    {
+      return -1;
+    }
+  if (b == 0B)
+    {
+      return -2;
+    }
+  sink ((const char *) b);
+  return 0;
+}
+

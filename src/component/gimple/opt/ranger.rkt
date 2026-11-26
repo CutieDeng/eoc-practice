@@ -47,15 +47,14 @@
 ;; Inferred ranges: nonzero names after a dereference (GCC >= 13: the
 ;; infer oracle; GCC 12: non_null_ref, see the section below).
 ;;
-;; Not ported: the relation oracle (every relation is VARYING), inferred
-;; ranges from nonnull attributes (an error), IFN_ASSUME, the range-op
+;; Not ported: the relation oracle (every relation is VARYING), IFN_ASSUME, the range-op
 ;; inferences (use_rangeops), SCEV and PHI analysis (not initialized by the
 ;; passes that use the ranger so far), floating point ranges (frange:
 ;; a float name has no range), prange (pointers are unsigned
 ;; bit-ranges, see range-op.rkt).
 ;; ============================================================
 
-(require racket/list
+(require racket/list racket/string
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../../../driver/dominance/dom.rkt"
@@ -880,9 +879,10 @@
 ;; A statement proves a name nonzero when it dereferences it (a MEM_REF
 ;; or TARGET_MEM_REF base among its loads and stores,
 ;; walk_stmt_load_store_ops; not for an asm or a clobber); GCC 12 also
-;; when it returns it from a returns_nonnull function.  Calls whose type
-;; has a nonnull or nonnull_if_nonzero attribute raise an error: the
-;; plugin exports attribute names, not their argument positions.
+;; when it returns it from a returns_nonnull function; a call proves the
+;; pointer arguments its function type declares nonnull (get_nonnull_args,
+;; GCC 15 nonnull_if_nonzero with a nonzero constant; the positions come
+;; from the plugin's attribute values).
 ;; IFN_ASSUME is not ported (no internal ASSUME calls are imported).
 
 ;; get_base_loadstore, restricted to the bases that infer anything
@@ -901,8 +901,7 @@
   (cond
     [(gphi? g) '()]
     [else
-     (when (and (gcall? g) (for/or ([a (in-list (attrs (gcall-fntype g)))]) (member a '("nonnull" "nonnull_if_nonzero"))))
-       (error 'ranger "inferred ranges from nonnull attributes are not ported (argument positions are not imported)"))
+     (define nonnull-args (if (and (gcall? g) (not (gcall-internal? g))) (call-nonnull-args st g) '()))
      (define bases
        (cond
          [(and (gassign? g) (tree-clobber-p (gassign-rhs1 g))) '()]
@@ -917,7 +916,40 @@
                 (member "returns_nonnull" (attrs (tree-type (R-fndecl r)))))
            (list (greturn-retval g))
            '()))
-     (append derefs returned)]))
+     (append nonnull-args derefs returned)]))
+
+;; get_nonnull_args (tree.cc) of the call's gimple_call_fntype: the
+;; arguments of the "nonnull" attributes (1-based positions, their union;
+;; one without arguments covers every argument), plus GCC 15's
+;; "nonnull_if_nonzero" (POS, POS2) when argument POS2 is a nonzero
+;; constant.  -> the pointer SSA names among those arguments
+(define (call-nonnull-args st g)
+  (define ft (gcall-fntype g))
+  (define names (let ([a (and ft (type-attr st ft 'attributes #f))]) (if (list? a) a '())))
+  (define vals (let ([v (and ft (type-attr st ft 'attribute-values #f))]) (and (list? v) v)))
+  (define args (pvector->list (gcall-args g)))
+  (define (positions i)
+    (define v (and vals (< i (length vals)) (list-ref vals i)))
+    (and (string? v) (for/list ([p (in-list (regexp-split #rx", *" v))]) (string->number (string-trim p)))))
+  (define nonnull-specs (for/list ([n (in-list names)] [i (in-naturals)] #:when (equal? n "nonnull")) (positions i)))
+  (define (arg k) (and (< k (length args)) (list-ref args k)))
+  (define picked
+    (cond
+      [(null? nonnull-specs) '()]
+      [(memq #f nonnull-specs) args]
+      [else (for*/list ([ps (in-list nonnull-specs)] [p (in-list ps)] #:when (and p (arg (sub1 p)))) (arg (sub1 p)))]))
+  (define if-nonzero
+    (for*/list ([i (in-list (for/list ([n (in-list names)] [i (in-naturals)]
+                                       #:when (equal? n "nonnull_if_nonzero"))
+                              i))]
+                [ps (in-value (positions i))]
+                #:when (and ps (>= (length ps) 2) (arg (sub1 (car ps))) (arg (sub1 (cadr ps))))
+                [a2 (in-value (arg (sub1 (cadr ps))))]
+                #:when (and (eq? (tree-code a2) 'integer_cst) (not (zero? (integer-cst-value a2)))))
+      (arg (sub1 (car ps)))))
+  (for/list ([a (in-list (append picked if-nonzero))]
+             #:when (and (ssa-name? a) (pointer-type-p st (tree-type a)) (range-ssa? st a)))
+    a))
 
 ;; the blocks with a statement that proves NAME nonzero (register_all_uses /
 ;; non_null_ref::process_name), computed on the first query

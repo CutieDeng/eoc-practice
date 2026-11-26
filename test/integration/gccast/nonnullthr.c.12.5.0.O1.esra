@@ -1,0 +1,135 @@
+
+;; Function strl (strl, funcdef_no=0, decl_uid=3616, cgraph_uid=1, symbol_order=0)
+
+int strl (char * t, int k)
+{
+  long unsigned int n;
+  int _2;
+  int _10;
+
+  <bb 2> :
+  if (k_5(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  n_8 = strlen (t_7(D));
+  goto <bb 6>; [100.00%]
+
+  <bb 4> :
+  # n_1 = PHI <0(2)>
+  if (t_7(D) == 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 6> :
+  # n_11 = PHI <n_1(4), n_8(3)>
+  sink (t_7(D));
+  _10 = (int) n_11;
+
+  <bb 7> :
+  # _2 = PHI <-1(5), _10(6)>
+  return _2;
+
+}
+
+
+
+;; Function pos (pos, funcdef_no=1, decl_uid=3622, cgraph_uid=2, symbol_order=1)
+
+int pos (char * a, char * b, int k)
+{
+  int _1;
+
+  <bb 2> :
+  if (k_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  put2 (a_6(D), b_7(D));
+
+  <bb 4> :
+  if (a_6(D) == 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 6> :
+  if (b_7(D) == 0B)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 8> :
+  sink (a_6(D));
+
+  <bb 9> :
+  # _1 = PHI <-2(5), -1(7), 0(8)>
+  return _1;
+
+}
+
+
+
+;; Function all (all, funcdef_no=2, decl_uid=3627, cgraph_uid=3, symbol_order=2)
+
+int all (char * a, char * b, int k)
+{
+  int _1;
+
+  <bb 2> :
+  if (k_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  putall (a_6(D), b_7(D));
+  goto <bb 6>; [100.00%]
+
+  <bb 4> :
+  if (a_6(D) == 0B)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 6> :
+  if (b_7(D) == 0B)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 9>; [INV]
+
+  <bb 8> :
+  sink (b_7(D));
+
+  <bb 9> :
+  # _1 = PHI <-1(5), -2(7), 0(8)>
+  return _1;
+
+}
+
+

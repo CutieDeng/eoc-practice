@@ -1,0 +1,74 @@
+int strl (char * t, int k)
+{
+  int D.3634;
+  long unsigned int n;
+
+  n = 0;
+  if (k != 0) goto <D.3630>; else goto <D.3631>;
+  <D.3630>:
+  n = strlen (t);
+  <D.3631>:
+  if (t == 0B) goto <D.3632>; else goto <D.3633>;
+  <D.3632>:
+  D.3634 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3634;
+  <D.3633>:
+  sink (t);
+  D.3634 = (int) n;
+  return D.3634;
+}
+
+
+int pos (char * a, char * b, int k)
+{
+  int D.3640;
+
+  if (k != 0) goto <D.3636>; else goto <D.3637>;
+  <D.3636>:
+  put2 (a, b);
+  <D.3637>:
+  if (a == 0B) goto <D.3638>; else goto <D.3639>;
+  <D.3638>:
+  D.3640 = -2;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3640;
+  <D.3639>:
+  if (b == 0B) goto <D.3641>; else goto <D.3642>;
+  <D.3641>:
+  D.3640 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3640;
+  <D.3642>:
+  sink (a);
+  D.3640 = 0;
+  return D.3640;
+}
+
+
+int all (char * a, char * b, int k)
+{
+  int D.3648;
+
+  if (k != 0) goto <D.3644>; else goto <D.3645>;
+  <D.3644>:
+  putall (a, b);
+  <D.3645>:
+  if (a == 0B) goto <D.3646>; else goto <D.3647>;
+  <D.3646>:
+  D.3648 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3648;
+  <D.3647>:
+  if (b == 0B) goto <D.3649>; else goto <D.3650>;
+  <D.3649>:
+  D.3648 = -2;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3648;
+  <D.3650>:
+  sink (b);
+  D.3648 = 0;
+  return D.3648;
+}
+
+

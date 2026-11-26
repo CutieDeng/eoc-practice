@@ -542,7 +542,7 @@
          (let loop ([l (type-attr st fntype 'arg-types #f)] [i argno])
            (cond [(not l) #f] [(zero? i) (tree-value l)] [else (loop (tree-chain l) (sub1 i))]))))
   (define (check-call-access! g)
-    ;; gimple_call_fntype: the statement keeps the function pointer type
+    ;; gimple_call_fntype (a pointer type is looked through)
     (define fntype (let ([t (and (not (gcall-internal? g)) (gcall-fntype g))])
                      (if (and t (pointer-type-p st t)) (type-type st t) t)))
     (define names (let ([a (and fntype (type-attr st fntype 'attributes #f))]) (if (list? a) a '())))
