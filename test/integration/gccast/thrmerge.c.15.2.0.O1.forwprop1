@@ -1,0 +1,59 @@
+
+;; Function parse (parse, funcdef_no=0, decl_uid=4471, cgraph_uid=1, symbol_order=0)
+
+int parse (int argc, char * * argv)
+{
+  int c;
+  int b;
+  int a;
+  char * _2;
+  long int _3;
+  char * _5;
+  long int _6;
+  char * _8;
+  long int _9;
+  int _29;
+
+  <bb 2> :
+  if (argc_16(D) > 1)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _2 = MEM[(char * *)argv_19(D) + 8B];
+  _3 = strtol (_2, 0B, 0);
+  a_21 = (int) _3;
+
+  <bb 4> :
+  # a_10 = PHI <a_21(3), -1(2)>
+  if (argc_16(D) > 2)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _5 = MEM[(char * *)argv_19(D) + 16B];
+  _6 = strtol (_5, 0B, 0);
+  b_24 = (int) _6;
+
+  <bb 6> :
+  # b_11 = PHI <b_24(5), -1(4)>
+  if (argc_16(D) > 3)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  _8 = MEM[(char * *)argv_19(D) + 24B];
+  _9 = strtol (_8, 0B, 0);
+  c_27 = (int) _9;
+
+  <bb 8> :
+  # c_12 = PHI <c_27(7), -1(6)>
+  _29 = start (a_10, b_11, c_12);
+  return _29;
+
+}
+
+

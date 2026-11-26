@@ -1,0 +1,107 @@
+
+;; Function parse (parse, funcdef_no=0, decl_uid=3614, cgraph_uid=1, symbol_order=0)
+
+int parse (int argc, char * * argv)
+{
+  int c;
+  int b;
+  int a;
+  int D.3632;
+  int iftmp.2;
+  int iftmp.1;
+  int iftmp.0;
+  char * * _1;
+  char * _2;
+  long int _3;
+  char * * _4;
+  char * _5;
+  long int _6;
+  char * * _7;
+  char * _8;
+  long int _9;
+  int iftmp.0_10;
+  int iftmp.1_11;
+  int iftmp.2_12;
+  int iftmp.0_17;
+  int iftmp.0_21;
+  int iftmp.1_23;
+  int iftmp.1_25;
+  int iftmp.2_27;
+  int iftmp.2_29;
+  int _32;
+
+  <bb 2> :
+  if (argc_16(D) > 1)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = argv_19(D) + 8;
+  # VUSE <.MEM_18(D)>
+  _2 = *_1;
+  # .MEM_20 = VDEF <.MEM_18(D)>
+  _3 = strtol (_2, 0B, 0);
+  iftmp.0_21 = (int) _3;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  iftmp.0_17 = -1;
+
+  <bb 5> :
+  # iftmp.0_10 = PHI <iftmp.0_21(3), iftmp.0_17(4)>
+  # .MEM_13 = PHI <.MEM_20(3), .MEM_18(D)(4)>
+  a_22 = iftmp.0_10;
+  if (argc_16(D) > 2)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  _4 = argv_19(D) + 16;
+  # VUSE <.MEM_13>
+  _5 = *_4;
+  # .MEM_24 = VDEF <.MEM_13>
+  _6 = strtol (_5, 0B, 0);
+  iftmp.1_25 = (int) _6;
+  goto <bb 8>; [INV]
+
+  <bb 7> :
+  iftmp.1_23 = -1;
+
+  <bb 8> :
+  # iftmp.1_11 = PHI <iftmp.1_25(6), iftmp.1_23(7)>
+  # .MEM_14 = PHI <.MEM_24(6), .MEM_13(7)>
+  b_26 = iftmp.1_11;
+  if (argc_16(D) > 3)
+    goto <bb 9>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 9> :
+  _7 = argv_19(D) + 24;
+  # VUSE <.MEM_14>
+  _8 = *_7;
+  # .MEM_28 = VDEF <.MEM_14>
+  _9 = strtol (_8, 0B, 0);
+  iftmp.2_29 = (int) _9;
+  goto <bb 11>; [INV]
+
+  <bb 10> :
+  iftmp.2_27 = -1;
+
+  <bb 11> :
+  # iftmp.2_12 = PHI <iftmp.2_29(9), iftmp.2_27(10)>
+  # .MEM_15 = PHI <.MEM_28(9), .MEM_14(10)>
+  c_30 = iftmp.2_12;
+  # .MEM_31 = VDEF <.MEM_15>
+  _32 = start (a_22, b_26, c_30);
+
+  <bb 12> :
+<L9>:
+  # VUSE <.MEM_31>
+  return _32;
+
+}
+
+

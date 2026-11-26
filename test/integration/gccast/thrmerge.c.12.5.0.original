@@ -1,0 +1,16 @@
+
+;; Function parse (null)
+;; enabled by -tree-original
+
+
+{
+  int a = argc > 1 ? (int) strtol ((const char *) *(argv + 8), 0B, 0) : -1;
+  int b = argc > 2 ? (int) strtol ((const char *) *(argv + 16), 0B, 0) : -1;
+  int c = argc > 3 ? (int) strtol ((const char *) *(argv + 24), 0B, 0) : -1;
+
+    int a = argc > 1 ? (int) strtol ((const char *) *(argv + 8), 0B, 0) : -1;
+    int b = argc > 2 ? (int) strtol ((const char *) *(argv + 16), 0B, 0) : -1;
+    int c = argc > 3 ? (int) strtol ((const char *) *(argv + 24), 0B, 0) : -1;
+  return start (a, b, c);
+}
+

@@ -1,0 +1,82 @@
+
+;; Function parse (parse, funcdef_no=0, decl_uid=3614, cgraph_uid=1, symbol_order=0)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int parse (int argc, char * * argv)
+{
+  char * _1;
+  long int _2;
+  char * _3;
+  long int _4;
+  char * _5;
+  long int _6;
+  int iftmp.1_7;
+  int iftmp.2_8;
+  int iftmp.0_15;
+  int iftmp.0_16;
+  int iftmp.0_17;
+  int iftmp.1_19;
+  int iftmp.1_20;
+  int iftmp.2_22;
+  int _24;
+
+  <bb 2> [local count: 1073741823]:
+  if (argc_11(D) > 1)
+    goto <bb 3>; [41.48%]
+  else
+    goto <bb 8>; [58.52%]
+
+  <bb 8> [local count: 628353711]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 445388111]:
+  _1 = MEM[(char * *)argv_13(D) + 8B];
+  _2 = strtol (_1, 0B, 0);
+  iftmp.0_15 = (int) _2;
+  if (argc_11(D) > 2)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 9>; [67.00%]
+
+  <bb 9> [local count: 298410035]:
+  goto <bb 7>; [100.00%]
+
+  <bb 4> [local count: 146978076]:
+  _3 = MEM[(char * *)argv_13(D) + 16B];
+  _4 = strtol (_3, 0B, 0);
+  iftmp.1_19 = (int) _4;
+
+  <bb 5> [local count: 775331788]:
+  # iftmp.1_7 = PHI <iftmp.1_19(4), -1(8)>
+  # iftmp.0_16 = PHI <iftmp.0_15(4), -1(8)>
+  if (argc_11(D) > 3)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 10>; [67.00%]
+
+  <bb 10> [local count: 519472299]:
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 255859488]:
+  _5 = MEM[(char * *)argv_13(D) + 24B];
+  _6 = strtol (_5, 0B, 0);
+  iftmp.2_22 = (int) _6;
+
+  <bb 7> [local count: 1073741824]:
+  # iftmp.2_8 = PHI <iftmp.2_22(6), -1(10), -1(9)>
+  # iftmp.0_17 = PHI <iftmp.0_16(6), iftmp.0_16(10), iftmp.0_15(9)>
+  # iftmp.1_20 = PHI <iftmp.1_7(6), iftmp.1_7(10), -1(9)>
+  _24 = start (iftmp.0_17, iftmp.1_20, iftmp.2_8);
+  return _24;
+
+}
+
+

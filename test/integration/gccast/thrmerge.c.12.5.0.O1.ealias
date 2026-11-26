@@ -1,0 +1,311 @@
+
+;; Function parse (parse, funcdef_no=0, decl_uid=3614, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+argc = &NONLOCAL
+argv = &NONLOCAL
+iftmp.0_7 = &NONLOCAL
+_2 = *argv
+callescape(13) = NONLOCAL
+CALLUSED(14) = callescape(13)
+callarg(16) = _2
+callarg(16) = callarg(16) + UNKNOWN
+callarg(16) = *callarg(16) + UNKNOWN
+CALLUSED(14) = callarg(16)
+*callarg(16) = callescape(13)
+CALLCLOBBERED(15) = callarg(16)
+callescape(13) = callarg(16)
+ESCAPED = _2
+callarg(17) = &NULL
+callarg(17) = callarg(17) + UNKNOWN
+callarg(17) = *callarg(17) + UNKNOWN
+CALLUSED(14) = callarg(17)
+*callarg(17) = callescape(13)
+CALLCLOBBERED(15) = callarg(17)
+callescape(13) = callarg(17)
+ESCAPED = &NULL
+callarg(18) = &NULL
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(14) = callarg(18)
+*callarg(18) = callescape(13)
+CALLCLOBBERED(15) = callarg(18)
+callescape(13) = callarg(18)
+ESCAPED = &NULL
+_3 = NONLOCAL
+_3 = callarg(16)
+_3 = callarg(17)
+_3 = callarg(18)
+iftmp.0_21 = _3
+iftmp.1_1 = &NONLOCAL
+_5 = *argv
+callescape(23) = NONLOCAL
+CALLUSED(24) = callescape(23)
+callarg(26) = _5
+callarg(26) = callarg(26) + UNKNOWN
+callarg(26) = *callarg(26) + UNKNOWN
+CALLUSED(24) = callarg(26)
+*callarg(26) = callescape(23)
+CALLCLOBBERED(25) = callarg(26)
+callescape(23) = callarg(26)
+ESCAPED = _5
+callarg(27) = &NULL
+callarg(27) = callarg(27) + UNKNOWN
+callarg(27) = *callarg(27) + UNKNOWN
+CALLUSED(24) = callarg(27)
+*callarg(27) = callescape(23)
+CALLCLOBBERED(25) = callarg(27)
+callescape(23) = callarg(27)
+ESCAPED = &NULL
+callarg(28) = &NULL
+callarg(28) = callarg(28) + UNKNOWN
+callarg(28) = *callarg(28) + UNKNOWN
+CALLUSED(24) = callarg(28)
+*callarg(28) = callescape(23)
+CALLCLOBBERED(25) = callarg(28)
+callescape(23) = callarg(28)
+ESCAPED = &NULL
+_6 = NONLOCAL
+_6 = callarg(26)
+_6 = callarg(27)
+_6 = callarg(28)
+iftmp.1_25 = _6
+iftmp.1_11 = iftmp.1_25
+iftmp.1_11 = &NONLOCAL
+iftmp.0_22 = iftmp.0_21
+iftmp.0_22 = iftmp.0_7
+_8 = *argv
+callescape(34) = NONLOCAL
+CALLUSED(35) = callescape(34)
+callarg(37) = _8
+callarg(37) = callarg(37) + UNKNOWN
+callarg(37) = *callarg(37) + UNKNOWN
+CALLUSED(35) = callarg(37)
+*callarg(37) = callescape(34)
+CALLCLOBBERED(36) = callarg(37)
+callescape(34) = callarg(37)
+ESCAPED = _8
+callarg(38) = &NULL
+callarg(38) = callarg(38) + UNKNOWN
+callarg(38) = *callarg(38) + UNKNOWN
+CALLUSED(35) = callarg(38)
+*callarg(38) = callescape(34)
+CALLCLOBBERED(36) = callarg(38)
+callescape(34) = callarg(38)
+ESCAPED = &NULL
+callarg(39) = &NULL
+callarg(39) = callarg(39) + UNKNOWN
+callarg(39) = *callarg(39) + UNKNOWN
+CALLUSED(35) = callarg(39)
+*callarg(39) = callescape(34)
+CALLCLOBBERED(36) = callarg(39)
+callescape(34) = callarg(39)
+ESCAPED = &NULL
+_9 = NONLOCAL
+_9 = callarg(37)
+_9 = callarg(38)
+_9 = callarg(39)
+iftmp.2_29 = _9
+iftmp.2_12 = iftmp.2_29
+iftmp.2_12 = &NONLOCAL
+iftmp.2_12 = &NONLOCAL
+iftmp.0_23 = iftmp.0_22
+iftmp.0_23 = iftmp.0_22
+iftmp.0_23 = iftmp.0_21
+iftmp.1_26 = iftmp.1_11
+iftmp.1_26 = iftmp.1_11
+iftmp.1_26 = iftmp.1_1
+callescape(46) = NONLOCAL
+CALLUSED(47) = callescape(46)
+callarg(49) = iftmp.0_23
+callarg(49) = callarg(49) + UNKNOWN
+callarg(49) = *callarg(49) + UNKNOWN
+CALLUSED(47) = callarg(49)
+*callarg(49) = callescape(46)
+CALLCLOBBERED(48) = callarg(49)
+callescape(46) = callarg(49)
+ESCAPED = iftmp.0_23
+callarg(50) = iftmp.1_26
+callarg(50) = callarg(50) + UNKNOWN
+callarg(50) = *callarg(50) + UNKNOWN
+CALLUSED(47) = callarg(50)
+*callarg(50) = callescape(46)
+CALLCLOBBERED(48) = callarg(50)
+callescape(46) = callarg(50)
+ESCAPED = iftmp.1_26
+callarg(51) = iftmp.2_12
+callarg(51) = callarg(51) + UNKNOWN
+callarg(51) = *callarg(51) + UNKNOWN
+CALLUSED(47) = callarg(51)
+*callarg(51) = callescape(46)
+CALLCLOBBERED(48) = callarg(51)
+callescape(46) = callarg(51)
+ESCAPED = iftmp.2_12
+_32 = NONLOCAL
+_32 = callarg(49)
+_32 = callarg(50)
+_32 = callarg(51)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+argc = { NONLOCAL }
+argv = { NONLOCAL } same as argc
+iftmp.0_7 = { NONLOCAL } same as argc
+_2 = { ESCAPED NONLOCAL }
+strtol = { }
+callescape(13) = { NULL ESCAPED NONLOCAL }
+CALLUSED(14) = { NULL ESCAPED NONLOCAL } same as callescape(13)
+CALLCLOBBERED(15) = { NULL ESCAPED NONLOCAL }
+callarg(16) = { ESCAPED NONLOCAL }
+callarg(17) = { NULL }
+callarg(18) = { NULL }
+_3 = { NULL ESCAPED NONLOCAL } same as callescape(13)
+iftmp.0_21 = { NULL ESCAPED NONLOCAL } same as callescape(13)
+iftmp.1_1 = { NONLOCAL } same as argc
+_5 = { ESCAPED NONLOCAL } same as _2
+callescape(23) = { NULL ESCAPED NONLOCAL }
+CALLUSED(24) = { NULL ESCAPED NONLOCAL } same as callescape(23)
+CALLCLOBBERED(25) = { NULL ESCAPED NONLOCAL }
+callarg(26) = { ESCAPED NONLOCAL }
+callarg(27) = { NULL }
+callarg(28) = { NULL }
+_6 = { NULL ESCAPED NONLOCAL } same as callescape(23)
+iftmp.1_25 = { NULL ESCAPED NONLOCAL } same as callescape(23)
+iftmp.1_11 = { NULL ESCAPED NONLOCAL } same as callescape(23)
+iftmp.0_22 = { NULL ESCAPED NONLOCAL } same as callescape(13)
+_8 = { ESCAPED NONLOCAL } same as _2
+callescape(34) = { NULL ESCAPED NONLOCAL }
+CALLUSED(35) = { NULL ESCAPED NONLOCAL } same as callescape(34)
+CALLCLOBBERED(36) = { NULL ESCAPED NONLOCAL }
+callarg(37) = { ESCAPED NONLOCAL }
+callarg(38) = { NULL }
+callarg(39) = { NULL }
+_9 = { NULL ESCAPED NONLOCAL } same as callescape(34)
+iftmp.2_29 = { NULL ESCAPED NONLOCAL } same as callescape(34)
+iftmp.2_12 = { NULL ESCAPED NONLOCAL } same as callescape(34)
+iftmp.0_23 = { NULL ESCAPED NONLOCAL } same as callescape(13)
+iftmp.1_26 = { NULL ESCAPED NONLOCAL } same as callescape(23)
+start = { }
+callescape(46) = { NULL ESCAPED NONLOCAL }
+CALLUSED(47) = { NULL ESCAPED NONLOCAL } same as callescape(46)
+CALLCLOBBERED(48) = { NULL ESCAPED NONLOCAL } same as callescape(46)
+callarg(49) = { NULL ESCAPED NONLOCAL }
+callarg(50) = { NULL ESCAPED NONLOCAL }
+callarg(51) = { NULL ESCAPED NONLOCAL }
+_32 = { NULL ESCAPED NONLOCAL } same as callescape(46)
+parse = { }
+
+
+Alias information for parse
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_2, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_5, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_8, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+argv_19(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int parse (int argc, char * * argv)
+{
+  int c;
+  int b;
+  int a;
+  int iftmp.1_1;
+  char * _2;
+  long int _3;
+  char * _5;
+  long int _6;
+  int iftmp.0_7;
+  char * _8;
+  long int _9;
+  int iftmp.1_11;
+  int iftmp.2_12;
+  int iftmp.0_21;
+  int iftmp.0_22;
+  int iftmp.0_23;
+  int iftmp.1_25;
+  int iftmp.1_26;
+  int iftmp.2_29;
+  int _32;
+
+  <bb 2> :
+  if (argc_16(D) > 1)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  # iftmp.0_7 = PHI <-1(2)>
+  goto <bb 7>; [100.00%]
+
+  <bb 4> :
+  _2 = MEM[(char * *)argv_19(D) + 8B];
+  _3 = strtol (_2, 0B, 0);
+  iftmp.0_21 = (int) _3;
+  if (argc_16(D) > 2)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  # iftmp.1_1 = PHI <-1(4)>
+  goto <bb 9>; [100.00%]
+
+  <bb 6> :
+  _5 = MEM[(char * *)argv_19(D) + 16B];
+  _6 = strtol (_5, 0B, 0);
+  iftmp.1_25 = (int) _6;
+
+  <bb 7> :
+  # iftmp.1_11 = PHI <iftmp.1_25(6), -1(3)>
+  # iftmp.0_22 = PHI <iftmp.0_21(6), iftmp.0_7(3)>
+  if (argc_16(D) > 3)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  _8 = MEM[(char * *)argv_19(D) + 24B];
+  _9 = strtol (_8, 0B, 0);
+  iftmp.2_29 = (int) _9;
+
+  <bb 9> :
+  # iftmp.2_12 = PHI <iftmp.2_29(8), -1(7), -1(5)>
+  # iftmp.0_23 = PHI <iftmp.0_22(8), iftmp.0_22(7), iftmp.0_21(5)>
+  # iftmp.1_26 = PHI <iftmp.1_11(8), iftmp.1_11(7), iftmp.1_1(5)>
+  _32 = start (iftmp.0_23, iftmp.1_26, iftmp.2_12);
+  return _32;
+
+}
+
+

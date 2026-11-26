@@ -105,6 +105,14 @@
      #f]
     [else #t]))
 
+;; release_defs at the removal (12.5 and 15.2): the definitions go to the
+;; free-name queue in the order the statements are removed during the walk
+(define (release-defs! g)
+  (define bx (simplify-state-box))
+  (when bx
+    (set-box! bx (for/fold ([st (unbox bx)]) ([d (in-list (stmt-def-names g))])
+                   (ssa-queue-release st (ssa-name-version d))))))
+
 ;; remove_prop_source_from_use
 (define (remove-prop-source-from-use! f name)
   (define m (F-m f))
@@ -115,6 +123,7 @@
       (when (and g (not (gphi? g)) (not (stmt-has-side-effects? (F-st f) g)))
         (fwprop-invalidate-lattice! f (stmt-get-lhs g))
         (mfn-remove! m id)
+        (release-defs! g)
         (loop (and (gassign? g) (gassign-rhs1 g)))))))
 
 ;; rhs_to_tree: the defining rhs as a GENERIC tree of TYPE
@@ -535,7 +544,8 @@
                  (when (and (or (not base-decl) (not (decl-p st0 base-decl)) (decl-address-invariant-p st0 base-decl))
                             (forward-propagate-addr-expr! f lhs rhs #t))
                    (fwprop-invalidate-lattice! f lhs)
-                   (mfn-remove! m id))]
+                   (mfn-remove! m id)
+                   (release-defs! g))]
                 [(eq? code 'pointer_plus_expr)
                  (define off (gassign-rhs2 g))
                  (when (and (icst? off) (can-propagate-from f g) (not (simple-iv-increment? m g)))
@@ -544,7 +554,8 @@
                    (define def-rhs (make-tree 'addr_expr #:type (tree-type rhs) #:ops (list inner)))
                    (when (forward-propagate-addr-expr! f lhs def-rhs #t)
                      (fwprop-invalidate-lattice! f lhs)
-                     (mfn-remove! m id)))]
+                     (mfn-remove! m id)
+                     (release-defs! g)))]
                 [else (void)])))
           (loop next)))
       ;; second walk: substitution, folding, combining

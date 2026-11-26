@@ -1,0 +1,65 @@
+
+;; Function parse (parse, funcdef_no=0, decl_uid=4471, cgraph_uid=1, symbol_order=0)
+
+int parse (int argc, char * * argv)
+{
+  int c;
+  int b;
+  int a;
+  char * _2;
+  long int _3;
+  char * _5;
+  long int _6;
+  char * _8;
+  long int _9;
+  int _29;
+
+  <bb 2> :
+  if (argc_16(D) > 1)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  goto <bb 7>; [100.00%]
+
+  <bb 4> :
+  _2 = MEM[(char * *)argv_19(D) + 8B];
+  _3 = strtol (_2, 0B, 0);
+  a_21 = (int) _3;
+  if (argc_16(D) > 2)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  goto <bb 9>; [100.00%]
+
+  <bb 6> :
+  _5 = MEM[(char * *)argv_19(D) + 16B];
+  _6 = strtol (_5, 0B, 0);
+  b_24 = (int) _6;
+
+  <bb 7> :
+  # b_11 = PHI <b_24(6), -1(3)>
+  # a_22 = PHI <a_21(6), -1(3)>
+  if (argc_16(D) > 3)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  _8 = MEM[(char * *)argv_19(D) + 24B];
+  _9 = strtol (_8, 0B, 0);
+  c_27 = (int) _9;
+
+  <bb 9> :
+  # c_12 = PHI <c_27(8), -1(7), -1(5)>
+  # a_17 = PHI <a_22(8), a_22(7), a_21(5)>
+  # b_30 = PHI <b_11(8), b_11(7), -1(5)>
+  _29 = start (a_17, b_30, c_12);
+  return _29;
+
+}
+
+

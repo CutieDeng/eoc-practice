@@ -1,0 +1,85 @@
+
+;; Function parse (parse, funcdef_no=0, decl_uid=4471, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of parse/1
+   scanning: if (argc_11(D) > 1)
+  scanning: _1 = MEM[(char * *)argv_14(D) + 8B];
+    Indirect ref read is not const
+  scanning: _2 = strtol (_1, 0B, 0);
+  scanning: a_16 = (int) _2;
+  scanning: if (argc_11(D) > 2)
+  scanning: _3 = MEM[(char * *)argv_14(D) + 16B];
+    Indirect ref read is not const
+  scanning: _4 = strtol (_3, 0B, 0);
+  scanning: b_19 = (int) _4;
+  scanning: if (argc_11(D) > 3)
+  scanning: _5 = MEM[(char * *)argv_14(D) + 24B];
+    Indirect ref read is not const
+  scanning: _6 = strtol (_5, 0B, 0);
+  scanning: c_21 = (int) _6;
+  scanning: _23 = start (a_12, b_24, c_8);
+  scanning: return _23;
+Function is locally looping.
+int parse (int argc, char * * argv)
+{
+  int c;
+  int b;
+  int a;
+  char * _1;
+  long int _2;
+  char * _3;
+  long int _4;
+  char * _5;
+  long int _6;
+  int _23;
+
+  <bb 2> [local count: 1073741822]:
+  if (argc_11(D) > 1)
+    goto <bb 3>; [41.48%]
+  else
+    goto <bb 7>; [58.52%]
+
+  <bb 7> [local count: 628353711]:
+  goto <bb 6>; [100.00%]
+
+  <bb 3> [local count: 445388111]:
+  _1 = MEM[(char * *)argv_14(D) + 8B];
+  _2 = strtol (_1, 0B, 0);
+  a_16 = (int) _2;
+  if (argc_11(D) > 2)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 8>; [67.00%]
+
+  <bb 8> [local count: 298410035]:
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 255859488]:
+  _3 = MEM[(char * *)argv_14(D) + 16B];
+  _4 = strtol (_3, 0B, 0);
+  b_19 = (int) _4;
+  if (argc_11(D) > 3)
+    goto <bb 5>; [100.00%]
+  else
+    goto <bb 9>; [0.00%]
+
+  <bb 9> [local count: 0]:
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 255859488]:
+  _5 = MEM[(char * *)argv_14(D) + 24B];
+  _6 = strtol (_5, 0B, 0);
+  c_21 = (int) _6;
+
+  <bb 6> [local count: 1073741824]:
+  # c_8 = PHI <c_21(5), -1(9), -1(8), -1(7)>
+  # a_12 = PHI <a_16(5), a_16(9), a_16(8), -1(7)>
+  # b_24 = PHI <b_19(5), b_19(9), -1(8), -1(7)>
+  _23 = start (a_12, b_24, c_8);
+  return _23;
+
+}
+
+

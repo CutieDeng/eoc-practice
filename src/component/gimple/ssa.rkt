@@ -535,45 +535,6 @@
   (define-values (kept st2) (remove-unused-locals/release st1 fndecl cfg1 locals))
   (values kept st2 cfg1))
 
-;; unlink_stmt_vdef: FOR_EACH_IMM_USE_STMT (VDEF) FOR_EACH_IMM_USE_ON_STMT
-;; SET_USE (VUSE).  Only the virtual operands move, each to the head of
-;; VUSE's list, VDEF's uses taken newest first; a statement's real uses
-;; keep their places (no update_stmt, no folding)
-(define (unlink-vdef-uses c vdef vuse)
-  (define v (ssa-name-version vdef))
-  (define (is-vdef? t) (and (Tree? t) (eq? (tree-code t) 'ssa_name) (= (ssa-name-version t) v)))
-  (define (vuse-pos g)
-    (define us (stmt-flag g 'use-stamps #f))
-    (or (and us (eqv? (car us) (stmt-stamp g)) (hash-ref (cdr us) v #f)) (stmt-stamp g) 0))
-  (define sites
-    (for*/fold ([acc '()]) ([bb (in-pvector (cfg-bbs c))])
-      (define b (cfg-block c bb))
-      (define acc1
-        (for/fold ([acc acc]) ([ph (in-pvector (GBlock-phis b))] [k (in-naturals)])
-          (define sts (or (phi-arg-stamps ph) (pvector-empty)))
-          (for/fold ([acc acc]) ([a (in-pvector (gphi-args ph))] [j (in-naturals)] #:when (is-vdef? (cdr a)))
-            (cons (list (or (and (< j (pvector-length sts)) (pvector-ref sts j)) 0) 'phi bb k j) acc))))
-      (for/fold ([acc acc1]) ([g (in-pvector (GBlock-stmts b))] [k (in-naturals)] #:when (is-vdef? (stmt-flag g 'vuse #f)))
-        (cons (list (vuse-pos g) 'stmt bb k) acc))))
-  (define n0 (cfg-next-stamp c))
-  (define order (for/hash ([s (in-list (sort sites > #:key car))] [r (in-naturals)]) (values (cdr s) (+ n0 r))))
-  (for/fold ([c c]) ([bb (in-pvector (cfg-bbs c))])
-    (define b (cfg-block c bb))
-    (define phis*
-      (for/pvector ([ph (in-pvector (GBlock-phis b))] [k (in-naturals)])
-        (define sts0 (or (phi-arg-stamps ph) (for/pvector ([a (in-pvector (gphi-args ph))]) #f)))
-        (define-values (args sts)
-          (for/fold ([args (gphi-args ph)] [sts sts0]) ([a (in-pvector (gphi-args ph))] [j (in-naturals)] #:when (is-vdef? (cdr a)))
-            (values (pvector-set args j (cons (car a) vuse)) (pvector-set sts j (hash-ref order (list 'phi bb k j))))))
-        (if (eq? args (gphi-args ph))
-            ph
-            (stmt-set-flag (gphi (gphi-loc ph) (gphi-flags ph) (gphi-var ph) (gphi-result ph) args) 'arg-stamps sts))))
-    (define stmts*
-      (for/pvector ([g (in-pvector (GBlock-stmts b))] [k (in-naturals)])
-        (define n (hash-ref order (list 'stmt bb k) #f))
-        (if n (keep-real-use-positions g (stmt-set-flag g 'vuse vuse) n) g)))
-    (set-block c (block-set-stmts (block-set-phis b phis*) stmts*))))
-
 ;; the declarations a CFG references (SSA names count for their
 ;; variable); statements for which SKIP holds are not walked
 (define (used-decls st cfg #:skip [skip (lambda (g) #f)])
@@ -625,26 +586,3 @@
          (for/fold ([acc acc1]) ([g (in-pvector (GBlock-stmts b))]) (mark-stmt g acc))))
      (for/pvector ([d (in-pvector locals)] #:when (intbits-ref used (decl-uid d))) d)]))
 
-;; NEW (OLD with only its virtual operands replaced) relinked at STAMP:
-;; the real SSA uses keep their immediate-use positions (the 'use-stamps
-;; table of opt/ssa-ops.rkt: version -> stamp, valid while 'stamp is STAMP)
-(define (keep-real-use-positions old new stamp)
-  (define old-stamp (stmt-flag old 'stamp #f))
-  (define us (stmt-flag old 'use-stamps #f))
-  (define (pos v) (or (and us (eqv? (car us) old-stamp) (hash-ref (cdr us) v #f)) old-stamp))
-  (define versions '())
-  (define (walk! x)
-    (cond
-      [(Tree? x)
-       (if (eq? (tree-code x) 'ssa_name)
-           (set! versions (cons (ssa-name-version x) versions))
-           (for ([o (in-pvector (Tree-ops x))]) (walk! o)))]
-      [(pvector? x) (for ([o (in-pvector x)]) (walk! o))]
-      [(pair? x) (walk! (car x)) (walk! (cdr x))]
-      [else (void)]))
-  ;; the operand fields (the location and the flags, which hold the
-  ;; virtual operands, are the first two)
-  (for ([f (in-vector (struct->vector old) 3)]) (walk! f))
-  (define kept (for/fold ([h (hasheqv)]) ([v (in-list versions)]) (let ([p (pos v)]) (if p (hash-set h v p) h))))
-  (define g (stmt-set-flag new 'stamp stamp))
-  (if (hash-empty? kept) g (stmt-set-flag g 'use-stamps (cons stamp kept))))
