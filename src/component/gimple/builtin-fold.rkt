@@ -44,7 +44,8 @@
          (only-in "object-size.rkt" compute-builtin-object-size M64))
 
 (provide fold-builtin-call fold-snprintf-chk fold-sprintf-to-copy c-getstr string-arg
-         addr-object-size fold-object-size-call object-size-value fold-memcpy fold-memcpy-chk fold-memory-chk fold-memset)
+         addr-object-size fold-object-size-call object-size-value fold-memcpy fold-memcpy-chk fold-memory-chk fold-memset
+         plain-int-type char-array-type)
 
 (define (builtin-code d)
   (define b (and d (tree-attr d 'built-in #f)))
@@ -531,8 +532,11 @@
                                                (cons 'size-unit (build-int-cst st (sizetype st) 8))))))])))
 
 ;; build_array_type_nelts (unsigned_char_type_node, N)
-(define (uchar-array-type st n)
-  (let/st st ([uc (plain-int-type st "unsigned char" 8 #t)])
+(define (uchar-array-type st n) (byte-array-type st "unsigned char" #t n))
+;; build_array_type_nelts (char_type_node, N)
+(define (char-array-type st n) (byte-array-type st "char" #f n))
+(define (byte-array-type st name uns n)
+  (let/st st ([uc (plain-int-type st name 8 uns)])
     (define found
       (find-type* st (lambda (u t) (and (eq? (tree-code t) 'array_type) (eqv? (tree-type t) uc)
                                         (zero? (tree-attr t 'quals 0)) (not (tree-attr t 'main-variant #f))

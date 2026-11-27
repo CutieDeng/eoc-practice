@@ -62,7 +62,7 @@
          "pure-const.rkt"
          "fnspec.rkt")
 
-(provide modref modref-merge-after-inlining ipa-arg-class modref-summary-info modref-try-dse-stores acc-call-ao-ref acc-parm-index*)
+(provide modref modref-merge-after-inlining ipa-arg-class modref-summary-info modref-try-dse-stores acc-call-ao-ref acc-parm-index* modref-call-kill-refs)
 
 ;; modref_access_node::get_ao_ref (ao_ref_init_from_ptr_and_range) for
 ;; call G: #f unless the parameter offset is known and the argument is a
@@ -94,6 +94,15 @@
                                                  (and d (store-kills-ref? st (ao-ref-base d) (ao-ref-offset d) (ao-ref-size d) (ao-ref-max-size d) r))))
                               k)])
                    (and hit (not (ref-maybe-used-by-stmt? st g r)))))))
+
+;; clear_bytes_written_by's modref part: the ao_refs of the kills of the
+;; callee's summary when the call binds to it (not interposed)
+(define (modref-call-kill-refs st g)
+  (define callee (gcall-fndecl g))
+  (define s (and callee (binds-to-current-def? st callee) (decl-flag st callee 'modref #f)))
+  (if (msum? s)
+      (filter values (for/list ([k (in-list (dyn->list (msum-kills s)))]) (acc-call-ao-ref st g k)))
+      '()))
 
 ;; the parameter index of a summary access
 (define (acc-parm-index* a) (acc-parm-index a))

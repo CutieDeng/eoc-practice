@@ -1,0 +1,164 @@
+void head1 ()
+{
+  unsigned char a[16];
+
+  try
+    {
+      __builtin_memset (&a, 0, 16);
+      a[0] = 3;
+      a[4] = 18;
+      use (&a);
+    }
+  finally
+    {
+      a = {CLOBBER(eos)};
+    }
+}
+
+
+void tail1 (int l, int r)
+{
+  unsigned char b[6];
+
+  try
+    {
+      __builtin_memset (&b, 0, 6);
+      b[1] = 6;
+      _1 = (unsigned char) l;
+      b[3] = _1;
+      _2 = (unsigned char) r;
+      b[5] = _2;
+      use (&b);
+    }
+  finally
+    {
+      b = {CLOBBER(eos)};
+    }
+}
+
+
+void aligned (unsigned int tag, unsigned int len)
+{
+  struct S s;
+
+  try
+    {
+      __builtin_memset (&s, 0, 32);
+      s.sig[0] = 85;
+      s.sig[1] = 83;
+      s.sig[2] = 66;
+      s.sig[3] = 67;
+      s.tag = tag;
+      s.len = len;
+      s.flags = 128;
+      s.lun = 1;
+      s.cblen = 6;
+      use (&s);
+    }
+  finally
+    {
+      s = {CLOBBER(eos)};
+    }
+}
+
+
+void round2 ()
+{
+  unsigned int u[4];
+
+  try
+    {
+      __builtin_memset (&u, 0, 16);
+      u.0_1 = &u;
+      MEM[(unsigned char *)u.0_1] = 1;
+      _2 = &u + 1;
+      *_2 = 2;
+      use (&u);
+    }
+  finally
+    {
+      u = {CLOBBER(eos)};
+    }
+}
+
+
+void round1 ()
+{
+  unsigned int u[4];
+
+  try
+    {
+      __builtin_memset (&u, 0, 16);
+      u.1_1 = &u;
+      MEM[(unsigned char *)u.1_1] = 1;
+      use (&u);
+    }
+  finally
+    {
+      u = {CLOBBER(eos)};
+    }
+}
+
+
+void copy (const char * src)
+{
+  char d[12];
+
+  try
+    {
+      __builtin_memcpy (&d, src, 12);
+      d[0] = 120;
+      d[11] = 121;
+      use (&d);
+    }
+  finally
+    {
+      d = {CLOBBER(eos)};
+    }
+}
+
+
+void copy2 (const char * src)
+{
+  char d[16];
+
+  try
+    {
+      __builtin_memcpy (&d, src, 12);
+      d[0] = 120;
+      d[11] = 121;
+      use (&d);
+    }
+  finally
+    {
+      d = {CLOBBER(eos)};
+    }
+}
+
+
+void dead (int n)
+{
+  char e[8];
+
+  try
+    {
+      __builtin_memset (&e, 1, 8);
+      __builtin_memset (&e, 2, 8);
+      __builtin_memset (&e, 3, 0);
+      use (&e);
+    }
+  finally
+    {
+      e = {CLOBBER(eos)};
+    }
+}
+
+
+void viaptr (char * p)
+{
+  __builtin_memset (p, 0, 8);
+  *p = 1;
+  use (p);
+}
+
+

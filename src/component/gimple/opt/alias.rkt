@@ -40,6 +40,8 @@
          "fold.rkt"
          "mfn.rkt"
          "simplify.rkt"
+         (only-in "fnspec.rkt" call-fnspec fnspec-known? fnspec-global-memory-read? fnspec-arg-specified?
+                  fnspec-arg-maybe-read? fnspec-arg-max-size-arg fnspec-arg-size-by-type?)
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent type-size-bits))
 
 (provide pta-call-hooks call-kills-hook store-kills-ref? (struct-out ao-ref) make-ao-ref ao-ref-of-decl get-ref-base-and-extent
@@ -287,6 +289,9 @@
           [(not base) #t]
           [(and (decl-p st base) (not (may-be-aliased? st base)) (not (is-global-var? base)))
            (for/or ([a (in-pvector (gcall-args g))]) (tree-uses? a))]
+          ;; check_fnspec (call, ref, false): 1 used, 0 only the arguments
+          [(check-fnspec-use st g r)
+           => (lambda (res) (or (= res 1) (for/or ([a (in-pvector (gcall-args g))]) (tree-uses? a))))]
           ;; pt_solution_includes (gimple_call_use_set (call), base)
           [(and (decl-p st base) (pta-says-no? cdr st g base))
            (for/or ([a (in-pvector (gcall-args g))]) (tree-uses? a))]
@@ -302,6 +307,44 @@
              [(eq? (tree-code base) 'mem_ref) #t]
              [else #f])))]
     [else #f]))
+
+;; check_fnspec (CALL, REF, false): a known fnspec that does not read
+;; global memory reads only what its pointer arguments point to (each
+;; argument's access from ao_ref_init_from_ptr_and_range, its maximum
+;; size from the size argument or the parameter type): 1 when one of
+;; them may alias REF, else 0; #f without such a fnspec (-1)
+(define (check-fnspec-use st g r)
+  (define spec (call-fnspec st g))
+  (and (fnspec-known? spec) (not (fnspec-global-memory-read? spec))
+       (let ([args (gcall-args g)])
+         (if (for/or ([a (in-pvector args)] [i (in-naturals)])
+               (and (pointer-type-p st (tree-type a))
+                    (or (not (fnspec-arg-specified? spec i)) (fnspec-arg-maybe-read? spec i))
+                    (let* ([size
+                            (cond
+                              [(not (fnspec-arg-specified? spec i)) #f]
+                              [(fnspec-arg-max-size-arg spec i) => (lambda (k) (and (< k (pvector-length args)) (pvector-ref args k)))]
+                              [(fnspec-arg-size-by-type? spec i)
+                               (let loop ([t (type-attr st (tree-type (gcall-fndecl g)) 'arg-types #f)] [p i])
+                                 (cond [(not t) #f]
+                                       [(zero? p) (type-attr st (tree-attr t 'value) 'size-unit #f)]
+                                       [else (loop (tree-attr t 'chain #f) (sub1 p))]))]
+                              [else #f])]
+                           [bits (and size (icst? size) (>= (integer-cst-value size) 0) (* 8 (integer-cst-value size)))])
+                      (refs-may-alias? st (ptr-range-ref st a bits) r))))
+             1 0))))
+;; ao_ref_init_from_ptr_and_range (PTR, known, 0, -1, MAX) without
+;; looking through an SSA pointer's definition
+(define (ptr-range-ref st ptr max-bits)
+  (cond
+    [(eq? (tree-code ptr) 'addr_expr)
+     (define-values (b u) (get-addr-base-and-unit-offset st (tree-operand ptr 0)))
+     (if b
+         (ao-ref #f b (* 8 u) -1 (or max-bits -1) #f)
+         (ao-ref #f (get-base-address (tree-operand ptr 0)) 0 -1 -1 #f))]
+    [else
+     (ao-ref #f (make-tree 'mem_ref #:type (type-type st (tree-type ptr)) #:ops (list ptr (build-int-cst st (tree-type ptr) 0)))
+             0 -1 (or max-bits -1) #f)]))
 
 ;; store_kills_ref_p (same_addr_size_stores_p needs points-to: not ported)
 (define (store-kills-ref? st base off size max-size r)

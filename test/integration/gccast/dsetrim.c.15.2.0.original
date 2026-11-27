@@ -1,0 +1,138 @@
+
+;; Function head1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char a[16];
+
+    unsigned char a[16];
+  __builtin_memset ((void *) &a, 0, 16);
+  a[0] = 3;
+  a[4] = 18;
+  use ((void *) &a);
+}
+
+
+;; Function tail1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char b[6];
+
+    unsigned char b[6];
+  __builtin_memset ((void *) &b, 0, 6);
+  b[1] = 6;
+  b[3] = (unsigned char) l;
+  b[5] = (unsigned char) r;
+  use ((void *) &b);
+}
+
+
+;; Function aligned (null)
+;; enabled by -tree-original
+
+
+{
+  struct S s;
+
+    struct S s;
+  __builtin_memset ((void *) &s, 0, 32);
+  s.sig[0] = 85;
+  s.sig[1] = 83;
+  s.sig[2] = 66;
+  s.sig[3] = 67;
+  s.tag = tag;
+  s.len = len;
+  s.flags = 128;
+  s.lun = 1;
+  s.cblen = 6;
+  use ((void *) &s);
+}
+
+
+;; Function round2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int u[4];
+
+    unsigned int u[4];
+  __builtin_memset ((void *) &u, 0, 16);
+  *(unsigned char *) &u = 1;
+  *((unsigned char *) &u + 1) = 2;
+  use ((void *) &u);
+}
+
+
+;; Function round1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int u[4];
+
+    unsigned int u[4];
+  __builtin_memset ((void *) &u, 0, 16);
+  *(unsigned char *) &u = 1;
+  use ((void *) &u);
+}
+
+
+;; Function copy (null)
+;; enabled by -tree-original
+
+
+{
+  char d[12];
+
+    char d[12];
+  __builtin_memcpy ((void *) &d, (const void *) src, 12);
+  d[0] = 120;
+  d[11] = 121;
+  use ((void *) &d);
+}
+
+
+;; Function copy2 (null)
+;; enabled by -tree-original
+
+
+{
+  char d[16];
+
+    char d[16];
+  __builtin_memcpy ((void *) &d, (const void *) src, 12);
+  d[0] = 120;
+  d[11] = 121;
+  use ((void *) &d);
+}
+
+
+;; Function dead (null)
+;; enabled by -tree-original
+
+
+{
+  char e[8];
+
+    char e[8];
+  __builtin_memset ((void *) &e, 1, 8);
+  __builtin_memset ((void *) &e, 2, 8);
+  __builtin_memset ((void *) &e, 3, 0);
+  use ((void *) &e);
+}
+
+
+;; Function viaptr (null)
+;; enabled by -tree-original
+
+
+{
+  __builtin_memset ((void *) p, 0, 8);
+  *p = 1;
+  use ((void *) p);
+}
+

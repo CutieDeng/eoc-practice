@@ -1,6 +1,6 @@
 /* gimplify_init_constructor clearing: CLEAR_RATIO 4 (aarch64), GCC 15's
-   clearing of a padded register-sized record; compared up to dse1 (DSE's
-   trimming of the clearing store is not ported) */
+   clearing of a padded register-sized record; dse1 trims the clearing
+   store (maybe_trim_constructor_store) */
 extern void use (void *);
 struct P { char c; int i; };
 void c_pad (void) { struct P p = {1, 2}; use (&p); }
