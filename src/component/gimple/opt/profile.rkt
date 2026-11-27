@@ -35,8 +35,11 @@
 ;; pass_rebuild_frequencies (GCC >= 14); with #:force? it is GCC 12's
 ;; unconditional rebuild_frequencies (after inlining).
 ;;
-;; Not ported: fake exit edges for infinite loops (the noreturn ones of
-;; add_noreturn_fake_exit_edges are), the hot attribute and
+;; The fake exit edges of connect_infinite_loops_to_exit (noreturn blocks
+;; and endless loops) enter the post-dominators and the successor count
+;; of gimple_predict_edge.
+;;
+;; Not ported: the hot attribute and
 ;; the cgraph frequency of analyzed callees (NODE_FREQUENCY_UNLIKELY_EXECUTED
 ;; when not from the cold attribute), __builtin_expect, the
 ;; irreducible-loop marking, counts from IPA profiles, the profile quality
@@ -135,11 +138,12 @@
 (struct pred (src dest predictor prob) #:transparent)
 
 ;; pass state
-(struct P (st m cfg dom pdom loops back bb-preds probs never zero msgs) #:mutable)
+(struct P (st m cfg dom pdom loops back bb-preds probs never zero msgs [fake #:auto]) #:mutable #:auto-value #f)
 ;; bb-preds : hasheqv bb -> list of pred, newest first
 ;; probs    : hash (src . dest) -> m_val
 ;; never    : hash (src . dest) -> #t      (profile_probability::never)
 ;; zero     : hasheqv bb -> #t             (profile_count::zero)
+;; fake     : hasheqv bb -> #t or #f       (blocks with a fake edge to EXIT)
 
 (define (msg! p fmt . args) (set-P-msgs! p (cons (apply format fmt args) (P-msgs p))))
 (define (dominates? d a b) (dom-dominates? d (dom-index d a) (dom-index d b)))
@@ -160,7 +164,10 @@
 
 ;; gimple_predict_edge
 (define (predict-edge! p src dest predictor prob)
-  (when (and (not (= src ENTRY)) (> (pvector-length (cfg-succs (P-cfg p) src)) 1))
+  ;; EDGE_COUNT (src->succs) > 1 with the fake edge to EXIT counted
+  (define nsuccs (+ (pvector-length (cfg-succs (P-cfg p) src))
+                    (if (and (P-fake p) (hash-ref (P-fake p) src #f)) 1 0)))
+  (when (and (not (= src ENTRY)) (> nsuccs 1))
     (hash-update! (P-bb-preds p) src (lambda (l) (cons (pred src dest predictor prob) l)) '())))
 (define (predict-edge-def! p src dest predictor taken?)
   (predict-edge! p src dest predictor (if taken? (pred-hitrate predictor) (- BASE (pred-hitrate predictor)))))
@@ -1101,14 +1108,18 @@
   (define nodes (pvector-cons-left (pvector-cons-left (cfg-bbs cfg) EXIT) ENTRY))
   (define succs (lambda (i) (for/pvector ([e (in-pvector (cfg-succs cfg i))]) (GEdge-dest e))))
   (define dom (compute-dom nodes ENTRY succs))
-  ;; add_noreturn_fake_exit_edges: a block without successors gets a fake
-  ;; edge to EXIT for the post-dominators (removed again before the
-  ;; frequencies are estimated)
+  (define-values (loops back) (find-loops cfg dom))
+  ;; connect_infinite_loops_to_exit: fake edges to EXIT (appended to the
+  ;; successors) from the blocks without successors and from a dead end
+  ;; of every endless region.  Their probability is never (always for
+  ;; the noreturn ones): no prediction, combination or frequency counts
+  ;; them, but the post-dominators and gimple_predict_edge's successor
+  ;; count see them.
+  (define fake (for/hasheqv ([b (in-list (connect-infinite-loops-to-exit cfg loops))]) (values b #t)))
   (define (succs+fake i)
     (define s (succs i))
-    (if (and (pvector-empty? s) (not (= i EXIT))) (pvector EXIT) s))
+    (if (hash-ref fake i #f) (pvector-cons-right s EXIT) s))
   (define pdom (compute-post-dom nodes EXIT succs+fake))
-  (define-values (loops back) (find-loops cfg dom))
 ;; edge probabilities already initialized (the blocks early inlining
   ;; copied from an estimated callee keep theirs: combine_predictions_for_bb
   ;; updates nothing when no successor probability is unknown)
@@ -1120,6 +1131,7 @@
           (when v (hash-set! h (cons bb (GEdge-dest e)) v))))
       h))
   (define p (P st0 m cfg dom pdom loops back (make-hasheqv) probs0 (make-hash) (make-hasheqv) '()))
+  (set-P-fake! p fake)
   (determine-unlikely-bbs! p)
   (tree-bb-level-predictions! p)
   (when (pair? loops) (predict-loops! p))

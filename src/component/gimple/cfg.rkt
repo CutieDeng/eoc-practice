@@ -47,7 +47,7 @@
          bb-next bb-prev
          redirect-edge-succ find-edge edge-flag? single-succ-p single-pred-p single-succ last-basic-block block-set-preds
          split-edge/st split-edges-for-insertion
-         cfg-dom (struct-out Loop) find-loops loop-inside? loop-of replace-uses-by bb-set-last-stmt delete-basic-block replace-uses-folder
+         cfg-dom (struct-out Loop) find-loops loop-inside? loop-of connect-infinite-loops-to-exit replace-uses-by bb-set-last-stmt delete-basic-block replace-uses-folder
          cleanup-dead-labels redirect-edge-and-branch bb-remove-last-stmt loop-protected-forwarder? label-nonlocal?
          domtrack-sons domtrack-fresh domtrack-split-edge cfg-shape)
 
@@ -1429,6 +1429,50 @@
 (define (loop-of loops bb)
   (define cs (filter (lambda (l) (loop-inside? l bb)) loops))
   (and (pair? cs) (argmax Loop-depth cs)))
+
+;; connect_infinite_loops_to_exit (cfganal.cc, 12.5 and 15.2 alike): the
+;; sources of the fake edges to EXIT in creation order.  First every block
+;; without successors (add_noreturn_fake_exit_edges, chain order); then,
+;; while the reverse depth-first walk from EXIT leaves a block unvisited,
+;; the last such block in chain order gives the dead end
+;; dfs_find_deadend finds from it: follow the first successor (inside a
+;; loop, the first edge of the block leaving its innermost loop) until a
+;; block without successors or the block before the first revisited one.
+;; LOOPS: find-loops of CFG.
+(define (connect-infinite-loops-to-exit cfg loops)
+  (define bbs (pvector->list (cfg-bbs cfg)))
+  (define (succs b) (for/list ([e (in-pvector (cfg-succs cfg b))]) (GEdge-dest e)))
+  (define noreturn (for/list ([b (in-list bbs)] #:when (null? (succs b))) b))
+  (define visited (make-hasheqv))
+  (define (walk! start)
+    (hash-set! visited start #t)
+    (let loop ([stack (list start)])
+      (unless (null? stack)
+        (define more (for/list ([p (in-pvector (cfg-preds cfg (car stack)))]
+                                #:unless (or (= p ENTRY) (hash-ref visited p #f)))
+                       (hash-set! visited p #t) p))
+        (loop (append more (cdr stack))))))
+  (walk! EXIT)
+  (for ([b (in-list noreturn)] #:unless (hash-ref visited b #f)) (walk! b))
+  (define (deadend b0)
+    (let loop ([bb b0] [next b0] [seen (hasheqv)])
+      (define ss (succs next))
+      (cond
+        [(null? ss) next]
+        [(hash-ref seen next #f) bb]
+        [else
+         (define l (loop-of loops next))
+         (define nx (or (and l (for/first ([d (in-list ss)] #:unless (loop-inside? l d)) d)) (car ss)))
+         (loop next nx (hash-set seen next #t))])))
+  (define rev (reverse bbs))
+  (let loop ([fakes (reverse noreturn)])
+    (define unvisited (for/first ([b (in-list rev)] #:unless (hash-ref visited b #f)) b))
+    (cond
+      [(not unvisited) (reverse fakes)]
+      [else
+       (define d (deadend unvisited))
+       (walk! d)
+       (loop (cons d fakes))])))
 
 
 ;; a block -> the header of its stale loop_father (or 'root), #f when

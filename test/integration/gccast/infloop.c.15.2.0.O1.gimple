@@ -1,0 +1,69 @@
+void serve ()
+{
+  <D.4473>:
+  {
+    int c;
+
+    c = get ();
+    if (c > 10) goto <D.4491>; else goto <D.4492>;
+    <D.4491>:
+    put (c);
+    goto <D.4493>;
+    <D.4492>:
+    _1 = -c;
+    put (_1);
+    <D.4493>:
+  }
+  goto <D.4473>;
+}
+
+
+int either (int n)
+{
+  int D.4496;
+
+  if (n < 0) goto <D.4494>; else goto <D.4495>;
+  <D.4494>:
+  D.4496 = get ();
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4496;
+  <D.4495>:
+  <D.4479>:
+  _1 = ready (n);
+  if (_1 != 0) goto <D.4497>; else goto <D.4498>;
+  <D.4497>:
+  put (n);
+  <D.4498>:
+  n = n + 1;
+  goto <D.4479>;
+}
+
+
+void nested (int n)
+{
+  <D.4489>:
+  {
+    int i;
+
+    i = 0;
+    goto <D.4487>;
+    <D.4488>:
+    i = i + 1;
+    <D.4487>:
+    if (i < n) goto <D.4500>; else goto <D.4486>;
+    <D.4500>:
+    _1 = ready (i);
+    if (_1 != 0) goto <D.4488>; else goto <D.4486>;
+    <D.4486>:
+    if (i > 3) goto <D.4501>; else goto <D.4502>;
+    <D.4501>:
+    put (i);
+    goto <D.4503>;
+    <D.4502>:
+    put (n);
+    <D.4503>:
+  }
+  goto <D.4489>;
+}
+
+

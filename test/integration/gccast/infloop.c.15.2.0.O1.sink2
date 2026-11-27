@@ -1,0 +1,195 @@
+
+;; Function serve (serve, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0) (executed once)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  iterations by profile: 99.999992 (unreliable, maybe flat) entry count:10631108 (estimated locally, freq 1.0000)
+;;  nodes: 4 3 5 6
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 5 6 }
+;; 5 succs { 3 }
+;; 6 succs { 3 }
+void serve ()
+{
+  int c;
+  int _1;
+
+  <bb 2> [local count: 10631108]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 1073741824]:
+
+  <bb 4> [local count: 1073741823]:
+  c_5 = get ();
+  if (c_5 > 10)
+    goto <bb 5>; [67.00%]
+  else
+    goto <bb 6>; [33.00%]
+
+  <bb 5> [local count: 719407024]:
+  put (c_5);
+  goto <bb 3>; [100.00%]
+
+  <bb 6> [local count: 354334800]:
+  _1 = -c_5;
+  put (_1);
+  goto <bb 3>; [100.00%]
+
+}
+
+
+
+;; Function either (either, funcdef_no=1, decl_uid=4475, cgraph_uid=2, symbol_order=1)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 7 3 4 5 6
+;;
+;; Loop 1
+;;  header 4, latch 6
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 4294967295
+;;  likely_upper_bound 4294967295
+;;  iterations by profile: 99.999992 (unreliable, maybe flat) entry count:10631108 (estimated locally, freq 0.8501)
+;;  nodes: 4 6 5
+;; 2 succs { 3 7 }
+;; 7 succs { 4 }
+;; 3 succs { 1 }
+;; 4 succs { 5 6 }
+;; 5 succs { 6 }
+;; 6 succs { 4 }
+Removing basic block 7
+Removing basic block 8
+int either (int n)
+{
+  int _1;
+  int _11;
+
+  <bb 2> [local count: 12505715]:
+  if (n_5(D) < 0)
+    goto <bb 3>; [14.99%]
+  else
+    goto <bb 4>; [85.01%]
+
+  <bb 3> [local count: 1874607]:
+  _11 = get ();
+  return _11;
+
+  <bb 4> [local count: 1073741824]:
+  # n_2 = PHI <n_5(D)(2), n_9(6)>
+  _1 = ready (n_2);
+  if (_1 != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  put (n_2);
+
+  <bb 6> [local count: 1073741824]:
+  n_9 = n_2 + 1;
+  goto <bb 4>; [100.00%]
+
+}
+
+
+
+;; Function nested (nested, funcdef_no=2, decl_uid=4481, cgraph_uid=3, symbol_order=2) (executed once)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 10 5 11 6 7 8 9
+;;
+;; Loop 1
+;;  header 4, latch 3
+;;  depth 1, outer 0
+;;  iterations by profile: 99.999971 (unreliable, maybe flat) entry count:1137263 (estimated locally, freq 1.0000)
+;;  nodes: 4 3 8 9 7 5 6 11 10
+;;
+;; Loop 2
+;;  header 6, latch 11
+;;  depth 2, outer 1
+;;  upper_bound 2147483646
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.347979 (unreliable, maybe flat) entry count:108546036 (estimated locally, freq 95.4450)
+;;  nodes: 6 11 5
+;; 2 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 10 9 }
+;; 10 succs { 6 }
+;; 5 succs { 11 7 }
+;; 11 succs { 6 }
+;; 6 succs { 5 7 }
+;; 7 succs { 8 9 }
+;; 8 succs { 3 }
+;; 9 succs { 3 }
+Removing basic block 10
+Removing basic block 11
+Removing basic block 12
+Removing basic block 13
+Removing basic block 14
+Removing basic block 15
+void nested (int n)
+{
+  int i;
+  int _1;
+
+  <bb 2> [local count: 1137263]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 114863531]:
+
+  <bb 4> [local count: 114863530]:
+  if (n_8(D) > 0)
+    goto <bb 6>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 5> [local count: 958878294]:
+  i_10 = i_15 + 1;
+  if (n_8(D) != i_10)
+    goto <bb 6>; [94.50%]
+  else
+    goto <bb 7>; [5.50%]
+
+  <bb 6> [local count: 1014686024]:
+  # i_15 = PHI <i_10(5), 0(4)>
+  _1 = ready (i_15);
+  if (_1 != 0)
+    goto <bb 5>; [94.50%]
+  else
+    goto <bb 7>; [5.50%]
+
+  <bb 7> [local count: 108546037]:
+  # i_16 = PHI <n_8(D)(5), i_15(6)>
+  if (i_16 > 3)
+    goto <bb 8>; [70.90%]
+  else
+    goto <bb 9>; [29.10%]
+
+  <bb 8> [local count: 76958566]:
+  put (i_16);
+  goto <bb 3>; [100.00%]
+
+  <bb 9> [local count: 37904965]:
+  put (n_8(D));
+  goto <bb 3>; [100.00%]
+
+}
+
+

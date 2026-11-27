@@ -1,0 +1,71 @@
+
+;; Function serve (null)
+;; enabled by -tree-original
+
+
+{
+  <D.4473>:;
+  {
+    int c = get ();
+
+        int c = get ();
+    if (c > 10)
+      {
+        put (c);
+      }
+    else
+      {
+        put (-c);
+      }
+  }
+  goto <D.4473>;
+}
+
+
+;; Function either (null)
+;; enabled by -tree-original
+
+
+{
+  if (n < 0)
+    {
+      return get ();
+    }
+  <D.4479>:;
+  if (ready (n) != 0)
+    {
+      put (n);
+    }
+  n = n + 1;
+  goto <D.4479>;
+}
+
+
+;; Function nested (null)
+;; enabled by -tree-original
+
+
+{
+  <D.4489>:;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4487>;
+    <D.4488>:;
+    i = i + 1;
+    <D.4487>:;
+    if (i < n && ready (i) != 0) goto <D.4488>; else goto <D.4486>;
+    <D.4486>:;
+    if (i > 3)
+      {
+        put (i);
+      }
+    else
+      {
+        put (n);
+      }
+  }
+  goto <D.4489>;
+}
+

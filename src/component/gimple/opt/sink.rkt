@@ -89,49 +89,6 @@
   (define-values (cfg3 st3 commoned?) (sink-code st2 cfg2))
   (if (or unsplit? commoned?) (cleanup-tree-cfg st3 cfg3 print-cond-rhs) (values cfg3 st3)))
 
-;; connect_infinite_loops_to_exit: the sources of the fake edges to EXIT,
-;; in creation order (add_noreturn_fake_exit_edges first; then a reverse
-;; depth-first walk from EXIT, and for the next unvisited block in
-;; reverse chain order a dead end found by dfs_find_deadend)
-(define (connect-infinite-loops-to-exit cfg)
-  (define bbs (pvector->list (cfg-bbs cfg)))
-  (define noreturn (for/list ([b (in-list bbs)] #:when (pvector-empty? (cfg-succs cfg b))) b))
-  (define visited (make-hasheqv))
-  (define (walk! start)
-    (let loop ([stack (list start)])
-      (unless (null? stack)
-        (define b (car stack))
-        (define more (for/list ([p (in-pvector (cfg-preds cfg b))] #:unless (or (hash-ref visited p #f) (= p ENTRY)))
-                       (hash-set! visited p #t) p))
-        (loop (append more (cdr stack))))))
-  (hash-set! visited EXIT #t)
-  (for ([b (in-list noreturn)]) (hash-set! visited b #t))
-  (walk! EXIT)
-  (for ([b (in-list noreturn)]) (walk! b))
-  (define-values (loops _lb) (find-loops cfg (compute-dom (pvector-cons-left (pvector-cons-left (cfg-bbs cfg) EXIT) ENTRY) ENTRY
-                                                          (lambda (i) (for/pvector ([e (in-pvector (cfg-succs cfg i))]) (GEdge-dest e))))))
-  ;; dfs_find_deadend: follow the first successor (or the first exit of
-  ;; the block's loop) until a block without successors or a repeat
-  (define (find-deadend bb0)
-    (let loop ([bb bb0] [next bb0] [seen (hasheqv)])
-      (cond
-        [(pvector-empty? (cfg-succs cfg next)) next]
-        [(hash-ref seen next #f) bb]
-        [else
-         (define l (loop-of loops next))
-         (define exits (if l (loop-exits cfg l) '()))
-         (loop next (if (pair? exits) (cdr (car exits)) (GEdge-dest (pvector-first (cfg-succs cfg next))))
-               (hash-set seen next #t))])))
-  (let loop ([fakes noreturn])
-    (define unvisited (for/first ([b (in-list (reverse bbs))] #:unless (hash-ref visited b #f)) b))
-    (cond
-      [(not unvisited) fakes]
-      [else
-       (define d (find-deadend unvisited))
-       (hash-set! visited d #t)
-       (walk! d)
-       (loop (append fakes (list d)))])))
-
 (define (sink-code st0 cfg)
   (define st st0)
   (define major (gcc-major-version st))
@@ -140,11 +97,11 @@
   ;; connect_infinite_loops_to_exit: fake edges to EXIT from the blocks
   ;; without successors (add_noreturn_fake_exit_edges) and from a dead end
   ;; of every region the reverse walk from EXIT does not reach
-  (define fake-srcs (connect-infinite-loops-to-exit cfg))
+  (define-values (loops _lb) (find-loops cfg dom))
+  (define fake-srcs (connect-infinite-loops-to-exit cfg loops))
   (define pdom (compute-dom nodes EXIT (lambda (i) (if (= i EXIT)
                                                        (pvector-append (cfg-preds cfg i) (list->pvector fake-srcs))
                                                        (cfg-preds cfg i)))))
-  (define-values (loops _lb) (find-loops cfg dom))
   (define back (dfs-back-edges cfg))
   (define m (gcfg->mfn cfg))
   (define messages '())
