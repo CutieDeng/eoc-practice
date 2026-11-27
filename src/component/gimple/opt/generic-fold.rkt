@@ -73,7 +73,7 @@
          icst icst? icst-val int-fits-type? boolean-cst
          operand-equal? tree-nop-conversion-p negate-expr-p gf-strip-nops gf-strip-sign-nops
          gf-convert gf-build1 gf-build2 gf-build3 gf-binary const-binop gf-negate
-         comparison-code? invert-cmp swap-cmp commutative-code?)
+         comparison-code? invert-cmp swap-cmp commutative-code? addr-operand-constant?)
 
 ;; ------------------------------------------------------------
 ;; the state
@@ -810,6 +810,17 @@
        [(associate code t arg0 arg1)]
        [else #f])]
     [else #f]))
+
+;; recompute_tree_invariant_for_addr_expr on &OP for a decl or constant
+;; OP (build1 ADDR_EXPR, build_fold_addr_expr): staticp of a function,
+;; label, const decl or a static / external variable; other operands are
+;; taken as not constant
+(define (addr-operand-constant? d)
+  (and (Tree? d)
+       (case (tree-code d)
+         [(function_decl label_decl const_decl integer_cst real_cst string_cst) #t]
+         [(var_decl) (and (or (tree-attr d 'static #f) (tree-attr d 'external #f)) #t)]
+         [else #f])))
 
 ;; TREE_CONSTANT of a GENERIC operand: constants, addresses of static /
 ;; external objects and functions, and conversions / sums of those

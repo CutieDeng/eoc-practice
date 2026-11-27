@@ -254,7 +254,7 @@
 (define (addr-of t)
   (let-values ([(pt st) (pointer-to (gs) (tree-type t))])
     (gs! st)
-    (make-tree 'addr_expr #:type pt #:ops (list t) #:attrs (list (cons 'constant #f)))))
+    (make-tree 'addr_expr #:type pt #:ops (list t) #:attrs (list (cons 'constant (addr-operand-constant? t))))))
 
 ;; contain_complex_addr_expr (GCC 12)
 (define (contain-complex-addr-expr e0)

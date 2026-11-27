@@ -1,0 +1,96 @@
+
+;; Function flip (flip, funcdef_no=0, decl_uid=4469, cgraph_uid=1, symbol_order=0)
+
+int flip (int start, int end)
+{
+  unsigned long ivtmp.7;
+  char _1;
+  int _2;
+  int _3;
+  char _4;
+  unsigned char _5;
+  unsigned char _6;
+  char _7;
+  unsigned long _25;
+  unsigned long _26;
+  void * _27;
+  void * _28;
+  void * _29;
+  unsigned long _30;
+  unsigned int _31;
+  unsigned int _32;
+  unsigned int _33;
+  unsigned long _34;
+  unsigned long _35;
+  unsigned long _36;
+  unsigned long _37;
+
+  <bb 2> [local count: 149451601]:
+  if (start_14(D) == end_15(D))
+    goto <bb 10>; [20.97%]
+  else
+    goto <bb 3>; [79.03%]
+
+  <bb 3> [local count: 118111600]:
+  if (start_14(D) > end_15(D))
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 4> [local count: 59055800]:
+
+  <bb 5> [local count: 118111600]:
+  # start_8 = PHI <start_14(D)(4), end_15(D)(3)>
+  # end_10 = PHI <end_15(D)(4), start_14(D)(3)>
+  mark (start_8, end_10);
+  if (start_8 != end_10)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 6> [local count: 105119324]:
+  _25 = (unsigned long) start_8;
+  _26 = (unsigned long) &buf;
+  ivtmp.7_21 = _25 + _26;
+  _30 = (unsigned long) start_8;
+  _31 = (unsigned int) end_10;
+  _32 = (unsigned int) start_8;
+  _33 = _31 - _32;
+  _34 = (unsigned long) _33;
+  _35 = _30 + _34;
+  _36 = (unsigned long) &buf;
+  _37 = _35 + _36;
+
+  <bb 7> [local count: 955630224]:
+  # ivtmp.7_9 = PHI <ivtmp.7_22(9), ivtmp.7_21(6)>
+  _27 = (void *) ivtmp.7_9;
+  _1 = MEM[(char *)_27];
+  _2 = (int) _1;
+  _3 = upper (_2);
+  if (_3 != 0)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 9>; [50.00%]
+
+  <bb 8> [local count: 477815112]:
+  _28 = (void *) ivtmp.7_9;
+  _4 = MEM[(char *)_28];
+  _5 = (unsigned char) _4;
+  _6 = _5 + 32;
+  _7 = (char) _6;
+  _29 = (void *) ivtmp.7_9;
+  MEM[(char *)_29] = _7;
+
+  <bb 9> [local count: 955630224]:
+  ivtmp.7_22 = ivtmp.7_9 + 1;
+  if (ivtmp.7_22 != _37)
+    goto <bb 7>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 10> [local count: 149451601]:
+  return 0;
+
+}
+
+

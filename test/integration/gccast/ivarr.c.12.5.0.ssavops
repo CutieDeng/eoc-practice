@@ -1,0 +1,92 @@
+
+;; Function flip (flip, funcdef_no=0, decl_uid=3612, cgraph_uid=1, symbol_order=0)
+
+int flip (int start, int end)
+{
+  int t;
+  int D.3622;
+  char _1;
+  int _2;
+  int _3;
+  char _4;
+  unsigned char _5;
+  unsigned char _6;
+  char _7;
+  int _11;
+  int _22;
+  int _26;
+
+  <bb 2> :
+  if (start_15(D) == end_16(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _26 = 0;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 12>; [INV]
+
+  <bb 4> :
+  if (start_15(D) > end_16(D))
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  t_17 = start_15(D);
+  start_18 = end_16(D);
+  end_19 = t_17;
+
+  <bb 6> :
+  # start_8 = PHI <start_15(D)(4), start_18(5)>
+  # end_10 = PHI <end_16(D)(4), end_19(5)>
+  # .MEM_21 = VDEF <.MEM_20(D)>
+  mark (start_8, end_10);
+  goto <bb 10>; [INV]
+
+  <bb 7> :
+  # VUSE <.MEM_13>
+  _1 = buf[start_9];
+  _2 = (int) _1;
+  # .MEM_23 = VDEF <.MEM_13>
+  _3 = upper (_2);
+  if (_3 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  # VUSE <.MEM_23>
+  _4 = buf[start_9];
+  _5 = (unsigned char) _4;
+  _6 = _5 + 32;
+  _7 = (char) _6;
+  # .MEM_24 = VDEF <.MEM_23>
+  buf[start_9] = _7;
+
+  <bb 9> :
+  # .MEM_12 = PHI <.MEM_23(7), .MEM_24(8)>
+  start_25 = start_9 + 1;
+
+  <bb 10> :
+  # start_9 = PHI <start_8(6), start_25(9)>
+  # .MEM_13 = PHI <.MEM_21(6), .MEM_12(9)>
+  if (start_9 != end_10)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  _22 = 0;
+
+  <bb 12> :
+  # _11 = PHI <_26(3), _22(11)>
+  # .MEM_14 = PHI <.MEM_20(D)(3), .MEM_13(11)>
+<L9>:
+  # VUSE <.MEM_14>
+  return _11;
+
+}
+
+

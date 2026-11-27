@@ -29,7 +29,7 @@
          "../ssa.rkt"
          "ssa-ops.rkt")
 
-(provide gcfg->mfn mfn->gcfg mfn-cfg mfn-live?
+(provide gcfg->mfn mfn->gcfg mfn-cfg mfn-live? mfn-update-stmt!
          mfn-stmt mfn-bb mfn-phi? mfn-phis mfn-stmts mfn-first mfn-last mfn-next mfn-prev
          mfn-def mfn-def-of-version mfn-def-stmt mfn-use-ids mfn-imm-uses mfn-num-uses mfn-single-use? mfn-zero-uses? mfn-released?
          mfn-replace! mfn-relink! mfn-remove! mfn-insert-before! mfn-insert-after! mfn-release-name! mfn-unlink-vdef!
@@ -163,6 +163,18 @@
   (remove-tables! m id (cell-stmt c))
   (set-cell-stmt! c g)
   (add-tables! m id g))
+
+;; update_stmt on an unchanged statement: its uses are relinked at the
+;; head of the immediate-use lists (a fresh stamp)
+(define (mfn-update-stmt! m id)
+  (define c (cell-of m id))
+  (define g (cell-stmt c))
+  (unless (gphi? g)
+    (define n (mfn-next-stamp m))
+    (set-mfn-next-stamp! m (add1 n))
+    (remove-tables! m id g)
+    (set-cell-stmt! c (stmt-set-flag g 'stamp n))
+    (add-tables! m id (cell-stmt c))))
 
 ;; gsi_remove + release_defs / remove_phi_node (release)
 (define (mfn-remove! m id)

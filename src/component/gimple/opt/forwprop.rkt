@@ -533,6 +533,7 @@
         (when id
           (define next (mfn-next m id))
           (define g (mfn-stmt m id))
+          (define again #f)
           (when (gassign? g)
             (define lhs (gassign-lhs g)) (define rhs (gassign-rhs1 g)) (define code (gassign-code g))
             (when (and (ssa-name? lhs) (not (mfn-zero-uses? m lhs)))
@@ -548,16 +549,27 @@
                    (release-defs! g))]
                 [(eq? code 'pointer_plus_expr)
                  (define off (gassign-rhs2 g))
-                 (when (and (icst? off) (can-propagate-from f g) (not (simple-iv-increment? m g)))
-                   (define inner (make-tree 'mem_ref #:type (type-type st0 (tree-type rhs))
-                                            #:ops (list rhs (fold-convert st0 (ptr-type st0) off))))
-                   (define def-rhs (make-tree 'addr_expr #:type (tree-type rhs) #:ops (list inner)))
-                   (when (forward-propagate-addr-expr! f lhs def-rhs #t)
-                     (fwprop-invalidate-lattice! f lhs)
-                     (mfn-remove! m id)
-                     (release-defs! g)))]
+                 (define inner (and (icst? off) (can-propagate-from f g) (not (simple-iv-increment? m g))
+                                    (make-tree 'mem_ref #:type (type-type st0 (tree-type rhs))
+                                               #:ops (list rhs (fold-convert st0 (ptr-type st0) off)))))
+                 (cond
+                   [(and inner (forward-propagate-addr-expr! f lhs (make-tree 'addr_expr #:type (tree-type rhs) #:ops (list inner)) #t))
+                    (fwprop-invalidate-lattice! f lhs)
+                    (mfn-remove! m id)
+                    (release-defs! g)]
+                   ;; invariant + off: fold_stmt_inplace and an unconditional
+                   ;; update_stmt (relinks the uses); a result that is no
+                   ;; longer a POINTER_PLUS_EXPR is visited again
+                   [(is-gimple-min-invariant st0 rhs)
+                    (define g1 (fold-stmt-no-follow st0 g))
+                    (when (and (gassign? g1) (equal? (gassign-lhs g1) lhs)
+                               (<= (length (stmt-real-uses g1)) (length (stmt-real-uses g))))
+                      (mfn-replace! m id g1))
+                    (mfn-update-stmt! m id)
+                    (unless (eq? (gassign-code (mfn-stmt m id)) 'pointer_plus_expr) (set! again #t))]
+                   [else (void)])]
                 [else (void)])))
-          (loop next)))
+          (if again (loop id) (loop next))))
       ;; second walk: substitution, folding, combining
       (let loop ([id (mfn-first m bb)])
         (when id

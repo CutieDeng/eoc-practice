@@ -1,0 +1,187 @@
+
+;; Function flip (flip, funcdef_no=0, decl_uid=3612, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+start = &NONLOCAL
+end = &NONLOCAL
+start_8 = start
+start_8 = end
+end_10 = end
+end_10 = start
+callescape(13) = NONLOCAL
+CALLUSED(14) = callescape(13)
+callarg(16) = start_8
+callarg(16) = callarg(16) + UNKNOWN
+callarg(16) = *callarg(16) + UNKNOWN
+CALLUSED(14) = callarg(16)
+*callarg(16) = callescape(13)
+CALLCLOBBERED(15) = callarg(16)
+callescape(13) = callarg(16)
+ESCAPED = start_8
+callarg(17) = end_10
+callarg(17) = callarg(17) + UNKNOWN
+callarg(17) = *callarg(17) + UNKNOWN
+CALLUSED(14) = callarg(17)
+*callarg(17) = callescape(13)
+CALLCLOBBERED(15) = callarg(17)
+callescape(13) = callarg(17)
+ESCAPED = end_10
+buf = NONLOCAL
+_1 = buf
+_2 = _1
+callescape(22) = NONLOCAL
+CALLUSED(23) = callescape(22)
+callarg(25) = _2
+callarg(25) = callarg(25) + UNKNOWN
+callarg(25) = *callarg(25) + UNKNOWN
+CALLUSED(23) = callarg(25)
+*callarg(25) = callescape(22)
+CALLCLOBBERED(24) = callarg(25)
+callescape(22) = callarg(25)
+ESCAPED = _2
+_3 = NONLOCAL
+_3 = callarg(25)
+_4 = buf
+_5 = _4
+_6 = _5
+_6 = &NONLOCAL
+_7 = _6
+buf = _7
+ESCAPED = _7
+start_25 = start_9
+start_25 = &NONLOCAL
+start_9 = start_8
+start_9 = start_25
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as buf
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+start = { NONLOCAL }
+end = { NONLOCAL } same as start
+start_8 = { NONLOCAL } same as start
+end_10 = { NONLOCAL } same as start
+mark = { }
+callescape(13) = { ESCAPED NONLOCAL }
+CALLUSED(14) = { ESCAPED NONLOCAL } same as callescape(13)
+CALLCLOBBERED(15) = { ESCAPED NONLOCAL }
+callarg(16) = { ESCAPED NONLOCAL }
+callarg(17) = { ESCAPED NONLOCAL }
+_1 = { ESCAPED NONLOCAL } same as buf
+buf = { ESCAPED NONLOCAL }
+_2 = { ESCAPED NONLOCAL } same as buf
+upper = { }
+callescape(22) = { ESCAPED NONLOCAL }
+CALLUSED(23) = { ESCAPED NONLOCAL } same as callescape(22)
+CALLCLOBBERED(24) = { ESCAPED NONLOCAL } same as callescape(22)
+callarg(25) = { ESCAPED NONLOCAL } same as callescape(22)
+_3 = { ESCAPED NONLOCAL } same as callescape(22)
+_4 = { ESCAPED NONLOCAL } same as buf
+_5 = { ESCAPED NONLOCAL } same as buf
+_6 = { ESCAPED NONLOCAL } same as buf
+_7 = { ESCAPED NONLOCAL } same as buf
+start_25 = { NONLOCAL } same as start
+start_9 = { NONLOCAL } same as start
+flip = { }
+
+
+Alias information for flip
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+int flip (int start, int end)
+{
+  int t;
+  char _1;
+  int _2;
+  int _3;
+  char _4;
+  unsigned char _5;
+  unsigned char _6;
+  char _7;
+
+  <bb 2> :
+  if (start_15(D) == end_16(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 11>; [INV]
+
+  <bb 4> :
+  if (start_15(D) > end_16(D))
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+
+  <bb 6> :
+  # start_8 = PHI <start_15(D)(4), end_16(D)(5)>
+  # end_10 = PHI <end_16(D)(4), start_15(D)(5)>
+  mark (start_8, end_10);
+  goto <bb 10>; [INV]
+
+  <bb 7> :
+  _1 = buf[start_9];
+  _2 = (int) _1;
+  _3 = upper (_2);
+  if (_3 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  _4 = buf[start_9];
+  _5 = (unsigned char) _4;
+  _6 = _5 + 32;
+  _7 = (char) _6;
+  buf[start_9] = _7;
+
+  <bb 9> :
+  start_25 = start_9 + 1;
+
+  <bb 10> :
+  # start_9 = PHI <start_8(6), start_25(9)>
+  if (start_9 != end_10)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  return 0;
+
+}
+
+

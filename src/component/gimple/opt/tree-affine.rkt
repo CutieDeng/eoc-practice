@@ -201,7 +201,7 @@
 (define (addr-of t)
   (let-values ([(pt st) (pointer-to (gs) (tree-type t))])
     (gs! st)
-    (make-tree 'addr_expr #:type pt #:ops (list t) #:attrs (list (cons 'constant #f)))))
+    (make-tree 'addr_expr #:type pt #:ops (list t) #:attrs (list (cons 'constant (addr-operand-constant? t))))))
 
 ;; add_elt_to_tree: EXPR + ELT * SCALE in TYPE
 (define (add-elt-to-tree expr t elt0 scale-in)

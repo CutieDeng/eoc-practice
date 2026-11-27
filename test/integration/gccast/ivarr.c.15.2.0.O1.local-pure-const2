@@ -1,0 +1,125 @@
+
+;; Function flip (flip, funcdef_no=0, decl_uid=4469, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of flip/1
+   scanning: if (start_14(D) == end_15(D))
+  scanning: if (start_14(D) > end_15(D))
+  scanning: _27 = (void *) ivtmp.7_9;
+  scanning: _1 = MEM[(char *)_27];
+    Indirect ref read is not const
+  scanning: _2 = (int) _1;
+  scanning: _3 = upper (_2);
+  scanning: if (_3 != 0)
+  scanning: _4 = MEM[(char *)_27];
+    Indirect ref read is not const
+  scanning: _5 = (unsigned char) _4;
+  scanning: _6 = _5 + 32;
+  scanning: _7 = (char) _6;
+  scanning: MEM[(char *)_27] = _7;
+    Indirect ref write is not const/pure
+  scanning: ivtmp.7_22 = ivtmp.7_9 + 1;
+  scanning: if (ivtmp.7_22 != _37)
+  scanning: return 0;
+  scanning: mark (start_35, end_23);
+  scanning: _25 = (unsigned long) start_35;
+  scanning: _26 = (unsigned long) &buf;
+  scanning: ivtmp.7_21 = _25 + _26;
+  scanning: _31 = (unsigned int) end_23;
+  scanning: _32 = (unsigned int) start_35;
+  scanning: _33 = _31 - _32;
+  scanning: _34 = (unsigned long) _33;
+  scanning: _37 = ivtmp.7_21 + _34;
+Function is locally looping.
+int flip (int start, int end)
+{
+  unsigned long ivtmp.7;
+  char _1;
+  int _2;
+  int _3;
+  char _4;
+  unsigned char _5;
+  unsigned char _6;
+  char _7;
+  unsigned long _25;
+  unsigned long _26;
+  void * _27;
+  unsigned int _31;
+  unsigned int _32;
+  unsigned int _33;
+  unsigned long _34;
+  unsigned long _37;
+
+  <bb 2> [local count: 149451601]:
+  if (start_14(D) == end_15(D))
+    goto <bb 10>; [20.97%]
+  else
+    goto <bb 3>; [79.03%]
+
+  <bb 10> [local count: 31340001]:
+  goto <bb 7>; [100.00%]
+
+  <bb 3> [local count: 118111600]:
+  if (start_14(D) > end_15(D))
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 11>; [50.00%]
+
+  <bb 11> [local count: 59055800]:
+  goto <bb 9>; [100.00%]
+
+  <bb 13> [local count: 850510900]:
+
+  <bb 4> [local count: 955630224]:
+  # ivtmp.7_9 = PHI <ivtmp.7_22(13), ivtmp.7_21(9)>
+  _27 = (void *) ivtmp.7_9;
+  _1 = MEM[(char *)_27];
+  _2 = (int) _1;
+  _3 = upper (_2);
+  if (_3 != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 12> [local count: 477815112]:
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 477815112]:
+  _4 = MEM[(char *)_27];
+  _5 = (unsigned char) _4;
+  _6 = _5 + 32;
+  _7 = (char) _6;
+  MEM[(char *)_27] = _7;
+
+  <bb 6> [local count: 955630224]:
+  ivtmp.7_22 = ivtmp.7_9 + 1;
+  if (ivtmp.7_22 != _37)
+    goto <bb 13>; [89.00%]
+  else
+    goto <bb 14>; [11.00%]
+
+  <bb 14> [local count: 105119324]:
+
+  <bb 7> [local count: 149451601]:
+  return 0;
+
+  <bb 8> [local count: 59055800]:
+
+  <bb 9> [local count: 105119324]:
+  # start_35 = PHI <end_15(D)(8), start_14(D)(11)>
+  # end_23 = PHI <start_14(D)(8), end_15(D)(11)>
+  mark (start_35, end_23);
+  _25 = (unsigned long) start_35;
+  _26 = (unsigned long) &buf;
+  ivtmp.7_21 = _25 + _26;
+  _31 = (unsigned int) end_23;
+  _32 = (unsigned int) start_35;
+  _33 = _31 - _32;
+  _34 = (unsigned long) _33;
+  _37 = ivtmp.7_21 + _34;
+  goto <bb 4>; [100.00%]
+
+}
+
+
