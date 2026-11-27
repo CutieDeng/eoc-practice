@@ -1,0 +1,124 @@
+int c1 ()
+{
+  int D.3643;
+  int x;
+  int m;
+
+  x = get ();
+  m = MIN_EXPR <x, 0>;
+  use (m);
+  if (m < 0) goto <D.3641>; else goto <D.3642>;
+  <D.3641>:
+  D.3643 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3643;
+  <D.3642>:
+  D.3643 = 0;
+  return D.3643;
+}
+
+
+int a1 ()
+{
+  int D.3645;
+  int x;
+  int m;
+  _Bool b;
+
+  x = get ();
+  m = MIN_EXPR <x, 0>;
+  use (m);
+  b = m < 0;
+  D.3645 = (int) b;
+  return D.3645;
+}
+
+
+int c2 ()
+{
+  int D.3649;
+  int x;
+  int m;
+
+  x = get ();
+  m = MAX_EXPR <x, 5>;
+  use (m);
+  if (m > 3) goto <D.3647>; else goto <D.3648>;
+  <D.3647>:
+  D.3649 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3649;
+  <D.3648>:
+  D.3649 = 0;
+  return D.3649;
+}
+
+
+int c3 ()
+{
+  int D.3653;
+  int x;
+  int m;
+
+  x = get ();
+  m = MIN_EXPR <x, 7>;
+  use (m);
+  if (m <= 3) goto <D.3651>; else goto <D.3652>;
+  <D.3651>:
+  D.3653 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3653;
+  <D.3652>:
+  D.3653 = 0;
+  return D.3653;
+}
+
+
+int eq ()
+{
+  int D.3657;
+  int x;
+  int m;
+
+  x = get ();
+  m = MIN_EXPR <x, 5>;
+  use (m);
+  if (m == 7) goto <D.3655>; else goto <D.3656>;
+  <D.3655>:
+  D.3657 = 3;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3657;
+  <D.3656>:
+  if (m == 2) goto <D.3658>; else goto <D.3659>;
+  <D.3658>:
+  D.3657 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3657;
+  <D.3659>:
+  D.3657 = 0;
+  return D.3657;
+}
+
+
+int d ()
+{
+  int D.3663;
+  int x;
+  int y;
+  int m;
+
+  x = get ();
+  y = get ();
+  m = MIN_EXPR <y, x>;
+  use (m);
+  if (x >= m) goto <D.3661>; else goto <D.3662>;
+  <D.3661>:
+  D.3663 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3663;
+  <D.3662>:
+  D.3663 = 0;
+  return D.3663;
+}
+
+

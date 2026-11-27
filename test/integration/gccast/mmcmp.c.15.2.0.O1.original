@@ -1,0 +1,118 @@
+
+;; Function c1 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = get ();
+  int m = MIN_EXPR <x, 0>;
+
+    int x = get ();
+    int m = MIN_EXPR <x, 0>;
+  use (m);
+  if (m < 0)
+    {
+      return 1;
+    }
+  return 0;
+}
+
+
+;; Function a1 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = get ();
+  int m = MIN_EXPR <x, 0>;
+  _Bool b = m < 0;
+
+    int x = get ();
+    int m = MIN_EXPR <x, 0>;
+  use (m);
+    _Bool b = m < 0;
+  return (int) b;
+}
+
+
+;; Function c2 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = get ();
+  int m = MAX_EXPR <x, 5>;
+
+    int x = get ();
+    int m = MAX_EXPR <x, 5>;
+  use (m);
+  if (m > 3)
+    {
+      return 1;
+    }
+  return 0;
+}
+
+
+;; Function c3 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = get ();
+  int m = MIN_EXPR <x, 7>;
+
+    int x = get ();
+    int m = MIN_EXPR <x, 7>;
+  use (m);
+  if (m <= 3)
+    {
+      return 1;
+    }
+  return 0;
+}
+
+
+;; Function eq (null)
+;; enabled by -tree-original
+
+
+{
+  int x = get ();
+  int m = MIN_EXPR <x, 5>;
+
+    int x = get ();
+    int m = MIN_EXPR <x, 5>;
+  use (m);
+  if (m == 7)
+    {
+      return 3;
+    }
+  if (m == 2)
+    {
+      return 1;
+    }
+  return 0;
+}
+
+
+;; Function d (null)
+;; enabled by -tree-original
+
+
+{
+  int x = get ();
+  int y = get ();
+  int m = MIN_EXPR <y, x>;
+
+    int x = get ();
+    int y = get ();
+    int m = MIN_EXPR <y, x>;
+  use (m);
+  if (x >= m)
+    {
+      return 1;
+    }
+  return 0;
+}
+

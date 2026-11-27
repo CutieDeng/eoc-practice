@@ -896,6 +896,79 @@
 ;;    the constant (lt/le) == (C1 < 0 != op is minus).
 ;;  Not ported: GCC 15's wrapping-type X +- C1 CMP C2 cases, x * C1 == C2.
 ;;  -> #f or (list code op1 op2 op3)
+;; match.pd's MIN / MAX comparisons, in file order:
+;; A "MIN (X, Y) == X -> X <= Y" (cmp:c (minmax:c @0 @1) @0) -> (out @0 @1)
+;;   for an integral @0: GCC 12 eq / ne (min: le gt, max: ge lt); GCC 15
+;;   adds min lt / ge (gt le) and max gt / le (lt ge);
+;; B "MIN (X, 5) == 0 -> X == 0" (eq / ne of min / max @0 INTEGER_CST@1
+;;   with INTEGER_CST@2): the constant when C1 is below (min) / above
+;;   (max) C2, (cmp @0 @2) when on the other side;
+;; D "X <= MAX (X, Y) -> true" (cmp @0 (minmax:c @0 @1)), cmp:c in GCC 15
+;;   (in GCC 15's order before C, in GCC 12's after);
+;; C "MIN (X, C1) < C2 -> X < C2 || C1 < C2": (comb (cmp @0 @2) (cmp @1
+;;   @2)), the first comparison built as a statement before the second
+;;   folds to a constant (gimple_build into the sequence), then the
+;;   combination resimplified (an absorbing constant leaves the built
+;;   statement unused).
+(define (minmax-compare-rules st m valueize type code a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define major (gcc-major-version st))
+  (define cmps '(lt_expr le_expr gt_expr ge_expr eq_expr ne_expr))
+  (define (minmax-of t) (let-values ([(c x y) (defr t)]) (and (memq c '(min_expr max_expr)) (list c (v x) (v y)))))
+  (define (same? x y) (or (and (ssa-name? x) (ssa-name? y) (ssa-name=? x y)) (and (icst? x) (icst? y) (= (integer-cst-value x) (integer-cst-value y)) (eqv? (tree-type x) (tree-type y)))))
+  (define (bool-cst t?) (let ([k (build-int-cst st type (if t? 1 0))]) (list (tree-code k) k #f #f)))
+  (define (sign-of t) (type-unsigned?* st (tree-type t)))
+  (define (lt? x y) (< (integer-cst-value x) (integer-cst-value y)))
+  (define (gt? x y) (> (integer-cst-value x) (integer-cst-value y)))
+  (define ruleA
+    (if (>= major 15)
+        '((min_expr eq_expr le_expr) (min_expr ne_expr gt_expr) (min_expr lt_expr gt_expr) (min_expr ge_expr le_expr)
+          (max_expr eq_expr ge_expr) (max_expr ne_expr lt_expr) (max_expr gt_expr lt_expr) (max_expr le_expr ge_expr))
+        '((min_expr eq_expr le_expr) (min_expr ne_expr gt_expr) (max_expr eq_expr ge_expr) (max_expr ne_expr lt_expr))))
+  ;; A: (cmp:c (minmax:c @0 @1) @0)
+  (define (rule-a)
+    (for*/or ([form (in-list (list (list code a b) (list (swap-tree-comparison code) b a)))])
+      (define c (car form)) (define mm (minmax-of (cadr form))) (define z (caddr form))
+      (and mm (memq c cmps)
+           (let ([e (assoc (list (car mm) c) (map (lambda (r) (cons (list (car r) (cadr r)) (caddr r))) ruleA))])
+             (and e
+                  (for/or ([pq (in-list (list (cons (cadr mm) (caddr mm)) (cons (caddr mm) (cadr mm))))])
+                    (and (same? (car pq) z) (integral-type-p st (tree-type z))
+                         (list (cdr e) z (cdr pq) #f))))))))
+  ;; B
+  (define (rule-b)
+    (define mm (minmax-of a))
+    (and mm (memq code '(eq_expr ne_expr)) (icst? b) (icst? (caddr mm))
+         (let ([c1 (caddr mm)] [ne? (eq? code 'ne_expr)])
+           (if (eq? (car mm) 'min_expr)
+               (cond [(lt? c1 b) (bool-cst ne?)] [(gt? c1 b) (list code (cadr mm) b #f)] [else #f])
+               (cond [(gt? c1 b) (bool-cst ne?)] [(lt? c1 b) (list code (cadr mm) b #f)] [else #f])))))
+  ;; D: (cmp @0 (minmax:c @0 @1)), cmp:c from GCC 15
+  (define (rule-d)
+    (define table '((min_expr ge_expr) (min_expr lt_expr) (max_expr le_expr) (max_expr gt_expr)))
+    (for/or ([form (in-list (if (>= major 15) (list (list code a b) (list (swap-tree-comparison code) b a)) (list (list code a b))))])
+      (define c (car form)) (define x (cadr form)) (define mm (minmax-of (caddr form)))
+      (and mm (member (list (car mm) c) table)
+           (or (same? x (cadr mm)) (same? x (caddr mm)))
+           (bool-cst (memq c '(ge_expr le_expr))))))
+  ;; C
+  (define (rule-c)
+    (define mm (minmax-of a))
+    (define table '((min_expr lt_expr bit_ior_expr) (min_expr le_expr bit_ior_expr) (max_expr gt_expr bit_ior_expr) (max_expr ge_expr bit_ior_expr)
+                    (min_expr gt_expr bit_and_expr) (min_expr ge_expr bit_and_expr) (max_expr lt_expr bit_and_expr) (max_expr le_expr bit_and_expr)))
+    (define e (and mm (assoc (list (car mm) code) (map (lambda (r) (cons (list (car r) (cadr r)) (caddr r))) table))))
+    (and e (icst? b) (icst? (caddr mm))
+         (let* ([x0 (cadr mm)] [c1 (caddr mm)]
+                [first (build-operand st m valueize #t type code x0 b)]
+                [second (fold-const-compare st code type c1 b)])
+           (and first second (icst? second)
+                (let ([t? (not (integer-zerop second))])
+                  (if (eq? (cdr e) 'bit_ior_expr)
+                      (if t? (bool-cst #t) (list (tree-code first) first #f #f))
+                      (if t? (list (tree-code first) first #f #f) (bool-cst #f))))))))
+  (or (rule-a) (rule-b)
+      (if (>= major 15) (or (rule-d) (rule-c)) (or (rule-c) (rule-d)))))
+
 (define (comparison-rules st m valueize type code a b defr)
   (define (v x) (if (ssa-name? x) (valueize x) x))
   (define (bin c x y) (list c x y #f))
@@ -907,6 +980,8 @@
     (cond [(zero? x) 0] [(type-unsigned?* st (tree-type c)) 1] [(< x 0) -1] [else 1]))
   (define-values (ac a1 a2) (defr a))
   (or
+   ;; comparisons of MIN / MAX (match.pd 12.5:3252-3300, 15.2:4711-4762)
+   (minmax-compare-rules st m valueize type code a b defr)
    ;; the constant's magnitude
    (and (icst? b) (memq code '(le_expr gt_expr)) (= (sgn b) -1)
         (bin (if (eq? code 'le_expr) 'lt_expr 'ge_expr) a (build-int-cst st (tree-type b) (add1 (integer-cst-value b)))))
