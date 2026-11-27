@@ -1,0 +1,186 @@
+
+;; Function le (le, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+int le ()
+{
+  int r;
+  int D.4484;
+  int _1;
+  int _6;
+  int _8;
+  int _10;
+
+  <bb 2> :
+  # .MEM_4 = VDEF <.MEM_3(D)>
+  r_5 = get ();
+  if (r_5 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_9 = VDEF <.MEM_4>
+  say (r_5);
+  _10 = r_5;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 4> :
+  if (r_5 <= 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  # .MEM_7 = VDEF <.MEM_4>
+  say (0);
+  _8 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 6> :
+  _6 = 0;
+
+  <bb 7> :
+  # _1 = PHI <_10(3), _8(5), _6(6)>
+  # .MEM_2 = PHI <.MEM_9(3), .MEM_7(5), .MEM_4(6)>
+<L4>:
+  # VUSE <.MEM_2>
+  return _1;
+
+}
+
+
+
+;; Function ge (ge, funcdef_no=1, decl_uid=4472, cgraph_uid=2, symbol_order=1)
+
+int ge (int x)
+{
+  int D.4490;
+  int _1;
+  int _7;
+  int _9;
+
+  <bb 2> :
+  if (x_4(D) > 5)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_8 = VDEF <.MEM_5(D)>
+  say (x_4(D));
+  _9 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 4> :
+  if (x_4(D) > 4)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  say (5);
+
+  <bb 6> :
+  # .MEM_2 = PHI <.MEM_5(D)(4), .MEM_6(5)>
+  _7 = 0;
+
+  <bb 7> :
+  # _1 = PHI <_9(3), _7(6)>
+  # .MEM_3 = PHI <.MEM_8(3), .MEM_2(6)>
+<L4>:
+  # VUSE <.MEM_3>
+  return _1;
+
+}
+
+
+
+;; Function lt (lt, funcdef_no=2, decl_uid=4475, cgraph_uid=3, symbol_order=2)
+
+int lt (int x)
+{
+  int D.4496;
+  int _1;
+  int _7;
+  int _9;
+
+  <bb 2> :
+  if (x_4(D) <= 2)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_8 = VDEF <.MEM_5(D)>
+  say (x_4(D));
+  _9 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [INV]
+
+  <bb 4> :
+  if (x_4(D) <= 3)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  say (3);
+
+  <bb 6> :
+  # .MEM_2 = PHI <.MEM_5(D)(4), .MEM_6(5)>
+  _7 = 0;
+
+  <bb 7> :
+  # _1 = PHI <_9(3), _7(6)>
+  # .MEM_3 = PHI <.MEM_8(3), .MEM_2(6)>
+<L4>:
+  # VUSE <.MEM_3>
+  return _1;
+
+}
+
+
+
+;; Function asg (asg, funcdef_no=3, decl_uid=4478, cgraph_uid=4, symbol_order=3)
+
+int asg (int r)
+{
+  _Bool z;
+  int D.4502;
+  int _1;
+  int _7;
+  int _9;
+
+  <bb 2> :
+  if (r_3(D) < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_8 = VDEF <.MEM_5(D)>
+  say (r_3(D));
+  _9 = 2;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  z_4 = r_3(D) <= 0;
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  _7 = keep (z_4);
+
+  <bb 5> :
+  # _1 = PHI <_9(3), _7(4)>
+  # .MEM_2 = PHI <.MEM_8(3), .MEM_6(4)>
+<L2>:
+  # VUSE <.MEM_2>
+  return _1;
+
+}
+
+

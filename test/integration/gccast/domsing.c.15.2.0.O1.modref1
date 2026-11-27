@@ -1,0 +1,178 @@
+
+;; Function le (le, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+
+
+modref analyzing 'le/1' (ipa=0)
+Always executed bbbs (assuming return or EH): 2, 6
+ - Analyzing call:r_5 = get ();
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing call:say (r_5);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int le ()
+{
+  int r;
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  r_5 = get ();
+  if (r_5 < 0)
+    goto <bb 3>; [14.99%]
+  else
+    goto <bb 4>; [85.01%]
+
+  <bb 3> [local count: 160953896]:
+  say (r_5);
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 912787928]:
+  if (r_5 <= 0)
+    goto <bb 5>; [0.36%]
+  else
+    goto <bb 6>; [99.64%]
+
+  <bb 5> [local count: 3286038]:
+  say (0);
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 6> [local count: 1073741824]:
+  # _1 = PHI <r_5(3), -1(5), 0(4)>
+  return _1;
+
+}
+
+
+
+;; Function ge (ge, funcdef_no=1, decl_uid=4472, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'ge/2' (ipa=0)
+Analyzing flags of ssa name: x_4(D)
+  Analyzing stmt: say (x_4(D));
+  current flags of x_4(D)
+flags of ssa name x_4(D)
+Always executed bbbs (assuming return or EH): 2, 6
+ - Analyzing call:say (x_4(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int ge (int x)
+{
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_4(D) > 5)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 4>; [79.76%]
+
+  <bb 3> [local count: 217325344]:
+  say (x_4(D));
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 856416480]:
+  if (x_4(D) > 4)
+    goto <bb 5>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 5> [local count: 282617437]:
+  say (5);
+
+  <bb 6> [local count: 1073741824]:
+  # _1 = PHI <1(3), 0(5), 0(4)>
+  return _1;
+
+}
+
+
+
+;; Function lt (lt, funcdef_no=2, decl_uid=4475, cgraph_uid=3, symbol_order=2)
+
+
+
+modref analyzing 'lt/3' (ipa=0)
+Analyzing flags of ssa name: x_4(D)
+  Analyzing stmt: say (x_4(D));
+  current flags of x_4(D)
+flags of ssa name x_4(D)
+Always executed bbbs (assuming return or EH): 2, 6
+ - Analyzing call:say (x_4(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int lt (int x)
+{
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_4(D) <= 2)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 4>; [79.76%]
+
+  <bb 3> [local count: 217325344]:
+  say (x_4(D));
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 856416480]:
+  if (x_4(D) <= 3)
+    goto <bb 5>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 5> [local count: 282617437]:
+  say (3);
+
+  <bb 6> [local count: 1073741824]:
+  # _1 = PHI <1(3), 0(5), 0(4)>
+  return _1;
+
+}
+
+
+
+;; Function asg (asg, funcdef_no=3, decl_uid=4478, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'asg/4' (ipa=0)
+Analyzing flags of ssa name: r_3(D)
+  Analyzing stmt: say (r_3(D));
+  current flags of r_3(D)
+flags of ssa name r_3(D)
+Always executed bbbs (assuming return or EH): 2, 5
+ - Analyzing call:say (r_3(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+int asg (int r)
+{
+  _Bool z;
+  int _1;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  if (r_3(D) < 0)
+    goto <bb 3>; [16.16%]
+  else
+    goto <bb 4>; [83.84%]
+
+  <bb 3> [local count: 173516680]:
+  say (r_3(D));
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 900225144]:
+  z_4 = r_3(D) <= 0;
+  _7 = keep (z_4);
+
+  <bb 5> [local count: 1073741824]:
+  # _1 = PHI <2(3), _7(4)>
+  return _1;
+
+}
+
+

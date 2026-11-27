@@ -1,0 +1,75 @@
+
+;; Function le (null)
+;; enabled by -tree-original
+
+
+{
+  int r = get ();
+
+    int r = get ();
+  if (r < 0)
+    {
+      say (r);
+      return r;
+    }
+  if (r <= 0)
+    {
+      say (0);
+      return -1;
+    }
+  return 0;
+}
+
+
+;; Function ge (null)
+;; enabled by -tree-original
+
+
+{
+  if (x > 5)
+    {
+      say (x);
+      return 1;
+    }
+  if (x > 4)
+    {
+      say (5);
+    }
+  return 0;
+}
+
+
+;; Function lt (null)
+;; enabled by -tree-original
+
+
+{
+  if (x <= 2)
+    {
+      say (x);
+      return 1;
+    }
+  if (x <= 3)
+    {
+      say (3);
+    }
+  return 0;
+}
+
+
+;; Function asg (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool z = r <= 0;
+
+  if (r < 0)
+    {
+      say (r);
+      return 2;
+    }
+    _Bool z = r <= 0;
+  return keep (z);
+}
+

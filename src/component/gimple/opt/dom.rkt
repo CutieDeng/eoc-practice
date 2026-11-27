@@ -59,7 +59,7 @@
 ;; oracle has no TBAA alias sets, so tbaa_p (true for loads, false for the
 ;; redundant store probe) makes no difference, and refs_same_for_tbaa_p of
 ;; the store probe is not checked.
-;; Not ported: test_for_singularity, EH and noreturn fixups;
+;; Not ported: EH and noreturn fixups;
 ;; GCC 12's dom_jt_simplifier range queries (vr_values:
 ;; vrp_evaluate_conditional, find_case_label_range, the singleton of
 ;; extract_range_from_stmt, the ranges dom_jt_state records), so a GCC 12
@@ -721,7 +721,9 @@
           (when (and cached (equal? (tkey cached) (tkey rhs)))
             (mfn-unlink-vdef! m id)
             (mfn-remove! m id)
-            (return #f))))
+            (return #f)))
+        ;; not redundant: test_for_singularity
+        (test-for-singularity! id))
       (define g3 (mfn-stmt m id))
       (when (gassign? g3) (record-equivalences-from-stmt! id may-optimize))
       (when (or modified (not (eq? g3 g)))
@@ -735,6 +737,32 @@
              (return (if (integer-zerop v) fe te)))]
           [else (void)]))
       #f))
+
+  ;; test_for_singularity (12.5 and 15.2 alike): a relational test X LE /
+  ;; GE Y (LT / GT against an INTEGER_CST taken as LE / GE C -+ 1) whose
+  ;; opposite bound X GE / LE Y is recorded true in the available
+  ;; expressions has a single true value: the test becomes X == Y (the
+  ;; statement is modified, so a condition is folded after)
+  (define (test-for-singularity! id)
+    (define g (mfn-stmt m id))
+    (define-values (code lhs rhs)
+      (cond
+        [(and (gassign? g) (eq? (gimple-rhs-class st (gassign-code g)) 'binary)) (values (gassign-code g) (gassign-rhs1 g) (gassign-rhs2 g))]
+        [(gcond? g) (values (gcond-code g) (gcond-lhs g) (gcond-rhs g))]
+        [else (values #f #f #f)]))
+    (when (or (memq code '(le_expr ge_expr)) (and (memq code '(lt_expr gt_expr)) (icst? rhs)))
+      (define rhs*
+        (case code
+          [(lt_expr) (fold-build2 st 'minus_expr (tree-type rhs) rhs (build-int-cst st (tree-type rhs) 1))]
+          [(gt_expr) (fold-build2 st 'plus_expr (tree-type rhs) rhs (build-int-cst st (tree-type rhs) 1))]
+          [else rhs]))
+      (define test-code (if (memq code '(ge_expr gt_expr)) 'le_expr 'ge_expr))
+      (define cached (lookup-avail-expr (gcond #f (hasheq) test-code lhs rhs* #f #f) #f))
+      (when (and cached (icst? cached) (integer-onep cached))
+        (replace! id
+                  (if (gassign? g)
+                      (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) 'eq_expr lhs rhs* #f)
+                      (gcond (gcond-loc g) (gcond-flags g) 'eq_expr lhs rhs* (gcond-true-label g) (gcond-false-label g)))))))
 
   (define (simple-iv-increment? g)
     (and (gassign? g) (ssa-name? (gassign-lhs g)) (memq (gassign-code g) '(plus_expr minus_expr pointer_plus_expr))
