@@ -1,0 +1,57 @@
+
+;; Function scan (scan, funcdef_no=0, decl_uid=3609, cgraph_uid=1, symbol_order=0)
+
+int scan (int argc)
+{
+  int v;
+  int _1;
+  int _4;
+
+  <bb 2> [local count: 114863530]:
+  argc_8 = argc_7(D) + -1;
+  if (argc_8 != 0)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 8>; [5.50%]
+
+  <bb 8> [local count: 6317494]:
+  goto <bb 5>; [100.00%]
+
+  <bb 7> [local count: 108546036]:
+
+  <bb 3> [local count: 1014686026]:
+  # argc_17 = PHI <argc_13(10), argc_8(7)>
+  # v_18 = PHI <v_12(10), 0(7)>
+  _1 = match (argc_17);
+  if (_1 != 0)
+    goto <bb 4>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 9> [local count: 55807731]:
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 958878296]:
+  v_12 = v_18 + 3;
+  argc_13 = argc_17 + -1;
+  if (argc_13 != 0)
+    goto <bb 10>; [94.50%]
+  else
+    goto <bb 11>; [5.50%]
+
+  <bb 10> [local count: 906139990]:
+  goto <bb 3>; [100.00%]
+
+  <bb 11> [local count: 52738306]:
+
+  <bb 5> [local count: 59055800]:
+  # v_19 = PHI <v_12(11), argc_8(8)>
+  use (v_19);
+
+  <bb 6> [local count: 114863531]:
+  # _4 = PHI <1(9), 0(5)>
+  return _4;
+
+}
+
+

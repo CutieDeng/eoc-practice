@@ -1,0 +1,47 @@
+
+;; Function scan (scan, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+int scan (int argc)
+{
+  int v;
+  int _1;
+  int _4;
+
+  <bb 2> :
+  argc_9 = argc_8(D) + -1;
+  goto <bb 6>; [INV]
+
+  <bb 3> :
+  _1 = match (argc_2);
+  if (_1 != 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  v_15 = v_3 + 3;
+  argc_16 = argc_2 + -1;
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 6> :
+  # argc_2 = PHI <argc_9(2), argc_16(4)>
+  # v_3 = PHI <0(2), v_15(4)>
+  if (argc_2 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  use (v_3);
+
+  <bb 8> :
+  # _4 = PHI <1(5), 0(7)>
+  return _4;
+
+}
+
+

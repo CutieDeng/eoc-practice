@@ -620,22 +620,27 @@
   ;; eliminate on a condition whose uses were replaced: fold_stmt with
   ;; follow_all_ssa_edges (gimple_simplify of the comparison through the
   ;; operands' definitions; a result needing new statements is not taken)
-  (define (fold-modified-cond g)
+  ;; eliminate's to_remove: the PHIs and statements the region VN
+  ;; eliminated stay in the IL (and on the use lists) until the walk ends
+  (define vn-pending '())
+  (define (fold-modified-cond g [orig #f])
     (define defs
       (for*/fold ([h (hasheqv)]) ([bb (in-pvector (cfg-bbs cfg))] [x (in-pvector (block-stmts bb))])
         (define l (stmt-ssa-lhs x))
         (if l (hash-set h (ssa-name-version l) x) h)))
-    ;; single_use in match.pd: GCC 12.5 counts the real uses (a shared
-    ;; X +- C1 keeps the comparison); 15.2 folds it (observed on einl.c
-    ;; f_big2; the versions in between are not checked)
+    ;; single_use in match.pd (12.5 and 15.2 alike): the real uses on the
+    ;; use lists at that moment, so a shared X +- C1 keeps the comparison:
+    ;; the eliminated PHIs and statements still pending removal count,
+    ;; and the condition itself has its replaced operands (SET_USE)
     (define uses
-      (and (< (gcc-major-version st) 15)
-           (let ([h (make-hasheqv)])
-             (for* ([bb (in-pvector (cfg-bbs cfg))]
-                    [x (in-sequences (in-pvector (block-phis bb)) (in-pvector (block-stmts bb)))]
-                    [u (in-list (stmt-use-names x))])
-               (hash-update! h (ssa-name-version u) add1 0))
-             (lambda (t) (hash-ref h (ssa-name-version t) 0)))))
+      (let ([h (make-hasheqv)])
+        (define (add! x k) (for ([u (in-list (stmt-use-names x))]) (hash-update! h (ssa-name-version u) (lambda (n) (+ n k)) 0)))
+        (for* ([bb (in-pvector (cfg-bbs cfg))]
+               [x (in-sequences (in-pvector (block-phis bb)) (in-pvector (block-stmts bb)))])
+          (add! x 1))
+        (for ([x (in-list vn-pending)]) (add! x 1))
+        (when orig (add! orig -1) (add! g 1))
+        (lambda (t) (hash-ref h (ssa-name-version t) 0))))
     (define r (parameterize ([use-count-oracle uses])
                 (simplify-cond st (lambda (t) (hash-ref defs (ssa-name-version t) #f)) values
                                (gcond-code g) (gcond-lhs g) (gcond-rhs g))))
@@ -672,6 +677,7 @@
   (define vn-removed '())
   (define (vn-region! spec)
     (set! vn-removed '())
+    (set! vn-pending '())
     (define entry (car spec)) (define new-header (cadr spec)) (define l (caddr spec))
     (define exit-bbs (cons new-header (for/list ([e (in-list (loop-exits cfg l))]) (cdr e))))
     (define region
@@ -729,6 +735,8 @@
                 (hash-set! valnum (ssa-name-version (gphi-result ph)) v)]))
       (for ([ph (in-pvector (block-phis bb))] #:when (hash-ref subst (ssa-name-version (gphi-result ph)) #f))
         (set! vn-removed (cons (ssa-name-version (gphi-result ph)) vn-removed)))
+      (for ([ph (in-pvector (block-phis bb))] #:when (hash-ref subst (ssa-name-version (gphi-result ph)) #f))
+        (set! vn-pending (cons ph vn-pending)))
       (set-phis! bb (for/pvector ([ph (in-pvector (block-phis bb))] #:unless (hash-ref subst (ssa-name-version (gphi-result ph)) #f)) ph))
       ;; visit_stmt / eliminate: an assignment whose value is a constant
       ;; or an available SSA name (its operands valueized; eliminate_avail:
@@ -765,7 +773,7 @@
                                                         #t))))))
                        (define changed #f)
                        (define g1 (map-uses g (lambda (t) (define v (value t)) (unless (eq? v t) (set! changed #t)) v)))
-                       (define g2 (cond [(gcond? g1) (if changed (fold-modified-cond g1) (fold-cond g1))]
+                       (define g2 (cond [(gcond? g1) (if changed (fold-modified-cond g1 g) (fold-cond g1))]
                                         [changed (fold-modified-assign g1)]
                                         [else g1]))
                        ;; propagate_value: SET_USE relinks the replaced uses; a folded

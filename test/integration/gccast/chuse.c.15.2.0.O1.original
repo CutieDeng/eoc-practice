@@ -1,0 +1,28 @@
+
+;; Function scan (null)
+;; enabled by -tree-original
+
+
+{
+  int v = 0;
+
+    int v = 0;
+   --argc;
+  goto <D.4470>;
+  <D.4471>:;
+  if (match (argc) != 0)
+    {
+      v = v + 3;
+       --argc;
+    }
+  else
+    {
+      return 1;
+    }
+  <D.4470>:;
+  if (argc != 0) goto <D.4471>; else goto <D.4469>;
+  <D.4469>:;
+  use (v);
+  return 0;
+}
+

@@ -1,0 +1,29 @@
+int scan (int argc)
+{
+  int D.4476;
+  int v;
+
+  v = 0;
+  argc = argc + -1;
+  goto <D.4470>;
+  <D.4471>:
+  _1 = match (argc);
+  if (_1 != 0) goto <D.4473>; else goto <D.4474>;
+  <D.4473>:
+  v = v + 3;
+  argc = argc + -1;
+  goto <D.4475>;
+  <D.4474>:
+  D.4476 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4476;
+  <D.4475>:
+  <D.4470>:
+  if (argc != 0) goto <D.4471>; else goto <D.4469>;
+  <D.4469>:
+  use (v);
+  D.4476 = 0;
+  return D.4476;
+}
+
+
