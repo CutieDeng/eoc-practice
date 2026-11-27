@@ -1,0 +1,125 @@
+
+;; Function setup (setup, funcdef_no=0, decl_uid=3612, cgraph_uid=1, symbol_order=0)
+
+int setup (int n)
+{
+  int r;
+  int D.3625;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+  int _16;
+  int _18;
+  int _20;
+  int _22;
+  int _24;
+
+  <bb 2> :
+  r_9 = step (n_7(D));
+  if (r_9 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  report ("first", r_9);
+  _24 = r_9;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 11>; [INV]
+
+  <bb 4> :
+  _1 = r_9 + n_7(D);
+  r_11 = step (_1);
+  if (r_11 < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  report ("second", r_11);
+  _22 = r_11;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 11>; [INV]
+
+  <bb 6> :
+  _2 = r_11 * 3;
+  r_13 = step (_2);
+  if (r_13 < 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  report ("third", r_13);
+  _20 = r_13;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 11>; [INV]
+
+  <bb 8> :
+  _3 = r_13 - n_7(D);
+  r_15 = step (_3);
+  if (r_15 < 0)
+    goto <bb 9>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 9> :
+  report ("fourth", r_15);
+  _18 = r_15;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 11>; [INV]
+
+  <bb 10> :
+  _16 = r_15;
+
+  <bb 11> :
+  # _4 = PHI <_24(3), _22(5), _20(7), _18(9), _16(10)>
+<L8>:
+  return _4;
+
+}
+
+
+
+;; Function run (run, funcdef_no=1, decl_uid=3616, cgraph_uid=2, symbol_order=1)
+
+int run (int n)
+{
+  int r;
+  int _1;
+  _Bool _2;
+  int _3;
+
+  <bb 2> :
+  r_9 = setup (n_7(D));
+  if (r_9 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  exit (1);
+
+  <bb 4> :
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  _1 = r_4 + -1;
+  r_12 = step (_1);
+
+  <bb 6> :
+  # r_4 = PHI <r_9(4), r_12(5)>
+  if (r_4 > 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  _2 = r_4 != 0;
+  _3 = (int) _2;
+  exit (_3);
+
+}
+
+

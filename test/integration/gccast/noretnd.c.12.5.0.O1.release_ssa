@@ -1,0 +1,108 @@
+
+;; Function setup (setup, funcdef_no=0, decl_uid=3612, cgraph_uid=1, symbol_order=0)
+
+Released 5 names, 25.00%, removed 5 holes
+int setup (int n)
+{
+  int r;
+  int _1;
+  int _2;
+  int _3;
+  int _4;
+
+  <bb 2> [local count: 1073741823]:
+  r_9 = step (n_7(D));
+  if (r_9 < 0)
+    goto <bb 3>; [26.36%]
+  else
+    goto <bb 4>; [73.64%]
+
+  <bb 3> [local count: 283038344]:
+  report ("first", r_9);
+  goto <bb 10>; [100.00%]
+
+  <bb 4> [local count: 790703480]:
+  _1 = n_7(D) + r_9;
+  r_11 = step (_1);
+  if (r_11 < 0)
+    goto <bb 5>; [26.36%]
+  else
+    goto <bb 6>; [73.64%]
+
+  <bb 5> [local count: 208429436]:
+  report ("second", r_11);
+  goto <bb 10>; [100.00%]
+
+  <bb 6> [local count: 582274043]:
+  _2 = r_11 * 3;
+  r_13 = step (_2);
+  if (r_13 < 0)
+    goto <bb 7>; [26.36%]
+  else
+    goto <bb 8>; [73.64%]
+
+  <bb 7> [local count: 153487437]:
+  report ("third", r_13);
+  goto <bb 10>; [100.00%]
+
+  <bb 8> [local count: 428786605]:
+  _3 = r_13 - n_7(D);
+  r_15 = step (_3);
+  if (r_15 < 0)
+    goto <bb 9>; [14.99%]
+  else
+    goto <bb 10>; [85.01%]
+
+  <bb 9> [local count: 64275111]:
+  report ("fourth", r_15);
+
+  <bb 10> [local count: 1073741824]:
+  # _4 = PHI <r_9(3), r_11(5), r_13(7), r_15(9), r_15(8)>
+  return _4;
+
+}
+
+
+
+;; Function run (run, funcdef_no=1, decl_uid=3616, cgraph_uid=2, symbol_order=1) (executed once)
+
+Released 0 names, 0.00%, removed 0 holes
+int run (int n)
+{
+  int r;
+  int _1;
+  _Bool _2;
+  int _3;
+
+  <bb 2> [local count: 158539061]:
+  r_9 = setup (n_7(D));
+  if (r_9 < 0)
+    goto <bb 3>; [25.50%]
+  else
+    goto <bb 7>; [74.50%]
+
+  <bb 7> [local count: 118111600]:
+  goto <bb 5>; [100.00%]
+
+  <bb 3> [local count: 40427461]:
+  exit (1);
+
+  <bb 4> [local count: 955630226]:
+  _1 = r_4 + -1;
+  r_12 = step (_1);
+
+  <bb 5> [local count: 1073741824]:
+  # r_4 = PHI <r_9(7), r_12(4)>
+  if (r_4 > 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 6>; [11.00%]
+
+  <bb 6> [local count: 118111600]:
+  _2 = r_4 != 0;
+  _3 = (int) _2;
+  exit (_3);
+
+}
+
+

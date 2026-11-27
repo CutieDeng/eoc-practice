@@ -1,0 +1,57 @@
+
+;; Function setup (null)
+;; enabled by -tree-original
+
+
+{
+  int r = step (n);
+
+    int r = step (n);
+  if (r < 0)
+    {
+      report ((const char *) "first", r);
+      return r;
+    }
+  r = step (r + n);
+  if (r < 0)
+    {
+      report ((const char *) "second", r);
+      return r;
+    }
+  r = step (r * 3);
+  if (r < 0)
+    {
+      report ((const char *) "third", r);
+      return r;
+    }
+  r = step (r - n);
+  if (r < 0)
+    {
+      report ((const char *) "fourth", r);
+      return r;
+    }
+  return r;
+}
+
+
+;; Function run (null)
+;; enabled by -tree-original
+
+
+{
+  int r = setup (n);
+
+    int r = setup (n);
+  if (r < 0)
+    {
+      exit (1);
+    }
+  goto <D.4477>;
+  <D.4478>:;
+  r = step (r + -1);
+  <D.4477>:;
+  if (r > 0) goto <D.4478>; else goto <D.4476>;
+  <D.4476>:;
+  exit (r != 0);
+}
+

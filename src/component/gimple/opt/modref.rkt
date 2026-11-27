@@ -889,6 +889,10 @@
      (define ignore-stores?
        (or (f? flags (bitwise-ior ECF-PURE ECF-CONST)) (f? flags ECF-NORETURN)))
      (define to (struct-copy msum to0))
+     ;; whether this merge sets non-determinism (both versions test
+     ;; ignore_nondeterminism_p with the callee's and the outer callers'
+     ;; flags; a noreturn caller is deterministic without flag_exceptions)
+     (define sets-nondet? #f)
      (define (collapsed) (let ([x (make-mtree)]) (set-mtree-every-base?! x #t) x))
      (unless callee-info
        (unless (f? flags (bitwise-ior ECF-CONST ECF-PURE ECF-NOVOPS)) (set-msum-loads! to (collapsed)))
@@ -900,6 +904,7 @@
              (f? flags ECF-NORETURN)))                  ; !flag_exceptions
        (when (and (not ignore-nondet?)
                   (or (>= major 15) (not callee-info) (msum-nondeterministic callee-info)))
+         (set! sets-nondet? #t)
          (set-msum-nondeterministic! to #t)))
      ;; useful_p runs on the IPA summaries, whose calls propagation adds
      ;; later: the caller's and callee's IPA-mode summaries merged (an
@@ -980,7 +985,10 @@
                  (unless ignore-stores?
                    (set-msum-stores! r (merged (msum-stores r) (msum-stores raw-callee))))])
               (when (msum-side-effects to) (set-msum-side-effects! r #t))
-              (when (msum-nondeterministic to) (set-msum-nondeterministic! r #t))
+              ;; the IPA summary is non-deterministic only through its own
+              ;; walk or a merge that sets it (TO is the early summary, whose
+              ;; walk merged the calls)
+              (when sets-nondet? (set-msum-nondeterministic! r #t))
               ;; the IPA analysis computes the parameter flags and kills as
               ;; the early one does: only the loads / stores differ
               (set-msum-arg-flags! r (msum-arg-flags to))

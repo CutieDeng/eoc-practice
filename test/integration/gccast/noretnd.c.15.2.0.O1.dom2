@@ -1,0 +1,150 @@
+
+;; Function run (run, funcdef_no=1, decl_uid=4473, cgraph_uid=2, symbol_order=1) (executed once)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 10 11 12 15 13 16 14
+;;
+;; Loop 1
+;;  header 13, latch 16
+;;  depth 1, outer 0
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.6630)
+;;  nodes: 13 16
+;; 2 succs { 3 4 }
+;; 3 succs { 10 }
+;; 4 succs { 5 6 }
+;; 5 succs { 10 }
+;; 6 succs { 7 8 }
+;; 7 succs { 10 }
+;; 8 succs { 9 10 }
+;; 9 succs { 10 }
+;; 10 succs { 12 11 }
+;; 11 succs { 15 14 }
+;; 12 succs { }
+;; 15 succs { 13 }
+;; 13 succs { 16 14 }
+;; 16 succs { 13 }
+;; 14 succs { }
+Exporting new  global ranges:
+============================
+Global Exported: _1 = [irange] int [0, 2147483646]
+Global Exported: r_8 = [irange] int [1, +INF]
+Global Exported: _17 = [irange] int [0, +INF]
+Global Exported: _19 = [irange] int [-2147483647, +INF]
+Global Exported: r_32 = [irange] int [-INF, 0]
+========= Done =============
+Removing basic block 10
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+.MEM_4 -> { .MEM_22 }
+_5 -> { _21 }
+_31 -> { _5 _21 }
+.MEM_35 -> { .MEM_4 .MEM_22 }
+
+SSA names to release after updating the SSA web
+
+_21 .MEM_22 
+Incremental SSA update started at block: 2
+Number of blocks in CFG: 19
+Number of blocks to update: 7 ( 37%)
+
+
+Removing basic block 15
+Removing basic block 16
+Merging blocks 17 and 11
+Merging blocks 18 and 12
+int run (int n)
+{
+  int r;
+  int r;
+  int _1;
+  _Bool _2;
+  int _3;
+  int _5;
+  int _15;
+  int _17;
+  int _19;
+  int _31;
+
+  <bb 2> [local count: 158539061]:
+  r_14 = step (n_7(D));
+  if (r_14 < 0)
+    goto <bb 3>; [26.36%]
+  else
+    goto <bb 4>; [73.64%]
+
+  <bb 3> [local count: 41790896]:
+  report ("first", r_14);
+  goto <bb 13>; [100.00%]
+
+  <bb 4> [local count: 116748165]:
+  _15 = n_7(D) + r_14;
+  r_16 = step (_15);
+  if (r_16 < 0)
+    goto <bb 5>; [26.36%]
+  else
+    goto <bb 6>; [73.64%]
+
+  <bb 5> [local count: 30774816]:
+  report ("second", r_16);
+  goto <bb 13>; [100.00%]
+
+  <bb 6> [local count: 85973349]:
+  _17 = r_16 * 3;
+  r_18 = step (_17);
+  if (r_18 < 0)
+    goto <bb 7>; [26.36%]
+  else
+    goto <bb 8>; [73.64%]
+
+  <bb 7> [local count: 22662575]:
+  report ("third", r_18);
+  goto <bb 13>; [100.00%]
+
+  <bb 8> [local count: 63310774]:
+  _19 = r_18 - n_7(D);
+  r_20 = step (_19);
+  if (r_20 < 0)
+    goto <bb 9>; [14.99%]
+  else
+    goto <bb 12>; [85.01%]
+
+  <bb 9> [local count: 9490285]:
+  report ("fourth", r_20);
+  goto <bb 13>; [100.00%]
+
+  <bb 10> [local count: 955630225]:
+  # r_8 = PHI <r_12(10), _5(12)>
+  _1 = r_8 + -1;
+  r_12 = step (_1);
+  if (r_12 > 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 118111600]:
+  # r_32 = PHI <r_12(10), _5(12)>
+  _2 = r_32 != 0;
+  _3 = (int) _2;
+  exit (_3);
+
+  <bb 12> [local count: 118111600]:
+  # _5 = PHI <r_20(8)>
+  if (_5 > 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 13> [local count: 40427461]:
+  # _31 = PHI <r_20(9), r_18(7), r_16(5), r_14(3)>
+  exit (1);
+
+}
+
+
