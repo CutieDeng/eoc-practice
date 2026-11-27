@@ -1,0 +1,51 @@
+int lo (int x)
+{
+  int D.3623;
+  int r;
+
+  r = step (x);
+  if (r < 0) goto <D.3621>; else goto <D.3622>;
+  <D.3621>:
+  D.3623 = r;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3623;
+  <D.3622>:
+  D.3623 = 0;
+  return D.3623;
+}
+
+
+int hi (int x)
+{
+  int D.3627;
+  int r;
+
+  r = step (x);
+  if (r > 9) goto <D.3625>; else goto <D.3626>;
+  <D.3625>:
+  D.3627 = r;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3627;
+  <D.3626>:
+  D.3627 = 9;
+  return D.3627;
+}
+
+
+int sel (int x)
+{
+  int D.3631;
+  int r;
+
+  r = step (x);
+  if (r < 0) goto <D.3629>; else goto <D.3630>;
+  <D.3629>:
+  D.3631 = other ();
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3631;
+  <D.3630>:
+  D.3631 = 0;
+  return D.3631;
+}
+
+

@@ -886,10 +886,12 @@
             [else (loop (cdr xs) (sub1 n))]))])]))
 
 ;; empty_block_p (no PHIs, nothing but labels)
+;; empty_block_p (gimple_empty_block_p, 12.5 and 15.2): no PHIs, and after
+;; the labels only GIMPLE_NOP / GIMPLE_PREDICT statements
 (define (middle-ok? c bb)
   (define b (cfg-block c bb))
   (and (pvector-empty? (GBlock-phis b))
-       (for/and ([g (in-pvector (GBlock-stmts b))]) (glabel? g))))
+       (for/and ([g (in-pvector (GBlock-stmts b))]) (or (glabel? g) (gpredict? g) (gnop? g)))))
 (define (non-label-stmts c bb)
   (for/list ([g (in-pvector (GBlock-stmts (cfg-block c bb)))] #:unless (glabel? g)) g))
 

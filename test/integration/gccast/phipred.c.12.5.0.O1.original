@@ -1,0 +1,48 @@
+
+;; Function lo (null)
+;; enabled by -tree-original
+
+
+{
+  int r = step (x);
+
+    int r = step (x);
+  if (r < 0)
+    {
+      return r;
+    }
+  return 0;
+}
+
+
+;; Function hi (null)
+;; enabled by -tree-original
+
+
+{
+  int r = step (x);
+
+    int r = step (x);
+  if (r > 9)
+    {
+      return r;
+    }
+  return 9;
+}
+
+
+;; Function sel (null)
+;; enabled by -tree-original
+
+
+{
+  int r = step (x);
+
+    int r = step (x);
+  if (r < 0)
+    {
+      return other ();
+    }
+  return 0;
+}
+

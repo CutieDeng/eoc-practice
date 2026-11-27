@@ -1,0 +1,63 @@
+
+;; Function lo (lo, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+Removing basic block 3
+Merging blocks 2 and 4
+int lo (int x)
+{
+  int r;
+  int _7;
+
+  <bb 2> :
+  r_5 = step (x_3(D));
+  _7 = MIN_EXPR <r_5, 0>;
+  return _7;
+
+}
+
+
+
+;; Function hi (hi, funcdef_no=1, decl_uid=4470, cgraph_uid=2, symbol_order=1)
+
+Removing basic block 3
+Merging blocks 2 and 4
+int hi (int x)
+{
+  int r;
+  int _7;
+
+  <bb 2> :
+  r_5 = step (x_3(D));
+  _7 = MAX_EXPR <r_5, 9>;
+  return _7;
+
+}
+
+
+
+;; Function sel (sel, funcdef_no=2, decl_uid=4474, cgraph_uid=3, symbol_order=2)
+
+int sel (int x)
+{
+  int r;
+  int _1;
+  int _9;
+
+  <bb 2> :
+  r_6 = step (x_4(D));
+  if (r_6 < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _9 = other ();
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> :
+  # _1 = PHI <_9(3), 0(2)>
+  return _1;
+
+}
+
+
