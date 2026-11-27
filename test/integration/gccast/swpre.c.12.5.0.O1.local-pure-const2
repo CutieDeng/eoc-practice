@@ -1,0 +1,124 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=3609, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of f/0
+   scanning: if (n_10(D) > 0)
+  scanning: _1 = get ();
+  scanning: if (_1 == 2)
+  scanning: if (_1 == 3)
+  scanning: if (_1 == 1)
+  scanning: <L17>:
+  scanning: if (i_24 > 0)
+  scanning: <L1>:
+  scanning: s_15 = s_22 + 1;
+  scanning: use (j_25);
+  scanning: j_14 = j_25 + 1;
+  scanning: if (j_14 != i_24)
+  scanning: <L6>:
+  scanning: s_12 = s_22 + -2;
+  scanning: <L15>:
+  scanning: i_16 = i_24 + 1;
+  scanning: if (n_10(D) != i_16)
+  scanning: return s_23;
+Function is locally looping.
+int f (int n)
+{
+  int j;
+  int i;
+  int s;
+  int _1;
+
+  <bb 2> [local count: 58392251]:
+  if (n_10(D) > 0)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 6423148]:
+  goto <bb 11>; [100.00%]
+
+  <bb 12> [local count: 51969103]:
+
+  <bb 3> [local count: 472446400]:
+  # s_22 = PHI <s_2(19), 0(12)>
+  # i_24 = PHI <i_16(19), 0(12)>
+  _1 = get ();
+  if (_1 == 2)
+    goto <bb 6>; [25.00%]
+  else
+    goto <bb 4>; [75.00%]
+
+  <bb 4> [local count: 472446400]:
+  if (_1 == 3)
+    goto <bb 9>; [33.33%]
+  else
+    goto <bb 5>; [66.67%]
+
+  <bb 5> [local count: 472446400]:
+  if (_1 == 1)
+    goto <bb 7>; [33.33%]
+  else
+    goto <bb 14>; [66.67%]
+
+  <bb 14> [local count: 314964265]:
+  goto <bb 10>; [100.00%]
+
+  <bb 6> [local count: 118111600]:
+<L17>:
+  if (i_24 > 0)
+    goto <bb 15>; [89.00%]
+  else
+    goto <bb 16>; [11.00%]
+
+  <bb 16> [local count: 12992276]:
+  goto <bb 10>; [100.00%]
+
+  <bb 7> [local count: 118111600]:
+<L1>:
+  s_15 = s_22 + 1;
+  goto <bb 10>; [100.00%]
+
+  <bb 15> [local count: 105119324]:
+
+  <bb 8> [local count: 955630225]:
+  # j_25 = PHI <j_14(17), 0(15)>
+  use (j_25);
+  j_14 = j_25 + 1;
+  if (j_14 != i_24)
+    goto <bb 17>; [89.00%]
+  else
+    goto <bb 18>; [11.00%]
+
+  <bb 18> [local count: 105119324]:
+  goto <bb 10>; [100.00%]
+
+  <bb 17> [local count: 850510901]:
+  goto <bb 8>; [100.00%]
+
+  <bb 9> [local count: 118111600]:
+<L6>:
+  s_12 = s_22 + -2;
+
+  <bb 10> [local count: 472446401]:
+  # s_2 = PHI <s_15(7), s_22(18), s_12(9), s_22(14), s_22(16)>
+<L15>:
+  i_16 = i_24 + 1;
+  if (n_10(D) != i_16)
+    goto <bb 19>; [89.00%]
+  else
+    goto <bb 20>; [11.00%]
+
+  <bb 19> [local count: 420477297]:
+  goto <bb 3>; [100.00%]
+
+  <bb 20> [local count: 51969104]:
+
+  <bb 11> [local count: 58392251]:
+  # s_23 = PHI <s_2(20), 0(13)>
+  return s_23;
+
+}
+
+

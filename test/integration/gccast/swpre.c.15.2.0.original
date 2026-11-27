@@ -1,0 +1,51 @@
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  int s = 0;
+
+    int s = 0;
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4483>;
+    <D.4482>:;
+    switch (get ())
+      {
+        case 1:;
+        s = s + 1;
+        goto <D.4477>;
+        case 2:;
+        {
+          int j = 0;
+
+                    int j = 0;
+          goto <D.4481>;
+          <D.4480>:;
+          use (j);
+          j++ ;
+          <D.4481>:;
+          if (j < i) goto <D.4480>; else goto <D.4478>;
+          <D.4478>:;
+        }
+        goto <D.4477>;
+        case 3:;
+        s = s + -2;
+        goto <D.4477>;
+        default:;
+        // predicted unlikely by continue predictor.;
+        goto <D.4476>;
+        <D.4477>:;
+      }
+    <D.4476>:;
+    i++ ;
+    <D.4483>:;
+    if (i < n) goto <D.4482>; else goto <D.4475>;
+    <D.4475>:;
+  }
+  return s;
+}
+

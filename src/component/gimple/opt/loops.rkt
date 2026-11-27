@@ -217,22 +217,24 @@
                (not (= 1 (pvector-length (cfg-succs cfg src))))
                (let ([last (bb-last-stmt cfg src)]) (and last (stmt-ends-bb? last)))))
          ;; create_preheader: "Created preheader block for loop N" whenever dump_file
+         ;; split_edge (gimple_redirect_edge_and_branch): a switch source
+         ;; sends the header's cases to a label of the preheader
          (if need?
-             (let-values ([(nb c) (split-edge cfg src h)])
+             (let-values ([(nb c st*) (split-edge/st st cfg src h)])
                ;; a fallthru latch edge: move_block_after (preheader, the
                ;; entry source) keeps the latch's fallthru order
                (define c1 (if (and latch-ft? (not (eqv? (bb-prev c nb) src))) (link-block (unlink-block c nb) nb src) c))
                (values (cfg-add-message c1 (format "Created preheader block for loop ~a" (Loop-num l)))
-                       (domtrack-split-edge dt c1 src h nb) st))
+                       (domtrack-split-edge dt c1 src h nb) st*))
              (values cfg dt st))])))
   ;; force_single_succ_latches, loops_list (cfun, 0)
   (define-values (loops1 _b1) (find-loops cfg1 (dom-of cfg1)))
-  (for/fold ([cfg cfg1] [dt dt1] #:result (values cfg (domtrack-sons dt) st1)) ([l (in-list (loops-preorder loops1))])
+  (for/fold ([cfg cfg1] [dt dt1] [st st1] #:result (values cfg (domtrack-sons dt) st)) ([l (in-list (loops-preorder loops1))])
     (cond
-      [(not (= 1 (length (Loop-latches l)))) (values cfg dt)]
+      [(not (= 1 (length (Loop-latches l)))) (values cfg dt st)]
       [else
        (define latch (car (Loop-latches l)))
        (if (and (not (= latch (Loop-header l))) (= 1 (pvector-length (cfg-succs cfg latch))))
-           (values cfg dt)
-           (let-values ([(nb c) (split-edge cfg latch (Loop-header l))])
-             (values c (domtrack-split-edge dt c latch (Loop-header l) nb))))])))
+           (values cfg dt st)
+           (let-values ([(nb c st*) (split-edge/st st cfg latch (Loop-header l))])
+             (values c (domtrack-split-edge dt c latch (Loop-header l) nb) st*)))])))

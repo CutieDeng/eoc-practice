@@ -1,0 +1,124 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+Created preheader block for loop 2
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 12 4 5 6 7 8 9 10 11
+;;
+;; Loop 1
+;;  header 10, latch 9
+;;  depth 1, outer 0
+;;  nodes: 10 9 4 6 7 8 3 12 5
+;;
+;; Loop 2
+;;  header 6, latch 5
+;;  depth 2, outer 1
+;;  nodes: 6 5
+;; 2 succs { 10 }
+;; 3 succs { 8 4 12 7 }
+;; 12 succs { 6 }
+;; 4 succs { 9 }
+;; 5 succs { 6 }
+;; 6 succs { 5 9 }
+;; 7 succs { 9 }
+;; 8 succs { 9 }
+;; 9 succs { 10 }
+;; 10 succs { 3 11 }
+;; 11 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+4 edges in bb 3 predicted to even probabilities
+Predictions for bb 12
+1 edges in bb 12 predicted to even probabilities
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+Predictions for bb 6
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  call heuristics of edge 6->5 (ignored): 33.00%
+  loop exit heuristics of edge 6->9: 11.00%
+Predictions for bb 7
+1 edges in bb 7 predicted to even probabilities
+Predictions for bb 8
+1 edges in bb 8 predicted to even probabilities
+Predictions for bb 9
+1 edges in bb 9 predicted to even probabilities
+Predictions for bb 10
+  first match heuristics: 89.00%
+  combined heuristics: 89.00%
+  call heuristics of edge 10->3 (ignored): 33.00%
+  loop exit heuristics of edge 10->11: 11.00%
+Predictions for bb 11
+1 edges in bb 11 predicted to even probabilities
+cyclic probability of bb 6 is 0.890000; turning freq 0.222500 to 2.022727
+cyclic probability of bb 10 is 0.890000; turning freq 1.000000 to 9.090909
+cyclic probability of bb 6 is 0.890000; turning freq 2.022727 to 18.388430
+int f (int n)
+{
+  int j;
+  int i;
+  int s;
+  int _1;
+
+  <bb 2> [local count: 58392251]:
+  goto <bb 10>; [100.00%]
+
+  <bb 3> [local count: 472446400]:
+  _1 = get ();
+  switch (_1) <default: <L7> [25.00%], case 1: <L1> [25.00%], case 2: <L14> [25.00%], case 3: <L6> [25.00%]>
+
+  <bb 12> [local count: 118111600]:
+<L14>:
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 118111600]:
+<L1>:
+  s_19 = s_3 + 1;
+  goto <bb 9>; [100.00%]
+
+  <bb 5> [local count: 955630224]:
+  use (j_5);
+  j_18 = j_5 + 1;
+
+  <bb 6> [local count: 1073741824]:
+  # j_5 = PHI <0(12), j_18(5)>
+<L13>:
+  if (i_4 > j_5)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 9>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+<L6>:
+  s_15 = s_3 + -2;
+  goto <bb 9>; [100.00%]
+
+  <bb 8> [local count: 118111600]:
+<L7>:
+  // predicted unlikely by continue predictor.
+
+  <bb 9> [local count: 472446401]:
+  # s_2 = PHI <s_19(4), s_3(6), s_15(7), s_3(8)>
+  i_20 = i_4 + 1;
+
+  <bb 10> [local count: 530838651]:
+  # s_3 = PHI <0(2), s_2(9)>
+  # i_4 = PHI <0(2), i_20(9)>
+  if (i_4 < n_12(D))
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 58392251]:
+  return s_3;
+
+}
+
+

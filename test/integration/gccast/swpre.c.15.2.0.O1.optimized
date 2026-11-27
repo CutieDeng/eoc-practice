@@ -1,0 +1,83 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+Removing basic block 12
+Removing basic block 13
+Removing basic block 14
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+Removing basic block 18
+Removing basic block 19
+Removing basic block 20
+int f (int n)
+{
+  int j;
+  int i;
+  int s;
+  int _1;
+
+  <bb 2> [local count: 58392251]:
+  if (n_10(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 3> [local count: 472446400]:
+  # s_22 = PHI <s_2(10), 0(2)>
+  # i_24 = PHI <i_16(10), 0(2)>
+  _1 = get ();
+  if (_1 == 2)
+    goto <bb 6>; [25.00%]
+  else
+    goto <bb 4>; [75.00%]
+
+  <bb 4> [local count: 354334800]:
+  if (_1 == 3)
+    goto <bb 9>; [33.33%]
+  else
+    goto <bb 5>; [66.67%]
+
+  <bb 5> [local count: 236223199]:
+  if (_1 == 1)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 10>; [50.00%]
+
+  <bb 6> [local count: 118111600]:
+  if (i_24 > 0)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  s_15 = s_22 + 1;
+  goto <bb 10>; [100.00%]
+
+  <bb 8> [local count: 955630224]:
+  # j_25 = PHI <j_14(8), 0(6)>
+  use (j_25);
+  j_14 = j_25 + 1;
+  if (j_14 != i_24)
+    goto <bb 8>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 9> [local count: 118111600]:
+  s_12 = s_22 + -2;
+
+  <bb 10> [local count: 472446401]:
+  # s_2 = PHI <s_15(7), s_22(8), s_12(9), s_22(5), s_22(6)>
+  i_16 = i_24 + 1;
+  if (n_10(D) != i_16)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 58392251]:
+  # s_23 = PHI <s_2(10), 0(2)>
+  return s_23;
+
+}
+
+
