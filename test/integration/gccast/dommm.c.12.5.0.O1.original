@@ -1,0 +1,57 @@
+
+;; Function f1 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = a ();
+  int y = b ();
+
+    int x = a ();
+    int y = b ();
+  if (x <= y)
+    {
+      use (MIN_EXPR <y, x>);
+      return 1;
+    }
+  return 0;
+}
+
+
+;; Function f2 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = a ();
+  int y = b ();
+
+    int x = a ();
+    int y = b ();
+  if (x >= y)
+    {
+      use (MIN_EXPR <y, x>);
+      return 1;
+    }
+  return 0;
+}
+
+
+;; Function f3 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = a ();
+  int y = b ();
+
+    int x = a ();
+    int y = b ();
+  if (x <= y)
+    {
+      use (MAX_EXPR <y, x>);
+      return 1;
+    }
+  return 0;
+}
+

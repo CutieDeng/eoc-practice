@@ -263,8 +263,9 @@
        (define vuse (if (gphi? g) #f (stmt-vuse g)))
        (cond
          [(not found)
-          (when insert (avail-insert! k (vector lhs vuse)))
-          #f]
+          (cond
+            [insert (avail-insert! k (vector lhs vuse)) (simplify-binary-operation g)]
+            [else #f])]
          [(and (not (equal? (and vuse (tkey vuse)) (let ([v (vector-ref (cdr found) 1)]) (and v (tkey v)))))
                ;; a load of a register whose entry has another VUSE: reuse it
                ;; when walk_non_aliased_vuses gets from this VUSE to the
@@ -280,6 +281,42 @@
          [else
           (define l (vector-ref (cdr found) 0))
           (if (ssa-name? l) (or (ssa-value l) l) l)])]))
+
+  ;; avail_exprs_stack::simplify_binary_operation (tree-ssa-scopedtables.cc),
+  ;; for an expression just inserted: a binary assignment whose operands
+  ;; are recorded equal (rhs1 == rhs2 true) gives rhs1 for | & (and, GCC
+  ;; 12, MIN / MAX), 0 for - (not a float honoring NaNs) ^ %, 1 for /;
+  ;; GCC 15 queries the operands in tree_swap_operands_p order and takes
+  ;; MIN / MAX from a recorded rhs1 <= rhs2 (MIN rhs1, MAX rhs2) or rhs1 >=
+  ;; rhs2 (MIN rhs2, MAX rhs1)
+  (define (simplify-binary-operation g)
+    (define code (and (gassign? g) (eq? (gimple-rhs-class st (gassign-code g)) 'binary) (gassign-code g)))
+    (define-values (r1 r2)
+      (if (and code (>= major 15) (tree-swap-operands-p st (gassign-rhs1 g) (gassign-rhs2 g)))
+          (values (gassign-rhs2 g) (gassign-rhs1 g))
+          (values (and code (gassign-rhs1 g)) (and code (gassign-rhs2 g)))))
+    (define (known-true? c)
+      (define f (avail-find (cond-expr c r1 r2)))
+      (and f (let ([l (vector-ref (cdr f) 0)]) (and (icst? l) (integer-onep l)))))
+    (define rtype (and code (tree-type (gassign-lhs g))))
+    (cond
+      [(not code) #f]
+      [(and (>= major 15) (memq code '(min_expr max_expr)))
+       (cond
+         [(known-true? 'le_expr) (if (eq? code 'min_expr) r1 r2)]
+         [(known-true? 'ge_expr) (if (eq? code 'min_expr) r2 r1)]
+         [else #f])]
+      [(memq code (append (if (>= major 15) '() '(min_expr max_expr))
+                          '(bit_ior_expr bit_and_expr bit_xor_expr minus_expr trunc_div_expr ceil_div_expr floor_div_expr
+                            round_div_expr exact_div_expr trunc_mod_expr ceil_mod_expr floor_mod_expr round_mod_expr)))
+       (cond
+         [(not (known-true? 'eq_expr)) #f]
+         [(memq code '(min_expr max_expr bit_ior_expr bit_and_expr)) (gassign-rhs1 g)]
+         [(and (eq? code 'minus_expr) (scalar-float-type-p st rtype)) #f]
+         [(memq code '(minus_expr bit_xor_expr trunc_mod_expr ceil_mod_expr floor_mod_expr round_mod_expr))
+          (build-zero-cst st rtype)]
+         [else (build-int-cst st rtype 1)])]
+      [else #f]))
 
   ;; ---- edge information ----------------------------------------------
   (define edge-infos (make-hash))               ; (src . dest) -> ei

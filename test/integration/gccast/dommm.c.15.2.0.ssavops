@@ -1,0 +1,132 @@
+
+;; Function f1 (f1, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+int f1 ()
+{
+  int y;
+  int x;
+  int D.4485;
+  int _1;
+  int _2;
+  int _9;
+  int _11;
+
+  <bb 2> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  x_6 = a ();
+  # .MEM_7 = VDEF <.MEM_5>
+  y_8 = b ();
+  if (x_6 <= y_8)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = MIN_EXPR <y_8, x_6>;
+  # .MEM_10 = VDEF <.MEM_7>
+  use (_1);
+  _11 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _9 = 0;
+
+  <bb 5> :
+  # _2 = PHI <_11(3), _9(4)>
+  # .MEM_3 = PHI <.MEM_10(3), .MEM_7(4)>
+<L2>:
+  # VUSE <.MEM_3>
+  return _2;
+
+}
+
+
+
+;; Function f2 (f2, funcdef_no=1, decl_uid=4473, cgraph_uid=2, symbol_order=1)
+
+int f2 ()
+{
+  int y;
+  int x;
+  int D.4489;
+  int _1;
+  int _2;
+  int _9;
+  int _11;
+
+  <bb 2> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  x_6 = a ();
+  # .MEM_7 = VDEF <.MEM_5>
+  y_8 = b ();
+  if (x_6 >= y_8)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = MIN_EXPR <y_8, x_6>;
+  # .MEM_10 = VDEF <.MEM_7>
+  use (_1);
+  _11 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _9 = 0;
+
+  <bb 5> :
+  # _2 = PHI <_11(3), _9(4)>
+  # .MEM_3 = PHI <.MEM_10(3), .MEM_7(4)>
+<L2>:
+  # VUSE <.MEM_3>
+  return _2;
+
+}
+
+
+
+;; Function f3 (f3, funcdef_no=2, decl_uid=4478, cgraph_uid=3, symbol_order=2)
+
+int f3 ()
+{
+  int y;
+  int x;
+  int D.4493;
+  int _1;
+  int _2;
+  int _9;
+  int _11;
+
+  <bb 2> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  x_6 = a ();
+  # .MEM_7 = VDEF <.MEM_5>
+  y_8 = b ();
+  if (x_6 <= y_8)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = MAX_EXPR <y_8, x_6>;
+  # .MEM_10 = VDEF <.MEM_7>
+  use (_1);
+  _11 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _9 = 0;
+
+  <bb 5> :
+  # _2 = PHI <_11(3), _9(4)>
+  # .MEM_3 = PHI <.MEM_10(3), .MEM_7(4)>
+<L2>:
+  # VUSE <.MEM_3>
+  return _2;
+
+}
+
+

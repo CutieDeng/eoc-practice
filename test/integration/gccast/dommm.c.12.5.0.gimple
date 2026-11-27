@@ -1,0 +1,63 @@
+int f1 ()
+{
+  int D.3628;
+  int x;
+  int y;
+
+  x = a ();
+  y = b ();
+  if (x <= y) goto <D.3626>; else goto <D.3627>;
+  <D.3626>:
+  _1 = MIN_EXPR <y, x>;
+  use (_1);
+  D.3628 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3628;
+  <D.3627>:
+  D.3628 = 0;
+  return D.3628;
+}
+
+
+int f2 ()
+{
+  int D.3632;
+  int x;
+  int y;
+
+  x = a ();
+  y = b ();
+  if (x >= y) goto <D.3630>; else goto <D.3631>;
+  <D.3630>:
+  _1 = MIN_EXPR <y, x>;
+  use (_1);
+  D.3632 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3632;
+  <D.3631>:
+  D.3632 = 0;
+  return D.3632;
+}
+
+
+int f3 ()
+{
+  int D.3636;
+  int x;
+  int y;
+
+  x = a ();
+  y = b ();
+  if (x <= y) goto <D.3634>; else goto <D.3635>;
+  <D.3634>:
+  _1 = MAX_EXPR <y, x>;
+  use (_1);
+  D.3636 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3636;
+  <D.3635>:
+  D.3636 = 0;
+  return D.3636;
+}
+
+
