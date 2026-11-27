@@ -328,6 +328,8 @@
        [(and (memq code '(plus_expr minus_expr)) (contract-negate st m valueize type code a b defr))]
        ;; (A +- CST1) +- CST2 -> A + CST3, through a nop conversion
        [(and (memq code '(plus_expr minus_expr)) (icst? b) (assoc-constants st type code a b defr))]
+       ;; ((T)(A)) + CST -> (T)(A + CST) (GIMPLE, 12.5:2717 / 15.2:4120)
+       [(and (eq? code 'plus_expr) (icst? b) (convert-plus-cst st m valueize type a b defr))]
        ;; -1 - A -> ~A
        [(and (eq? code 'minus_expr) (all-ones? st a) integral?) (un 'bit_not_expr b)]
        ;; A - B -> A + (-B) if B is easily negatable (negate_expr_p)
@@ -1261,6 +1263,32 @@
 ;; (view_convert @1))) -- the view_convert is built as a statement
 ;; (materialize) unless it is useless; equal non-wrapping types fold the
 ;; constants when that does not overflow.  A step result or #f.
+;; match.pd "((T)(A)) + CST -> (T)(A + CST)": (plus (convert:s SSA_NAME@0)
+;; INTEGER_CST@1) with INTEGER_TYPEs, the outer one wider, @1 fitting
+;; @0's type, and @0's global range (get_global_range_query: the stored
+;; range info) not overflowing when @1 is added at either bound.  GCC 12
+;; asks for a VR_RANGE (one range, not an anti-range), GCC 15 for any
+;; range that is neither varying nor undefined (its bounds).  The inner
+;; sum is a nested result
+(define (convert-plus-cst st m valueize type a b defr)
+  (define-values (ac a1 _a2) (defr a))
+  (define x (and (memq ac '(nop_expr convert_expr)) a1 (if (ssa-name? a1) (valueize a1) a1)))
+  (define it (and x (ssa-name? x) (tree-type x)))
+  (and it (single-use? m a)
+       (eq? (type-code st it) 'integer_type) (eq? (type-code st type) 'integer_type)
+       (> (type-precision* st type) (type-precision* st it))
+       (let* ([t (tinfo st it)]
+              [k (integer-cst-value b)]
+              [fits? (<= (ti-min t) k (ti-max t))]
+              [r (and fits? (GS-fndecl st) (gimple-range-global st (GS-fndecl st) x))]
+              [ok-range? (and r (not (ir-varying? r)) (not (ir-undefined? r))
+                              (or (>= (gcc-major-version st) 13) (= 1 (ir-num-pairs r))))])
+         (and ok-range?
+              (<= (ti-min t) (+ (ir-lower r) k) (ti-max t))
+              (<= (ti-min t) (+ (ir-upper r) k) (ti-max t))
+              (let ([in (build-operand st m valueize #t it 'plus_expr x (build-int-cst st it k))])
+                (and in (list 'nop_expr in #f #f)))))))
+
 (define (assoc-constants st type outer a b defr)
   (define-values (ac a1 a2) (defr a))
   ;; nop_convert?: a conversion between types of the same precision

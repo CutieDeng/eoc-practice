@@ -17,8 +17,14 @@
 ;; constant value (replace_uses_by).  The pass asks for
 ;; TODO_cleanup_cfg when anything was replaced.
 ;;
-;; Not ported: split_loop_exit_edge (an exit block with several
-;; predecessors is skipped), the bit-operation inductions of GCC 15,
+;; An exit block with several predecessors is first split
+;; (split_loop_exit_edge, 12.5 and 15.2 alike, before any PHI is looked
+;; at): the new block on the exit edge gets, for every PHI of the old
+;; exit block whose exit argument is an SSA name (virtual ones too), a
+;; PHI with a duplicate of that PHI's result, which the old PHI then
+;; uses; the replacement runs on the new block.
+;;
+;; Not ported: the bit-operation inductions of GCC 15,
 ;; rewrite_to_defined_overflow for folded casts, the re-folding of the
 ;; uses of a non-constant value.
 ;; ============================================================
@@ -34,6 +40,7 @@
          (only-in "../ssa.rkt" virtual-operand?)
          (only-in "../gimplify.rkt" is-gimple-val)
          (only-in "../print.rkt" print-expr print-cond-rhs stmt->string)
+         (only-in "range-info.rkt" copy-range-info)
          "ssa-ops.rkt"
          "generic-fold.rkt"
          "scev.rkt")
@@ -52,11 +59,20 @@
                           (lambda () (for/list ([l (in-list (loops-innermost-first (ctx-loops)))]) (Loop-header l))))])
       r))
   (for ([h (in-list headers)])
-    (define-values (plan st1)
+    (define (plan-now)
       (with-loops st fndecl cfg
         (lambda ()
           (define l (findf (lambda (l) (= (Loop-header l) h)) (ctx-loops)))
           (and l (final-value-plan l)))))
+    (define-values (plan0 st0) (plan-now))
+    (set! st st0)
+    (define-values (plan st1)
+      (cond
+        [(and plan0 (eq? (car plan0) 'split))
+         (define-values (c s) (split-loop-exit-edge st fndecl cfg (cadr plan0) (caddr plan0)))
+         (set! cfg c) (set! st s)
+         (plan-now)]
+        [else (values plan0 st)]))
     (set! st st1)
     (when (and plan (pair? (cdr plan)))
       (set! any #t)
@@ -66,13 +82,14 @@
       (cleanup-tree-cfg st cfg print-cond-rhs)
       (values cfg st)))
 
-;; (cons exit-dest (list (list phi value) ...)) or #f
+;; (cons exit-dest (list (list phi value) ...)), (list 'split src dest)
+;; when the exit block must be split first, or #f
 (define (final-value-plan l)
   (define exit (single-exit l))
   (cond
     [(not exit) #f]
     [(chrec-dont-know? (number-of-latch-executions l)) #f]
-    [(not (single-pred-p (ctx-cfg) (cdr exit))) #f]           ; split_loop_exit_edge not ported
+    [(not (single-pred-p (ctx-cfg) (cdr exit))) (list 'split (car exit) (cdr exit))]
     [else
      (define dest (cdr exit))
      (define ex-loop (let up ([x l]) (if (= (loop-depth x) (add1 (loop-depth (bb-loop dest)))) x (up (loop-outer x)))))
@@ -89,6 +106,38 @@
                                     (chrec-contains-symbols-defined-in-loop? v (loop-num ex-loop))
                                     (let-values ([(exp? _c) (expression-expensive-p v)]) exp?)))
              (list ph v)))]))
+
+;; split_loop_exit_edge (EXIT, copy_constants_p = false) -> (values cfg st)
+(define (split-loop-exit-edge st0 fndecl cfg0 src dest)
+  (define-values (nb cfg1) (split-edge cfg0 src dest))
+  (for/fold ([cfg cfg1] [st st0]) ([k (in-range (pvector-length (GBlock-phis (cfg-block cfg1 dest))))])
+    (define db (cfg-block cfg dest))
+    (define ph (pvector-ref (GBlock-phis db) k))
+    (define j (for/first ([a (in-pvector (gphi-args ph))] [j (in-naturals)] #:when (= (car a) nb)) j))
+    (define name (cdr (pvector-ref (gphi-args ph) j)))
+    (cond
+      [(not (ssa-name? name)) (values cfg st)]
+      [else
+       ;; duplicate_ssa_name (PHI_RESULT (phi), NULL): the range / points-to
+       ;; information is copied
+       (define old (gphi-result ph))
+       (define var (ssa-name-var old))
+       (define-values (new st1) (if var (make-ssa-name st var) (make-ssa-name st (tree-type old) #:name (tree-attr old 'identifier #f))))
+       (define st2 (copy-range-info st1 fndecl old new))
+       ;; create_phi_node + add_phi_arg (appended to NAME's uses), then
+       ;; SET_USE of the old PHI's argument (appended to NEW's)
+       (define s0 (cfg-next-stamp cfg))
+       (define nphi (stmt-set-flag (stmt-set-flag (gphi (gphi-loc ph) (gphi-flags ph) (gphi-var ph) new (pvector (cons src name)))
+                                                  'stamp s0)
+                                   'arg-stamps (pvector (+ s0 1))))
+       (define stamps (or (phi-arg-stamps ph) (for/pvector ([a (in-pvector (gphi-args ph))]) #f)))
+       (define ph2 (stmt-set-flag (gphi (gphi-loc ph) (gphi-flags ph) (gphi-var ph) old
+                                        (pvector-set (gphi-args ph) j (cons nb new)))
+                                  'arg-stamps (pvector-set stamps j (+ s0 2))))
+       (define nbb (cfg-block cfg nb))
+       (define c1 (set-block cfg (block-set-phis nbb (pvector-cons-right (GBlock-phis nbb) nphi))))
+       (define c2 (set-block c1 (block-set-phis (cfg-block c1 dest) (pvector-set (GBlock-phis (cfg-block c1 dest)) k ph2))))
+       (values c2 st2)])))
 
 (define (phi-arg-from ph src)
   (for/first ([a (in-pvector (gphi-args ph))] #:when (= (car a) src)) (cdr a)))

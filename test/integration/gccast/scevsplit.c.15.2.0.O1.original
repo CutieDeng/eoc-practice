@@ -1,0 +1,50 @@
+
+;; Function show (null)
+;; enabled by -tree-original
+
+
+{
+  int * dev;
+  int i = 0;
+  int j = 0;
+  unsigned char path[8];
+
+    int * dev;
+    int i = 0;
+    int j = 0;
+    unsigned char path[8];
+  goto <D.4476>;
+  <D.4481>:;
+  {
+    int r = get (0B, (long unsigned int) *dev);
+
+        int r = get (0B, (long unsigned int) *dev);
+    if (r < 0)
+      {
+        out (-2);
+        return;
+      }
+    out (r);
+    r = get ((unsigned char *) &path, 8);
+    if (r > 0)
+      {
+        out ((int) path[0]);
+        j = 1;
+        goto <D.4480>;
+        <D.4479>:;
+        out ((int) path[j]);
+        j++ ;
+        <D.4480>:;
+        if (j < r) goto <D.4479>; else goto <D.4477>;
+        <D.4477>:;
+      }
+    if (verbose != 0)
+      {
+        out (-1);
+      }
+  }
+  <D.4476>:;
+  if ((dev = *(devs + (sizetype) ((long unsigned int) i++  * 8))) != 0B) goto <D.4481>; else goto <D.4475>;
+  <D.4475>:;
+}
+

@@ -1,0 +1,120 @@
+
+;; Function show (show, funcdef_no=0, decl_uid=3611, cgraph_uid=1, symbol_order=0)
+
+void show (int * * devs, int verbose)
+{
+  unsigned long ivtmp.17;
+  unsigned long ivtmp.6;
+  int r;
+  unsigned char path[8];
+  int j;
+  int i;
+  int * dev;
+  int _1;
+  long unsigned int _2;
+  unsigned char _3;
+  int _4;
+  unsigned char _5;
+  int _6;
+  unsigned int _11;
+  unsigned long _12;
+  unsigned int _13;
+  unsigned char[8] * _15;
+  int * * _37;
+  void * _38;
+  unsigned long _43;
+
+  <bb 2> [local count: 77409107]:
+  dev_41 = *devs_20(D);
+  if (dev_41 != 0B)
+    goto <bb 13>; [94.50%]
+  else
+    goto <bb 11>; [5.50%]
+
+  <bb 13> [local count: 73151606]:
+  _37 = devs_20(D) + 8;
+  ivtmp.17_35 = (unsigned long) _37;
+
+  <bb 3> [local count: 683819656]:
+  # dev_49 = PHI <dev_21(15), dev_41(13)>
+  # ivtmp.17_36 = PHI <ivtmp.17_42(15), ivtmp.17_35(13)>
+  _1 = *dev_49;
+  _2 = (long unsigned int) _1;
+  r_24 = get (0B, _2);
+  if (r_24 < 0)
+    goto <bb 4>; [5.50%]
+  else
+    goto <bb 5>; [94.50%]
+
+  <bb 4> [local count: 37610081]:
+  out (-2);
+  goto <bb 12>; [100.00%]
+
+  <bb 5> [local count: 646209576]:
+  out (r_24);
+  r_27 = get (&path, 8);
+  if (r_27 > 0)
+    goto <bb 6>; [20.77%]
+  else
+    goto <bb 8>; [79.23%]
+
+  <bb 6> [local count: 134217728]:
+  _3 = path[0];
+  _4 = (int) _3;
+  out (_4);
+  if (r_27 > 1)
+    goto <bb 14>; [87.50%]
+  else
+    goto <bb 8>; [12.50%]
+
+  <bb 14> [local count: 117440512]:
+  _11 = (unsigned int) r_27;
+  _13 = _11 + 4294967294;
+  _12 = (unsigned long) _13;
+  _43 = _12 + 1;
+
+  <bb 7> [local count: 939524098]:
+  # ivtmp.6_34 = PHI <ivtmp.6_22(16), 0(14)>
+  _15 = &path + 1;
+  _5 = MEM[(unsigned char *)_15 + ivtmp.6_34 * 1];
+  _6 = (int) _5;
+  out (_6);
+  ivtmp.6_22 = ivtmp.6_34 + 1;
+  if (ivtmp.6_22 != _43)
+    goto <bb 16>; [87.50%]
+  else
+    goto <bb 8>; [12.50%]
+
+  <bb 16> [local count: 822083586]:
+  goto <bb 7>; [100.00%]
+
+  <bb 8> [local count: 646209576]:
+  if (verbose_31(D) != 0)
+    goto <bb 9>; [33.00%]
+  else
+    goto <bb 10>; [67.00%]
+
+  <bb 9> [local count: 213249159]:
+  out (-1);
+
+  <bb 10> [local count: 646209576]:
+  ivtmp.17_42 = ivtmp.17_36 + 8;
+  _38 = (void *) ivtmp.17_42;
+  dev_21 = MEM[(int * *)_38 + -8B];
+  if (dev_21 != 0B)
+    goto <bb 15>; [94.50%]
+  else
+    goto <bb 11>; [5.50%]
+
+  <bb 15> [local count: 610668050]:
+  goto <bb 3>; [100.00%]
+
+  <bb 11> [local count: 39799027]:
+
+  <bb 12> [local count: 77409108]:
+  path ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+
