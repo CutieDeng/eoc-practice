@@ -1,0 +1,34 @@
+
+;; Function flip (null)
+;; enabled by -tree-original
+
+
+{
+  if (start == end)
+    {
+      return 0;
+    }
+  if (start > end)
+    {
+      {
+        int t = start;
+
+                int t = start;
+        start = end;
+        end = t;
+      }
+    }
+  mark (start, end);
+  goto <D.3618>;
+  <D.3617>:;
+  if (upper ((int) *(buf + (sizetype) start)) != 0)
+    {
+      *(buf + (sizetype) start) = (char) ((unsigned char) *(buf + (sizetype) start) + 32);
+    }
+  start++ ;
+  <D.3618>:;
+  if (start != end) goto <D.3617>; else goto <D.3615>;
+  <D.3615>:;
+  return 0;
+}
+

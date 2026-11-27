@@ -1,0 +1,205 @@
+
+;; Function flip (flip, funcdef_no=0, decl_uid=3612, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+start = &NONLOCAL
+end = &NONLOCAL
+start_13 = start
+start_13 = end
+end_15 = end
+end_15 = start
+callescape(13) = NONLOCAL
+CALLUSED(14) = callescape(13)
+callarg(16) = start_13
+callarg(16) = callarg(16) + UNKNOWN
+callarg(16) = *callarg(16) + UNKNOWN
+CALLUSED(14) = callarg(16)
+*callarg(16) = callescape(13)
+CALLCLOBBERED(15) = callarg(16)
+callescape(13) = callarg(16)
+ESCAPED = start_13
+callarg(17) = end_15
+callarg(17) = callarg(17) + UNKNOWN
+callarg(17) = *callarg(17) + UNKNOWN
+CALLUSED(14) = callarg(17)
+*callarg(17) = callescape(13)
+CALLCLOBBERED(15) = callarg(17)
+callescape(13) = callarg(17)
+ESCAPED = end_15
+buf = NONLOCAL
+buf.0_1 = buf
+_2 = start_14
+_3 = buf.0_1
+_4 = *_3
+_5 = _4
+callescape(26) = NONLOCAL
+CALLUSED(27) = callescape(26)
+callarg(29) = _5
+callarg(29) = callarg(29) + UNKNOWN
+callarg(29) = *callarg(29) + UNKNOWN
+CALLUSED(27) = callarg(29)
+*callarg(29) = callescape(26)
+CALLCLOBBERED(28) = callarg(29)
+callescape(26) = callarg(29)
+ESCAPED = _5
+_6 = NONLOCAL
+_6 = callarg(29)
+buf.1_7 = buf
+_8 = buf.1_7
+_9 = *_8
+_10 = _9
+_11 = _10
+_11 = &NONLOCAL
+_12 = _11
+*_8 = _12
+start_25 = start_14
+start_25 = &NONLOCAL
+start_14 = start_13
+start_14 = start_25
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL } same as _4
+NONLOCAL = { ESCAPED NONLOCAL } same as buf
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+start = { NONLOCAL }
+end = { NONLOCAL } same as start
+start_13 = { NONLOCAL } same as start
+end_15 = { NONLOCAL } same as start
+mark = { }
+callescape(13) = { ESCAPED NONLOCAL }
+CALLUSED(14) = { ESCAPED NONLOCAL } same as callescape(13)
+CALLCLOBBERED(15) = { ESCAPED NONLOCAL }
+callarg(16) = { ESCAPED NONLOCAL }
+callarg(17) = { ESCAPED NONLOCAL }
+buf.0_1 = { ESCAPED NONLOCAL } same as buf
+buf = { ESCAPED NONLOCAL }
+_2 = { NONLOCAL } same as start
+start_14 = { NONLOCAL } same as start
+_3 = { ESCAPED NONLOCAL } same as buf
+_4 = { ESCAPED NONLOCAL }
+_5 = { ESCAPED NONLOCAL } same as _4
+upper = { }
+callescape(26) = { ESCAPED NONLOCAL }
+CALLUSED(27) = { ESCAPED NONLOCAL } same as callescape(26)
+CALLCLOBBERED(28) = { ESCAPED NONLOCAL } same as callescape(26)
+callarg(29) = { ESCAPED NONLOCAL } same as callescape(26)
+_6 = { ESCAPED NONLOCAL } same as callescape(26)
+buf.1_7 = { ESCAPED NONLOCAL } same as buf
+_8 = { ESCAPED NONLOCAL } same as buf
+_9 = { ESCAPED NONLOCAL }
+_10 = { ESCAPED NONLOCAL } same as _9
+_11 = { ESCAPED NONLOCAL } same as _9
+_12 = { ESCAPED NONLOCAL } same as _9
+start_25 = { NONLOCAL } same as start
+flip = { }
+
+
+Alias information for flip
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+buf.0_1, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_3, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+buf.1_7, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+_8, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+
+int flip (int start, int end)
+{
+  char * buf.0_1;
+  sizetype _2;
+  char * _3;
+  char _4;
+  int _5;
+  int _6;
+  char * buf.1_7;
+  char * _8;
+  char _9;
+  unsigned char _10;
+  unsigned char _11;
+  char _12;
+
+  <bb 2> [local count: 149451601]:
+  if (start_19(D) == end_20(D))
+    goto <bb 10>; [20.97%]
+  else
+    goto <bb 3>; [79.03%]
+
+  <bb 3> [local count: 118111600]:
+  if (start_19(D) > end_20(D))
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 4> [local count: 59055800]:
+
+  <bb 5> [local count: 118111600]:
+  # start_13 = PHI <start_19(D)(3), end_20(D)(4)>
+  # end_15 = PHI <end_20(D)(3), start_19(D)(4)>
+  mark (start_13, end_15);
+  goto <bb 9>; [100.00%]
+
+  <bb 6> [local count: 955630225]:
+  buf.0_1 = buf;
+  _2 = (sizetype) start_14;
+  _3 = buf.0_1 + _2;
+  _4 = *_3;
+  _5 = (int) _4;
+  _6 = upper (_5);
+  if (_6 != 0)
+    goto <bb 7>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 7> [local count: 477815112]:
+  buf.1_7 = buf;
+  _8 = buf.1_7 + _2;
+  _9 = *_8;
+  _10 = (unsigned char) _9;
+  _11 = _10 + 32;
+  _12 = (char) _11;
+  *_8 = _12;
+
+  <bb 8> [local count: 955630225]:
+  start_25 = start_14 + 1;
+
+  <bb 9> [local count: 1073741824]:
+  # start_14 = PHI <start_13(5), start_25(8)>
+  if (start_14 != end_15)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 10>; [11.00%]
+
+  <bb 10> [local count: 149451601]:
+  return 0;
+
+}
+
+

@@ -54,8 +54,7 @@
 ;; over MULT, GCC 15 does not), ABS, shifts and the division / modulus
 ;; codes; fold_binary_op_with_conditional_arg and the COMPOUND_EXPR
 ;; hoisting; the PLUS / MINUS rules X + (X / C) * -C -> X % C, the
-;; (plus (plus mult foo) mult) reassociation and the associate:
-;; split_tree block; get_range_pos_neg beyond constants and narrower
+;; (plus (plus mult foo) mult) reassociation; get_range_pos_neg beyond constants and narrower
 ;; unsigned conversions; const_binop computes in the result type (GCC:
 ;; the first operand's type), which differs only for divisions and
 ;; shifts of mixed signedness.
@@ -808,7 +807,7 @@
        [(and (or (eq? (tree-code arg0) 'mult_expr) (eq? (tree-code arg1) 'mult_expr))
              (eq? (ty-uns? t) (ty-uns? (tree-type arg0))) (eq? (ty-uns? t) (ty-uns? (tree-type arg1)))
              (plusminus-mult code t arg0 arg1))]
-       [(and (eq? code 'plus_expr) (associate-plus t arg0 arg1))]
+       [(associate code t arg0 arg1)]
        [else #f])]
     [else #f]))
 
@@ -828,37 +827,134 @@
          [(plus_expr minus_expr mult_expr pointer_plus_expr) (and (tree-constant? (tree-operand x 0)) (tree-constant? (tree-operand x 1)))]
          [else #f])))
 
-;; fold_binary_loc's association of PLUS_EXPR (fold-const.cc): split_tree
-;; of both operands into variable, constant (TREE_CONSTANT) and literal
-;; (INTEGER_CST) parts; with more than two parts the result is
-;; var + (con + lit), built by associate_trees.  Ported only for a
-;; wrapping integer type and operands without negated parts (MINUS_EXPR
-;; and NEGATE_EXPR pieces, minus_var / minus_con / minus_lit, are not)
-(define (associate-plus t arg0 arg1)
-  (define (split in)
+;; fold_binary_loc's associate: block (fold-const.cc, 12.5 and 15.2) for
+;; integer PLUS_EXPR / MINUS_EXPR: split_tree of both operands (the
+;; second negated for MINUS) into variable, constant (TREE_CONSTANT) and
+;; literal (INTEGER_CST) parts and their negated counterparts; with more
+;; than two parts they are recombined by associate_trees, in ATYPE (a
+;; wrapping operand type when TYPE's overflow is undefined, where only
+;; one variable, or two that cancel, may take part).  The negative
+;; literal part is kept as a subtraction when it is the larger one.
+;; GCC 15 associates only when some part combined pieces of both
+;; operands (PR114084).  TREE_OVERFLOW of the combined literals is not
+;; modelled.
+(define (associate code0 t arg0 arg1)
+  ;; split_tree -> (values var minus-var con minus-con lit minus-lit)
+  (define (split in0 negate?)
+    (define in (gf-strip-sign-nops in0))
+    (define-values (var mvar con mcon lit mlit)
+      (cond
+        [(icst? in) (values #f #f #f #f in #f)]
+        [(or (eq? (tree-code in) code0)
+             (and (eq? code0 'plus_expr) (memq (tree-code in) '(minus_expr pointer_plus_expr)))
+             (and (eq? code0 'minus_expr) (memq (tree-code in) '(plus_expr pointer_plus_expr))))
+         (define op0 (tree-operand in 0)) (define op1 (tree-operand in 1))
+         (define neg1? (eq? (tree-code in) 'minus_expr))
+         (define-values (lit o0 o1 neg-lit?)
+           (cond [(icst? op0) (values op0 #f op1 #f)]
+                 [(icst? op1) (values op1 op0 #f neg1?)]
+                 [else (values #f op0 op1 #f)]))
+         (define-values (con o0* o1* neg-con?)
+           (cond [(and o0 (tree-constant? o0)) (values o0 #f o1 #f)]
+                 [(and o1 (tree-constant? o1)) (values o1 o0 #f neg1?)]
+                 [else (values #f o0 o1 #f)]))
+         (define-values (var neg-var?)
+           (cond [(and o0* o1*) (values in #f)]
+                 [o0* (values o0* #f)]
+                 [else (values o1* neg1?)]))
+         (values (and (not neg-var?) var) (and neg-var? var)
+                 (and (not neg-con?) con) (and neg-con? con)
+                 (and (not neg-lit?) lit) (and neg-lit? lit))]
+        [(tree-constant? in) (values #f #f in #f #f #f)]
+        [(and (eq? (tree-code in) 'bit_not_expr) (eq? code0 'plus_expr))
+         ;; -1 - X is folded to ~X, undo that here
+         (values #f (tree-operand in 0) #f #f (icst t -1) #f)]
+        [else (values in #f #f #f #f #f)]))
+    (if negate?
+        (values mvar var mcon con mlit lit)
+        (values var mvar con mcon lit mlit)))
+  ;; associate_trees
+  (define (assoc t1 t2 code atype)
     (cond
-      [(icst? in) (values #f #f in #t)]
-      [(eq? (tree-code in) 'plus_expr)
-       (define a (tree-operand in 0)) (define b (tree-operand in 1))
-       (define-values (lit a1 b1) (cond [(icst? a) (values a #f b)] [(icst? b) (values b a #f)] [else (values #f a b)]))
-       (define-values (con a2 b2) (cond [(and a1 (tree-constant? a1)) (values a1 #f b1)]
-                                        [(and b1 (tree-constant? b1)) (values b1 a1 #f)]
-                                        [else (values #f a1 b1)]))
-       (if (and a2 b2) (values in #f #f #t) (values (or a2 b2) con lit #t))]
-      [(tree-constant? in) (values #f in #f #t)]
-      [else (values in #f #f #t)]))
-  (and (ty-int? t) (ty-wraps? t)
-       (let-values ([(var0 con0 lit0 _a) (split arg0)] [(var1 con1 lit1 _b) (split arg1)])
-         (and (> (+ (if var0 1 0) (if var1 1 0) (if con0 1 0) (if con1 1 0) (if lit0 1 0) (if lit1 1 0)) 2)
-              (let* ([assoc (lambda (x y)
-                              (cond
-                                [(not x) y] [(not y) x]
-                                [(or (memq (tree-code x) '(plus_expr minus_expr)) (memq (tree-code y) '(plus_expr minus_expr)))
-                                 (if (integer-zerop y) (gf-convert t x) (mk2 'plus_expr t (gf-convert t x) (gf-convert t y)))]
-                                [else (gf-build2 'plus_expr t (gf-convert t x) (gf-convert t y))]))]
-                     [var (assoc var0 var1)]
-                     [con (assoc (assoc con0 con1) (assoc lit0 lit1))])
-                (gf-convert t (assoc var con)))))))
+      [(not t1) t2]
+      [(not t2) t1]
+      [(or (eq? (tree-code t1) code) (eq? (tree-code t2) code)
+           (memq (tree-code t1) '(plus_expr minus_expr)) (memq (tree-code t2) '(plus_expr minus_expr)))
+       (cond
+         [(and (eq? code 'plus_expr) (eq? (tree-code t1) 'negate_expr))
+          (mk2 'minus_expr atype (gf-convert atype t2) (gf-convert atype (tree-operand t1 0)))]
+         [(and (eq? code 'plus_expr) (eq? (tree-code t2) 'negate_expr))
+          (mk2 'minus_expr atype (gf-convert atype t1) (gf-convert atype (tree-operand t2 0)))]
+         [(and (memq code '(plus_expr minus_expr)) (integer-zerop t2)) (gf-convert atype t1)]
+         [else (mk2 code atype (gf-convert atype t1) (gf-convert atype t2))])]
+      [else (gf-build2 code atype (gf-convert atype t1) (gf-convert atype t2))]))
+  (define-values (var0 mvar0 con0 mcon0 lit0 mlit0) (split arg0 #f))
+  (define-values (var1 mvar1 con1 mcon1 lit1 mlit1) (split arg1 (eq? code0 'minus_expr)))
+  (define code 'plus_expr)
+  (define atype
+    (cond
+      [(ty-wraps? t) t]
+      [(and (ty-int? (tree-type arg0)) (ty-wraps? (tree-type arg0))) (tree-type arg0)]
+      [(and (ty-int? (tree-type arg1)) (ty-wraps? (tree-type arg1))) (tree-type arg1)]
+      [else t]))
+  (define (strip-for-cancel x)
+    (define-values (y neg?) (if (eq? (tree-code x) 'negate_expr) (values (tree-operand x 0) #t) (values x #f)))
+    (values (if (and (memq (tree-code y) '(nop_expr convert_expr)) (ty-int? (tree-type (tree-operand y 0)))
+                     (<= (ty-prec (tree-type (tree-operand y 0))) (ty-prec atype)))
+                (tree-operand y 0)
+                y)
+            neg?))
+  (define ok?
+    (cond
+      [(ty-wraps? atype) #t]
+      [(or (and var0 var1) (and mvar0 mvar1))
+       (define-values (a na) (strip-for-cancel (or var0 mvar0)))
+       (define-values (b nb) (strip-for-cancel (or var1 mvar1)))
+       (and (not (eq? na nb)) (operand-equal? a b))]
+      [(or (and var0 mvar1 (not (operand-equal? var0 mvar1)))
+           (and mvar0 var1 (not (operand-equal? mvar0 var1))))
+       #f]
+      [else #t]))
+  (define (n x) (if x 1 0))
+  (define (origin a b) (+ (n a) (* 2 (n b))))
+  (and (ty-int? t) ok?
+       (> (+ (n var0) (n var1) (n mvar0) (n mvar1) (n con0) (n con1) (n mcon0) (n mcon1)
+             (n lit0) (n lit1) (n mlit0) (n mlit1))
+          2)
+       (let* ([vo (origin var0 var1)] [mvo (origin mvar0 mvar1)] [co (origin con0 con1)]
+              [mco (origin mcon0 mcon1)] [lo (origin lit0 lit1)] [mlo (origin mlit0 mlit1)]
+              [v (assoc var0 var1 code atype)] [mv (assoc mvar0 mvar1 code atype)]
+              [c (assoc con0 con1 code atype)] [mc (assoc mcon0 mcon1 code atype)]
+              [l (assoc lit0 lit1 code atype)] [ml (assoc mlit0 mlit1 code atype)])
+         (when (and mv v) (set! v (assoc v mv 'minus_expr atype)) (set! vo (bitwise-ior vo mvo)) (set! mv #f) (set! mvo 0))
+         (when (and mc c) (set! c (assoc c mc 'minus_expr atype)) (set! co (bitwise-ior co mco)) (set! mc #f) (set! mco 0))
+         ;; preserve the MINUS_EXPR if the negative part of the literal is greater
+         (when (and ml l)
+           (cond
+             [(and (icst? l) (icst? ml)
+                   (< (signed-or-unsigned (icst-val l) (tree-type l)) (signed-or-unsigned (icst-val ml) (tree-type ml)))
+                   (or v c))
+              (set! ml (assoc ml l 'minus_expr atype)) (set! mlo (bitwise-ior mlo lo)) (set! l #f) (set! lo 0)]
+             [else (set! l (assoc l ml 'minus_expr atype)) (set! lo (bitwise-ior lo mlo)) (set! ml #f) (set! mlo 0)]))
+         (set! co (bitwise-ior co lo))
+         (set! c (assoc c l code atype))
+         (set! mco (bitwise-ior mco mlo))
+         (set! mc (assoc mc ml code atype))
+         (define ok2?
+           (let/ec k
+             (when mc
+               (cond
+                 [c (set! co (bitwise-ior co mco)) (set! c (assoc c mc 'minus_expr atype))]
+                 [v (set! vo (bitwise-ior vo mco)) (set! v (assoc v mc 'minus_expr atype))]
+                 [else (k #f)]))
+             (when mv
+               (cond
+                 [c (set! co (bitwise-ior co mvo)) (set! c (assoc c mv 'minus_expr atype))]
+                 [else (k #f)]))
+             #t))
+         (and ok2?
+              (or (< (gcc-major-version (gs)) 15) (= vo 3) (= co 3))
+              (gf-convert t (assoc v c code atype))))))
 
 ;; fold_plusminus_mult_expr: (A * C) +- (B * C) -> (A+-B) * C, (A * C) +- A -> A * (C+-1)
 ;; tree_fits_shwi_p of an INTEGER_CST

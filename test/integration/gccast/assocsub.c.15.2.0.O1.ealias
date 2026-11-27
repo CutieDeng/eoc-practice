@@ -1,0 +1,96 @@
+
+;; Function flip (flip, funcdef_no=0, decl_uid=4469, cgraph_uid=1, symbol_order=0)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int flip (int start, int end)
+{
+  int t;
+  char * buf.0_1;
+  sizetype _2;
+  char * _3;
+  char _4;
+  int _5;
+  int _6;
+  char * buf.1_7;
+  sizetype _8;
+  char * _9;
+  char _10;
+  unsigned char _11;
+  unsigned char _12;
+  char * buf.2_13;
+  sizetype _14;
+  char * _15;
+  char _16;
+
+  <bb 2> :
+  if (start_24(D) == end_25(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 11>; [INV]
+
+  <bb 4> :
+  if (start_24(D) > end_25(D))
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+
+  <bb 6> :
+  # start_17 = PHI <start_24(D)(4), end_25(D)(5)>
+  # end_19 = PHI <end_25(D)(4), start_24(D)(5)>
+  mark (start_17, end_19);
+  goto <bb 10>; [INV]
+
+  <bb 7> :
+  buf.0_1 = buf;
+  _2 = (sizetype) start_18;
+  _3 = buf.0_1 + _2;
+  _4 = *_3;
+  _5 = (int) _4;
+  _6 = upper (_5);
+  if (_6 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  buf.1_7 = buf;
+  _8 = (sizetype) start_18;
+  _9 = buf.1_7 + _8;
+  _10 = *_9;
+  _11 = (unsigned char) _10;
+  _12 = _11 + 32;
+  buf.2_13 = buf;
+  _14 = (sizetype) start_18;
+  _15 = buf.2_13 + _14;
+  _16 = (char) _12;
+  *_15 = _16;
+
+  <bb 9> :
+  start_34 = start_18 + 1;
+
+  <bb 10> :
+  # start_18 = PHI <start_17(6), start_34(9)>
+  if (start_18 != end_19)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  return 0;
+
+}
+
+
