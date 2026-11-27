@@ -1,0 +1,84 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=3613, cgraph_uid=1, symbol_order=0)
+
+void f (int n, int m, int c)
+{
+  int q;
+  int j;
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (c_9(D) != 0)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 9>; [50.00%]
+
+  <bb 12> [local count: 35740570]:
+
+  <bb 3> [local count: 324914280]:
+  # i_29 = PHI <i_17(15), 0(12)>
+  use (i_29);
+  i_17 = i_29 + 1;
+  if (i_17 != n_15(D))
+    goto <bb 15>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 15> [local count: 289173709]:
+  goto <bb 3>; [100.00%]
+
+  <bb 11> [local count: 69378754]:
+
+  <bb 4> [local count: 630715945]:
+  # j_30 = PHI <j_14(14), 0(11)>
+  use2 (j_30);
+  j_14 = j_30 + 1;
+  if (j_14 != m_12(D))
+    goto <bb 14>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 14> [local count: 561337191]:
+  goto <bb 4>; [100.00%]
+
+  <bb 5> [local count: 118111600]:
+  q_19 = get ();
+  if (q_19 != 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 10> [local count: 105119324]:
+
+  <bb 6> [local count: 955630225]:
+  # q_31 = PHI <q_22(13), q_19(10)>
+  use (q_31);
+  q_22 = get ();
+  if (q_22 != 0)
+    goto <bb 13>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 13> [local count: 850510901]:
+  goto <bb 6>; [100.00%]
+
+  <bb 7> [local count: 118111600]:
+  return;
+
+  <bb 8> [local count: 77953656]:
+  use (2);
+  if (m_12(D) > 0)
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 9> [local count: 40157944]:
+  use (1);
+  if (n_15(D) > 0)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+}
+
+

@@ -292,7 +292,8 @@
 ;; the PHI arguments of DEST for the edge go with it (remove_phi_args,
 ;; same unordered removal so arguments stay aligned with the preds)
 (define (remove-edge c0 src dest)
-  (define c (prof-remove-edge c0 src dest))
+  ;; remove_edge: LOOPS_NEED_FIXUP (irreducible regions are not marked)
+  (define c (prof-remove-edge (loops-need-fixup c0) src dest))
   (define k (pvector-index-of (cfg-preds c dest) src))
   (define b (cfg-block c dest))
   (define-values (phis* _n)
@@ -1245,7 +1246,7 @@
 (define (loops-set c live removed next latches)
   (define t (GCfg-loops c))
   (define ranks (if t (for/hasheqv ([(n r) (in-hash (GLoops-ranks t))] #:when (hash-ref live n #f)) (values n r)) (hasheqv)))
-  (cfg-set-loops c (GLoops live removed next latches ranks)))
+  (cfg-set-loops c (GLoops live removed next latches ranks (and t (GLoops-fixup t)))))
 ;; loop->header = TO for the loop headed by FROM (#:latch: loop->latch too)
 (define (loops-move-header c from to #:latch [latch 'keep])
   (define t (GCfg-loops c))
@@ -1307,7 +1308,8 @@
      (define top (for/fold ([m 0]) ([(n r) (in-hash ranks)]) (max m r n)))
      (define top* (for/fold ([m top]) ([n (in-hash-keys (GLoops-live t))]) (max m n)))
      (cfg-set-loops c (GLoops (GLoops-live t) (GLoops-removed t) (GLoops-next t) (GLoops-latches t)
-                              (for/fold ([h ranks]) ([n (in-list nums)] [i (in-naturals 1)]) (hash-set h n (+ top* i)))))]))
+                              (for/fold ([h ranks]) ([n (in-list nums)] [i (in-naturals 1)]) (hash-set h n (+ top* i)))
+                              (GLoops-fixup t)))]))
 ;; flow_loops_find rebuilding the loop tree (repair_loop_structures after
 ;; copy_cfg_body): the headers are added in RPO, each prepended to its
 ;; parent's inner list, so siblings end up in reverse RPO
@@ -1318,7 +1320,8 @@
     [else
      (define-values (loops _b) (find-loops c (cfg-dom c)))
      (cfg-set-loops c (GLoops (GLoops-live t) (GLoops-removed t) (GLoops-next t) (GLoops-latches t)
-                              (for/hasheqv ([l (in-list loops)] [i (in-naturals 1)]) (values (Loop-num l) i))))]))
+                              (for/hasheqv ([l (in-list loops)] [i (in-naturals 1)]) (values (Loop-num l) i))
+                              (GLoops-fixup t)))]))
 (define (cfg-set-loops c v)
   (GCfg (GCfg-blocks c) (GCfg-edges c) (GCfg-label->bb c) (GCfg-next-label-uid c) (GCfg-messages c) (GCfg-altered c) (GCfg-touched c) (GCfg-profile c) (GCfg-last-bb c) v))
 
@@ -1334,7 +1337,7 @@
   (define live (for/hasheqv ([l (in-list loops)]) (values (Loop-num l) (Loop-header l))))
   (define latches (for/hasheqv ([l (in-list loops)]) (values (Loop-num l) (and (= 1 (length (Loop-latches l))) (car (Loop-latches l))))))
   (cond
-    [(not t) (cfg-set-loops c (GLoops live (hasheqv) (add1 (length loops)) latches (hasheqv)))]
+    [(not t) (cfg-set-loops c (GLoops live (hasheqv) (add1 (length loops)) latches (hasheqv) #f))]
     [else
      (define old-n (GLoops-next t))
      (define next (for/fold ([m old-n]) ([l (in-list loops)]) (max m (add1 (Loop-num l)))))
@@ -1352,10 +1355,25 @@
             (dump c "fix_loop_structure: header ~a of removed loop ~a is part of the newly discovered loop ~a with header ~a"
                   f (car r) (Loop-num inner) (Loop-header inner))]
            [else c])))
-     (define ranks (for/hasheqv ([(n r) (in-hash (GLoops-ranks t))] #:when (hash-ref live n #f)) (values n r)))
-     (define c2 (cfg-set-loops c1 (GLoops live (hasheqv) next latches ranks)))
-     ;; the newly discovered loops (in RPO) after the reordered ones
-     (loops-rank-new c2 (for/list ([l (in-list loops)] #:unless (hash-ref (GLoops-live t) (Loop-num l) #f)) (Loop-num l)))]))
+     (cond
+       ;; LOOPS_NEED_FIXUP: fix_loop_structure runs flow_loops_find on the
+       ;; existing structures, which removes every loop from the tree and
+       ;; adds them again in RPO, each prepended to its parent's inner
+       ;; list: siblings in reverse RPO
+       [(GLoops-fixup t)
+        (cfg-set-loops c1 (GLoops live (hasheqv) next latches
+                                  (for/hasheqv ([l (in-list loops)] [i (in-naturals 1)]) (values (Loop-num l) i)) #f))]
+       [else
+        (define ranks (for/hasheqv ([(n r) (in-hash (GLoops-ranks t))] #:when (hash-ref live n #f)) (values n r)))
+        (define c2 (cfg-set-loops c1 (GLoops live (hasheqv) next latches ranks #f)))
+        ;; the newly discovered loops (in RPO) after the reordered ones
+        (loops-rank-new c2 (for/list ([l (in-list loops)] #:unless (hash-ref (GLoops-live t) (Loop-num l) #f)) (Loop-num l)))])]))
+;; loops_state_set (LOOPS_NEED_FIXUP)
+(define (loops-need-fixup c)
+  (define t (GCfg-loops c))
+  (if (and t (not (GLoops-fixup t)))
+      (cfg-set-loops c (GLoops (GLoops-live t) (GLoops-removed t) (GLoops-next t) (GLoops-latches t) (GLoops-ranks t) #t))
+      c))
 
 ;; dominators over block indices (ENTRY first)
 (define (cfg-dom c)
@@ -1661,7 +1679,7 @@
                      (for/hasheqv ([(n h) (in-hash (GLoops-removed t))]) (values n (and h (intmap-ref remap h #f))))
                      (GLoops-next t)
                      (for/hasheqv ([(n l) (in-hash (GLoops-latches t))]) (values n (and l (intmap-ref remap l #f))))
-                     (GLoops-ranks t)))))
+                     (GLoops-ranks t) (GLoops-fixup t)))))
   (GCfg blocks edges l->bb (GCfg-next-label-uid c) (GCfg-messages c) intbits-empty intbits-empty prof #f loops))
 
 ;; ------------------------------------------------------------
@@ -1978,8 +1996,11 @@
   ;; the function's dominator son order (newest first), for update_ssa's walk
   (define fn (GS-fndecl st3))
   (define st4 (if fn (set-decl-flag st3 fn 'dom-sons (and dt* (domtrack-sons dt*))) st3))
+  ;; cleanup_tree_cfg_noloop: a change sets LOOPS_NEED_FIXUP;
   ;; repair_loop_structures
-  (values (fix-loop-structure (if scev? c4 (compact-blocks c4))) st4))
+  (define changed? (not (and (equal? (GCfg-edges c) (GCfg-edges c4)) (equal? (cfg-bbs c) (cfg-bbs c4)))))
+  (define c5 (if changed? (loops-need-fixup c4) c4))
+  (values (fix-loop-structure (if scev? c5 (compact-blocks c5))) st4))
 
 ;; ------------------------------------------------------------
 ;; Entry point: execute_build_cfg: (values cfg st)

@@ -1,0 +1,141 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=3613, cgraph_uid=1, symbol_order=0)
+
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 12 3 15 11 4 17 14 16 5 10 6 19 13 18 7 8 20 9 21
+;;
+;; Loop 3
+;;  header 6, latch 13
+;;  depth 1, outer 0
+;;  nodes: 6 13
+;;
+;; Loop 1
+;;  header 4, latch 14
+;;  depth 1, outer 0
+;;  nodes: 4 14
+;;
+;; Loop 2
+;;  header 3, latch 15
+;;  depth 1, outer 0
+;;  nodes: 3 15
+;; 2 succs { 8 9 }
+;; 12 succs { 3 }
+;; 3 succs { 15 16 }
+;; 15 succs { 3 }
+;; 11 succs { 4 }
+;; 4 succs { 14 17 }
+;; 17 succs { 5 }
+;; 14 succs { 4 }
+;; 16 succs { 5 }
+;; 5 succs { 10 18 }
+;; 10 succs { 6 }
+;; 6 succs { 13 19 }
+;; 19 succs { 7 }
+;; 13 succs { 6 }
+;; 18 succs { 7 }
+;; 7 succs { 1 }
+;; 8 succs { 11 20 }
+;; 20 succs { 5 }
+;; 9 succs { 12 21 }
+;; 21 succs { 5 }
+void f (int n, int m, int c)
+{
+  int q;
+  int j;
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (c_9(D) != 0)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 9>; [50.00%]
+
+  <bb 12> [local count: 35740570]:
+
+  <bb 3> [local count: 324914280]:
+  # i_29 = PHI <i_17(15), 0(12)>
+  use (i_29);
+  i_17 = i_29 + 1;
+  if (n_15(D) > i_17)
+    goto <bb 15>; [89.00%]
+  else
+    goto <bb 16>; [11.00%]
+
+  <bb 15> [local count: 289173709]:
+  goto <bb 3>; [100.00%]
+
+  <bb 11> [local count: 69378754]:
+
+  <bb 4> [local count: 630715945]:
+  # j_30 = PHI <j_14(14), 0(11)>
+  use2 (j_30);
+  j_14 = j_30 + 1;
+  if (m_12(D) > j_14)
+    goto <bb 14>; [89.00%]
+  else
+    goto <bb 17>; [11.00%]
+
+  <bb 17> [local count: 69378754]:
+  goto <bb 5>; [100.00%]
+
+  <bb 14> [local count: 561337191]:
+  goto <bb 4>; [100.00%]
+
+  <bb 16> [local count: 35740571]:
+
+  <bb 5> [local count: 118111600]:
+  q_19 = get ();
+  if (q_19 != 0)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 18>; [11.00%]
+
+  <bb 10> [local count: 105119324]:
+
+  <bb 6> [local count: 955630225]:
+  # q_31 = PHI <q_22(13), q_19(10)>
+  use (q_31);
+  q_22 = get ();
+  if (q_22 != 0)
+    goto <bb 13>; [89.00%]
+  else
+    goto <bb 19>; [11.00%]
+
+  <bb 19> [local count: 105119324]:
+  goto <bb 7>; [100.00%]
+
+  <bb 13> [local count: 850510901]:
+  goto <bb 6>; [100.00%]
+
+  <bb 18> [local count: 12992276]:
+
+  <bb 7> [local count: 118111600]:
+  return;
+
+  <bb 8> [local count: 77953656]:
+  use (2);
+  if (m_12(D) > 0)
+    goto <bb 11>; [89.00%]
+  else
+    goto <bb 20>; [11.00%]
+
+  <bb 20> [local count: 8574902]:
+  goto <bb 5>; [100.00%]
+
+  <bb 9> [local count: 40157944]:
+  use (1);
+  if (n_15(D) > 0)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 21>; [11.00%]
+
+  <bb 21> [local count: 4417374]:
+  goto <bb 5>; [100.00%]
+
+}
+
+

@@ -1,0 +1,155 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4470, cgraph_uid=1, symbol_order=0)
+
+Created preheader block for loop 3
+Created preheader block for loop 2
+Created preheader block for loop 1
+;; 4 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 13 7 16 14 8 17 9 12 10 15 11
+;;
+;; Loop 3
+;;  header 10, latch 15
+;;  depth 1, outer 0
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:105119324 (estimated locally, freq 0.8900)
+;;  nodes: 10 15
+;;
+;; Loop 2
+;;  header 7, latch 16
+;;  depth 1, outer 0
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:35740570 (estimated locally, freq 0.3026)
+;;  nodes: 7 16
+;;
+;; Loop 1
+;;  header 8, latch 17
+;;  depth 1, outer 0
+;;  upper_bound 2147483647
+;;  likely_upper_bound 2147483646
+;;  iterations by profile: 8.090909 (unreliable, maybe flat) entry count:69378754 (estimated locally, freq 0.5874)
+;;  nodes: 8 17
+;; 2 succs { 4 3 }
+;; 3 succs { 4 }
+;; 4 succs { 6 5 }
+;; 5 succs { 14 9 }
+;; 6 succs { 13 9 }
+;; 13 succs { 7 }
+;; 7 succs { 16 9 }
+;; 16 succs { 7 }
+;; 14 succs { 8 }
+;; 8 succs { 17 9 }
+;; 17 succs { 8 }
+;; 9 succs { 12 11 }
+;; 12 succs { 10 }
+;; 10 succs { 15 11 }
+;; 15 succs { 10 }
+;; 11 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: k_1 = [irange] int [1, 2] MASK 0x3 VALUE 0x0
+Global Exported: j_14 = [irange] int [-2147483647, +INF]
+Global Exported: i_17 = [irange] int [-2147483647, +INF]
+Global Exported: i_29 = [irange] int [-2147483647, 2147483646]
+Global Exported: j_30 = [irange] int [-2147483647, 2147483646]
+Global Exported: q_31 = [irange] int [-INF, -1][1, +INF]
+========= Done =============
+Removing basic block 4
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+.MEM_4 -> { .MEM_11 }
+.MEM_6 -> { .MEM_4 .MEM_11 }
+k_8 -> { k_1 }
+k_24 -> { k_1 k_8 }
+
+SSA names to release after updating the SSA web
+
+k_1 .MEM_11 
+Incremental SSA update started at block: 2
+Number of blocks in CFG: 20
+Number of blocks to update: 9 ( 45%)
+
+
+Removing basic block 3
+Removing basic block 12
+Removing basic block 13
+Removing basic block 14
+Removing basic block 15
+Removing basic block 16
+Removing basic block 17
+Merging blocks 18 and 5
+Merging blocks 19 and 6
+void f (int n, int m, int c)
+{
+  int q;
+  int j;
+  int i;
+  int k;
+
+  <bb 2> [local count: 118111600]:
+  if (c_9(D) != 0)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 9>; [50.00%]
+
+  <bb 3> [local count: 324914280]:
+  # i_29 = PHI <i_17(3), 0(9)>
+  use (i_29);
+  i_17 = i_29 + 1;
+  if (n_15(D) > i_17)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 4> [local count: 630715944]:
+  # j_30 = PHI <j_14(4), 0(8)>
+  use2 (j_30);
+  j_14 = j_30 + 1;
+  if (m_12(D) > j_14)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  q_19 = get ();
+  if (q_19 != 0)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 6> [local count: 955630224]:
+  # q_31 = PHI <q_22(6), q_19(5)>
+  use (q_31);
+  q_22 = get ();
+  if (q_22 != 0)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 7> [local count: 118111600]:
+  return;
+
+  <bb 8> [local count: 77953656]:
+  # k_8 = PHI <2(2)>
+  use (k_8);
+  if (m_12(D) > 0)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 9> [local count: 40157944]:
+  # k_24 = PHI <1(2)>
+  use (k_24);
+  if (n_15(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+}
+
+

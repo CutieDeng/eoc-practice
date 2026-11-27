@@ -1,0 +1,109 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4470, cgraph_uid=1, symbol_order=0)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+void f (int n, int m, int c)
+{
+  int q;
+  int j;
+  int i;
+
+  <bb 2> [local count: 118111600]:
+  if (c_9(D) != 0)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 9>; [50.00%]
+
+  <bb 10> [local count: 289173709]:
+
+  <bb 3> [local count: 324914280]:
+  # i_29 = PHI <i_17(10), c_9(D)(20)>
+  use (i_29);
+  i_17 = i_29 + 1;
+  if (n_15(D) != i_17)
+    goto <bb 10>; [89.00%]
+  else
+    goto <bb 11>; [11.00%]
+
+  <bb 11> [local count: 35740571]:
+  goto <bb 5>; [100.00%]
+
+  <bb 12> [local count: 561337191]:
+
+  <bb 4> [local count: 630715944]:
+  # j_30 = PHI <j_14(12), 0(18)>
+  use2 (j_30);
+  j_14 = j_30 + 1;
+  if (m_12(D) != j_14)
+    goto <bb 12>; [89.00%]
+  else
+    goto <bb 13>; [11.00%]
+
+  <bb 13> [local count: 69378753]:
+
+  <bb 5> [local count: 118111600]:
+  q_19 = get ();
+  if (q_19 != 0)
+    goto <bb 14>; [89.00%]
+  else
+    goto <bb 15>; [11.00%]
+
+  <bb 15> [local count: 12992276]:
+  goto <bb 7>; [100.00%]
+
+  <bb 14> [local count: 105119324]:
+
+  <bb 6> [local count: 955630224]:
+  # q_31 = PHI <q_22(16), q_19(14)>
+  use (q_31);
+  q_22 = get ();
+  if (q_22 != 0)
+    goto <bb 16>; [89.00%]
+  else
+    goto <bb 17>; [11.00%]
+
+  <bb 16> [local count: 850510900]:
+  goto <bb 6>; [100.00%]
+
+  <bb 17> [local count: 105119324]:
+
+  <bb 7> [local count: 118111600]:
+  return;
+
+  <bb 8> [local count: 77953656]:
+  use (2);
+  if (m_12(D) > 0)
+    goto <bb 18>; [89.00%]
+  else
+    goto <bb 19>; [11.00%]
+
+  <bb 19> [local count: 8574902]:
+  goto <bb 5>; [100.00%]
+
+  <bb 18> [local count: 69378754]:
+  goto <bb 4>; [100.00%]
+
+  <bb 9> [local count: 40157944]:
+  use (1);
+  if (n_15(D) > 0)
+    goto <bb 20>; [89.00%]
+  else
+    goto <bb 21>; [11.00%]
+
+  <bb 21> [local count: 4417374]:
+  goto <bb 5>; [100.00%]
+
+  <bb 20> [local count: 35740570]:
+  goto <bb 3>; [100.00%]
+
+}
+
+

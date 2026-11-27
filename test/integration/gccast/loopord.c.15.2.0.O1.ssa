@@ -1,0 +1,82 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4470, cgraph_uid=1, symbol_order=0)
+
+void f (int n, int m, int c)
+{
+  int q;
+  int j;
+  int i;
+  int k;
+
+  <bb 2> :
+  if (c_9(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  k_11 = 2;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  k_10 = 1;
+
+  <bb 5> :
+  # k_1 = PHI <k_11(3), k_10(4)>
+  use (k_1);
+  if (k_1 == 1)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 6> :
+  i_18 = 0;
+  goto <bb 8>; [INV]
+
+  <bb 7> :
+  use (i_2);
+  i_21 = i_2 + 1;
+
+  <bb 8> :
+  # i_2 = PHI <i_18(6), i_21(7)>
+  if (i_2 < n_19(D))
+    goto <bb 7>; [INV]
+  else
+    goto <bb 12>; [INV]
+
+  <bb 9> :
+  j_14 = 0;
+  goto <bb 11>; [INV]
+
+  <bb 10> :
+  use2 (j_3);
+  j_17 = j_3 + 1;
+
+  <bb 11> :
+  # j_3 = PHI <j_14(9), j_17(10)>
+  if (j_3 < m_15(D))
+    goto <bb 10>; [INV]
+  else
+    goto <bb 12>; [INV]
+
+  <bb 12> :
+  q_23 = get ();
+  goto <bb 14>; [INV]
+
+  <bb 13> :
+  use (q_4);
+  q_26 = get ();
+
+  <bb 14> :
+  # q_4 = PHI <q_23(12), q_26(13)>
+  if (q_4 != 0)
+    goto <bb 13>; [INV]
+  else
+    goto <bb 15>; [INV]
+
+  <bb 15> :
+  return;
+
+}
+
+

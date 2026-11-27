@@ -278,6 +278,6 @@
 ;;                                largest key first); absent: the number
 (struct GCfg (blocks edges label->bb next-label-uid messages altered touched profile last-bb loops) #:prefab)   ; last-bb: last_basic_block (never decreases before compact_blocks); #f = max index + 1
 (struct GProf (counts probs) #:prefab)
-(struct GLoops (live removed next latches ranks) #:prefab)   ; latches: num -> the single latch block (loop->latch) or #f
+(struct GLoops (live removed next latches ranks fixup) #:prefab)   ; latches: num -> the single latch block (loop->latch) or #f; fixup: LOOPS_NEED_FIXUP
 (struct GBlock (index phis stmts prev next preds) #:prefab)
 (struct GEdge (dest flags goto-locus) #:prefab)

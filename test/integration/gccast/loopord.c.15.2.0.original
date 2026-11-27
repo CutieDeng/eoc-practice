@@ -1,0 +1,54 @@
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  int k = c != 0 ? 2 : 1;
+
+    int k = c != 0 ? 2 : 1;
+  use (k);
+  if (k == 1)
+    {
+      {
+        int i = 0;
+
+                int i = 0;
+        goto <D.4479>;
+        <D.4478>:;
+        use (i);
+        i++ ;
+        <D.4479>:;
+        if (i < n) goto <D.4478>; else goto <D.4476>;
+        <D.4476>:;
+      }
+    }
+  else
+    {
+      {
+        int j = 0;
+
+                int j = 0;
+        goto <D.4483>;
+        <D.4482>:;
+        use2 (j);
+        j++ ;
+        <D.4483>:;
+        if (j < m) goto <D.4482>; else goto <D.4480>;
+        <D.4480>:;
+      }
+    }
+  {
+    int q = get ();
+
+        int q = get ();
+    goto <D.4487>;
+    <D.4486>:;
+    use (q);
+    q = get ();
+    <D.4487>:;
+    if (q != 0) goto <D.4486>; else goto <D.4484>;
+    <D.4484>:;
+  }
+}
+
