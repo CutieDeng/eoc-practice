@@ -1,0 +1,123 @@
+short unsigned int swap (short unsigned int x)
+{
+  short unsigned int D.3629;
+  typedef union 
+{
+  unsigned char b8[2];
+  short unsigned int b16;
+} unionunion 
+{
+  unsigned char b8[2];
+  short unsigned int b16;
+};
+  union 
+{
+  unsigned char b8[2];
+  short unsigned int b16;
+} t;
+
+  try
+    {
+      _1 = x >> 8;
+      _2 = (unsigned char) _1;
+      t.b8[1] = _2;
+      _3 = (unsigned char) x;
+      t.b8[0] = _3;
+      D.3629 = t.b16;
+      return D.3629;
+    }
+  finally
+    {
+      t = {CLOBBER(eol)};
+    }
+}
+
+
+int pairs (int a, int b)
+{
+  int D.3634;
+  typedef struct 
+{
+  int lo;
+  struct 
+  {
+    short int x;
+    short int y;
+  } in;
+} struct struct 
+{
+  int lo;
+  struct 
+  {
+    short int x;
+    short int y;
+  } in;
+};
+  typedef struct 
+{
+  short int x;
+  short int y;
+} struct struct 
+{
+  short int x;
+  short int y;
+};
+  struct 
+{
+  int lo;
+  struct 
+  {
+    short int x;
+    short int y;
+  } in;
+} p;
+
+  try
+    {
+      p.lo = a;
+      _1 = (short int) b;
+      p.in.x = _1;
+      _2 = b >> 16;
+      _3 = (short int) _2;
+      p.in.y = _3;
+      see (&p, 8);
+      if (a > b) goto <D.3632>; else goto <D.3633>;
+      <D.3632>:
+      {
+        typedef struct 
+      {
+        char c[3];
+      } struct struct 
+      {
+        char c[3];
+      };
+        struct 
+      {
+        char c[3];
+      } q;
+
+        try
+          {
+            _4 = (char) a;
+            q.c[0] = _4;
+            see (&q, 3);
+          }
+        finally
+          {
+            q = {CLOBBER(eol)};
+          }
+      }
+      <D.3633>:
+      _5 = p.lo;
+      _6 = p.in.y;
+      _7 = (int) _6;
+      D.3634 = _5 + _7;
+      return D.3634;
+    }
+  finally
+    {
+      p = {CLOBBER(eol)};
+    }
+}
+
+

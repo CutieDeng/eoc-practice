@@ -64,9 +64,13 @@
                       [(eq? code 'enumeral_type) "<unnamed type>"]
                       [(eq? code 'integer_type) (nameless-integer-type-name (type-attr st ty 'unsigned) (type-attr st ty 'precision))]
                       [else (format "<unnamed-~a:~a>" (if (type-attr st ty 'unsigned) "unsigned" "signed") (type-attr st ty 'precision))]))]
+    ;; a nameless record without TDF_SLIM: print_struct_decl at the
+    ;; current spc (the body; fields at spc + 2, skipping one of the type
+    ;; itself or a pointer to it)
     [(record_type union_type)
      (define nm (type-name-string st ty))
-     (string-append (quals-prefix st ty) (if (eq? code 'record_type) "struct " "union ") (or nm "<anon>"))]
+     (string-append (quals-prefix st ty) (if (eq? code 'record_type) "struct " "union ")
+                    (or nm (print-struct-body st ty)))]
     [(pointer_type reference_type)
      (define pointee (type-type st ty))
      (cond
@@ -90,6 +94,25 @@
     [(function_type method_type)
      (string-append (print-type st (type-type st ty)) " (" (print-arg-types st ty) ")")]
     [else (format "<~a>" code)]))
+
+;; dump_generic_node's SPC for the type being printed: a statement's
+;; indent, 2 for the local declarations of a function dump
+(define print-spc (make-parameter 2))
+(define (print-struct-body st ty)
+  (define spc (print-spc))
+  (define (pad n) (make-string n #\space))
+  (string-append
+   "\n" (pad spc) "{\n"
+   (apply string-append
+          (for/list ([f (in-pvector (type-attr st ty 'fields (pvector-empty)))]
+                     #:when (eq? (tree-code f) 'field_decl)
+                     #:unless (let ([ft (tree-type f)])
+                                (or (eqv? ft ty)
+                                    (and (eq? (type-code st ft) 'pointer_type) (eqv? (type-type st ft) ty)))))
+            (string-append (pad (+ spc 2))
+                           (parameterize ([print-spc (+ spc 2)]) (print-declarator st (tree-type f) (decl-print-name st f)))
+                           ";\n")))
+   (pad spc) "}"))
 
 ;; dump_array_domain: MAX + 1 for a zero-based constant domain, else
 ;; "MIN:MAX" with either side left out when missing; "<unknown>" without
@@ -585,6 +608,8 @@
   (format "~a ~a ~a" (print-expr st (gcond-lhs g)) (hash-ref binary-op (gcond-code g) "?") (print-expr st (gcond-rhs g))))
 
 (define (print-stmt st g indent out)
+  (parameterize ([print-spc indent]) (print-stmt* st g indent out)))
+(define (print-stmt* st g indent out)
   (define pad (make-string indent #\space))
   (define (pe x) (print-expr st x))
   (match g
