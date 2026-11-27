@@ -1023,8 +1023,16 @@
        (define mask (to-pattern (lv-mask v) prec))
        (define value (bitwise-and (to-pattern (integer-cst-value (lv-value v)) prec) (to-pattern (bitwise-not mask) prec)))
        (define nz (to-pattern (bitwise-ior mask value) prec))
+       ;; set_bitmask builds the range in an int_range<2> (15.2): the
+       ;; final intersect of set_range_from_bitmask keeps two pairs, the
+       ;; second extended to the last upper bound
+       (define (cap2 r)
+         (define ps (irange-pairs r))
+         (if (and (eq? (irange-kind r) 'range) (> (length ps) 2))
+             (irange (irange-ti r) 'range (list (first ps) (cons (car (second ps)) (cdr (last ps)))) (irange-bm r))
+             r))
        (define r (if (>= (gcc-major-version st) 13)
-                     (ir-update-bitmask (ir-varying t) (cons mask value))
+                     (cap2 (ir-update-bitmask (ir-varying t) (cons mask value)))
                      (irange t 'range (list (cons (ti-min t) (ti-max t))) (cons nz 0))))
        (define-values (st1 line)
          (if (or (>= (gcc-major-version st) 13) (not (= nz (to-pattern -1 prec))))

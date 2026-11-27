@@ -1,0 +1,22 @@
+
+;; Function code (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  if (pick () != 0)
+    {
+      r = 200;
+    }
+  else
+    {
+      r = -875574520;
+    }
+  use ((long long int) r);
+  note (r);
+  return r != 200;
+}
+
