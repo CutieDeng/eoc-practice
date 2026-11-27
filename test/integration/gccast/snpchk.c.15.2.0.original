@@ -1,0 +1,59 @@
+
+;; Function __sputc (null)
+;; enabled by -tree-original
+
+
+{
+  if ( --_p->_w >= 0 || _p->_w >= _p->_lbfsize && (signed char) _c != 10)
+    {
+      return (int) (*_p->_p++  = (unsigned char) _c);
+    }
+  else
+    {
+      return __swbuf (_c, _p);
+    }
+}
+
+
+;; Function named (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[64];
+  int n = __builtin___snprintf_chk ((char *) &buf, 64, 0, __builtin_object_size ((const void *) &buf, 1), (const char *) "a=%d b=%d", a, b);
+
+    char buf[64];
+    int n = __builtin___snprintf_chk ((char *) &buf, 64, 0, __builtin_object_size ((const void *) &buf, 1), (const char *) "a=%d b=%d", a, b);
+  put ((const char *) &buf);
+  return n;
+}
+
+
+;; Function plain (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[32];
+
+    char buf[32];
+  __builtin___snprintf_chk ((char *) &buf, 32, 0, __builtin_object_size ((const void *) &buf, 1), (const char *) "%s", s);
+  put ((const char *) &buf);
+}
+
+
+;; Function over (null)
+;; enabled by -tree-original
+
+
+{
+  char buf[16];
+  int n = __builtin___snprintf_chk ((char *) &buf, 32, 0, __builtin_object_size ((const void *) &buf, 1), (const char *) "%d", a);
+
+    char buf[16];
+    int n = __builtin___snprintf_chk ((char *) &buf, 32, 0, __builtin_object_size ((const void *) &buf, 1), (const char *) "%d", a);
+  put ((const char *) &buf);
+  return n;
+}
+

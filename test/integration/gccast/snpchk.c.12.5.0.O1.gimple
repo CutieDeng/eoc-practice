@@ -1,0 +1,56 @@
+int named (int a, int b)
+{
+  int D.4070;
+  char buf[64];
+  int n;
+
+  try
+    {
+      n = __builtin___snprintf_chk (&buf, 64, 0, 64, "a=%d b=%d", a, b);
+      put (&buf);
+      D.4070 = n;
+      return D.4070;
+    }
+  finally
+    {
+      buf = {CLOBBER(eol)};
+    }
+}
+
+
+void plain (const char * s)
+{
+  char buf[32];
+
+  try
+    {
+      __builtin___snprintf_chk (&buf, 32, 0, 32, "%s", s);
+      put (&buf);
+    }
+  finally
+    {
+      buf = {CLOBBER(eol)};
+    }
+}
+
+
+int over (int a)
+{
+  int D.4073;
+  char buf[16];
+  int n;
+
+  try
+    {
+      n = __builtin___snprintf_chk (&buf, 32, 0, 16, "%d", a);
+      put (&buf);
+      D.4073 = n;
+      return D.4073;
+    }
+  finally
+    {
+      buf = {CLOBBER(eol)};
+    }
+}
+
+

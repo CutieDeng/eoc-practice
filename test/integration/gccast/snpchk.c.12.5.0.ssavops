@@ -1,0 +1,74 @@
+
+;; Function named (named, funcdef_no=1, decl_uid=4056, cgraph_uid=2, symbol_order=1)
+
+int named (int a, int b)
+{
+  int n;
+  char buf[64];
+  int D.4070;
+  int _7;
+
+  <bb 2> :
+  # .MEM_4 = VDEF <.MEM_1(D)>
+  n_5 = __builtin_snprintf (&buf, 64, "a=%d b=%d", a_2(D), b_3(D));
+  # .MEM_6 = VDEF <.MEM_4>
+  put (&buf);
+  _7 = n_5;
+  # .MEM_8 = VDEF <.MEM_6>
+  buf ={v} {CLOBBER(eol)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_8>
+  return _7;
+
+}
+
+
+
+;; Function plain (plain, funcdef_no=2, decl_uid=4061, cgraph_uid=3, symbol_order=2)
+
+void plain (const char * s)
+{
+  char buf[32];
+
+  <bb 2> :
+  # .MEM_3 = VDEF <.MEM_1(D)>
+  __builtin_snprintf (&buf, 32, "%s", s_2(D));
+  # .MEM_4 = VDEF <.MEM_3>
+  put (&buf);
+  # .MEM_5 = VDEF <.MEM_4>
+  buf ={v} {CLOBBER(eol)};
+  # VUSE <.MEM_5>
+  return;
+
+}
+
+
+
+;; Function over (over, funcdef_no=3, decl_uid=4065, cgraph_uid=4, symbol_order=3)
+
+int over (int a)
+{
+  int n;
+  char buf[16];
+  int D.4073;
+  int _6;
+
+  <bb 2> :
+  # .MEM_3 = VDEF <.MEM_1(D)>
+  n_4 = __builtin___snprintf_chk (&buf, 32, 0, 16, "%d", a_2(D));
+  # .MEM_5 = VDEF <.MEM_3>
+  put (&buf);
+  _6 = n_4;
+  # .MEM_7 = VDEF <.MEM_5>
+  buf ={v} {CLOBBER(eol)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_7>
+  return _6;
+
+}
+
+

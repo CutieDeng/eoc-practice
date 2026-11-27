@@ -1,0 +1,77 @@
+
+;; Function named (named, funcdef_no=1, decl_uid=4056, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int named (int a, int b)
+{
+  int n;
+  char buf[64];
+
+  <bb 2> [local count: 1073741824]:
+  n_5 = __builtin_snprintf (&buf, 64, "a=%d b=%d", a_2(D), b_3(D));
+  put (&buf);
+  buf ={v} {CLOBBER(eol)};
+  return n_5;
+
+}
+
+
+
+;; Function plain (plain, funcdef_no=2, decl_uid=4061, cgraph_uid=3, symbol_order=2)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+void plain (const char * s)
+{
+  char buf[32];
+
+  <bb 2> [local count: 1073741824]:
+  __builtin_snprintf (&buf, 32, "%s", s_2(D));
+  put (&buf);
+  buf ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+
+
+;; Function over (over, funcdef_no=3, decl_uid=4065, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int over (int a)
+{
+  int n;
+  char buf[16];
+
+  <bb 2> [local count: 1073741824]:
+  n_4 = __builtin___snprintf_chk (&buf, 32, 0, 16, "%d", a_2(D));
+  put (&buf);
+  buf ={v} {CLOBBER(eol)};
+  return n_4;
+
+}
+
+

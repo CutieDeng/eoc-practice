@@ -1,0 +1,94 @@
+
+;; Function named (named, funcdef_no=1, decl_uid=4056, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+snpchk.c:16: __builtin_snprintf: objsize = 64, fmtstr = "a=%d b=%d"
+  Directive 1 at offset 0: "a=", length = 2
+    Result: 2, 2, 2, 2 (2, 2, 2, 2)
+  Directive 2 at offset 2: "%d"
+    Result: 1, 1, 11, 11 (3, 3, 13, 13)
+  Directive 3 at offset 4: " b=", length = 3
+    Result: 3, 3, 3, 3 (6, 6, 16, 16)
+  Directive 4 at offset 7: "%d"
+    Result: 1, 1, 11, 11 (7, 7, 27, 27)
+  Directive 5 at offset 9: "", length = 1
+  Setting in-bounds return value range [7, 27].
+
+int named (int a, int b)
+{
+  int n;
+  char buf[64];
+
+  <bb 2> [local count: 1073741824]:
+  n_5 = __builtin_snprintf (&buf, 64, "a=%d b=%d", a_2(D), b_3(D));
+  put (&buf);
+  buf ={v} {CLOBBER(eol)};
+  return n_5;
+
+}
+
+
+
+;; Function plain (plain, funcdef_no=2, decl_uid=4061, cgraph_uid=3, symbol_order=2)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+snpchk.c:24: __builtin_snprintf: objsize = 32, fmtstr = "%s"
+  Directive 1 at offset 0: "%s"
+    Result: 0, 0, -1, 9223372036854775807 (0, 0, -1, -1)
+  Directive 2 at offset 2: "", length = 1
+
+void plain (const char * s)
+{
+  char buf[32];
+
+  <bb 2> [local count: 1073741824]:
+  __builtin_snprintf (&buf, 32, "%s", s_2(D));
+  put (&buf);
+  buf ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+
+
+;; Function over (over, funcdef_no=3, decl_uid=4065, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+snpchk.c:31: __builtin___snprintf_chk: objsize = 16, fmtstr = "%d"
+  Directive 1 at offset 0: "%d"
+    Result: 1, 1, 11, 11 (1, 1, 11, 11)
+  Directive 2 at offset 2: "", length = 1
+  Setting in-bounds return value range [1, 11].
+
+int over (int a)
+{
+  int n;
+  char buf[16];
+
+  <bb 2> [local count: 1073741824]:
+  n_4 = __builtin___snprintf_chk (&buf, 32, 0, 16, "%d", a_2(D));
+  put (&buf);
+  buf ={v} {CLOBBER(eol)};
+  return n_4;
+
+}
+
+

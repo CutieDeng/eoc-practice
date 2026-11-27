@@ -221,6 +221,10 @@
     ;; gimple_fold_builtin_bzero: memset (DEST, 0, LEN), folded in turn
     [(and (equal? code "BUILT_IN_BZERO") (= n 2))
      (repl/lhs st fndecl g "BUILT_IN_MEMSET" (list (first args) (build-int-cst st (integer-type st) 0) (second args)))]
+    ;; gimple_fold_builtin_snprintf_chk has no lhs condition
+    [(equal? code "BUILT_IN_SNPRINTF_CHK")
+     (define-values (r st1) (fold-snprintf-chk st g #:late? #f))
+     (if r (values (list r) st1) (no))]
     [(gcall-lhs g) (no)]
     [(and (equal? code "BUILT_IN_FPRINTF") (memv n '(2 3)))
      (define fp (first args)) (define fmt (second args)) (define arg (and (= n 3) (third args)))
@@ -251,9 +255,6 @@
        [(equal? s #"%s\n") (if (ptr-arg? arg) (repl st "BUILT_IN_PUTS" (list arg)) (no))]
        [(equal? s #"%c") (if (int-arg? arg) (repl st "BUILT_IN_PUTCHAR" (list arg)) (no))]
        [else (no)])]
-    [(equal? code "BUILT_IN_SNPRINTF_CHK")
-     (define-values (r st1) (fold-snprintf-chk st g #:late? #f))
-     (if r (values (list r) st1) (no))]
     [(and (equal? code "BUILT_IN_FPUTS") (= n 2))
      (define s (c-getstr (first args)))
      (cond

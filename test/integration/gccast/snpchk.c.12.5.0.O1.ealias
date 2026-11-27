@@ -1,0 +1,403 @@
+
+;; Function named (named, funcdef_no=1, decl_uid=4056, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+b = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = &buf
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+ESCAPED = &buf
+callarg(16) = &NONLOCAL
+callarg(16) = callarg(16) + UNKNOWN
+callarg(16) = *callarg(16) + UNKNOWN
+CALLUSED(12) = callarg(16)
+*callarg(16) = callescape(11)
+CALLCLOBBERED(13) = callarg(16)
+callescape(11) = callarg(16)
+ESCAPED = &NONLOCAL
+callarg(17) = &STRING
+callarg(17) = callarg(17) + UNKNOWN
+callarg(17) = *callarg(17) + UNKNOWN
+CALLUSED(12) = callarg(17)
+*callarg(17) = callescape(11)
+CALLCLOBBERED(13) = callarg(17)
+callescape(11) = callarg(17)
+ESCAPED = &STRING
+callarg(18) = a
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(12) = callarg(18)
+*callarg(18) = callescape(11)
+CALLCLOBBERED(13) = callarg(18)
+callescape(11) = callarg(18)
+ESCAPED = a
+callarg(19) = b
+callarg(19) = callarg(19) + UNKNOWN
+callarg(19) = *callarg(19) + UNKNOWN
+CALLUSED(12) = callarg(19)
+*callarg(19) = callescape(11)
+CALLCLOBBERED(13) = callarg(19)
+callescape(11) = callarg(19)
+ESCAPED = b
+n_5 = NONLOCAL
+n_5 = callarg(14)
+n_5 = callarg(16)
+n_5 = callarg(17)
+n_5 = callarg(18)
+n_5 = callarg(19)
+callescape(22) = NONLOCAL
+CALLUSED(23) = callescape(22)
+callarg(25) = &buf
+callarg(25) = callarg(25) + UNKNOWN
+callarg(25) = *callarg(25) + UNKNOWN
+CALLUSED(23) = callarg(25)
+*callarg(25) = callescape(22)
+CALLCLOBBERED(24) = callarg(25)
+callescape(22) = callarg(25)
+ESCAPED = &buf
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { STRING ESCAPED NONLOCAL buf }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+buf = { ESCAPED NONLOCAL buf }
+a = { NONLOCAL }
+b = { NONLOCAL } same as a
+snprintf = { }
+callescape(11) = { STRING ESCAPED NONLOCAL buf }
+CALLUSED(12) = { STRING ESCAPED NONLOCAL buf } same as callescape(11)
+CALLCLOBBERED(13) = { STRING ESCAPED NONLOCAL buf }
+callarg(14) = { ESCAPED NONLOCAL buf }
+callarg(16) = { ESCAPED NONLOCAL }
+callarg(17) = { STRING }
+callarg(18) = { ESCAPED NONLOCAL }
+callarg(19) = { ESCAPED NONLOCAL }
+n_5 = { STRING ESCAPED NONLOCAL buf } same as callescape(11)
+put = { }
+callescape(22) = { ESCAPED NONLOCAL buf }
+CALLUSED(23) = { ESCAPED NONLOCAL buf } same as callescape(22)
+CALLCLOBBERED(24) = { ESCAPED NONLOCAL buf } same as callarg(25)
+callarg(25) = { ESCAPED NONLOCAL buf }
+named = { }
+
+
+Alias information for named
+
+Aliased symbols
+
+buf, UID D.4058, char[64], is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.4058 } (escaped)
+
+Flow-insensitive points-to information
+
+
+int named (int a, int b)
+{
+  int n;
+  char buf[64];
+
+  <bb 2> :
+  n_5 = __builtin_snprintf (&buf, 64, "a=%d b=%d", a_2(D), b_3(D));
+  put (&buf);
+  buf ={v} {CLOBBER(eol)};
+  return n_5;
+
+}
+
+
+
+;; Function plain (plain, funcdef_no=2, decl_uid=4061, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+s = &NONLOCAL
+callescape(10) = NONLOCAL
+CALLUSED(11) = callescape(10)
+callarg(13) = &buf
+callarg(13) = callarg(13) + UNKNOWN
+callarg(13) = *callarg(13) + UNKNOWN
+CALLUSED(11) = callarg(13)
+*callarg(13) = callescape(10)
+CALLCLOBBERED(12) = callarg(13)
+callescape(10) = callarg(13)
+ESCAPED = &buf
+callarg(15) = &NONLOCAL
+callarg(15) = callarg(15) + UNKNOWN
+callarg(15) = *callarg(15) + UNKNOWN
+CALLUSED(11) = callarg(15)
+*callarg(15) = callescape(10)
+CALLCLOBBERED(12) = callarg(15)
+callescape(10) = callarg(15)
+ESCAPED = &NONLOCAL
+callarg(16) = &STRING
+callarg(16) = callarg(16) + UNKNOWN
+callarg(16) = *callarg(16) + UNKNOWN
+CALLUSED(11) = callarg(16)
+*callarg(16) = callescape(10)
+CALLCLOBBERED(12) = callarg(16)
+callescape(10) = callarg(16)
+ESCAPED = &STRING
+callarg(17) = s
+callarg(17) = callarg(17) + UNKNOWN
+callarg(17) = *callarg(17) + UNKNOWN
+CALLUSED(11) = callarg(17)
+*callarg(17) = callescape(10)
+CALLCLOBBERED(12) = callarg(17)
+callescape(10) = callarg(17)
+ESCAPED = s
+callescape(19) = NONLOCAL
+CALLUSED(20) = callescape(19)
+callarg(22) = &buf
+callarg(22) = callarg(22) + UNKNOWN
+callarg(22) = *callarg(22) + UNKNOWN
+CALLUSED(20) = callarg(22)
+*callarg(22) = callescape(19)
+CALLCLOBBERED(21) = callarg(22)
+callescape(19) = callarg(22)
+ESCAPED = &buf
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { STRING ESCAPED NONLOCAL buf }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+buf = { ESCAPED NONLOCAL buf }
+s = { NONLOCAL }
+snprintf = { }
+callescape(10) = { STRING ESCAPED NONLOCAL buf }
+CALLUSED(11) = { STRING ESCAPED NONLOCAL buf } same as callescape(10)
+CALLCLOBBERED(12) = { STRING ESCAPED NONLOCAL buf }
+callarg(13) = { ESCAPED NONLOCAL buf }
+callarg(15) = { ESCAPED NONLOCAL }
+callarg(16) = { STRING }
+callarg(17) = { ESCAPED NONLOCAL }
+put = { }
+callescape(19) = { ESCAPED NONLOCAL buf }
+CALLUSED(20) = { ESCAPED NONLOCAL buf } same as callescape(19)
+CALLCLOBBERED(21) = { ESCAPED NONLOCAL buf } same as callarg(22)
+callarg(22) = { ESCAPED NONLOCAL buf }
+
+
+Alias information for plain
+
+Aliased symbols
+
+buf, UID D.4063, char[32], is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.4063 } (escaped)
+
+Flow-insensitive points-to information
+
+s_2(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void plain (const char * s)
+{
+  char buf[32];
+
+  <bb 2> :
+  __builtin_snprintf (&buf, 32, "%s", s_2(D));
+  put (&buf);
+  buf ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+
+
+;; Function over (over, funcdef_no=3, decl_uid=4065, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+callescape(10) = NONLOCAL
+CALLUSED(11) = callescape(10)
+callarg(13) = &buf
+callarg(13) = callarg(13) + UNKNOWN
+callarg(13) = *callarg(13) + UNKNOWN
+CALLUSED(11) = callarg(13)
+*callarg(13) = callescape(10)
+CALLCLOBBERED(12) = callarg(13)
+callescape(10) = callarg(13)
+ESCAPED = &buf
+callarg(15) = &NONLOCAL
+callarg(15) = callarg(15) + UNKNOWN
+callarg(15) = *callarg(15) + UNKNOWN
+CALLUSED(11) = callarg(15)
+*callarg(15) = callescape(10)
+CALLCLOBBERED(12) = callarg(15)
+callescape(10) = callarg(15)
+ESCAPED = &NONLOCAL
+callarg(16) = &NULL
+callarg(16) = callarg(16) + UNKNOWN
+callarg(16) = *callarg(16) + UNKNOWN
+CALLUSED(11) = callarg(16)
+*callarg(16) = callescape(10)
+CALLCLOBBERED(12) = callarg(16)
+callescape(10) = callarg(16)
+ESCAPED = &NULL
+callarg(17) = &NONLOCAL
+callarg(17) = callarg(17) + UNKNOWN
+callarg(17) = *callarg(17) + UNKNOWN
+CALLUSED(11) = callarg(17)
+*callarg(17) = callescape(10)
+CALLCLOBBERED(12) = callarg(17)
+callescape(10) = callarg(17)
+ESCAPED = &NONLOCAL
+callarg(18) = &STRING
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(11) = callarg(18)
+*callarg(18) = callescape(10)
+CALLCLOBBERED(12) = callarg(18)
+callescape(10) = callarg(18)
+ESCAPED = &STRING
+callarg(19) = a
+callarg(19) = callarg(19) + UNKNOWN
+callarg(19) = *callarg(19) + UNKNOWN
+CALLUSED(11) = callarg(19)
+*callarg(19) = callescape(10)
+CALLCLOBBERED(12) = callarg(19)
+callescape(10) = callarg(19)
+ESCAPED = a
+n_4 = NONLOCAL
+n_4 = callarg(13)
+n_4 = callarg(15)
+n_4 = callarg(16)
+n_4 = callarg(17)
+n_4 = callarg(18)
+n_4 = callarg(19)
+callescape(22) = NONLOCAL
+CALLUSED(23) = callescape(22)
+callarg(25) = &buf
+callarg(25) = callarg(25) + UNKNOWN
+callarg(25) = *callarg(25) + UNKNOWN
+CALLUSED(23) = callarg(25)
+*callarg(25) = callescape(22)
+CALLCLOBBERED(24) = callarg(25)
+callescape(22) = callarg(25)
+ESCAPED = &buf
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL STRING ESCAPED NONLOCAL buf }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+buf = { ESCAPED NONLOCAL buf }
+a = { NONLOCAL }
+__snprintf_chk = { }
+callescape(10) = { NULL STRING ESCAPED NONLOCAL buf }
+CALLUSED(11) = { NULL STRING ESCAPED NONLOCAL buf } same as callescape(10)
+CALLCLOBBERED(12) = { NULL STRING ESCAPED NONLOCAL buf }
+callarg(13) = { ESCAPED NONLOCAL buf }
+callarg(15) = { ESCAPED NONLOCAL }
+callarg(16) = { NULL }
+callarg(17) = { ESCAPED NONLOCAL }
+callarg(18) = { STRING }
+callarg(19) = { ESCAPED NONLOCAL }
+n_4 = { NULL STRING ESCAPED NONLOCAL buf } same as callescape(10)
+put = { }
+callescape(22) = { ESCAPED NONLOCAL buf }
+CALLUSED(23) = { ESCAPED NONLOCAL buf } same as callescape(22)
+CALLCLOBBERED(24) = { ESCAPED NONLOCAL buf } same as callarg(25)
+callarg(25) = { ESCAPED NONLOCAL buf }
+over = { }
+
+
+Alias information for over
+
+Aliased symbols
+
+buf, UID D.4067, char[16], is addressable
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { D.4067 } (escaped)
+
+Flow-insensitive points-to information
+
+
+int over (int a)
+{
+  int n;
+  char buf[16];
+
+  <bb 2> :
+  n_4 = __builtin___snprintf_chk (&buf, 32, 0, 16, "%d", a_2(D));
+  put (&buf);
+  buf ={v} {CLOBBER(eol)};
+  return n_4;
+
+}
+
+
