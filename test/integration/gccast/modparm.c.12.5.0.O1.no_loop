@@ -1,0 +1,15 @@
+
+;; Function low (low, funcdef_no=2, decl_uid=3625, cgraph_uid=3, symbol_order=2)
+
+int low (int * p, int n)
+{
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = n_2(D) & 255;
+  show (p_4(D), _1);
+  return n_2(D);
+
+}
+
+

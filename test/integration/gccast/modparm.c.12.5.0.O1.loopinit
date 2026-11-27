@@ -1,0 +1,150 @@
+
+;; Function show (show, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=0)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 5 3 8 6 7 4
+;;
+;; Loop 1
+;;  header 3, latch 6
+;;  depth 1, outer 0
+;;  nodes: 3 6
+;; 2 succs { 5 7 }
+;; 5 succs { 3 }
+;; 3 succs { 6 8 }
+;; 8 succs { 4 }
+;; 6 succs { 3 }
+;; 7 succs { 4 }
+;; 4 succs { 1 }
+__attribute__((noinline))
+void show (int * p, int n)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+
+  <bb 2> [local count: 118111600]:
+  if (n_8(D) > 0)
+    goto <bb 5>; [89.00%]
+  else
+    goto <bb 7>; [11.00%]
+
+  <bb 5> [local count: 105119324]:
+
+  <bb 3> [local count: 955630225]:
+  # i_14 = PHI <i_11(6), 0(5)>
+  _1 = (long unsigned int) i_14;
+  _2 = _1 * 4;
+  _3 = p_9(D) + _2;
+  _4 = *_3;
+  sink (_4);
+  i_11 = i_14 + 1;
+  if (n_8(D) > i_11)
+    goto <bb 6>; [89.00%]
+  else
+    goto <bb 8>; [11.00%]
+
+  <bb 8> [local count: 105119324]:
+  goto <bb 4>; [100.00%]
+
+  <bb 6> [local count: 850510901]:
+  goto <bb 3>; [100.00%]
+
+  <bb 7> [local count: 12992276]:
+
+  <bb 4> [local count: 118111600]:
+  return;
+
+}
+
+
+
+;; Function run (run, funcdef_no=1, decl_uid=3617, cgraph_uid=2, symbol_order=1)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 8 6 3 9 7 4 10 5
+;;
+;; Loop 1
+;;  header 4, latch 7
+;;  depth 1, outer 0
+;;  nodes: 4 7 3
+;; 2 succs { 6 8 }
+;; 8 succs { 5 }
+;; 6 succs { 4 }
+;; 3 succs { 7 9 }
+;; 9 succs { 5 }
+;; 7 succs { 4 }
+;; 4 succs { 3 10 }
+;; 10 succs { 5 }
+;; 5 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+k_3 -> { k_17 }
+k_4 -> { k_9 }
+Incremental SSA update started at block: 2
+Number of blocks in CFG: 11
+Number of blocks to update: 6 ( 55%)
+
+
+int run (int * p, int n)
+{
+  int k;
+  int _1;
+
+  <bb 2> [local count: 114863530]:
+  if (n_6(D) > 0)
+    goto <bb 6>; [94.50%]
+  else
+    goto <bb 8>; [5.50%]
+
+  <bb 8> [local count: 6317494]:
+  goto <bb 5>; [100.00%]
+
+  <bb 6> [local count: 108546036]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 958878296]:
+  k_9 = k_17 + 1;
+  n_10 = n_16 + -1;
+  if (n_10 > 0)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 9> [local count: 52738306]:
+  # k_4 = PHI <k_9(3)>
+  goto <bb 5>; [100.00%]
+
+  <bb 7> [local count: 906139990]:
+
+  <bb 4> [local count: 1014686026]:
+  # n_16 = PHI <n_10(7), n_6(D)(6)>
+  # k_17 = PHI <k_9(7), 0(6)>
+  _1 = sink (k_17);
+  if (_1 != 0)
+    goto <bb 3>; [94.50%]
+  else
+    goto <bb 10>; [5.50%]
+
+  <bb 10> [local count: 55807731]:
+  # k_3 = PHI <k_17(4)>
+
+  <bb 5> [local count: 114863531]:
+  # k_18 = PHI <k_4(9), k_3(10), 0(8)>
+  show (p_11(D), k_18);
+  return k_18;
+
+}
+
+

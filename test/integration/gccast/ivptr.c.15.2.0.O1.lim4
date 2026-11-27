@@ -1,0 +1,73 @@
+
+;; Function scan (scan, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
+
+int scan (int argc, char * * argv)
+{
+  int v;
+  char * _1;
+  int _2;
+  unsigned int _3;
+  int _6;
+  sizetype _19;
+  sizetype _20;
+  sizetype _21;
+  unsigned int _22;
+  char * * _29;
+
+  <bb 2> [local count: 114863530]:
+  argc_10 = argc_9(D) + -1;
+  if (argc_10 != 0)
+    goto <bb 7>; [94.50%]
+  else
+    goto <bb 9>; [5.50%]
+
+  <bb 7> [local count: 108546036]:
+  argv_12 = argv_11(D) + 8;
+  _3 = (unsigned int) argc_9(D);
+  _22 = _3 + 4294967294;
+  _19 = (sizetype) _22;
+  _20 = _19 + 2;
+  _21 = _20 * 8;
+  _29 = argv_11(D) + _21;
+
+  <bb 3> [local count: 1014686025]:
+  # argv_24 = PHI <argv_18(8), argv_12(7)>
+  # v_25 = PHI <v_16(8), 0(7)>
+  _1 = MEM[(char * *)argv_24];
+  _2 = match (_1);
+  if (_2 != 0)
+    goto <bb 4>; [94.50%]
+  else
+    goto <bb 10>; [5.50%]
+
+  <bb 10> [local count: 55807731]:
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 958878295]:
+  v_16 = v_25 + 1;
+  argv_18 = argv_24 + 8;
+  if (argv_18 != _29)
+    goto <bb 8>; [94.50%]
+  else
+    goto <bb 11>; [5.50%]
+
+  <bb 11> [local count: 52738306]:
+  # v_4 = PHI <v_16(4)>
+  goto <bb 5>; [100.00%]
+
+  <bb 8> [local count: 906139989]:
+  goto <bb 3>; [100.00%]
+
+  <bb 9> [local count: 6317494]:
+
+  <bb 5> [local count: 59055800]:
+  # v_26 = PHI <v_4(11), 0(9)>
+  use (v_26);
+
+  <bb 6> [local count: 114863531]:
+  # _6 = PHI <1(10), 0(5)>
+  return _6;
+
+}
+
+

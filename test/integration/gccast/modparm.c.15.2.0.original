@@ -1,0 +1,50 @@
+
+;; Function show (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4471>;
+    <D.4470>:;
+    sink (*(p + (sizetype) ((long unsigned int) i * 4)));
+    i++ ;
+    <D.4471>:;
+    if (i < n) goto <D.4470>; else goto <D.4468>;
+    <D.4468>:;
+  }
+}
+
+
+;; Function run (null)
+;; enabled by -tree-original
+
+
+{
+  int k = 0;
+
+    int k = 0;
+  goto <D.4478>;
+  <D.4479>:;
+  k++ ;
+  n-- ;
+  <D.4478>:;
+  if (n > 0 && sink (k) != 0) goto <D.4479>; else goto <D.4477>;
+  <D.4477>:;
+  show (p, k);
+  return k;
+}
+
+
+;; Function low (null)
+;; enabled by -tree-original
+
+
+{
+  show (p, n & 255);
+  return n;
+}
+

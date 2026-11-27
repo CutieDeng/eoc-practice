@@ -68,6 +68,7 @@
          "loops.rkt"
          "niter.rkt"
          (only-in "fixup-cfg.rkt" fixup-cfg*)
+         (only-in "range-info.rkt" range-info)
          (only-in "niter-bounds.rkt" estimate-one-loop)
          (only-in "loop-bounds.rkt" loop-bound lbnd-upper))
 
@@ -119,6 +120,21 @@
   (cond
     [(> depth 16) #f]
     [(integer-zerop t) #t]                                   ; flag_delete_null_pointer_checks
+    ;; a non-pointer SSA name (a call argument of integer type):
+    ;; ptr_deref_may_alias_global_p reads SSA_NAME_PTR_INFO, which shares
+    ;; its union with SSA_NAME_RANGE_INFO.  Without range info it is NULL
+    ;; (may alias global); with range info the storage's first field, the
+    ;; 16-bit precision (12.5 trailing_wide_ints, 15.2 irange_storage),
+    ;; is read as pt_solution's bitfields.  pt_solution_includes_global
+    ;; holds for anything (bit 0), nonlocal (1), escaped (2, a lookup
+    ;; taken as global here), ipa_escaped (3, its solution is anything),
+    ;; vars_contains_nonlocal and vars_contains_escaped_heap: bits 5 and
+    ;; 7 up to GCC 14, 6 and 8 from GCC 15 (which inserts const_pool as
+    ;; bit 5; checked in the 13.5, 14.4 and 15.1 headers)
+    [(and (= depth 0) (ssa-name? t) (not (pointer-type-p st (tree-type t))))
+     (define r (and (GS-fndecl st) (range-info st (GS-fndecl st) t)))
+     (define global-bits (if (>= (gcc-major-version st) 15) #b101001111 #b10101111))
+     (and r (zero? (bitwise-and (or (type-attr st (tree-type t) 'precision) 0) global-bits)))]
     ;; points-to information ivopts copied to its new base pointer
     [(and (ssa-name? t) (GS-fndecl st)
           (hash-ref (decl-flag st (GS-fndecl st) 'copied-pt (hasheqv)) (ssa-name-version t) #f))

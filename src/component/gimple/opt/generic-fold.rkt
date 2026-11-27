@@ -451,6 +451,12 @@
        [(and (eq? code 'plus_expr) (>= (gcc-major-version (gs)) 15) (factor-mult-negative-constant t op0 op1))]
        [else #f])]
     [(mult_expr) (simplify-mult t op0 op1)]
+    ;; X / 1 -> X (12.5:350, 15.2:495; mult is simplify-mult's)
+    [(trunc_div_expr ceil_div_expr floor_div_expr round_div_expr exact_div_expr)
+     (and (integer-onep op1) (gf-convert t op0))]
+    ;; X % 1 -> 0 (12.5:624, 15.2:853)
+    [(trunc_mod_expr ceil_mod_expr floor_mod_expr round_mod_expr)
+     (and (integer-onep op1) (ty-int? t) (icst t 0))]
     [(lt_expr le_expr gt_expr ge_expr eq_expr ne_expr) (simplify-compare code t op0 op1)]
     [else #f]))
 

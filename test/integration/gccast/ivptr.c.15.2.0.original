@@ -1,0 +1,30 @@
+
+;; Function scan (null)
+;; enabled by -tree-original
+
+
+{
+  int v = 0;
+
+    int v = 0;
+   --argc;
+   ++argv;
+  goto <D.4471>;
+  <D.4472>:;
+  if (match ((const char *) *argv) != 0)
+    {
+      v++ ;
+       --argc;
+       ++argv;
+    }
+  else
+    {
+      return 1;
+    }
+  <D.4471>:;
+  if (argc != 0) goto <D.4472>; else goto <D.4470>;
+  <D.4470>:;
+  use (v);
+  return 0;
+}
+

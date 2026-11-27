@@ -1,0 +1,97 @@
+
+;; Function show (show, funcdef_no=0, decl_uid=4465, cgraph_uid=1, symbol_order=0)
+
+Iterations: 0
+__attribute__((noinline))
+void show (int * p, int n)
+{
+  int i;
+  long unsigned int _1;
+  long unsigned int _2;
+  int * _3;
+  int _4;
+
+  <bb 2> :
+  i_7 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = (long unsigned int) i_5;
+  _2 = _1 * 4;
+  _3 = p_10(D) + _2;
+  _4 = *_3;
+  sink (_4);
+  i_12 = i_5 + 1;
+
+  <bb 4> :
+  # i_5 = PHI <i_7(2), i_12(3)>
+  if (i_5 < n_9(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 5> :
+  return;
+
+}
+
+
+
+;; Function run (run, funcdef_no=1, decl_uid=4474, cgraph_uid=2, symbol_order=1)
+
+Iterations: 0
+int run (int * p, int n)
+{
+  int k;
+  int _1;
+  int _14;
+
+  <bb 2> :
+  k_6 = 0;
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  k_10 = k_3 + 1;
+  n_11 = n_2 + -1;
+
+  <bb 4> :
+  # n_2 = PHI <n_7(D)(2), n_11(3)>
+  # k_3 = PHI <k_6(2), k_10(3)>
+  if (n_2 > 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  _1 = sink (k_3);
+  if (_1 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  show (p_12(D), k_3);
+  _14 = k_3;
+  return _14;
+
+}
+
+
+
+;; Function low (low, funcdef_no=2, decl_uid=4482, cgraph_uid=3, symbol_order=2)
+
+Iterations: 0
+int low (int * p, int n)
+{
+  int _1;
+  int _6;
+
+  <bb 2> :
+  _1 = n_2(D) & 255;
+  show (p_4(D), _1);
+  _6 = n_2(D);
+  return _6;
+
+}
+
+
