@@ -21,9 +21,9 @@
 ;; virtual operands marked for renaming: dump of the symbol set and the
 ;; block counts) and TODO_cleanup_cfg follow.
 ;;
-;; Not ported: bit-test clusters and the jump-table clusters
-;; find_jump_tables builds (an error names them),
-;; range cases inside a decision tree (generate_range_test).
+;; No jump-table clusters: find_jump_tables builds none on this target.
+;; Not ported: bit-test clusters (an error names them), range cases
+;; inside a decision tree (generate_range_test).
 ;; ============================================================
 
 (require racket/list racket/string
@@ -142,7 +142,6 @@
   ;; bit tests need several cases on one edge; jump tables come from
   ;; find_jump_tables
   (when (> max-c 1) (error 'switchlower "bit-test clusters are not ported"))
-  (when (jump-table-found? clusters) (error 'switchlower "jump-table clusters are not ported"))
   (define c4 (cfg-add-message c3 (string-append ";; GIMPLE switch case clusters: "
                                                 (apply string-append
                                                        (for/list ([n (in-list clusters)])
@@ -151,47 +150,10 @@
                                                              (format "~a-~a " (integer-cst-value (node-low n)) (integer-cst-value (node-high n)))))))))
   (try-switch-expansion st fndecl c4 bb g clusters default-bb major))
 
-;; jump_table_cluster::find_jump_tables (12.5 and 15.2): the dynamic
-;; programming over the simple clusters, can_be_handled (100 * range <=
-;; param_jump_table_max_growth_ratio_for_speed (800) * comparisons, a
-;; range case counting two comparisons) and is_beneficial (at least
-;; case_values_threshold () cases: aarch64_case_values_threshold, 11 below
-;; -O3 when not optimizing for size).  #t when a jump-table cluster
-;; would be built
-(define JT-THRESHOLD 11)
-(define JT-MAX-RATIO 800)
-(define (jump-table-found? clusters)
-  (define cl (list->vector clusters))
-  (define l (vector-length cl))
-  (define (lo k) (integer-cst-value (node-low (vector-ref cl k))))
-  (define (hi k) (integer-cst-value (node-high (vector-ref cl k))))
-  (define (cmp-count k) (if (= (lo k) (hi k)) 1 2))
-  (define (can-be-handled? start end cmp)
-    (or (= start end)
-        (let ([range (+ (- (hi end) (lo start)) 1)])
-          (and (> range 0) (<= (* 100 range) (* JT-MAX-RATIO cmp))))))
-  (define inf +inf.0)
-  (define cnt (make-vector (add1 l) inf))
-  (define start (make-vector (add1 l) inf))
-  (define non-jt (make-vector (add1 l) inf))
-  (vector-set! cnt 0 0) (vector-set! start 0 0) (vector-set! non-jt 0 0)
-  (for ([i (in-range 1 (add1 l))])
-    (for/fold ([cmp (for/sum ([k (in-range i)]) (cmp-count k))]) ([j (in-range i)])
-      (define s (+ (vector-ref non-jt j) (if (< (- i j) JT-THRESHOLD) (- i j) 0)))
-      (when (and (or (< (add1 (vector-ref cnt j)) (vector-ref cnt i))
-                     (and (= (add1 (vector-ref cnt j)) (vector-ref cnt i)) (< s (vector-ref non-jt i))))
-                 (can-be-handled? j (sub1 i) cmp))
-        (vector-set! cnt i (add1 (vector-ref cnt j)))
-        (vector-set! start i j)
-        (vector-set! non-jt i s))
-      (- cmp (cmp-count j))))
-  (and (< (vector-ref cnt l) l)
-       (let loop ([end l])
-         (define st (vector-ref start end))
-         (cond
-           [(and (< st (sub1 end)) (>= (- end st) JT-THRESHOLD)) #t]
-           [(<= st 0) #f]
-           [else (loop st)]))))
+;; jump_table_cluster::find_jump_tables returns the clusters unchanged:
+;; is_enabled () is false for aarch64-apple-darwin in 12.5 and 15.2 (no
+;; jump-table cluster at -O1 or -O2, with -fjump-tables, -fno-pic or
+;; --param case-values-threshold=4, 20 dense cases).
 
 (define (try-switch-expansion st0 fndecl c0 sbb g clusters default-bb major)
   (define st st0)

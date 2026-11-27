@@ -1,0 +1,455 @@
+
+;; Function f1 (f1, funcdef_no=0, decl_uid=4464, cgraph_uid=1, symbol_order=0)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27
+;; 2 succs { 3 21 }
+;; 3 succs { 4 10 }
+;; 4 succs { 5 18 }
+;; 5 succs { 6 8 }
+;; 6 succs { 7 16 }
+;; 7 succs { 27 17 }
+;; 8 succs { 9 19 }
+;; 9 succs { 27 20 }
+;; 10 succs { 11 24 }
+;; 11 succs { 12 14 }
+;; 12 succs { 13 22 }
+;; 13 succs { 27 23 }
+;; 14 succs { 15 25 }
+;; 15 succs { 27 26 }
+;; 16 succs { 27 }
+;; 17 succs { 27 }
+;; 18 succs { 27 }
+;; 19 succs { 27 }
+;; 20 succs { 27 }
+;; 21 succs { 27 }
+;; 22 succs { 27 }
+;; 23 succs { 27 }
+;; 24 succs { 27 }
+;; 25 succs { 27 }
+;; 26 succs { 27 }
+;; 27 succs { 1 }
+Exporting new  global ranges:
+============================
+========= Done =============
+Removing basic block 9
+int f1 (int c)
+{
+  int _1;
+  int _6;
+  int _8;
+  int _10;
+  int _12;
+  int _14;
+  int _16;
+  int _18;
+  int _20;
+  int _22;
+  int _24;
+  int _26;
+
+  <bb 2> [local count: 1073741792]:
+  if (c_3(D) == 107)
+    goto <bb 20>; [8.33%]
+  else
+    goto <bb 3>; [91.67%]
+
+  <bb 3> [local count: 984263307]:
+  if (c_3(D) > 107)
+    goto <bb 9>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 4> [local count: 492131646]:
+  if (c_3(D) == 104)
+    goto <bb 17>; [18.18%]
+  else
+    goto <bb 5>; [81.82%]
+
+  <bb 5> [local count: 402653166]:
+  if (c_3(D) > 104)
+    goto <bb 8>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 6> [local count: 201326583]:
+  if (c_3(D) == 98)
+    goto <bb 15>; [44.44%]
+  else
+    goto <bb 7>; [55.56%]
+
+  <bb 7> [local count: 111848102]:
+  if (c_3(D) == 100)
+    goto <bb 16>; [80.00%]
+  else
+    goto <bb 26>; [20.00%]
+
+  <bb 8> [local count: 201326583]:
+  if (c_3(D) == 105)
+    goto <bb 18>; [44.44%]
+  else
+    goto <bb 19>; [55.56%]
+
+  <bb 9> [local count: 492131661]:
+  if (c_3(D) == 115)
+    goto <bb 23>; [18.18%]
+  else
+    goto <bb 10>; [81.82%]
+
+  <bb 10> [local count: 402653178]:
+  if (c_3(D) > 115)
+    goto <bb 13>; [50.00%]
+  else
+    goto <bb 11>; [50.00%]
+
+  <bb 11> [local count: 201326589]:
+  if (c_3(D) == 108)
+    goto <bb 21>; [44.44%]
+  else
+    goto <bb 12>; [55.56%]
+
+  <bb 12> [local count: 111848106]:
+  if (c_3(D) == 112)
+    goto <bb 22>; [80.00%]
+  else
+    goto <bb 26>; [20.00%]
+
+  <bb 13> [local count: 201326589]:
+  if (c_3(D) == 119)
+    goto <bb 24>; [44.44%]
+  else
+    goto <bb 14>; [55.56%]
+
+  <bb 14> [local count: 111848106]:
+  if (c_3(D) == 120)
+    goto <bb 25>; [80.00%]
+  else
+    goto <bb 26>; [20.00%]
+
+  <bb 15> [local count: 89478485]:
+<L0>:
+  _26 = g (1);
+  goto <bb 26>; [100.00%]
+
+  <bb 16> [local count: 89478485]:
+<L1>:
+  _24 = g (2);
+  goto <bb 26>; [100.00%]
+
+  <bb 17> [local count: 89478485]:
+<L2>:
+  _22 = g (3);
+  goto <bb 26>; [100.00%]
+
+  <bb 18> [local count: 89478485]:
+<L3>:
+  _20 = g (4);
+  goto <bb 26>; [100.00%]
+
+  <bb 19> [local count: 89478485]:
+<L4>:
+  _18 = g (5);
+  goto <bb 26>; [100.00%]
+
+  <bb 20> [local count: 89478485]:
+<L5>:
+  _16 = g (6);
+  goto <bb 26>; [100.00%]
+
+  <bb 21> [local count: 89478485]:
+<L6>:
+  _14 = g (7);
+  goto <bb 26>; [100.00%]
+
+  <bb 22> [local count: 89478485]:
+<L7>:
+  _12 = g (8);
+  goto <bb 26>; [100.00%]
+
+  <bb 23> [local count: 89478485]:
+<L8>:
+  _10 = g (9);
+  goto <bb 26>; [100.00%]
+
+  <bb 24> [local count: 89478485]:
+<L9>:
+  _8 = g (10);
+  goto <bb 26>; [100.00%]
+
+  <bb 25> [local count: 89478485]:
+<L10>:
+  _6 = g (11);
+
+  <bb 26> [local count: 1073741824]:
+  # _1 = PHI <_26(15), _24(16), _22(17), _20(18), _18(19), _16(20), _14(21), _12(22), _10(23), _8(24), _6(25), 0(14), 0(7), 0(12)>
+<L13>:
+  return _1;
+
+}
+
+
+
+;; Function f2 (f2, funcdef_no=1, decl_uid=4480, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38
+;; 2 succs { 3 30 }
+;; 3 succs { 4 14 }
+;; 4 succs { 5 26 }
+;; 5 succs { 6 11 }
+;; 6 succs { 7 24 }
+;; 7 succs { 8 10 }
+;; 8 succs { 9 22 }
+;; 9 succs { 38 23 }
+;; 10 succs { 38 25 }
+;; 11 succs { 12 28 }
+;; 12 succs { 13 29 }
+;; 13 succs { 38 27 }
+;; 14 succs { 15 34 }
+;; 15 succs { 16 19 }
+;; 16 succs { 17 32 }
+;; 17 succs { 18 33 }
+;; 18 succs { 38 31 }
+;; 19 succs { 20 36 }
+;; 20 succs { 21 37 }
+;; 21 succs { 38 35 }
+;; 22 succs { 38 }
+;; 23 succs { 38 }
+;; 24 succs { 38 }
+;; 25 succs { 38 }
+;; 26 succs { 38 }
+;; 27 succs { 38 }
+;; 28 succs { 38 }
+;; 29 succs { 38 }
+;; 30 succs { 38 }
+;; 31 succs { 38 }
+;; 32 succs { 38 }
+;; 33 succs { 38 }
+;; 34 succs { 38 }
+;; 35 succs { 38 }
+;; 36 succs { 38 }
+;; 37 succs { 38 }
+;; 38 succs { 1 }
+Exporting new  global ranges:
+============================
+========= Done =============
+Removing basic block 10
+Removing basic block 13
+Removing basic block 18
+int f2 (int c)
+{
+  int _1;
+  int _6;
+  int _8;
+  int _10;
+  int _12;
+  int _14;
+  int _16;
+  int _18;
+  int _20;
+  int _22;
+  int _24;
+  int _26;
+  int _28;
+  int _30;
+  int _32;
+  int _34;
+  int _36;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_3(D) == 8)
+    goto <bb 27>; [5.88%]
+  else
+    goto <bb 3>; [94.12%]
+
+  <bb 3> [local count: 1010580544]:
+  if (c_3(D) > 8)
+    goto <bb 12>; [46.88%]
+  else
+    goto <bb 4>; [53.13%]
+
+  <bb 4> [local count: 536870914]:
+  if (c_3(D) == 4)
+    goto <bb 23>; [11.76%]
+  else
+    goto <bb 5>; [88.24%]
+
+  <bb 5> [local count: 473709630]:
+  if (c_3(D) > 4)
+    goto <bb 10>; [43.33%]
+  else
+    goto <bb 6>; [56.67%]
+
+  <bb 6> [local count: 268435459]:
+  if (c_3(D) == 2)
+    goto <bb 21>; [23.53%]
+  else
+    goto <bb 7>; [76.47%]
+
+  <bb 7> [local count: 205274174]:
+  if (c_3(D) > 2)
+    goto <bb 22>; [34.62%]
+  else
+    goto <bb 8>; [65.38%]
+
+  <bb 8> [local count: 134217729]:
+  if (c_3(D) == 0)
+    goto <bb 19>; [47.06%]
+  else
+    goto <bb 9>; [52.94%]
+
+  <bb 9> [local count: 71056445]:
+  if (c_3(D) == 1)
+    goto <bb 20>; [88.89%]
+  else
+    goto <bb 35>; [11.11%]
+
+  <bb 10> [local count: 205274171]:
+  if (c_3(D) == 6)
+    goto <bb 25>; [30.77%]
+  else
+    goto <bb 11>; [69.23%]
+
+  <bb 11> [local count: 142112888]:
+  if (c_3(D) == 7)
+    goto <bb 26>; [44.44%]
+  else
+    goto <bb 24>; [55.56%]
+
+  <bb 12> [local count: 473709630]:
+  if (c_3(D) == 12)
+    goto <bb 31>; [13.33%]
+  else
+    goto <bb 13>; [86.67%]
+
+  <bb 13> [local count: 410548346]:
+  if (c_3(D) > 12)
+    goto <bb 16>; [50.00%]
+  else
+    goto <bb 14>; [50.00%]
+
+  <bb 14> [local count: 205274173]:
+  if (c_3(D) == 10)
+    goto <bb 29>; [30.77%]
+  else
+    goto <bb 15>; [69.23%]
+
+  <bb 15> [local count: 142112890]:
+  if (c_3(D) == 11)
+    goto <bb 30>; [44.44%]
+  else
+    goto <bb 28>; [55.56%]
+
+  <bb 16> [local count: 205274173]:
+  if (c_3(D) == 14)
+    goto <bb 33>; [30.77%]
+  else
+    goto <bb 17>; [69.23%]
+
+  <bb 17> [local count: 142112890]:
+  if (c_3(D) == 15)
+    goto <bb 34>; [44.44%]
+  else
+    goto <bb 18>; [55.56%]
+
+  <bb 18> [local count: 78951605]:
+  if (c_3(D) == 13)
+    goto <bb 32>; [80.00%]
+  else
+    goto <bb 35>; [20.00%]
+
+  <bb 19> [local count: 63161280]:
+<L0>:
+  _36 = g (10);
+  goto <bb 35>; [100.00%]
+
+  <bb 20> [local count: 63161280]:
+<L1>:
+  _34 = g (11);
+  goto <bb 35>; [100.00%]
+
+  <bb 21> [local count: 63161280]:
+<L2>:
+  _32 = g (12);
+  goto <bb 35>; [100.00%]
+
+  <bb 22> [local count: 63161280]:
+<L3>:
+  _30 = g (13);
+  goto <bb 35>; [100.00%]
+
+  <bb 23> [local count: 63161280]:
+<L4>:
+  _28 = g (14);
+  goto <bb 35>; [100.00%]
+
+  <bb 24> [local count: 63161280]:
+<L5>:
+  _26 = g (15);
+  goto <bb 35>; [100.00%]
+
+  <bb 25> [local count: 63161280]:
+<L6>:
+  _24 = g (16);
+  goto <bb 35>; [100.00%]
+
+  <bb 26> [local count: 63161280]:
+<L7>:
+  _22 = g (17);
+  goto <bb 35>; [100.00%]
+
+  <bb 27> [local count: 63161280]:
+<L8>:
+  _20 = g (18);
+  goto <bb 35>; [100.00%]
+
+  <bb 28> [local count: 63161280]:
+<L9>:
+  _18 = g (19);
+  goto <bb 35>; [100.00%]
+
+  <bb 29> [local count: 63161280]:
+<L10>:
+  _16 = g (20);
+  goto <bb 35>; [100.00%]
+
+  <bb 30> [local count: 63161280]:
+<L11>:
+  _14 = g (21);
+  goto <bb 35>; [100.00%]
+
+  <bb 31> [local count: 63161280]:
+<L12>:
+  _12 = g (22);
+  goto <bb 35>; [100.00%]
+
+  <bb 32> [local count: 63161280]:
+<L13>:
+  _10 = g (23);
+  goto <bb 35>; [100.00%]
+
+  <bb 33> [local count: 63161280]:
+<L14>:
+  _8 = g (24);
+  goto <bb 35>; [100.00%]
+
+  <bb 34> [local count: 63161280]:
+<L15>:
+  _6 = g (25);
+
+  <bb 35> [local count: 1073741760]:
+  # _1 = PHI <_36(19), _34(20), _32(21), _30(22), _28(23), _26(24), _24(25), _22(26), _20(27), _18(28), _16(29), _14(30), _12(31), _10(32), _8(33), _6(34), -1(18), -1(9)>
+<L18>:
+  return _1;
+
+}
+
+

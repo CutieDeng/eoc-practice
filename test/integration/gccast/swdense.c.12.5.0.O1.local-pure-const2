@@ -1,0 +1,511 @@
+
+;; Function f1 (f1, funcdef_no=0, decl_uid=3607, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of f1/0
+   scanning: if (c_3(D) == 107)
+  scanning: if (c_3(D) > 107)
+  scanning: if (c_3(D) == 104)
+  scanning: if (c_3(D) > 104)
+  scanning: if (c_3(D) == 98)
+  scanning: if (c_3(D) == 100)
+  scanning: if (c_3(D) == 105)
+  scanning: if (c_3(D) == 115)
+  scanning: if (c_3(D) > 115)
+  scanning: if (c_3(D) == 108)
+  scanning: if (c_3(D) == 112)
+  scanning: if (c_3(D) == 119)
+  scanning: if (c_3(D) == 120)
+  scanning: <L0>:
+  scanning: _26 = g (1);
+  scanning: <L1>:
+  scanning: _24 = g (2);
+  scanning: <L2>:
+  scanning: _22 = g (3);
+  scanning: <L3>:
+  scanning: _20 = g (4);
+  scanning: <L4>:
+  scanning: _18 = g (5);
+  scanning: <L5>:
+  scanning: _16 = g (6);
+  scanning: <L6>:
+  scanning: _14 = g (7);
+  scanning: <L7>:
+  scanning: _12 = g (8);
+  scanning: <L8>:
+  scanning: _10 = g (9);
+  scanning: <L9>:
+  scanning: _8 = g (10);
+  scanning: <L10>:
+  scanning: _6 = g (11);
+  scanning: <L13>:
+  scanning: return _1;
+Function is locally looping.
+int f1 (int c)
+{
+  int _1;
+  int _6;
+  int _8;
+  int _10;
+  int _12;
+  int _14;
+  int _16;
+  int _18;
+  int _20;
+  int _22;
+  int _24;
+  int _26;
+
+  <bb 2> [local count: 1073741793]:
+  if (c_3(D) == 107)
+    goto <bb 20>; [8.33%]
+  else
+    goto <bb 3>; [91.67%]
+
+  <bb 3> [local count: 1073741793]:
+  if (c_3(D) > 107)
+    goto <bb 9>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 4> [local count: 1073741793]:
+  if (c_3(D) == 104)
+    goto <bb 17>; [18.18%]
+  else
+    goto <bb 5>; [81.82%]
+
+  <bb 5> [local count: 1073741793]:
+  if (c_3(D) > 104)
+    goto <bb 8>; [67.81%]
+  else
+    goto <bb 6>; [32.19%]
+
+  <bb 6> [local count: 1073741793]:
+  if (c_3(D) == 98)
+    goto <bb 15>; [44.44%]
+  else
+    goto <bb 7>; [55.56%]
+
+  <bb 7> [local count: 1073741793]:
+  if (c_3(D) == 100)
+    goto <bb 16>; [100.00%]
+  else
+    goto <bb 27>; [0.00%]
+
+  <bb 27> [local count: 0]:
+  goto <bb 26>; [100.00%]
+
+  <bb 8> [local count: 1073741793]:
+  if (c_3(D) == 105)
+    goto <bb 18>; [44.44%]
+  else
+    goto <bb 19>; [55.56%]
+
+  <bb 9> [local count: 1073741793]:
+  if (c_3(D) == 115)
+    goto <bb 23>; [18.18%]
+  else
+    goto <bb 10>; [81.82%]
+
+  <bb 10> [local count: 1073741793]:
+  if (c_3(D) > 115)
+    goto <bb 13>; [67.81%]
+  else
+    goto <bb 11>; [32.19%]
+
+  <bb 11> [local count: 1073741793]:
+  if (c_3(D) == 108)
+    goto <bb 21>; [44.44%]
+  else
+    goto <bb 12>; [55.56%]
+
+  <bb 12> [local count: 1073741793]:
+  if (c_3(D) == 112)
+    goto <bb 22>; [100.00%]
+  else
+    goto <bb 28>; [0.00%]
+
+  <bb 28> [local count: 0]:
+  goto <bb 26>; [100.00%]
+
+  <bb 13> [local count: 1073741793]:
+  if (c_3(D) == 119)
+    goto <bb 24>; [44.44%]
+  else
+    goto <bb 14>; [55.56%]
+
+  <bb 14> [local count: 1073741793]:
+  if (c_3(D) == 120)
+    goto <bb 25>; [100.00%]
+  else
+    goto <bb 29>; [0.00%]
+
+  <bb 29> [local count: 0]:
+  goto <bb 26>; [100.00%]
+
+  <bb 15> [local count: 89478485]:
+<L0>:
+  _26 = g (1);
+  goto <bb 26>; [100.00%]
+
+  <bb 16> [local count: 89478485]:
+<L1>:
+  _24 = g (2);
+  goto <bb 26>; [100.00%]
+
+  <bb 17> [local count: 89478485]:
+<L2>:
+  _22 = g (3);
+  goto <bb 26>; [100.00%]
+
+  <bb 18> [local count: 89478485]:
+<L3>:
+  _20 = g (4);
+  goto <bb 26>; [100.00%]
+
+  <bb 19> [local count: 89478485]:
+<L4>:
+  _18 = g (5);
+  goto <bb 26>; [100.00%]
+
+  <bb 20> [local count: 89478485]:
+<L5>:
+  _16 = g (6);
+  goto <bb 26>; [100.00%]
+
+  <bb 21> [local count: 89478485]:
+<L6>:
+  _14 = g (7);
+  goto <bb 26>; [100.00%]
+
+  <bb 22> [local count: 89478485]:
+<L7>:
+  _12 = g (8);
+  goto <bb 26>; [100.00%]
+
+  <bb 23> [local count: 89478485]:
+<L8>:
+  _10 = g (9);
+  goto <bb 26>; [100.00%]
+
+  <bb 24> [local count: 89478485]:
+<L9>:
+  _8 = g (10);
+  goto <bb 26>; [100.00%]
+
+  <bb 25> [local count: 89478485]:
+<L10>:
+  _6 = g (11);
+
+  <bb 26> [local count: 1073741824]:
+  # _1 = PHI <_26(15), _24(16), _22(17), _20(18), _18(19), _16(20), _14(21), _12(22), _10(23), _8(24), _6(25), 0(29), 0(27), 0(28)>
+<L13>:
+  return _1;
+
+}
+
+
+
+;; Function f2 (f2, funcdef_no=1, decl_uid=3623, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of f2/1
+   scanning: if (c_3(D) == 8)
+  scanning: if (c_3(D) > 8)
+  scanning: if (c_3(D) == 4)
+  scanning: if (c_3(D) > 4)
+  scanning: if (c_3(D) == 2)
+  scanning: if (c_3(D) > 2)
+  scanning: if (c_3(D) == 0)
+  scanning: if (c_3(D) == 1)
+  scanning: if (c_3(D) == 3)
+  scanning: if (c_3(D) == 6)
+  scanning: if (c_3(D) == 7)
+  scanning: if (c_3(D) == 5)
+  scanning: if (c_3(D) == 12)
+  scanning: if (c_3(D) > 12)
+  scanning: if (c_3(D) == 10)
+  scanning: if (c_3(D) == 11)
+  scanning: if (c_3(D) == 9)
+  scanning: if (c_3(D) == 14)
+  scanning: if (c_3(D) == 15)
+  scanning: if (c_3(D) == 13)
+  scanning: <L0>:
+  scanning: _36 = g (10);
+  scanning: <L1>:
+  scanning: _34 = g (11);
+  scanning: <L2>:
+  scanning: _32 = g (12);
+  scanning: <L3>:
+  scanning: _30 = g (13);
+  scanning: <L4>:
+  scanning: _28 = g (14);
+  scanning: <L5>:
+  scanning: _26 = g (15);
+  scanning: <L6>:
+  scanning: _24 = g (16);
+  scanning: <L7>:
+  scanning: _22 = g (17);
+  scanning: <L8>:
+  scanning: _20 = g (18);
+  scanning: <L9>:
+  scanning: _18 = g (19);
+  scanning: <L10>:
+  scanning: _16 = g (20);
+  scanning: <L11>:
+  scanning: _14 = g (21);
+  scanning: <L12>:
+  scanning: _12 = g (22);
+  scanning: <L13>:
+  scanning: _10 = g (23);
+  scanning: <L14>:
+  scanning: _8 = g (24);
+  scanning: <L15>:
+  scanning: _6 = g (25);
+  scanning: <L18>:
+  scanning: return _1;
+Function is locally looping.
+int f2 (int c)
+{
+  int _1;
+  int _6;
+  int _8;
+  int _10;
+  int _12;
+  int _14;
+  int _16;
+  int _18;
+  int _20;
+  int _22;
+  int _24;
+  int _26;
+  int _28;
+  int _30;
+  int _32;
+  int _34;
+  int _36;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_3(D) == 8)
+    goto <bb 30>; [5.88%]
+  else
+    goto <bb 3>; [94.12%]
+
+  <bb 3> [local count: 1073741824]:
+  if (c_3(D) > 8)
+    goto <bb 14>; [46.88%]
+  else
+    goto <bb 4>; [53.13%]
+
+  <bb 4> [local count: 1073741824]:
+  if (c_3(D) == 4)
+    goto <bb 26>; [11.76%]
+  else
+    goto <bb 5>; [88.24%]
+
+  <bb 5> [local count: 1073741824]:
+  if (c_3(D) > 4)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 6>; [50.00%]
+
+  <bb 6> [local count: 1073741824]:
+  if (c_3(D) == 2)
+    goto <bb 24>; [23.53%]
+  else
+    goto <bb 7>; [76.47%]
+
+  <bb 7> [local count: 1073741824]:
+  if (c_3(D) > 2)
+    goto <bb 10>; [100.00%]
+  else
+    goto <bb 8>; [0.00%]
+
+  <bb 8> [local count: 1073741824]:
+  if (c_3(D) == 0)
+    goto <bb 22>; [47.06%]
+  else
+    goto <bb 9>; [52.94%]
+
+  <bb 9> [local count: 1073741824]:
+  if (c_3(D) == 1)
+    goto <bb 23>; [100.00%]
+  else
+    goto <bb 39>; [0.00%]
+
+  <bb 39> [local count: 0]:
+  goto <bb 38>; [100.00%]
+
+  <bb 10> [local count: 1073741824]:
+  if (c_3(D) == 3)
+    goto <bb 25>; [88.89%]
+  else
+    goto <bb 40>; [11.11%]
+
+  <bb 40> [local count: 119304648]:
+  goto <bb 38>; [100.00%]
+
+  <bb 11> [local count: 1073741824]:
+  if (c_3(D) == 6)
+    goto <bb 28>; [30.77%]
+  else
+    goto <bb 12>; [69.23%]
+
+  <bb 12> [local count: 1073741824]:
+  if (c_3(D) == 7)
+    goto <bb 29>; [100.00%]
+  else
+    goto <bb 13>; [0.00%]
+
+  <bb 13> [local count: 1073741824]:
+  if (c_3(D) == 5)
+    goto <bb 27>; [100.00%]
+  else
+    goto <bb 41>; [0.00%]
+
+  <bb 41> [local count: 0]:
+  goto <bb 38>; [100.00%]
+
+  <bb 14> [local count: 1073741824]:
+  if (c_3(D) == 12)
+    goto <bb 34>; [13.33%]
+  else
+    goto <bb 15>; [86.67%]
+
+  <bb 15> [local count: 1073741824]:
+  if (c_3(D) > 12)
+    goto <bb 19>; [62.10%]
+  else
+    goto <bb 16>; [37.90%]
+
+  <bb 16> [local count: 1073741824]:
+  if (c_3(D) == 10)
+    goto <bb 32>; [30.77%]
+  else
+    goto <bb 17>; [69.23%]
+
+  <bb 17> [local count: 1073741824]:
+  if (c_3(D) == 11)
+    goto <bb 33>; [100.00%]
+  else
+    goto <bb 18>; [0.00%]
+
+  <bb 18> [local count: 1073741824]:
+  if (c_3(D) == 9)
+    goto <bb 31>; [100.00%]
+  else
+    goto <bb 42>; [0.00%]
+
+  <bb 42> [local count: 0]:
+  goto <bb 38>; [100.00%]
+
+  <bb 19> [local count: 1073741824]:
+  if (c_3(D) == 14)
+    goto <bb 36>; [30.77%]
+  else
+    goto <bb 20>; [69.23%]
+
+  <bb 20> [local count: 1073741824]:
+  if (c_3(D) == 15)
+    goto <bb 37>; [100.00%]
+  else
+    goto <bb 21>; [0.00%]
+
+  <bb 21> [local count: 1073741824]:
+  if (c_3(D) == 13)
+    goto <bb 35>; [100.00%]
+  else
+    goto <bb 43>; [0.00%]
+
+  <bb 43> [local count: 0]:
+  goto <bb 38>; [100.00%]
+
+  <bb 22> [local count: 63161280]:
+<L0>:
+  _36 = g (10);
+  goto <bb 38>; [100.00%]
+
+  <bb 23> [local count: 63161280]:
+<L1>:
+  _34 = g (11);
+  goto <bb 38>; [100.00%]
+
+  <bb 24> [local count: 63161280]:
+<L2>:
+  _32 = g (12);
+  goto <bb 38>; [100.00%]
+
+  <bb 25> [local count: 63161280]:
+<L3>:
+  _30 = g (13);
+  goto <bb 38>; [100.00%]
+
+  <bb 26> [local count: 63161280]:
+<L4>:
+  _28 = g (14);
+  goto <bb 38>; [100.00%]
+
+  <bb 27> [local count: 63161280]:
+<L5>:
+  _26 = g (15);
+  goto <bb 38>; [100.00%]
+
+  <bb 28> [local count: 63161280]:
+<L6>:
+  _24 = g (16);
+  goto <bb 38>; [100.00%]
+
+  <bb 29> [local count: 63161280]:
+<L7>:
+  _22 = g (17);
+  goto <bb 38>; [100.00%]
+
+  <bb 30> [local count: 63161280]:
+<L8>:
+  _20 = g (18);
+  goto <bb 38>; [100.00%]
+
+  <bb 31> [local count: 63161280]:
+<L9>:
+  _18 = g (19);
+  goto <bb 38>; [100.00%]
+
+  <bb 32> [local count: 63161280]:
+<L10>:
+  _16 = g (20);
+  goto <bb 38>; [100.00%]
+
+  <bb 33> [local count: 63161280]:
+<L11>:
+  _14 = g (21);
+  goto <bb 38>; [100.00%]
+
+  <bb 34> [local count: 63161280]:
+<L12>:
+  _12 = g (22);
+  goto <bb 38>; [100.00%]
+
+  <bb 35> [local count: 63161280]:
+<L13>:
+  _10 = g (23);
+  goto <bb 38>; [100.00%]
+
+  <bb 36> [local count: 63161280]:
+<L14>:
+  _8 = g (24);
+  goto <bb 38>; [100.00%]
+
+  <bb 37> [local count: 63161280]:
+<L15>:
+  _6 = g (25);
+
+  <bb 38> [local count: 1073741761]:
+  # _1 = PHI <_36(22), _34(23), _32(24), _30(25), _28(26), _26(27), _24(28), _22(29), _20(30), _18(31), _16(32), _14(33), _12(34), _10(35), _8(36), _6(37), -1(43), -1(39), -1(40), -1(41), -1(42)>
+<L18>:
+  return _1;
+
+}
+
+

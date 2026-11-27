@@ -1,0 +1,80 @@
+
+;; Function f1 (null)
+;; enabled by -tree-original
+
+
+{
+  switch (c)
+    {
+      case 98:;
+      return g (1);
+      case 100:;
+      return g (2);
+      case 104:;
+      return g (3);
+      case 105:;
+      return g (4);
+      case 106:;
+      return g (5);
+      case 107:;
+      return g (6);
+      case 108:;
+      return g (7);
+      case 112:;
+      return g (8);
+      case 115:;
+      return g (9);
+      case 119:;
+      return g (10);
+      case 120:;
+      return g (11);
+      default:;
+      return 0;
+    }
+}
+
+
+;; Function f2 (null)
+;; enabled by -tree-original
+
+
+{
+  switch (c)
+    {
+      case 0:;
+      return g (10);
+      case 1:;
+      return g (11);
+      case 2:;
+      return g (12);
+      case 3:;
+      return g (13);
+      case 4:;
+      return g (14);
+      case 5:;
+      return g (15);
+      case 6:;
+      return g (16);
+      case 7:;
+      return g (17);
+      case 8:;
+      return g (18);
+      case 9:;
+      return g (19);
+      case 10:;
+      return g (20);
+      case 11:;
+      return g (21);
+      case 12:;
+      return g (22);
+      case 13:;
+      return g (23);
+      case 14:;
+      return g (24);
+      case 15:;
+      return g (25);
+      default:;
+      return -1;
+    }
+}
+
