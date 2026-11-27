@@ -45,7 +45,7 @@
 
 (provide fold-builtin-call fold-snprintf-chk fold-sprintf-to-copy c-getstr string-arg
          addr-object-size fold-object-size-call object-size-value fold-memcpy fold-memcpy-chk fold-memory-chk fold-memset
-         plain-int-type char-array-type)
+         plain-int-type char-array-type range-bounds-hook)
 
 (define (builtin-code d)
   (define b (and d (tree-attr d 'built-in #f)))
@@ -665,7 +665,9 @@
      (define sz (let ([v (int-value (pvector-ref args 3))]) (and v (bitwise-and v m64))))
      (cond
        [(and (not (equal? target "BUILT_IN_MEMSET")) (equal? dest src)) (values #f st)]
-       [(or (eqv? sz m64) (and len sz (<= (bitwise-and len m64) sz)))
+       ;; integer_all_onesp (SIZE) or known_lower (LEN, SIZE)
+       ;; (get_maxval_strlen SRK_INT_VALUE of LEN is not ported)
+       [(or (eqv? sz m64) (known-lower? st (pvector-ref args 2) (pvector-ref args 3)))
         (define probe (gcall (gcall-loc g) (gcall-flags g) (gcall-lhs g) (gcall-fn g)
                              (list->pvector (list dest src (pvector-ref args 2))) (gcall-fntype g) #f 0))
         (define-values (r st1)
@@ -681,6 +683,27 @@
                      st))])]
        [else (values #f st)])]))
 (define (fold-memcpy-chk st g) (fold-memory-chk st g))
+
+;; get_range's bounds of an SSA name: (st fndecl name) -> (cons lo hi) or
+;; #f; opt/range-info.rkt installs it (gimple_range_global as a VR_RANGE)
+(define range-bounds-hook (box #f))
+
+;; known_lower (gimple-fold.cc): LEN's upper bound at most SIZE's lower
+;; bound (unsigned), each from get_range (tree-ssa-strlen.cc): a constant,
+;; or an SSA name's global range (get_range_query without a ranger:
+;; SSA_NAME_RANGE_INFO) when it is a VR_RANGE (get_legacy_range: not
+;; varying, undefined or an anti-range)
+(define (known-lower? st len size)
+  (define (bounds t)
+    (cond
+      [(int-value t) => (lambda (v) (cons v v))]
+      [(and (Tree? t) (eq? (tree-code t) 'ssa_name) (GS-fndecl st) (integral-type-p st (tree-type t)) (unbox range-bounds-hook))
+       ((unbox range-bounds-hook) st (GS-fndecl st) t)]
+      [else #f]))
+  (define (u v t) (let ([p (or (and (Tree? t) (type-attr st (tree-type t) 'precision #f)) 64)]) (bitwise-and v (sub1 (expt 2 p)))))
+  (define lb (and len (bounds len)))
+  (define sb (and size (bounds size)))
+  (and lb sb (<= (u (cdr lb) len) (u (car sb) size))))
 
 ;; gimple_fold_builtin_memset (12.5 and 15.2; 15.2's missing-VDEF bail-out
 ;; is not modelled): a zero LEN gives DEST; a constant byte C stored over

@@ -1,0 +1,97 @@
+int f (unsigned char * cdb)
+{
+  int D.3633;
+  struct cbw c;
+  unsigned char n;
+
+  try
+    {
+      _1 = *cdb;
+      _2 = (int) _1;
+      n = lens[_2];
+      _3 = n + 255;
+      if (_3 > 15) goto <D.3631>; else goto <D.3632>;
+      <D.3631>:
+      D.3633 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.3633;
+      <D.3632>:
+      __builtin_memset (&c, 0, 32);
+      c.cblen = n;
+      _4 = (long unsigned int) n;
+      __builtin___memcpy_chk (&c.cb, cdb, _4, 17);
+      use (&c);
+      D.3633 = 0;
+      return D.3633;
+    }
+  finally
+    {
+      c = {CLOBBER(eol)};
+    }
+}
+
+
+int g (unsigned char * cdb)
+{
+  int D.3638;
+  struct cbw c;
+  unsigned char n;
+
+  try
+    {
+      _1 = *cdb;
+      _2 = (int) _1;
+      n = lens[_2];
+      _3 = n + 255;
+      if (_3 > 16) goto <D.3636>; else goto <D.3637>;
+      <D.3636>:
+      D.3638 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.3638;
+      <D.3637>:
+      __builtin_memset (&c, 0, 32);
+      _4 = (long unsigned int) n;
+      __builtin___memcpy_chk (&c.cb, cdb, _4, 17);
+      use (&c);
+      D.3638 = 0;
+      return D.3638;
+    }
+  finally
+    {
+      c = {CLOBBER(eol)};
+    }
+}
+
+
+int h (unsigned char * cdb)
+{
+  int D.3643;
+  struct cbw c;
+  unsigned char n;
+
+  try
+    {
+      _1 = *cdb;
+      _2 = (int) _1;
+      n = lens[_2];
+      _3 = n + 255;
+      if (_3 > 19) goto <D.3641>; else goto <D.3642>;
+      <D.3641>:
+      D.3643 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.3643;
+      <D.3642>:
+      __builtin_memset (&c, 0, 32);
+      _4 = (long unsigned int) n;
+      __builtin___memcpy_chk (&c.cb, cdb, _4, 17);
+      use (&c);
+      D.3643 = 0;
+      return D.3643;
+    }
+  finally
+    {
+      c = {CLOBBER(eol)};
+    }
+}
+
+

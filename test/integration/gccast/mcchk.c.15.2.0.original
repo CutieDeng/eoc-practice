@@ -1,0 +1,64 @@
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  struct cbw c;
+  unsigned char n = (unsigned char) lens[(int) *cdb];
+
+    struct cbw c;
+    unsigned char n = (unsigned char) lens[(int) *cdb];
+  if (n == 0 || n > 16)
+    {
+      return -1;
+    }
+  __builtin_memset ((void *) &c, 0, 32);
+  c.cblen = n;
+  __builtin___memcpy_chk ((void *) &c.cb, (const void *) cdb, (long unsigned int) n, __builtin_object_size ((const void *) &c.cb, 0));
+  use ((void *) &c);
+  return 0;
+}
+
+
+;; Function g (null)
+;; enabled by -tree-original
+
+
+{
+  struct cbw c;
+  unsigned char n = (unsigned char) lens[(int) *cdb];
+
+    struct cbw c;
+    unsigned char n = (unsigned char) lens[(int) *cdb];
+  if (n == 0 || n > 17)
+    {
+      return -1;
+    }
+  __builtin_memset ((void *) &c, 0, 32);
+  __builtin___memcpy_chk ((void *) &c.cb, (const void *) cdb, (long unsigned int) n, __builtin_object_size ((const void *) &c.cb, 0));
+  use ((void *) &c);
+  return 0;
+}
+
+
+;; Function h (null)
+;; enabled by -tree-original
+
+
+{
+  struct cbw c;
+  unsigned char n = (unsigned char) lens[(int) *cdb];
+
+    struct cbw c;
+    unsigned char n = (unsigned char) lens[(int) *cdb];
+  if (n == 0 || n > 20)
+    {
+      return -1;
+    }
+  __builtin_memset ((void *) &c, 0, 32);
+  __builtin___memcpy_chk ((void *) &c.cb, (const void *) cdb, (long unsigned int) n, __builtin_object_size ((const void *) &c.cb, 0));
+  use ((void *) &c);
+  return 0;
+}
+

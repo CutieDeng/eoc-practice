@@ -1,0 +1,100 @@
+int f (unsigned char * cdb)
+{
+  int D.4491;
+  struct cbw c;
+  unsigned char n;
+
+  try
+    {
+      _1 = *cdb;
+      _2 = (int) _1;
+      n = lens[_2];
+      if (n == 0) goto <D.4488>; else goto <D.4490>;
+      <D.4490>:
+      if (n > 16) goto <D.4488>; else goto <D.4489>;
+      <D.4488>:
+      D.4491 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4491;
+      <D.4489>:
+      __builtin_memset (&c, 0, 32);
+      c.cblen = n;
+      _3 = (long unsigned int) n;
+      __builtin___memcpy_chk (&c.cb, cdb, _3, 17);
+      use (&c);
+      D.4491 = 0;
+      return D.4491;
+    }
+  finally
+    {
+      c = {CLOBBER(eos)};
+    }
+}
+
+
+int g (unsigned char * cdb)
+{
+  int D.4497;
+  struct cbw c;
+  unsigned char n;
+
+  try
+    {
+      _1 = *cdb;
+      _2 = (int) _1;
+      n = lens[_2];
+      if (n == 0) goto <D.4494>; else goto <D.4496>;
+      <D.4496>:
+      if (n > 17) goto <D.4494>; else goto <D.4495>;
+      <D.4494>:
+      D.4497 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4497;
+      <D.4495>:
+      __builtin_memset (&c, 0, 32);
+      _3 = (long unsigned int) n;
+      __builtin___memcpy_chk (&c.cb, cdb, _3, 17);
+      use (&c);
+      D.4497 = 0;
+      return D.4497;
+    }
+  finally
+    {
+      c = {CLOBBER(eos)};
+    }
+}
+
+
+int h (unsigned char * cdb)
+{
+  int D.4503;
+  struct cbw c;
+  unsigned char n;
+
+  try
+    {
+      _1 = *cdb;
+      _2 = (int) _1;
+      n = lens[_2];
+      if (n == 0) goto <D.4500>; else goto <D.4502>;
+      <D.4502>:
+      if (n > 20) goto <D.4500>; else goto <D.4501>;
+      <D.4500>:
+      D.4503 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4503;
+      <D.4501>:
+      __builtin_memset (&c, 0, 32);
+      _3 = (long unsigned int) n;
+      __builtin___memcpy_chk (&c.cb, cdb, _3, 17);
+      use (&c);
+      D.4503 = 0;
+      return D.4503;
+    }
+  finally
+    {
+      c = {CLOBBER(eos)};
+    }
+}
+
+

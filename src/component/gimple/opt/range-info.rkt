@@ -38,7 +38,8 @@
          "../tree.rkt"
          (only-in "../print.rkt" print-expr print-type)
          "ssa-ops.rkt"
-         "irange.rkt")
+         "irange.rkt"
+         (only-in "../builtin-fold.rkt" range-bounds-hook))
 
 (provide range-info set-range-info copy-range-info reset-range-info gimple-range-global range-type? ptr-nonnull?)
 
@@ -123,3 +124,16 @@
     [else
      (define r (range-info st fndecl name))
      (if (and r (not (ir-undefined? r))) r (ir-varying t))]))
+
+;; get_range (tree-ssa-strlen.cc) through the global range query, for
+;; known_lower in builtin-fold.rkt: the bounds of NAME's global range when
+;; get_legacy_range calls it a VR_RANGE (not undefined, varying or an
+;; anti-range: several pairs reaching both ends of the type)
+(set-box! range-bounds-hook
+          (lambda (st fndecl name)
+            (define r (gimple-range-global st fndecl name))
+            (define t (irange-ti r))
+            (cond
+              [(or (ir-undefined? r) (ir-varying? r)) #f]
+              [(and (> (ir-num-pairs r) 1) (= (ir-lower r) (ti-min t)) (= (ir-upper r) (ti-max t))) #f]
+              [else (cons (ir-lower r) (ir-upper r))])))

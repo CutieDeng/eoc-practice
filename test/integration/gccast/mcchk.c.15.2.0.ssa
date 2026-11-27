@@ -1,0 +1,160 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4473, cgraph_uid=2, symbol_order=1)
+
+int f (unsigned char * cdb)
+{
+  unsigned char n;
+  struct cbw c;
+  int D.4491;
+  unsigned char _1;
+  int _2;
+  long unsigned int _3;
+  int _4;
+  int _13;
+  int _14;
+
+  <bb 2> :
+  _1 = *cdb_7(D);
+  _2 = (int) _1;
+  n_8 = lens[_2];
+  if (n_8 == 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  if (n_8 > 16)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  _14 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  __builtin_memset (&c, 0, 32);
+  c.cblen = n_8;
+  _3 = (long unsigned int) n_8;
+  __builtin___memcpy_chk (&c.cb, cdb_7(D), _3, 17);
+  use (&c);
+  _13 = 0;
+
+  <bb 6> :
+  # _4 = PHI <_14(4), _13(5)>
+  c ={v} {CLOBBER(eos)};
+
+  <bb 7> :
+<L4>:
+  return _4;
+
+}
+
+
+
+;; Function g (g, funcdef_no=1, decl_uid=4478, cgraph_uid=3, symbol_order=2)
+
+int g (unsigned char * cdb)
+{
+  unsigned char n;
+  struct cbw c;
+  int D.4497;
+  unsigned char _1;
+  int _2;
+  long unsigned int _3;
+  int _4;
+  int _12;
+  int _13;
+
+  <bb 2> :
+  _1 = *cdb_7(D);
+  _2 = (int) _1;
+  n_8 = lens[_2];
+  if (n_8 == 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  if (n_8 > 17)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  _13 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  __builtin_memset (&c, 0, 32);
+  _3 = (long unsigned int) n_8;
+  __builtin___memcpy_chk (&c.cb, cdb_7(D), _3, 17);
+  use (&c);
+  _12 = 0;
+
+  <bb 6> :
+  # _4 = PHI <_13(4), _12(5)>
+  c ={v} {CLOBBER(eos)};
+
+  <bb 7> :
+<L4>:
+  return _4;
+
+}
+
+
+
+;; Function h (h, funcdef_no=2, decl_uid=4483, cgraph_uid=4, symbol_order=3)
+
+int h (unsigned char * cdb)
+{
+  unsigned char n;
+  struct cbw c;
+  int D.4503;
+  unsigned char _1;
+  int _2;
+  long unsigned int _3;
+  int _4;
+  int _12;
+  int _13;
+
+  <bb 2> :
+  _1 = *cdb_7(D);
+  _2 = (int) _1;
+  n_8 = lens[_2];
+  if (n_8 == 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  if (n_8 > 20)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  _13 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+  __builtin_memset (&c, 0, 32);
+  _3 = (long unsigned int) n_8;
+  __builtin___memcpy_chk (&c.cb, cdb_7(D), _3, 17);
+  use (&c);
+  _12 = 0;
+
+  <bb 6> :
+  # _4 = PHI <_13(4), _12(5)>
+  c ={v} {CLOBBER(eos)};
+
+  <bb 7> :
+<L4>:
+  return _4;
+
+}
+
+
