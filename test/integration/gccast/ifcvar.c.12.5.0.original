@@ -1,0 +1,79 @@
+
+;; Function drain (null)
+;; enabled by -tree-original
+
+
+{
+  int ret;
+
+    int ret;
+  <D.3616>:;
+  ret = next ();
+  if (ret == -35 || ret == -541478725)
+    {
+      goto <D.3614>;
+    }
+  if (ret < 0)
+    {
+      goto <D.3614>;
+    }
+  show (ret);
+  goto <D.3616>;
+  <D.3614>:;
+  return ret;
+}
+
+
+;; Function pick (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == 3 || x == -5)
+    {
+      if (x > 0)
+        {
+          show (x);
+        }
+    }
+}
+
+
+;; Function guard (null)
+;; enabled by -tree-original
+
+
+{
+  int r = 0;
+
+    int r = 0;
+  goto <D.3625>;
+  <D.3629>:;
+  r = next ();
+  if (r == -35 || r == -7)
+    {
+      goto <D.3624>;
+    }
+  if (r < 0)
+    {
+      return;
+    }
+  <D.3628>:;
+  r = next ();
+  if (r == -35 || r == -7)
+    {
+      goto <D.3626>;
+    }
+  if (r < 0)
+    {
+      return;
+    }
+  show (r);
+  goto <D.3628>;
+  <D.3626>:;
+  bad (r);
+  <D.3625>:;
+  if (r >= 0) goto <D.3629>; else goto <D.3624>;
+  <D.3624>:;
+}
+

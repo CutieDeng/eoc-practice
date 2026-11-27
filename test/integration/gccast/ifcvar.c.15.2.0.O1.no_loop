@@ -1,0 +1,23 @@
+
+;; Function pick (pick, funcdef_no=1, decl_uid=4475, cgraph_uid=2, symbol_order=1)
+
+void pick (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_5(D) == 3)
+    goto <bb 3>; [20.74%]
+  else
+    goto <bb 5>; [79.26%]
+
+  <bb 5> [local count: 851047768]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 222694056]:
+  show (3);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+

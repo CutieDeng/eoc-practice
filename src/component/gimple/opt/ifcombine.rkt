@@ -33,8 +33,12 @@
 ;; Not ported: the single-bit and bits tests (recognize_single_bit_test,
 ;; recognize_bits_test), GCC 15's noncontiguous combinations (walking
 ;; past intervening blocks, ifcombine_replace_cond's statement motion)
-;; and fold_truth_andor_for_ifcombine (field merging), and_comparisons_1
-;; through boolean SSA definitions, floating-point comparisons.
+;; and fold_truth_andor_for_ifcombine (field merging), the PHI case of
+;; and_comparisons_1 / or_comparisons_1, floating-point comparisons.
+;; Through boolean SSA definitions (NAME != 0 with NAME = a comparison or
+;; an AND / OR of comparisons), the folding follows gimple-fold.cc's
+;; and_var_with_comparison / or_var_with_comparison with the match.pd
+;; patterns for one name against two constants.
 ;; ============================================================
 
 (require racket/list
@@ -258,6 +262,210 @@
        (and-constants c1 (integer-cst-value b1) c2 (integer-cst-value b2) a1)]
       [else #f]))
 
+  ;; ---- comparisons through boolean SSA definitions (gimple-fold.cc,
+  ;; 12.5 and 15.2 alike): and_comparisons_1 / or_comparisons_1 on
+  ;; NAME != 0 (NAME == 0 inverted) whose definition is an assignment,
+  ;; and_var_with_comparison(_1) / or_var_with_comparison(_1) (DeMorgan
+  ;; for the inverted case, the definition's comparison, AND / OR
+  ;; definitions by reassociating over the inner tests),
+  ;; same_bool_result_p and canonicalize_bool.  AND? selects the AND
+  ;; family.  A result is an integer constant, a comparison tree, a
+  ;; boolean SSA name or a truth_not_expr of one; #f when nothing folds.
+  ;; Not ported: the GIMPLE_PHI case of and_comparisons_1 / or_comparisons_1.
+  (define (zero-cst? t) (and (icst? t) (zero? (integer-cst-value t))))
+  (define (one-cst? t) (and (icst? t) (= 1 (integer-cst-value t))))
+  (define (nonzero-cst? t) (and (icst? t) (not (zero? (integer-cst-value t)))))
+  (define (bool-name? t) (and (ssa-name? t) (eq? (type-code st (tree-type t)) 'boolean_type)))
+  (define (cmp-code? c) (and (symbol? c) (eq? (tree-code-class st c) 'tcc_comparison)))
+  (define (comparison? t) (and t (Tree? t) (not (ssa-name? t)) (cmp-code? (tree-code t))))
+  (define (def-assign t) (and (ssa-name? t) (let ([g (mfn-def-stmt m t)]) (and (gassign? g) g))))
+  ;; match.pd "reduce the magnitude of a constant" (12.5 and 15.2): X <= C
+  ;; and X > C with C < 0 become X < C + 1 and X >= C + 1, X >= C and
+  ;; X < C with C > 0 become X > C - 1 and X <= C - 1 (fold_build2)
+  (define (canon-exact t)
+    (cond
+      [(and (comparison? t) (icst? (tree-operand t 1)))
+       (define k (integer-cst-value (tree-operand t 1)))
+       (define ty (tree-type (tree-operand t 1)))
+       (define a (tree-operand t 0))
+       (case (tree-code t)
+         [(le_expr gt_expr) (if (< k 0) (cmp (if (eq? (tree-code t) 'le_expr) 'lt_expr 'ge_expr) a (build-int-cst st ty (add1 k))) t)]
+         [(ge_expr lt_expr) (if (> k 0) (cmp (if (eq? (tree-code t) 'ge_expr) 'gt_expr 'le_expr) a (build-int-cst st ty (sub1 k))) t)]
+         [else t])]
+      [else t]))
+  (define (truth-not n) (make-tree 'truth_not_expr #:type (boolean-type st) #:ops (list n)))
+  ;; canonicalize_bool (results of these functions are boolean already)
+  (define (canonicalize-bool t inv)
+    (cond
+      [(not t) #f]
+      [(not inv) (and (or (icst? t) (comparison? t) (bool-name? t) (eq? (tree-code t) 'truth_not_expr)) t)]
+      [(nonzero-cst? t) (bool-cst #f)]
+      [(zero-cst? t) (bool-cst #t)]
+      ;; fold_build2 (EQ_EXPR, name, 0): bool_var == 0 becomes !bool_var
+      [(bool-name? t) (truth-not t)]
+      [(comparison? t) (canon-exact (cmp (invert (tree-code t)) (tree-operand t 0) (tree-operand t 1)))]
+      [else #f]))
+  (define (same-bool-comparison? expr code op1 op2)
+    (or (and (comparison? expr) (eq? (tree-code expr) code)
+             (equal? (tree-operand expr 0) op1) (equal? (tree-operand expr 1) op2))
+        (and (bool-name? expr)
+             (or (and (equal? expr op1)
+                      (or (and (eq? code 'ne_expr) (zero-cst? op2)) (and (eq? code 'eq_expr) (nonzero-cst? op2))))
+                 (let ([s (def-assign expr)])
+                   (and s (eq? (gassign-code s) code) (equal? (gassign-rhs1 s) op1) (equal? (gassign-rhs2 s) op2)))))
+        (let ([s (and (bool-name? op1) (def-assign op1))])
+          (and s (cmp-code? (gassign-code s))
+               (let ([c (gassign-code s)])
+                 ;; (the definition's code is tested, as GCC does)
+                 (cond
+                   [(or (and (eq? c 'ne_expr) (zero-cst? op2)) (and (eq? c 'eq_expr) (nonzero-cst? op2)))
+                    (same-bool-comparison? expr c (gassign-rhs1 s) (gassign-rhs2 s))]
+                   [(or (and (eq? c 'eq_expr) (zero-cst? op2)) (and (eq? c 'ne_expr) (nonzero-cst? op2)))
+                    (same-bool-comparison? expr (invert c) (gassign-rhs1 s) (gassign-rhs2 s))]
+                   [else #f]))))))
+  (define (same-bool-result? a b)
+    (or (equal? a b)
+        (and (comparison? b) (same-bool-comparison? a (tree-code b) (tree-operand b 0) (tree-operand b 1)))
+        (and (comparison? a) (same-bool-comparison? b (tree-code a) (tree-operand a 0) (tree-operand a 1)))))
+  ;; combine_comparisons (TRUTH_ORIF_EXPR) for integer operands
+  (define (or-same-operands c1 c2 a b)
+    (define k (bitwise-ior (hash-ref code-mask c1) (hash-ref code-mask c2)))
+    (if (= k 7) (bool-cst #t) (canon-exact (cmp (mask-code k) a b))))
+  ;; match.pd: (X ==/!= C1) || (X OP2 C2) and (X OP1 C1) || (X OP2 C2)
+  ;; (GCC 15 adds the cmp == 0 / one-before / one-after forms of ==).
+  ;; @3 / @4 come back as built (build2), new comparisons resimplified.
+  (define (or-constants c1 b1 c2 b2 x)
+    (define k1 (integer-cst-value b1)) (define k2 (integer-cst-value b2))
+    (define (eq-ne c1 b1 k1 c2 b2 k2)
+      (define cmpv (cond [(< k1 k2) -1] [(> k1 k2) 1] [else 0]))
+      (define val (case c2 [(eq_expr) (= cmpv 0)] [(ne_expr) (not (= cmpv 0))] [(lt_expr) (< cmpv 0)]
+                    [(gt_expr) (> cmpv 0)] [(le_expr) (<= cmpv 0)] [(ge_expr) (>= cmpv 0)]))
+      (cond
+        [(and (eq? c1 'eq_expr) val) (cmp c2 x b2)]
+        [(and (eq? c1 'ne_expr) val) (bool-cst #t)]
+        [(and (eq? c1 'ne_expr) (not val)) (cmp c1 x b1)]
+        [(< major 13) #f]
+        [(and (eq? c1 'eq_expr) (eq? c2 'gt_expr) (= cmpv 0)) (canon-exact (cmp 'ge_expr x b2))]
+        [(and (eq? c1 'eq_expr) (eq? c2 'lt_expr) (= cmpv 0)) (canon-exact (cmp 'le_expr x b2))]
+        [(and (eq? c1 'eq_expr) (eq? c2 'ge_expr) (= k1 (sub1 k2))) (canon-exact (cmp 'ge_expr x b1))]
+        [(and (eq? c1 'eq_expr) (eq? c2 'le_expr) (= k1 (add1 k2))) (canon-exact (cmp 'le_expr x b1))]
+        [else #f]))
+    (define (rel? c) (memq c '(lt_expr le_expr gt_expr ge_expr)))
+    (define (lo? c) (memq c '(lt_expr le_expr)))
+    (define (hi? c) (memq c '(gt_expr ge_expr)))
+    (cond
+      [(and (memq c1 '(eq_expr ne_expr)) (eq-ne c1 b1 k1 c2 b2 k2))]
+      [(and (memq c2 '(eq_expr ne_expr)) (eq-ne c2 b2 k2 c1 b1 k1))]
+      [(and (rel? c1) (rel? c2))
+       (define cmpv (cond [(< k1 k2) -1] [(> k1 k2) 1] [else 0]))
+       (cond
+         [(and (lo? c1) (lo? c2)) (if (or (< cmpv 0) (and (= cmpv 0) (eq? c1 'lt_expr))) (cmp c2 x b2) (cmp c1 x b1))]
+         [(and (hi? c1) (hi? c2)) (if (or (> cmpv 0) (and (= cmpv 0) (eq? c1 'gt_expr))) (cmp c2 x b2) (cmp c1 x b1))]
+         [(and (= cmpv 0) (or (and (eq? c1 'lt_expr) (eq? c2 'gt_expr)) (and (eq? c1 'gt_expr) (eq? c2 'lt_expr))))
+          (cmp 'ne_expr x b2)]
+         [(and (>= cmpv 0) (lo? c1) (hi? c2)) (bool-cst #t)]
+         [(and (<= cmpv 0) (hi? c1) (lo? c2)) (bool-cst #t)]
+         [else #f])]
+      [else #f]))
+  ;; maybe_fold_and_comparisons / maybe_fold_or_comparisons
+  (define (maybe-fold-comparisons and? c1 a1 b1 c2 a2 b2)
+    (cond
+      [(or (scalar-float-type-p st (tree-type a1)) (scalar-float-type-p st (tree-type a2))) #f]
+      [and? (fold-and-comparisons/defs c1 a1 b1 c2 a2 b2)]
+      [else
+       (or (comparisons-1 #f c1 a1 b1 c2 a2 b2)
+           (comparisons-1 #f c2 a2 b2 c1 a1 b1)
+           (and (ssa-name? a1) (equal? a1 a2) (icst? b1) (icst? b2) (cmp-code? c1) (cmp-code? c2)
+                (not (memq c1 '(ltgt_expr uneq_expr))) (not (memq c2 '(ltgt_expr uneq_expr)))
+                (or-constants c1 b1 c2 b2 a1)))]))
+  ;; and_comparisons_1 / or_comparisons_1
+  (define (comparisons-1 and? c1 a1 b1 c2 a2 b2)
+    (cond
+      [(and (equal? a1 a2) (equal? b1 b2))
+       (if and? (canon-exact (and-same-operands c1 c2 a1 b1)) (or-same-operands c1 c2 a1 b1))]
+      [(and (equal? a1 b2) (equal? b1 a2))
+       (if and? (canon-exact (and-same-operands c1 (swap-tree-comparison c2) a1 b1)) (or-same-operands c1 (swap-tree-comparison c2) a1 b1))]
+      [else (name-comparison and? c1 a1 b1 c2 a2 b2)]))
+  ;; the NAME != 0 / NAME == 0 case of and_comparisons_1 / or_comparisons_1
+  (define (name-comparison and? c1 a1 b1 c2 a2 b2)
+    (and (ssa-name? a1) (memq c1 '(ne_expr eq_expr)) (or (zero-cst? b1) (one-cst? b1))
+         (def-assign a1)
+         (var-with-comparison and? a1 (or (and (eq? c1 'eq_expr) (zero-cst? b1)) (and (eq? c1 'ne_expr) (one-cst? b1)))
+                              c2 a2 b2)))
+  ;; and_var_with_comparison / or_var_with_comparison
+  (define (var-with-comparison and? var inv c2 a2 b2)
+    (define g (def-assign var))
+    (and g (canonicalize-bool (if inv
+                                  (var-with-comparison-1 (not and?) g (invert c2) a2 b2)
+                                  (var-with-comparison-1 and? g c2 a2 b2))
+                              inv)))
+  ;; and_var_with_comparison_1 / or_var_with_comparison_1
+  (define (var-with-comparison-1 and? g c2 a2 b2)
+    (define var (gassign-lhs g))
+    (define inner (gassign-code g))
+    (define bool-var? (eq? (type-code st (tree-type var)) 'boolean_type))
+    (define-values (true-test false-test)
+      (cond
+        [(and (ssa-name? a2) bool-var?
+              (or (and (eq? c2 'ne_expr) (zero-cst? b2)) (and (eq? c2 'eq_expr) (nonzero-cst? b2))))
+         (values a2 #f)]
+        [(and (ssa-name? a2) bool-var?
+              (or (and (eq? c2 'eq_expr) (zero-cst? b2)) (and (eq? c2 'ne_expr) (nonzero-cst? b2))))
+         (values #f a2)]
+        [else (values #f #f)]))
+    (define (inner-partial x)
+      (define s (and (ssa-name? x) (def-assign x)))
+      (and s (cmp-code? (gassign-code s))
+           (maybe-fold-comparisons and? (gassign-code s) (gassign-rhs1 s) (gassign-rhs2 s) c2 a2 b2)))
+    (cond
+      [(and true-test (equal? var true-test)) var]
+      [(and false-test (equal? var false-test)) (bool-cst (not and?))]
+      [(and (cmp-code? inner) (comparisons-1 and? inner (gassign-rhs1 g) (gassign-rhs2 g) c2 a2 b2))]
+      [(and bool-var? (memq inner '(bit_and_expr bit_ior_expr)))
+       (define i1 (gassign-rhs1 g)) (define i2 (gassign-rhs2 g))
+       ;; same?: the definition's operation is the one being folded
+       (define same? (eq? inner (if and? 'bit_and_expr 'bit_ior_expr)))
+       (define unit (if and? one-cst? zero-cst?))       ; identity of the folded operation
+       (define absorb (if and? zero-cst? one-cst?))     ; its absorbing value
+       (cond
+         [(and true-test (equal? i1 true-test)) (if same? var i1)]
+         [(and true-test (equal? i2 true-test)) (if same? var i2)]
+         [(and false-test (equal? i1 false-test)) (if same? (bool-cst (not and?)) (var-with-comparison and? i2 #f c2 a2 b2))]
+         [(and false-test (equal? i2 false-test)) (if same? (bool-cst (not and?)) (var-with-comparison and? i1 #f c2 a2 b2))]
+         [else
+          (define t1 (inner-partial i1))
+          (cond
+            ;; (inner1 OP inner2) OP cmp => t OP inner2
+            [(and t1 same? (unit t1)) i2]
+            [(and t1 same? (absorb t1)) (bool-cst (not and?))]
+            ;; (inner1 OP' inner2) OP cmp => t OP' (inner2 OP cmp)
+            [(and t1 (not same?) (unit t1)) (bool-cst and?)]
+            [else
+             (define partial t1)
+             (define t2 (inner-partial i2))
+             (cond
+               [(not t2) #f]
+               [same?
+                (cond [(unit t2) i1] [(absorb t2) (bool-cst (not and?))]
+                      [(and partial (same-bool-result? t2 partial)) t2] [else #f])]
+               [(unit t2) (bool-cst and?)]
+               [(not partial) #f]
+               [(absorb partial) t2]
+               [(absorb t2) partial]
+               [(same-bool-result? t2 partial) t2]
+               [else #f])])])]
+      [else #f]))
+
+  ;; maybe_fold_and_comparisons: the same-operand and constant cases
+  ;; above, then the NAME != 0 case on either comparison (GCC tries the
+  ;; NAME case of the first comparison before the constant patterns; the
+  ;; two never both apply to integer conditions here)
+  (define (fold-and-comparisons/defs c1 a1 b1 c2 a2 b2)
+    (or (fold-and-comparisons c1 a1 b1 c2 a2 b2)
+        (and (not (or (scalar-float-type-p st (tree-type a1)) (scalar-float-type-p st (tree-type a2))))
+             (or (name-comparison #t c1 a1 b1 c2 a2 b2)
+                 (name-comparison #t c2 a2 b2 c1 a1 b1)))))
+
   ;; ---- ifcombine_ifandif (the comparison case) ---------------------------
   (define (only-condition? bb g-lhs g-rhs)
     (define ids (filter (lambda (id) (not (glabel? (mfn-stmt m id)))) (mfn-stmts m bb)))
@@ -286,14 +494,21 @@
        (cond
          [(or (not ic) (not oc) (eq? ic 'error_mark)) #f]
          [else
-          (define folded (fold-and-comparisons ic (gcond-lhs ig) (gcond-rhs ig) oc (gcond-lhs og) (gcond-rhs og)))
+          (define folded (fold-and-comparisons/defs ic (gcond-lhs ig) (gcond-rhs ig) oc (gcond-lhs og) (gcond-rhs og)))
           ;; GCC 15: result_inv is inner_inv (ifcombine_replace_cond, contiguous blocks)
           (define result-inv (if (>= major 13) inner-inv result-inv0))
           (cond
             [folded
              (define t (if result-inv (invert-cond folded) folded))
+             ;; GCC 12 prints the condition after canonicalize_cond_expr_cond
+             ;; (!name as name == 0)
              (finish! inner ig outer og outer-inv t
-                      (print-cond (if (>= major 13) folded t)) '())]
+                      (if (>= major 13)
+                          (print-cond folded)
+                          (if (eq? (tree-code t) 'truth_not_expr)
+                              (format "~a == 0" (print-expr st (tree-operand t 0)))
+                              (print-cond t)))
+                      '())]
             [(not (only-condition? inner (gcond-lhs ig) (gcond-rhs ig))) #f]
             [else
              ;; t1 = fold_build2 (inner), t2 = fold_build2 (outer); t = t1 && t2,
@@ -346,9 +561,11 @@
   (define (invert-cond t)
     (cond
       [(icst? t) (bool-cst (zero? (integer-cst-value t)))]
+      [(ssa-name? t) (truth-not t)]
+      [(eq? (tree-code t) 'truth_not_expr) (tree-operand t 0)]
       [else (cmp (invert (tree-code t)) (tree-operand t 0) (tree-operand t 1))]))
   (define (print-cond t)
-    (if (icst? t) (print-expr st t) (format "~a ~a ~a" (print-expr st (tree-operand t 0)) (cmp-op (tree-code t)) (print-expr st (tree-operand t 1)))))
+    (if (or (icst? t) (ssa-name? t) (eq? (tree-code t) 'truth_not_expr)) (print-expr st t) (format "~a ~a ~a" (print-expr st (tree-operand t 0)) (cmp-op (tree-code t)) (print-expr st (tree-operand t 1)))))
   (define (cmp-op c) (case c [(eq_expr) "=="] [(ne_expr) "!="] [(lt_expr) "<"] [(le_expr) "<="] [(gt_expr) ">"] [(ge_expr) ">="] [else "?"]))
   ;; set the conditions, the profile and the dump line
   (define (finish! inner ig outer og outer-inv t shown new)
@@ -359,9 +576,10 @@
     (set! pre-stmts '())
     (for ([g (in-list new)]) (mfn-insert-before! m iid g))
     (define-values (code a b)
-      (if (icst? t)
-          (values 'ne_expr t (build-int-cst st (boolean-type st) 0))
-          (values (tree-code t) (tree-operand t 0) (tree-operand t 1))))
+      (cond
+        [(or (icst? t) (ssa-name? t)) (values 'ne_expr t (build-int-cst st (boolean-type st) 0))]
+        [(eq? (tree-code t) 'truth_not_expr) (values 'eq_expr (tree-operand t 0) (build-int-cst st (boolean-type st) 0))]
+        [else (values (tree-code t) (tree-operand t 0) (tree-operand t 1))]))
     (mfn-replace! m iid (gcond (gcond-loc ig) (gcond-flags ig) code a b (gcond-true-label ig) (gcond-false-label ig)))
     (mfn-replace! m oid (gcond (gcond-loc og) (gcond-flags og) 'ne_expr (bool-cst (not outer-inv))
                                (build-int-cst st (boolean-type st) 0) (gcond-true-label og) (gcond-false-label og)))

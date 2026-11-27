@@ -581,10 +581,41 @@
   ;; GCC 12 cannot reach)
   (define (legacy-veto-cond? name code c bb)
     (define-values (lr ir) (legacy-range-at name bb))
-    (and (ir-cond-value ir code c) (not (legacy-lr-value lr code c))))
+    (and (or (ir-cond-value ir code c) (unsplit-logical-edge? name bb)) (not (legacy-lr-value lr code c))))
   (define (legacy-veto-singleton? name c bb)
     (define-values (lr ir) (legacy-range-at name bb))
-    (and (eqv? (ir-singleton ir) c) (not (equal? lr (list 'range c c)))))
+    (and (or (eqv? (ir-singleton ir) c) (unsplit-logical-edge? name bb)) (not (equal? lr (list 'range c c)))))
+  ;; GCC 12's register_edge_assert_for splits X != 0 (X == 1) over a
+  ;; BIT_AND_EXPR definition of X and X == 0 (X != 1) over a BIT_IOR_EXPR
+  ;; one; the ranger also takes the true side of an IOR and the false side
+  ;; of an AND (logical_combine).  Such a dominating edge whose condition
+  ;; reads NAME gives a range GCC 12 does not have.
+  (define (unsplit-logical-edge? name bb)
+    (define (reads? t depth)
+      (and (ssa-name? t) (< depth 4)
+           (or (ssa-name=? t name)
+               (let* ([id (mfn-def m t)] [g (and id (mfn-stmt m id))])
+                 (and (gassign? g)
+                      (or (eq? (tree-code-class st (gassign-code g)) 'tcc_comparison)
+                          (memq (gassign-code g) '(bit_and_expr bit_ior_expr bit_not_expr)))
+                      (or (reads? (gassign-rhs1 g) (add1 depth)) (reads? (gassign-rhs2 g) (add1 depth))))))))
+    (define chain (let loop ([b bb] [acc '()]) (if b (loop (idom b) (cons b acc)) acc)))
+    (for/or ([b (in-list chain)])
+      (define ps (filter (lambda (p) (not (dominated-by? p b))) (preds b)))
+      (define p (and (= (length ps) 1) (car ps)))
+      (define g (and p (last-stmt p)))
+      (and g (gcond? g) (ssa-name? (gcond-lhs g)) (icst? (gcond-rhs g))
+           (memq (gcond-code g) '(eq_expr ne_expr))
+           (memv (integer-cst-value (gcond-rhs g)) '(0 1))
+           (let* ([x (gcond-lhs g)] [id (mfn-def m x)] [d (and id (mfn-stmt m id))])
+             (and (gassign? d) (memq (gassign-code d) '(bit_and_expr bit_ior_expr))
+                  (let-values ([(te fe) (true-false-edges p)])
+                    (define on-true? (cond [(and (= b te) (not (= b fe))) #t] [(and (= b fe) (not (= b te))) #f] [else 'none]))
+                    (and (boolean? on-true?)
+                         ;; X's value on the edge into B
+                         (let ([x-true? (eq? on-true? (eq? (eq? (gcond-code g) 'ne_expr) (zero? (integer-cst-value (gcond-rhs g)))))])
+                           (if (eq? (gassign-code d) 'bit_ior_expr) x-true? (not x-true?)))))
+                  (or (reads? (gassign-rhs1 d) 0) (reads? (gassign-rhs2 d) 0)))))))
   ;; compare_range_with_value: 1, 0 or #f
   (define (legacy-lr-value lr code c)
     (cond

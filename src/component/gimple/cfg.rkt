@@ -1010,7 +1010,15 @@
          (define-values (loops _b) (find-loops c00 (cfg-dom c00)))
          (define la (loop-of loops a)) (define lb (loop-of loops b))
          (define ca (prof-count c00 a)) (define cb (prof-count c00 b))
-         (if (and (eqv? (and la (Loop-num la)) (and lb (Loop-num lb))) ca cb (> cb ca))
+         ;; loop_father is the recorded loop tree: B heading a loop marked
+         ;; for removal (mark_loop_for_removal keeps the blocks' loop_father
+         ;; until fix_loop_structure), or still recorded as the live header
+         ;; of a loop the CFG no longer has, is in that loop, A is not
+         (define t (GCfg-loops c00))
+         (define stale-header?
+           (and t (or (for/or ([(n h) (in-hash (GLoops-removed t))]) (eqv? h b))
+                      (and (loops-header? c00 b) (not (for/or ([l (in-list loops)]) (= (Loop-header l) b)))))))
+         (if (and (not stale-header?) (eqv? (and la (Loop-num la)) (and lb (Loop-num lb))) ca cb (> cb ca))
              (cfg-set-profile c00 (GProf (intmap-set (GProf-counts pf) a cb) (GProf-probs pf)))
              c00)])))
   ;; V_i = PHI <V_j> in B: V_j replaces V_i everywhere (A is B's only pred);

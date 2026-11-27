@@ -1,0 +1,145 @@
+
+;; Function drain (drain, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+int drain ()
+{
+  int ret;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+
+  <bb 2> :
+  ret_7 = next ();
+  _1 = ret_7 == -35;
+  _2 = ret_7 == -541478725;
+  _3 = _1 | _2;
+  if (_3 != 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 3>; [INV]
+
+  <bb 3> :
+  if (ret_7 < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+  show (ret_7);
+  goto <bb 2>; [INV]
+
+  <bb 5> :
+  return ret_7;
+
+}
+
+
+
+;; Function pick (pick, funcdef_no=1, decl_uid=4475, cgraph_uid=2, symbol_order=1)
+
+void pick (int x)
+{
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+
+  <bb 2> :
+  _1 = x_5(D) == 3;
+  _2 = x_5(D) == -5;
+  _3 = _1 | _2;
+  if (_3 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 3> :
+  if (x_5(D) > 0)
+    goto <bb 4>; [INV]
+  else
+    goto <bb 5>; [INV]
+
+  <bb 4> :
+  show (x_5(D));
+
+  <bb 5> :
+  return;
+
+}
+
+
+
+;; Function guard (guard, funcdef_no=2, decl_uid=4478, cgraph_uid=3, symbol_order=2)
+
+void guard ()
+{
+  int r;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  _Bool _4;
+  _Bool _5;
+  _Bool _6;
+
+  <bb 2> :
+  goto <bb 11>; [INV]
+
+  <bb 3> :
+  r_14 = next ();
+  _1 = r_14 == -35;
+  _2 = r_14 == -7;
+  _3 = _1 | _2;
+  if (_3 != 0)
+    goto <bb 12>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+  if (r_14 < 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 12>; [INV]
+
+  <bb 6> :
+  r_16 = next ();
+  _4 = r_16 == -35;
+  _5 = r_16 == -7;
+  _6 = _4 | _5;
+  if (_6 != 0)
+    goto <bb 10>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 7> :
+  if (r_16 < 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 12>; [INV]
+
+  <bb 9> :
+  show (r_16);
+  goto <bb 6>; [INV]
+
+  <bb 10> :
+  bad (r_16);
+
+  <bb 11> :
+  # r_7 = PHI <0(2), r_16(10)>
+  if (r_7 >= 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 12>; [INV]
+
+  <bb 12> :
+  return;
+
+}
+
+
