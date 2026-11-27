@@ -1,0 +1,83 @@
+
+;; Function mix (null)
+;; enabled by -tree-original
+
+
+{
+  int t = a >> 3 ^ b << 2;
+  int u = c * 5 + (a & 7);
+  int v = (t | u) - (b >> 1);
+
+    int t = a >> 3 ^ b << 2;
+    int u = c * 5 + (a & 7);
+    int v = (t | u) - (b >> 1);
+  return (c << 3 ^ v) + (a - c);
+}
+
+
+;; Function pick (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+  int w = ((r * 3 ^ r >> 2) + (r << 5 | r & 9)) - (r ^ 77);
+
+    int r;
+  if (a != 0)
+    {
+      r = b + 1;
+    }
+  else
+    {
+      r = b + -1;
+    }
+    int w = ((r * 3 ^ r >> 2) + (r << 5 | r & 9)) - (r ^ 77);
+  return (w * r ^ w >> r) ^ r + -11;
+}
+
+
+;; Function all3 (null)
+;; enabled by -tree-original
+
+
+{
+  out (mix (3, 4, 5));
+}
+
+
+;; Function none (null)
+;; enabled by -tree-original
+
+
+{
+  out (mix (x, y, z));
+}
+
+
+;; Function some (null)
+;; enabled by -tree-original
+
+
+{
+  out (mix (x, 4, 5));
+}
+
+
+;; Function pk1 (null)
+;; enabled by -tree-original
+
+
+{
+  out (pick (1, 2));
+}
+
+
+;; Function pk2 (null)
+;; enabled by -tree-original
+
+
+{
+  out (pick (x, 2));
+}
+

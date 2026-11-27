@@ -1,0 +1,206 @@
+
+;; Function all3 (all3, funcdef_no=2, decl_uid=3621, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of all3/2
+   scanning: out (48);
+  scanning: return;
+Function is locally looping.
+void all3 ()
+{
+  <bb 2> [local count: 1073741824]:
+  out (48);
+  return;
+
+}
+
+
+
+;; Function none (none, funcdef_no=3, decl_uid=3626, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of none/3
+   scanning: _7 = x_3(D) >> 3;
+  scanning: _8 = y_4(D) << 2;
+  scanning: t_9 = _7 ^ _8;
+  scanning: _10 = z_5(D) * 5;
+  scanning: _11 = x_3(D) & 7;
+  scanning: u_12 = _10 + _11;
+  scanning: _13 = t_9 | u_12;
+  scanning: _14 = y_4(D) >> 1;
+  scanning: v_15 = _13 - _14;
+  scanning: _16 = z_5(D) << 3;
+  scanning: _17 = v_15 ^ _16;
+  scanning: _18 = x_3(D) - z_5(D);
+  scanning: _19 = _17 + _18;
+  scanning: out (_19);
+  scanning: return;
+Function is locally looping.
+void none (int x, int y, int z)
+{
+  int t;
+  int u;
+  int v;
+  int _7;
+  int _8;
+  int _10;
+  int _11;
+  int _13;
+  int _14;
+  int _16;
+  int _17;
+  int _18;
+  int _19;
+
+  <bb 2> [local count: 1073741824]:
+  _7 = x_3(D) >> 3;
+  _8 = y_4(D) << 2;
+  t_9 = _7 ^ _8;
+  _10 = z_5(D) * 5;
+  _11 = x_3(D) & 7;
+  u_12 = _10 + _11;
+  _13 = t_9 | u_12;
+  _14 = y_4(D) >> 1;
+  v_15 = _13 - _14;
+  _16 = z_5(D) << 3;
+  _17 = v_15 ^ _16;
+  _18 = x_3(D) - z_5(D);
+  _19 = _17 + _18;
+  out (_19);
+  return;
+
+}
+
+
+
+;; Function some (some, funcdef_no=4, decl_uid=3629, cgraph_uid=5, symbol_order=4)
+
+
+
+ local analysis of some/4
+   scanning: _3 = x_2(D) >> 3;
+  scanning: t_5 = _3 ^ 16;
+  scanning: _6 = x_2(D) & 7;
+  scanning: u_7 = _6 + 25;
+  scanning: _8 = t_5 | u_7;
+  scanning: v_9 = _8 + -2;
+  scanning: _10 = v_9 ^ 40;
+  scanning: _11 = x_2(D) + -5;
+  scanning: _12 = _10 + _11;
+  scanning: out (_12);
+  scanning: return;
+Function is locally looping.
+void some (int x)
+{
+  int t;
+  int u;
+  int v;
+  int _3;
+  int _6;
+  int _8;
+  int _10;
+  int _11;
+  int _12;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = x_2(D) >> 3;
+  t_5 = _3 ^ 16;
+  _6 = x_2(D) & 7;
+  u_7 = _6 + 25;
+  _8 = t_5 | u_7;
+  v_9 = _8 + -2;
+  _10 = v_9 ^ 40;
+  _11 = x_2(D) + -5;
+  _12 = _10 + _11;
+  out (_12);
+  return;
+
+}
+
+
+
+;; Function pk1 (pk1, funcdef_no=5, decl_uid=3632, cgraph_uid=6, symbol_order=5)
+
+
+
+ local analysis of pk1/5
+   scanning: out (-81);
+  scanning: return;
+Function is locally looping.
+void pk1 ()
+{
+  <bb 2> [local count: 1073741824]:
+  out (-81);
+  return;
+
+}
+
+
+
+;; Function pk2 (pk2, funcdef_no=6, decl_uid=3635, cgraph_uid=7, symbol_order=6)
+
+
+
+ local analysis of pk2/6
+   scanning: if (x_3(D) != 0)
+  scanning: _8 = r_7 * 3;
+  scanning: _11 = r_7 << 5;
+  scanning: _13 = _11 | 1;
+  scanning: _14 = _8 + _13;
+  scanning: _15 = r_7 ^ 77;
+  scanning: w_16 = _14 - _15;
+  scanning: _17 = r_7 * w_16;
+  scanning: _18 = w_16 >> r_7;
+  scanning: _19 = _17 ^ _18;
+  scanning: _20 = r_7 + -11;
+  scanning: _21 = _19 ^ _20;
+  scanning: out (_21);
+  scanning: return;
+Function is locally looping.
+void pk2 (int x)
+{
+  int r;
+  int w;
+  int _8;
+  int _11;
+  int _13;
+  int _14;
+  int _15;
+  int _17;
+  int _18;
+  int _19;
+  int _20;
+  int _21;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_3(D) != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 3>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536870912]:
+
+  <bb 4> [local count: 1073741824]:
+  # r_7 = PHI <3(5), 1(3)>
+  _8 = r_7 * 3;
+  _11 = r_7 << 5;
+  _13 = _11 | 1;
+  _14 = _8 + _13;
+  _15 = r_7 ^ 77;
+  w_16 = _14 - _15;
+  _17 = r_7 * w_16;
+  _18 = w_16 >> r_7;
+  _19 = _17 ^ _18;
+  _20 = r_7 + -11;
+  _21 = _19 ^ _20;
+  out (_21);
+  return;
+
+}
+
+

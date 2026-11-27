@@ -33,8 +33,10 @@
 ;; prints no "Iterations") in an always_inline function.  Both steps' calls
 ;; are expanded together (GCC expands the first step's before the walk; a
 ;; call inside such a body that the walk would take is an error).
-;; Not ported: the size predicates (ipa-fnsummary conditions on parameters
-;; and the call's known arguments: every entry counts as executed),
+;; The size entries' nonconst predicates ("parameter changed", known false
+;; for an invariant argument) are ported in opt/ipa.rkt.  Not ported: the
+;; block predicates (ipa-fnsummary conditions on parameters deciding
+;; which blocks execute: every entry counts as executed),
 ;; inline_forbidden_p (alloca,
 ;; setjmp, va_start, ...), can_inline_edge_by_limits_p (stack and large
 ;; function growth), the profile-based hotness of the edge (a cold caller

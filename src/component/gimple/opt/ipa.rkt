@@ -149,23 +149,34 @@
 ;; index -> (cons unconditional not-inlined) sizes of the loads / stores
 ;; through that pointer parameter, accounted under "op not sra candidate"
 ;; (GCC >= 14, load_or_store_of_ptr_parameter)
-(struct fsum (decl uncond not-inlined calls sra) #:transparent)
+;; conds: list of (cons PARAMS size), the entries whose nonconst
+;; predicate is "one of the parameters PARAMS changed"
+(struct fsum (decl uncond not-inlined calls sra conds) #:transparent)
 (define (calls-size s) (* size-scale (for/sum ([c (in-list (fsum-calls s))]) (vector-ref c 1))))
 (define (fsum-self-size s)
   (quotient (+ (fsum-uncond s) (fsum-not-inlined s) (calls-size s)
-               (for/sum ([(i v) (in-hash (fsum-sra s))]) (+ (car v) (cdr v))) 1)
+               (for/sum ([(i v) (in-hash (fsum-sra s))]) (+ (car v) (cdr v)))
+               (for/sum ([c (in-list (fsum-conds s))]) (cdr c)) 1)
             size-scale))
 ;; min_size: the entries with a true predicate
 (define (fsum-min-size s) (quotient (+ (fsum-uncond s) (calls-size s) 1) size-scale))
 ;; the size estimated for inlining at a call with ARGS: "op not sra
 ;; candidate" is known false for an argument pointing to an automatic
-;; variable of the caller (points_to_possible_sra_candidate_p)
+;; variable of the caller (points_to_possible_sra_candidate_p); "op
+;; changed" is known false for an is_gimple_min_invariant argument
+;; (evaluate_properties_for_edge: the call's argument, or a constant jump
+;; function), so an entry counts when one of its parameters gets another
+;; argument
 (define (fsum-inlined-size s [args #f])
+  (define (known? i) (and args (< i (length args)) (is-gimple-min-invariant (fsum-st s) (list-ref args i))))
   (quotient (+ (fsum-uncond s) (calls-size s)
                (for/sum ([(i v) (in-hash (fsum-sra s))])
                  (if (and args (< i (length args)) (points-to-possible-sra-candidate? (list-ref args i))) 0 (car v)))
+               (for/sum ([c (in-list (fsum-conds s))]) (if (for/and ([i (in-list (car c))]) (known? i)) 0 (cdr c)))
                1)
             size-scale))
+(define fsum-st-box (make-weak-hasheq))
+(define (fsum-st s) (hash-ref fsum-st-box s))
 (define (points-to-possible-sra-candidate? t)
   (and (Tree? t) (eq? (tree-code t) 'addr_expr)
        (let ([b (get-base-address* (tree-operand t 0))])
@@ -233,6 +244,8 @@
   (define uncond 0) (define not-inlined (* size-scale param-uninlined-function-insns))
   (define calls '())
   (define sra (hasheqv))
+  (define conds (hash))                         ; sorted parameter list -> size
+  (define nc (nonconstant-names st0 fndecl cfg))
   (for* ([bb (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg bb)))])
     (define sz (estimate-num-insns st0 g))
     (cond
@@ -242,10 +255,16 @@
       [(positive? sz)
        (define prob (eliminated-by-inlining-prob st0 fndecl g))
        (define parm (and (>= (gcc-major-version st0) 14) (load-or-store-of-ptr-parameter st0 fndecl g)))
+       (define p (hash-ref nc g 'true))
        (cond
+         ;; account_size_time drops an entry whose nonconst predicate is false
+         [(null? p) (void)]
          [parm
           (define old (hash-ref sra parm (cons 0 0)))
           (set! sra (hash-set sra parm (cons (+ (car old) (* sz (- 2 prob))) (+ (cdr old) (* sz prob)))))]
+         [(pair? p)
+          (set! not-inlined (+ not-inlined (* sz prob)))
+          (set! conds (hash-update conds p (lambda (x) (+ x (* sz (- 2 prob)))) 0))]
          [else
           (set! not-inlined (+ not-inlined (* sz prob)))
           (set! uncond (+ uncond (* sz (- 2 prob))))])])
@@ -256,7 +275,114 @@
           (when (and (memq (tree-code t) '(array_ref array_range_ref)) (ssa-name? (tree-operand t 1)))
             (set! uncond (+ uncond size-scale)))
           (loop (tree-operand t 0))))))
-  (fsum fndecl uncond not-inlined calls sra))
+  (define r (fsum fndecl uncond not-inlined calls sra (for/list ([(k v) (in-hash conds)] #:when (positive? v)) (cons k v))))
+  (hash-set! fsum-st-box r st0)
+  r)
+
+;; will_be_nonconstant_predicate (ipa-fnsummary.cc, 12.5 and 15.2 alike)
+;; for every statement, in the order of analyze_function_body
+;; (pre_and_rev_post_order_compute: reverse postorder from the entry, the
+;; successors in edge order), with nonconstant_names (default true) and
+;; the PHI results of phi_result_unknown_predicate / predicate_for_phi_result.
+;; A predicate is 'true or a sorted list of parameter indices ("one of
+;; them changed"; the empty list is false).  Not ported: the aggregate and
+;; by-value-parameter conditions of loads (decompose_param_expr): a load
+;; is taken as true.  -> hasheq statement -> predicate
+(define (nonconstant-names st fndecl cfg)
+  (define params (pvector->list (decl-arguments fndecl)))
+  (define (param-index v) (for/first ([a (in-list params)] [i (in-naturals)] #:when (decl-eq? a v)) i))
+  (define defs (make-hasheqv))
+  (for* ([bb (in-pvector (cfg-bbs cfg))] [g (in-pvector (GBlock-stmts (cfg-block cfg bb)))])
+    (define l (stmt-get-lhs g))
+    (when (and l (ssa-name? l)) (hash-set! defs (ssa-name-version l) g)))
+  ;; unmodified_parm: a default definition of a parameter, through
+  ;; single-rhs copies
+  (define (parm-of u)
+    (cond
+      [(not (ssa-name? u)) #f]
+      [(ssa-default-def? u) (let ([v (ssa-name-var u)]) (and v (eq? (tree-code v) 'parm_decl) (param-index v)))]
+      [else (define d (hash-ref defs (ssa-name-version u) #f))
+            (and d (gassign? d) (gassign-single-p st d) (parm-of (gassign-rhs1 d)))]))
+  (define names (make-hasheqv))                  ; ssa version -> predicate
+  (define (name-p u) (hash-ref names (ssa-name-version u) 'true))
+  (define (p-or a b) (if (or (eq? a 'true) (eq? b 'true)) 'true (sort (remove-duplicates (append a b)) <)))
+  (define (store? g) (let ([l (stmt-get-lhs g)]) (and l (not (ssa-name? l)) (not (is-gimple-reg st l)))))
+  (define (load? g)
+    (and (gassign? g) (gassign-single-p st g)
+         (let ([b (get-base-address* (gassign-rhs1 g))])
+           (and (Tree? b) (or (decl-p st b) (memq (tree-code b) '(mem_ref target_mem_ref)))))))
+  (define out (make-hasheq))
+  (define (stmt-p! g)
+    (define p
+      (cond
+        [(not (or (gassign? g) (gcond? g) (gswitch? g)
+                  (and (gcall? g) (not (zero? (bitwise-and (call-ecf st g) ECF-CONST))))))
+         'true]
+        [(store? g) 'true]
+        [(load? g) 'true]
+        [else
+         (define uses (stmt-real-uses g))
+         (cond
+           [(for/or ([u (in-list uses)]) (and (not (parm-of u)) (eq? (name-p u) 'true))) 'true]
+           [else
+            (define r (for/fold ([acc '()]) ([u (in-list uses)])
+                        (p-or acc (let ([i (parm-of u)]) (if i (list i) (name-p u))))))
+            (define l (and (or (gassign? g) (gcall? g)) (stmt-get-lhs g)))
+            (when (and l (ssa-name? l)) (hash-set! names (ssa-name-version l) r))
+            r])]))
+    (hash-set! out g p))
+  ;; will_be_nonconstant_expr_predicate on a condition's SSA lhs
+  (define (expr-p t)
+    (cond
+      [(is-gimple-min-invariant st t) '()]
+      [(parm-of t) => list]
+      [(ssa-name? t) (name-p t)]
+      [else 'true]))
+  (define (phi-unknown bb)
+    (define preds (pvector->list (cfg-preds cfg bb)))
+    (define (single-pred b) (let ([ps (cfg-preds cfg b)]) (and (= (pvector-length ps) 1) (pvector-ref ps 0))))
+    (cond
+      [(= (length preds) 1) '()]
+      [else
+       (define first
+         (let loop ([es preds] [first #f])
+           (cond
+             [(null? es) first]
+             [else
+              (define src (car es))
+              (define p1 (and (= (pvector-length (cfg-succs cfg src)) 1) (single-pred src)))
+              (cond
+                [(= (pvector-length (cfg-succs cfg src)) 1)
+                 (cond [(not p1) 'fail]
+                       [(and first (not (eqv? first p1))) 'fail]
+                       [else (loop (cdr es) p1)])]
+                [(and first (not (eqv? first src))) 'fail]
+                [else (loop (cdr es) src)])])))
+       (define last (and first (not (eq? first 'fail)) (bb-last-stmt cfg first)))
+       (cond
+         [(not (and last (gcond? last) (is-gimple-min-invariant st (gcond-rhs last)))) 'fail]
+         [else (define p (expr-p (gcond-lhs last))) (if (eq? p 'true) 'fail p)])]))
+  ;; reverse postorder from the entry
+  (define seen (make-hasheqv))
+  (define post '())
+  (let visit ([b ENTRY])
+    (hash-set! seen b #t)
+    (for ([e (in-pvector (cfg-succs cfg b))])
+      (define d (GEdge-dest e))
+      (unless (or (eqv? d EXIT) (hash-ref seen d #f)) (visit d)))
+    (unless (eqv? b ENTRY) (set! post (cons b post))))
+  (for ([bb (in-list post)])
+    (define phis (pvector->list (GBlock-phis (cfg-block cfg bb))))
+    (define p0 (if (null? phis) 'fail (phi-unknown bb)))
+    (unless (eq? p0 'fail)
+      (for/fold ([p p0]) ([ph (in-list phis)])
+        (define p* (for/fold ([p p]) ([a (in-pvector (gphi-args ph))])
+                     (define v (cdr a))
+                     (if (or (eq? p 'true) (is-gimple-min-invariant st v)) p (p-or p (name-p v)))))
+        (unless (eq? p* 'true) (hash-set! names (ssa-name-version (gphi-result ph)) p*))
+        p*))
+    (for ([g (in-pvector (GBlock-stmts (cfg-block cfg bb)))]) (stmt-p! g)))
+  out)
 (define (stmt-use-trees* g)
   (cond
     [(gassign? g) (filter values (list (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g)))]
