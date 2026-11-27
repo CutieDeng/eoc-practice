@@ -1372,7 +1372,13 @@
      (define-values (n nz unz complete) (categorize ctor 1))
      (define valid (initializer-valid? st ctor))
      (define type (tree-type ctor))
+     ;; gimplify_init_constructor's promotion of a const aggregate to a
+     ;; static (12.5 and 15.2): also !DECL_REGISTER and, at the default
+     ;; -fmerge-constants (1), !TREE_ADDRESSABLE (GCC 15: or
+     ;; DECL_MERGEABLE, which C does not set)
      (when (and valid (> nz 1) (var-p object) (tree-readonly object)
+                (not (tree-attr object 'register #f))
+                (not (or (tree-attr object 'addressable #f) (decl-flag st object 'addressable #f)))
                 (or (> unz (quotient nz 8)) (<= (or (size-unit-of st type) 0) 64)))
        (error 'gimplify-init-constructor "promoting a const aggregate to a static is not ported"))
      (define cleared

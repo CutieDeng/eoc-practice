@@ -1,195 +1,69 @@
-int a1 (int f, int i)
+int idx (int i)
 {
-  int D.3672;
-  int c;
+  int D.3626;
+  const int t[6];
 
-  c = 2;
-  if (f != 0) goto <D.3670>; else goto <D.3671>;
-  <D.3670>:
-  c = 2;
-  <D.3671>:
-  _1 = tab[c];
-  _2 = tab[i];
-  D.3672 = _1 + _2;
-  return D.3672;
+  try
+    {
+      t = *lC0;
+      D.3626 = t[i];
+      return D.3626;
+    }
+  finally
+    {
+      t = {CLOBBER(eol)};
+    }
 }
 
 
-int a2 (int f)
+void addr ()
 {
-  int D.3676;
-  int c;
+  const int u[4];
 
-  c = 3;
-  if (f != 0) goto <D.3674>; else goto <D.3675>;
-  <D.3674>:
-  c = 3;
-  <D.3675>:
-  D.3676 = tz[c];
-  return D.3676;
+  try
+    {
+      u[0] = 1;
+      u[1] = 2;
+      u[2] = 3;
+      u[3] = 4;
+      take (&u);
+    }
+  finally
+    {
+      u = {CLOBBER(eol)};
+    }
 }
 
 
-int a3 (int f)
+void reg ()
 {
-  int D.3680;
-  int c;
-
-  c = 1;
-  if (f != 0) goto <D.3678>; else goto <D.3679>;
-  <D.3678>:
-  c = 1;
-  <D.3679>:
-  _1 = ss[c].b;
-  _2 = (int) _1;
-  _3 = ss[c].c;
-  _4 = (int) _3;
-  D.3680 = _2 + _4;
-  return D.3680;
-}
-
-
-int a4 (int f)
+  typedef struct 
 {
-  int D.3684;
-  int c;
-
-  c = 4;
-  if (f != 0) goto <D.3682>; else goto <D.3683>;
-  <D.3682>:
-  c = 4;
-  <D.3683>:
-  _1 = str[c];
-  D.3684 = (int) _1;
-  return D.3684;
-}
-
-
-int a5 (int f)
+  int a;
+  int b;
+} struct struct 
 {
-  int D.3688;
-  int c;
-
-  c = 1;
-  if (f != 0) goto <D.3686>; else goto <D.3687>;
-  <D.3686>:
-  c = 1;
-  <D.3687>:
-  D.3688 = gtab[c];
-  return D.3688;
-}
-
-
-int a6 (int f)
+  int a;
+  int b;
+};
+  register const struct 
 {
-  int D.3692;
-  int c;
+  int a;
+  int b;
+} r;
 
-  c = 1;
-  if (f != 0) goto <D.3690>; else goto <D.3691>;
-  <D.3690>:
-  c = 1;
-  <D.3691>:
-  mtab[0] = f;
-  D.3692 = mtab[c];
-  return D.3692;
-}
-
-
-int a7 (int f)
-{
-  int D.3696;
-  int c;
-
-  c = 5;
-  if (f != 0) goto <D.3694>; else goto <D.3695>;
-  <D.3694>:
-  c = 5;
-  <D.3695>:
-  D.3696 = tab[c];
-  return D.3696;
-}
-
-
-int a8 (int f)
-{
-  int D.3700;
-  int c;
-  const int * p;
-
-  c = 1;
-  if (f != 0) goto <D.3698>; else goto <D.3699>;
-  <D.3698>:
-  c = 1;
-  <D.3699>:
-  p = &tab;
-  _1 = (long unsigned int) c;
-  _2 = _1 * 4;
-  _3 = p + _2;
-  D.3700 = *_3;
-  return D.3700;
-}
-
-
-int a9 (int f)
-{
-  int D.3704;
-  int c;
-
-  c = 1;
-  if (f != 0) goto <D.3702>; else goto <D.3703>;
-  <D.3702>:
-  c = 1;
-  <D.3703>:
-  D.3704 = m2[c][1];
-  return D.3704;
-}
-
-
-int b1 ()
-{
-  int D.3706;
-
-  _1 = 7;
-  _2 = 6;
-  _3 = (int) _2;
-  D.3706 = _1 + _3;
-  return D.3706;
-}
-
-
-int b2 ()
-{
-  int D.3708;
-
-  sz.0_1 = 0;
-  pz.1_2 = 0;
-  D.3708 = sz.0_1 + pz.1_2;
-  return D.3708;
-}
-
-
-int b3 (int f)
-{
-  int D.3712;
-  int c;
-
-  c = 1;
-  if (f != 0) goto <D.3710>; else goto <D.3711>;
-  <D.3710>:
-  c = 1;
-  <D.3711>:
-  D.3712 = 0;
-  return D.3712;
-}
-
-
-int b4 ()
-{
-  int D.3714;
-
-  D.3714 = 0;
-  return D.3714;
+  try
+    {
+      r.a = 5;
+      r.b = 6;
+      _1 = r.a;
+      _2 = r.b;
+      see (_1, _2);
+    }
+  finally
+    {
+      r = {CLOBBER(eol)};
+    }
 }
 
 

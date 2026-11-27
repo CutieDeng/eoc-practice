@@ -1,333 +1,60 @@
 
-;; Function a1 (a1, funcdef_no=0, decl_uid=4477, cgraph_uid=11, symbol_order=10)
+;; Function idx (idx, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
 
-int a1 (int f, int i)
+int idx (int i)
 {
-  int c;
-  int _1;
-  int _2;
-  int _9;
-
-  <bb 2> :
-  c_4 = 2;
-  if (f_5(D) != 0)
-    goto <bb 3>; [INV]
-  else
-    goto <bb 4>; [INV]
-
-  <bb 3> :
-  c_6 = 2;
-
-  <bb 4> :
-  # c_3 = PHI <c_4(2), c_6(3)>
-  _1 = tab[c_3];
-  _2 = tab[i_8(D)];
-  _9 = _1 + _2;
-  return _9;
-
-}
-
-
-
-;; Function a2 (a2, funcdef_no=1, decl_uid=4481, cgraph_uid=12, symbol_order=11)
-
-int a2 (int f)
-{
-  int c;
-  int _6;
-
-  <bb 2> :
-  c_2 = 3;
-  if (f_3(D) != 0)
-    goto <bb 3>; [INV]
-  else
-    goto <bb 4>; [INV]
-
-  <bb 3> :
-  c_4 = 3;
-
-  <bb 4> :
-  # c_1 = PHI <c_2(2), c_4(3)>
-  _6 = tz[c_1];
-  return _6;
-
-}
-
-
-
-;; Function a3 (a3, funcdef_no=2, decl_uid=4485, cgraph_uid=13, symbol_order=12)
-
-int a3 (int f)
-{
-  int c;
-  short int _1;
-  int _2;
-  char _3;
-  int _4;
-  int _10;
-
-  <bb 2> :
-  c_6 = 1;
-  if (f_7(D) != 0)
-    goto <bb 3>; [INV]
-  else
-    goto <bb 4>; [INV]
-
-  <bb 3> :
-  c_8 = 1;
-
-  <bb 4> :
-  # c_5 = PHI <c_6(2), c_8(3)>
-  _1 = ss[c_5].b;
-  _2 = (int) _1;
-  _3 = ss[c_5].c;
-  _4 = (int) _3;
-  _10 = _2 + _4;
-  return _10;
-
-}
-
-
-
-;; Function a4 (a4, funcdef_no=3, decl_uid=4489, cgraph_uid=14, symbol_order=13)
-
-int a4 (int f)
-{
-  int c;
-  char _1;
-  int _7;
-
-  <bb 2> :
-  c_3 = 4;
-  if (f_4(D) != 0)
-    goto <bb 3>; [INV]
-  else
-    goto <bb 4>; [INV]
-
-  <bb 3> :
-  c_5 = 4;
-
-  <bb 4> :
-  # c_2 = PHI <c_3(2), c_5(3)>
-  _1 = str[c_2];
-  _7 = (int) _1;
-  return _7;
-
-}
-
-
-
-;; Function a5 (a5, funcdef_no=4, decl_uid=4493, cgraph_uid=15, symbol_order=14)
-
-int a5 (int f)
-{
-  int c;
-  int _6;
-
-  <bb 2> :
-  c_2 = 1;
-  if (f_3(D) != 0)
-    goto <bb 3>; [INV]
-  else
-    goto <bb 4>; [INV]
-
-  <bb 3> :
-  c_4 = 1;
-
-  <bb 4> :
-  # c_1 = PHI <c_2(2), c_4(3)>
-  _6 = gtab[c_1];
-  return _6;
-
-}
-
-
-
-;; Function a6 (a6, funcdef_no=5, decl_uid=4497, cgraph_uid=16, symbol_order=15)
-
-int a6 (int f)
-{
-  int c;
-  int _7;
-
-  <bb 2> :
-  c_2 = 1;
-  if (f_3(D) != 0)
-    goto <bb 3>; [INV]
-  else
-    goto <bb 4>; [INV]
-
-  <bb 3> :
-  c_4 = 1;
-
-  <bb 4> :
-  # c_1 = PHI <c_2(2), c_4(3)>
-  mtab[0] = f_3(D);
-  _7 = mtab[c_1];
-  return _7;
-
-}
-
-
-
-;; Function a7 (a7, funcdef_no=6, decl_uid=4501, cgraph_uid=17, symbol_order=16)
-
-int a7 (int f)
-{
-  int c;
-  int _6;
-
-  <bb 2> :
-  c_2 = 5;
-  if (f_3(D) != 0)
-    goto <bb 3>; [INV]
-  else
-    goto <bb 4>; [INV]
-
-  <bb 3> :
-  c_4 = 5;
-
-  <bb 4> :
-  # c_1 = PHI <c_2(2), c_4(3)>
-  _6 = tab[c_1];
-  return _6;
-
-}
-
-
-
-;; Function a8 (a8, funcdef_no=7, decl_uid=4505, cgraph_uid=18, symbol_order=17)
-
-int a8 (int f)
-{
-  const int * p;
-  int c;
-  long unsigned int _1;
-  long unsigned int _2;
-  const int * _3;
-  int _10;
-
-  <bb 2> :
-  c_5 = 1;
-  if (f_6(D) != 0)
-    goto <bb 3>; [INV]
-  else
-    goto <bb 4>; [INV]
-
-  <bb 3> :
-  c_7 = 1;
-
-  <bb 4> :
-  # c_4 = PHI <c_5(2), c_7(3)>
-  p_8 = &tab;
-  _1 = (long unsigned int) c_4;
-  _2 = _1 * 4;
-  _3 = p_8 + _2;
-  _10 = *_3;
-  return _10;
-
-}
-
-
-
-;; Function a9 (a9, funcdef_no=8, decl_uid=4510, cgraph_uid=19, symbol_order=18)
-
-int a9 (int f)
-{
-  int c;
-  int _6;
-
-  <bb 2> :
-  c_2 = 1;
-  if (f_3(D) != 0)
-    goto <bb 3>; [INV]
-  else
-    goto <bb 4>; [INV]
-
-  <bb 3> :
-  c_4 = 1;
-
-  <bb 4> :
-  # c_1 = PHI <c_2(2), c_4(3)>
-  _6 = m2[c_1][1];
-  return _6;
-
-}
-
-
-
-;; Function b1 (b1, funcdef_no=9, decl_uid=4514, cgraph_uid=20, symbol_order=19)
-
-int b1 ()
-{
-  int _1;
-  char _2;
-  int _3;
+  const int t[6];
   int _4;
 
   <bb 2> :
-  _1 = 7;
-  _2 = 6;
-  _3 = (int) _2;
-  _4 = _1 + _3;
+  t = *lC0;
+  _4 = t[i_3(D)];
+  t ={v} {CLOBBER(eos)};
   return _4;
 
 }
 
 
 
-;; Function b2 (b2, funcdef_no=10, decl_uid=4517, cgraph_uid=21, symbol_order=20)
+;; Function addr (addr, funcdef_no=1, decl_uid=4471, cgraph_uid=2, symbol_order=1)
 
-int b2 ()
+void addr ()
 {
-  int sz.0_1;
-  int pz.1_2;
-  int _3;
+  const int u[4];
 
   <bb 2> :
-  sz.0_1 = 0;
-  pz.1_2 = 0;
-  _3 = sz.0_1 + pz.1_2;
-  return _3;
+  u[0] = 1;
+  u[1] = 2;
+  u[2] = 3;
+  u[3] = 4;
+  take (&u);
+  u ={v} {CLOBBER(eos)};
+  return;
 
 }
 
 
 
-;; Function b3 (b3, funcdef_no=11, decl_uid=4520, cgraph_uid=22, symbol_order=21)
+;; Function reg (reg, funcdef_no=2, decl_uid=4475, cgraph_uid=3, symbol_order=2)
 
-int b3 (int f)
+void reg ()
 {
-  int c;
-  int _4;
-
-  <bb 2> :
-  c_1 = 1;
-  if (f_2(D) != 0)
-    goto <bb 3>; [INV]
-  else
-    goto <bb 4>; [INV]
-
-  <bb 3> :
-  c_3 = 1;
-
-  <bb 4> :
-  _4 = 0;
-  return _4;
-
-}
-
-
-
-;; Function b4 (b4, funcdef_no=12, decl_uid=4524, cgraph_uid=23, symbol_order=22)
-
-int b4 ()
-{
+  register const struct 
+  {
+    int a;
+    int b;
+  } r;
   int _1;
+  int _2;
 
   <bb 2> :
-  _1 = 0;
-  return _1;
+  r.a = 5;
+  r.b = 6;
+  _1 = r.a;
+  _2 = r.b;
+  see (_1, _2);
+  r ={v} {CLOBBER(eos)};
+  return;
 
 }
 

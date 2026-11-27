@@ -1,164 +1,50 @@
 
-;; Function a1 (a1, funcdef_no=0, decl_uid=4477, cgraph_uid=11, symbol_order=10)
+;; Function idx (idx, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
 
 Profile is consistent
-int a1 (int f, int i)
+int idx (int i)
 {
-  int _1;
-  int _5;
-
-  <bb 2> [local count: 1073741824]:
-  _1 = tab[i_4(D)];
-  _5 = _1 + 7;
-  return _5;
-
-}
-
-
-
-;; Function a2 (a2, funcdef_no=1, decl_uid=4481, cgraph_uid=12, symbol_order=11)
-
-Profile is consistent
-int a2 (int f)
-{
-  <bb 2> [local count: 1073741824]:
-  return 0;
-
-}
-
-
-
-;; Function a3 (a3, funcdef_no=2, decl_uid=4485, cgraph_uid=13, symbol_order=12)
-
-Profile is consistent
-int a3 (int f)
-{
-  <bb 2> [local count: 1073741824]:
-  return 11;
-
-}
-
-
-
-;; Function a4 (a4, funcdef_no=3, decl_uid=4489, cgraph_uid=14, symbol_order=13)
-
-Profile is consistent
-int a4 (int f)
-{
-  <bb 2> [local count: 1073741824]:
-  return 111;
-
-}
-
-
-
-;; Function a5 (a5, funcdef_no=4, decl_uid=4493, cgraph_uid=15, symbol_order=14)
-
-Profile is consistent
-int a5 (int f)
-{
-  <bb 2> [local count: 1073741824]:
-  return 12;
-
-}
-
-
-
-;; Function a6 (a6, funcdef_no=5, decl_uid=4497, cgraph_uid=16, symbol_order=15)
-
-Profile is consistent
-int a6 (int f)
-{
+  const int t[6];
   int _4;
 
   <bb 2> [local count: 1073741824]:
-  mtab[0] = f_1(D);
-  _4 = mtab[1];
+  t = *lC0;
+  _4 = t[i_3(D)];
+  t ={v} {CLOBBER(eos)};
   return _4;
 
 }
 
 
 
-;; Function a7 (a7, funcdef_no=6, decl_uid=4501, cgraph_uid=17, symbol_order=16)
+;; Function addr (addr, funcdef_no=1, decl_uid=4471, cgraph_uid=2, symbol_order=1)
 
 Profile is consistent
-int a7 (int f)
+void addr ()
 {
+  const int u[4];
+
   <bb 2> [local count: 1073741824]:
-  return 0;
+  u[0] = 1;
+  u[1] = 2;
+  u[2] = 3;
+  u[3] = 4;
+  take (&u);
+  u ={v} {CLOBBER(eos)};
+  return;
 
 }
 
 
 
-;; Function a8 (a8, funcdef_no=7, decl_uid=4505, cgraph_uid=18, symbol_order=17)
+;; Function reg (reg, funcdef_no=2, decl_uid=4475, cgraph_uid=3, symbol_order=2)
 
 Profile is consistent
-int a8 (int f)
+void reg ()
 {
   <bb 2> [local count: 1073741824]:
-  return 5;
-
-}
-
-
-
-;; Function a9 (a9, funcdef_no=8, decl_uid=4510, cgraph_uid=19, symbol_order=18)
-
-Profile is consistent
-int a9 (int f)
-{
-  <bb 2> [local count: 1073741824]:
-  return 4;
-
-}
-
-
-
-;; Function b1 (b1, funcdef_no=9, decl_uid=4514, cgraph_uid=20, symbol_order=19)
-
-Profile is consistent
-int b1 ()
-{
-  <bb 2> [local count: 1073741824]:
-  return 13;
-
-}
-
-
-
-;; Function b2 (b2, funcdef_no=10, decl_uid=4517, cgraph_uid=21, symbol_order=20)
-
-Profile is consistent
-int b2 ()
-{
-  <bb 2> [local count: 1073741824]:
-  return 0;
-
-}
-
-
-
-;; Function b3 (b3, funcdef_no=11, decl_uid=4520, cgraph_uid=22, symbol_order=21)
-
-Profile is consistent
-int b3 (int f)
-{
-  <bb 2> [local count: 1073741824]:
-  return 0;
-
-}
-
-
-
-;; Function b4 (b4, funcdef_no=12, decl_uid=4524, cgraph_uid=23, symbol_order=22)
-
-Profile is consistent
-int b4 ()
-{
-  <bb 2> [local count: 1073741824]:
-  return 0;
+  see (5, 6);
+  return;
 
 }
 

@@ -1,170 +1,72 @@
 
-;; Function a1 (a1, funcdef_no=0, decl_uid=3620, cgraph_uid=1, symbol_order=10)
+;; Function idx (idx, funcdef_no=0, decl_uid=3610, cgraph_uid=1, symbol_order=0)
 
-int a1 (int f, int i)
+int idx (int i)
 {
-  int c;
+  const int t[6];
+  int _4;
+
+  <bb 2> :
+  t = *lC0;
+  _4 = t[i_3(D)];
+  t ={v} {CLOBBER(eol)};
+  return _4;
+
+}
+
+
+
+;; Function addr (addr, funcdef_no=1, decl_uid=3614, cgraph_uid=2, symbol_order=1)
+
+void addr ()
+{
+  const int u[4];
+
+  <bb 2> :
+  u[0] = 1;
+  u[1] = 2;
+  u[2] = 3;
+  u[3] = 4;
+  take (&u);
+  u ={v} {CLOBBER(eol)};
+  return;
+
+}
+
+
+
+;; Function reg (reg, funcdef_no=2, decl_uid=3618, cgraph_uid=3, symbol_order=2)
+
+Created a replacement for r offset: 0, size: 32: r$aD.3634
+Created a replacement for r offset: 32, size: 32: r$bD.3635
+
+Symbols to be put in SSA form
+{ D.3634 D.3635 }
+Incremental SSA update started at block: 0
+Number of blocks in CFG: 3
+Number of blocks to update: 2 ( 67%)
+
+
+void reg ()
+{
+  int r$b;
+  int r$a;
+  register const struct 
+  {
+    int a;
+    int b;
+  } r;
+  int _1;
   int _2;
-  int _9;
 
   <bb 2> :
-  _2 = tab[i_8(D)];
-  _9 = _2 + 7;
-  return _9;
-
-}
-
-
-
-;; Function a2 (a2, funcdef_no=1, decl_uid=3624, cgraph_uid=2, symbol_order=11)
-
-int a2 (int f)
-{
-  int c;
-
-  <bb 2> :
-  return 0;
-
-}
-
-
-
-;; Function a3 (a3, funcdef_no=2, decl_uid=3628, cgraph_uid=3, symbol_order=12)
-
-int a3 (int f)
-{
-  int c;
-
-  <bb 2> :
-  return 11;
-
-}
-
-
-
-;; Function a4 (a4, funcdef_no=3, decl_uid=3632, cgraph_uid=4, symbol_order=13)
-
-int a4 (int f)
-{
-  int c;
-
-  <bb 2> :
-  return 111;
-
-}
-
-
-
-;; Function a5 (a5, funcdef_no=4, decl_uid=3636, cgraph_uid=5, symbol_order=14)
-
-int a5 (int f)
-{
-  int c;
-
-  <bb 2> :
-  return 12;
-
-}
-
-
-
-;; Function a6 (a6, funcdef_no=5, decl_uid=3640, cgraph_uid=6, symbol_order=15)
-
-int a6 (int f)
-{
-  int c;
-  int _7;
-
-  <bb 2> :
-  mtab[0] = f_3(D);
-  _7 = mtab[1];
-  return _7;
-
-}
-
-
-
-;; Function a7 (a7, funcdef_no=6, decl_uid=3644, cgraph_uid=7, symbol_order=16)
-
-int a7 (int f)
-{
-  int c;
-
-  <bb 2> :
-  return 0;
-
-}
-
-
-
-;; Function a8 (a8, funcdef_no=7, decl_uid=3648, cgraph_uid=8, symbol_order=17)
-
-int a8 (int f)
-{
-  const int * p;
-  int c;
-
-  <bb 2> :
-  return 5;
-
-}
-
-
-
-;; Function a9 (a9, funcdef_no=8, decl_uid=3653, cgraph_uid=9, symbol_order=18)
-
-int a9 (int f)
-{
-  int c;
-
-  <bb 2> :
-  return 4;
-
-}
-
-
-
-;; Function b1 (b1, funcdef_no=9, decl_uid=3657, cgraph_uid=10, symbol_order=19)
-
-int b1 ()
-{
-  <bb 2> :
-  return 13;
-
-}
-
-
-
-;; Function b2 (b2, funcdef_no=10, decl_uid=3660, cgraph_uid=11, symbol_order=20)
-
-int b2 ()
-{
-  <bb 2> :
-  return 0;
-
-}
-
-
-
-;; Function b3 (b3, funcdef_no=11, decl_uid=3663, cgraph_uid=12, symbol_order=21)
-
-int b3 (int f)
-{
-  int c;
-
-  <bb 2> :
-  return 0;
-
-}
-
-
-
-;; Function b4 (b4, funcdef_no=12, decl_uid=3667, cgraph_uid=13, symbol_order=22)
-
-int b4 ()
-{
-  <bb 2> :
-  return 0;
+  r$a_8 = 5;
+  r$b_9 = 6;
+  _1 = r$a_8;
+  _2 = r$b_9;
+  see (_1, _2);
+  r ={v} {CLOBBER(eol)};
+  return;
 
 }
 
