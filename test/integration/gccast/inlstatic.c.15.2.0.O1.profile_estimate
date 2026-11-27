@@ -1,0 +1,57 @@
+
+;; Function setup (setup, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int setup (int n)
+{
+  static const int inner = 7;
+  int k;
+  static const int chans = 2;
+  static const int rate = 8000;
+
+  <bb 2> [local count: 1073741824]:
+  k_2 = n_1(D) + 1;
+  take (&rate, &chans, k_2);
+  sink (&inner);
+  return k_2;
+
+}
+
+
+
+;; Function main (main, funcdef_no=1, decl_uid=4477, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int main (int argc, char * * argv)
+{
+  int r;
+  _Bool _1;
+  int _2;
+  int _8;
+
+  <bb 2> [local count: 1073741824]:
+  r_6 = setup (argc_4(D));
+  _1 = argv_7(D) != 0B;
+  _2 = (int) _1;
+  _8 = _2 + r_6;
+  return _8;
+
+}
+
+

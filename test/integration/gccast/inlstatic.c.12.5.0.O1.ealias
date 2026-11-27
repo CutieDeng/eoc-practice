@@ -1,0 +1,211 @@
+
+;; Function setup (setup, funcdef_no=0, decl_uid=3611, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+n = &NONLOCAL
+k_2 = n
+k_2 = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+rate.2 = NONLOCAL
+callarg(14) = &rate.2
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+ESCAPED = &rate.2
+chans.1 = NONLOCAL
+callarg(16) = &chans.1
+callarg(16) = callarg(16) + UNKNOWN
+callarg(16) = *callarg(16) + UNKNOWN
+CALLUSED(12) = callarg(16)
+*callarg(16) = callescape(11)
+CALLCLOBBERED(13) = callarg(16)
+callescape(11) = callarg(16)
+ESCAPED = &chans.1
+callarg(18) = k_2
+callarg(18) = callarg(18) + UNKNOWN
+callarg(18) = *callarg(18) + UNKNOWN
+CALLUSED(12) = callarg(18)
+*callarg(18) = callescape(11)
+CALLCLOBBERED(13) = callarg(18)
+callescape(11) = callarg(18)
+ESCAPED = k_2
+callescape(20) = NONLOCAL
+CALLUSED(21) = callescape(20)
+inner.0 = NONLOCAL
+callarg(23) = &inner.0
+callarg(23) = callarg(23) + UNKNOWN
+callarg(23) = *callarg(23) + UNKNOWN
+CALLUSED(21) = callarg(23)
+*callarg(23) = callescape(20)
+CALLCLOBBERED(22) = callarg(23)
+callescape(20) = callarg(23)
+ESCAPED = &inner.0
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL rate.2 chans.1 inner.0 }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+rate.2 = { ESCAPED NONLOCAL rate.2 chans.1 }
+chans.1 = { ESCAPED NONLOCAL rate.2 chans.1 }
+inner.0 = { ESCAPED NONLOCAL inner.0 }
+n = { NONLOCAL }
+k_2 = { NONLOCAL } same as n
+take = { }
+callescape(11) = { ESCAPED NONLOCAL rate.2 chans.1 }
+CALLUSED(12) = { ESCAPED NONLOCAL rate.2 chans.1 } same as callescape(11)
+CALLCLOBBERED(13) = { ESCAPED NONLOCAL rate.2 chans.1 }
+callarg(14) = { ESCAPED NONLOCAL rate.2 chans.1 }
+callarg(16) = { ESCAPED NONLOCAL rate.2 chans.1 }
+callarg(18) = { ESCAPED NONLOCAL }
+sink = { }
+callescape(20) = { ESCAPED NONLOCAL inner.0 }
+CALLUSED(21) = { ESCAPED NONLOCAL inner.0 } same as callescape(20)
+CALLCLOBBERED(22) = { ESCAPED NONLOCAL inner.0 } same as callarg(23)
+callarg(23) = { ESCAPED NONLOCAL inner.0 }
+setup = { }
+
+
+Alias information for setup
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { D.3613 D.3614 D.3617 } (nonlocal, escaped)
+
+Flow-insensitive points-to information
+
+
+int setup (int n)
+{
+  static const int inner = 7;
+  int k;
+  static const int chans = 2;
+  static const int rate = 8000;
+
+  <bb 2> :
+  k_2 = n_1(D) + 1;
+  take (&rate, &chans, k_2);
+  sink (&inner);
+  return k_2;
+
+}
+
+
+
+;; Function main (main, funcdef_no=1, decl_uid=3620, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+argc = &NONLOCAL
+argv = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = argc
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+ESCAPED = argc
+r_6 = NONLOCAL
+r_6 = callarg(14)
+_2 = _1
+_8 = _2
+_8 = r_6
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+argc = { NONLOCAL }
+argv = { NONLOCAL } same as argc
+setup = { }
+callescape(11) = { ESCAPED NONLOCAL }
+CALLUSED(12) = { ESCAPED NONLOCAL } same as callescape(11)
+CALLCLOBBERED(13) = { ESCAPED NONLOCAL } same as callarg(14)
+callarg(14) = { ESCAPED NONLOCAL }
+r_6 = { ESCAPED NONLOCAL } same as callescape(11)
+_1 = { }
+_2 = { }
+_8 = { ESCAPED NONLOCAL } same as callescape(11)
+main = { }
+
+
+Alias information for main
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+argv_7(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int main (int argc, char * * argv)
+{
+  int r;
+  _Bool _1;
+  int _2;
+  int _8;
+
+  <bb 2> :
+  r_6 = setup (argc_4(D));
+  _1 = argv_7(D) != 0B;
+  _2 = (int) _1;
+  _8 = _2 + r_6;
+  return _8;
+
+}
+
+

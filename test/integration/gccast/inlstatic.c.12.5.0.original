@@ -1,0 +1,38 @@
+
+;; Function setup (null)
+;; enabled by -tree-original
+
+
+{
+  static const int rate = 8000;
+  static const int chans = 2;
+  static int unused_s;
+  int k = n + 1;
+
+    static const int rate = 8000;
+    static const int chans = 2;
+    static int unused_s;
+    int k = n + 1;
+  take (&rate, &chans, k);
+  {
+    static const int inner = 7;
+
+        static const int inner = 7;
+    sink (&inner);
+  }
+  return k;
+}
+
+
+;; Function main (null)
+;; enabled by -tree-original
+
+
+{
+  int r = setup (argc);
+
+    int r = setup (argc);
+  return (argv != 0B) + r;
+}
+return 0;
+

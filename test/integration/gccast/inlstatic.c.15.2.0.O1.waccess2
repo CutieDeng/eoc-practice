@@ -1,0 +1,36 @@
+
+;; Function main (main, funcdef_no=1, decl_uid=4477, cgraph_uid=2, symbol_order=1) (executed once)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             0
+  failures:           0
+  max_depth:          0
+int main (int argc, char * * argv)
+{
+  int k;
+  int D.4491;
+  static const int inner = 7;
+  static const int chans = 2;
+  static const int rate = 8000;
+  int r;
+  _Bool _1;
+  int _2;
+  int _8;
+
+  <bb 2> [local count: 1073741824]:
+  k_9 = argc_4(D) + 1;
+  take (&rate, &chans, k_9);
+  sink (&inner);
+  _1 = argv_7(D) != 0B;
+  _2 = (int) _1;
+  _8 = _2 + k_9;
+  return _8;
+
+}
+
+

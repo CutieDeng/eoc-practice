@@ -1,0 +1,38 @@
+int main (int argc, char * * argv)
+{
+  int D.4481;
+
+  {
+    int r;
+
+    r = setup (argc);
+    _1 = argv != 0B;
+    _2 = (int) _1;
+    D.4481 = r + _2;
+    return D.4481;
+  }
+  D.4481 = 0;
+  return D.4481;
+}
+
+
+int setup (int n)
+{
+  int D.4483;
+  static const int rate = 8000;
+  static const int chans = 2;
+  static int unused_s;
+  int k;
+
+  k = n + 1;
+  take (&rate, &chans, k);
+  {
+    static const int inner = 7;
+
+    sink (&inner);
+  }
+  D.4483 = k;
+  return D.4483;
+}
+
+

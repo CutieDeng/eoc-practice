@@ -208,6 +208,15 @@
          (when dd (hash-set! name-map (ssa-name-version dd) var))]))
     (for ([v (in-list (if (>= (gcc-major-version st) 15) (reverse pvars) pvars))])
       (set! locals (pvector-cons-right locals v)))
+    ;; remap_blocks (remap_decls): a static VAR_DECL of the callee's blocks
+    ;; can_be_nonlocal, is not remapped, and is added to the caller's
+    ;; local declarations itself (not DECL_EXTERNAL), after the parameter
+    ;; copies and before the return variable.  The blocks' variables are
+    ;; taken in the order of the callee's local declarations (the same
+    ;; order in the fixtures)
+    (for ([d (in-pvector clocals)]
+          #:when (and (tree-static d) (eq? (tree-code d) 'var_decl) (not (tree-attr d 'external #f))))
+      (set! locals (pvector-cons-right locals d)))
     ;; return variable
     (define lhs (gcall-lhs call))
     (define ret-type (type-type st (tree-type callee)))
