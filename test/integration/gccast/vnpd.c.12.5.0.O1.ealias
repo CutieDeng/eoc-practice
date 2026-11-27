@@ -1,0 +1,266 @@
+
+;; Function le16 (le16, funcdef_no=0, decl_uid=3615, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+t = &NONLOCAL
+t = &NONLOCAL
+_4 = t
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+t = { NONLOCAL }
+_4 = { NONLOCAL } same as t
+le16 = { }
+
+
+Alias information for le16
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+short unsigned int le16 ()
+{
+  union u16 t;
+  short unsigned int _4;
+
+  <bb 2> :
+  t.b[1] = 18;
+  t.b[0] = 52;
+  _4 = t.h;
+  t ={v} {CLOBBER(eol)};
+  return _4;
+
+}
+
+
+
+;; Function skip (skip, funcdef_no=1, decl_uid=3619, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+n = &NONLOCAL
+t = &NONLOCAL
+t = n
+t = &NONLOCAL
+_6 = t
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+n = { NONLOCAL }
+t = { NONLOCAL } same as n
+_6 = { NONLOCAL } same as n
+skip = { }
+
+
+Alias information for skip
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+int skip (unsigned char n)
+{
+  union u32 t;
+  int _6;
+
+  <bb 2> :
+  t.s[1] = 7;
+  t.b[1] = n_3(D);
+  t.s[0] = 513;
+  _6 = t.i;
+  t ={v} {CLOBBER(eol)};
+  return _6;
+
+}
+
+
+
+;; Function neg (neg, funcdef_no=2, decl_uid=3623, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+t = &NONLOCAL
+t = &NONLOCAL
+_4 = t
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+t = { NONLOCAL }
+_4 = { NONLOCAL } same as t
+neg = { }
+
+
+Alias information for neg
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+short int neg ()
+{
+  union s16 t;
+  short int _4;
+
+  <bb 2> :
+  t.b[0] = -128;
+  t.b[1] = -1;
+  _4 = t.h;
+  t ={v} {CLOBBER(eol)};
+  return _4;
+
+}
+
+
+
+;; Function var (var, funcdef_no=3, decl_uid=3627, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+n = &NONLOCAL
+t = &NONLOCAL
+t = n
+_5 = t
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+n = { NONLOCAL }
+t = { NONLOCAL } same as n
+_5 = { NONLOCAL } same as n
+var = { }
+
+
+Alias information for var
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+short unsigned int var (unsigned char n)
+{
+  union u16 t;
+  short unsigned int _5;
+
+  <bb 2> :
+  t.b[1] = 1;
+  t.b[0] = n_3(D);
+  _5 = t.h;
+  t ={v} {CLOBBER(eol)};
+  return _5;
+
+}
+
+

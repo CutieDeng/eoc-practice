@@ -1,0 +1,67 @@
+
+;; Function le16 (le16, funcdef_no=0, decl_uid=3615, cgraph_uid=1, symbol_order=0)
+
+short unsigned int le16 ()
+{
+  union u16 t;
+
+  <bb 2> :
+  t.b[1] = 18;
+  t.b[0] = 52;
+  t ={v} {CLOBBER(eol)};
+  return 4660;
+
+}
+
+
+
+;; Function skip (skip, funcdef_no=1, decl_uid=3619, cgraph_uid=2, symbol_order=1)
+
+int skip (unsigned char n)
+{
+  union u32 t;
+
+  <bb 2> :
+  t.s[1] = 7;
+  t.b[1] = n_3(D);
+  t.s[0] = 513;
+  t ={v} {CLOBBER(eol)};
+  return 459265;
+
+}
+
+
+
+;; Function neg (neg, funcdef_no=2, decl_uid=3623, cgraph_uid=3, symbol_order=2)
+
+short int neg ()
+{
+  union s16 t;
+
+  <bb 2> :
+  t.b[0] = -128;
+  t.b[1] = -1;
+  t ={v} {CLOBBER(eol)};
+  return -128;
+
+}
+
+
+
+;; Function var (var, funcdef_no=3, decl_uid=3627, cgraph_uid=4, symbol_order=3)
+
+short unsigned int var (unsigned char n)
+{
+  union u16 t;
+  short unsigned int _5;
+
+  <bb 2> :
+  t.b[1] = 1;
+  t.b[0] = n_3(D);
+  _5 = t.h;
+  t ={v} {CLOBBER(eol)};
+  return _5;
+
+}
+
+

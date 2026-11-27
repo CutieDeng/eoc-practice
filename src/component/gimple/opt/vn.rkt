@@ -48,7 +48,8 @@
 ;; Not ported: the iterating driver (-O2), unwinding, the BIT_AND load /
 ;; BIT_FIELD_REF special cases of visit_nary_op,
 ;; mprts_hook in try_to_simplify,
-;; partial definitions and constant memory folding of lookup_3, calls
+;; partial definitions beyond integer constants / empty CONSTRUCTORs
+;; at byte granularity, constant memory folding of lookup_3, calls
 ;; with modref summaries, PHI equivalence across different blocks
 ;; (vn_phi_eq with controlling conditions), value ids.
 ;; ============================================================
@@ -744,16 +745,144 @@
              (define val (if (ssa-name? rhs) (SSA-VAL v rhs) rhs))
              (and e (vref-result e) (value-equal? st (vref-result e) val) e)])]
          [else #f]))
-     ;; vn_reference_lookup_3: the same-value skip, then the covering store case
+     ;; vn_reference_lookup_3's partial definitions (push_partial_def,
+     ;; 12.5 and 15.2 alike for this subset): a store that overlaps the
+     ;; read without covering it is recorded with its range (relative to
+     ;; the read); a later (older) store inside the merged ranges is
+     ;; ignored; once the ranges cover the read, the constants are
+     ;; native-encoded oldest first into a little-endian buffer and the
+     ;; buffer is interpreted in the read's type (an integer of the
+     ;; access size first; the value must fit).  The first definition, a
+     ;; clobber or a non-constant one fails the lookup; the walk's last
+     ;; vuse freezes at the first.  Subset: integral reads, byte-aligned
+     ;; offsets and sizes, INTEGER_CST and empty CONSTRUCTOR values (memset
+     ;; and other native_encode_expr kinds not ported).
+     (define pds '())                             ; most recently pushed first: (vector kind rhs off size)
+     (define ranges '())                          ; sorted (cons off size)
+     (define (combine)
+       (define rs (ao-ref-max-size r))
+       (define needed (quotient rs 8))
+       (define buf (make-bytes needed 0))
+       (let/ec k
+         (for ([pd (in-list pds)])
+           (define kind (vector-ref pd 0)) (define rhs (vector-ref pd 1))
+           (define off (vector-ref pd 2)) (define size (vector-ref pd 3))
+           (define skip (quotient (max 0 (- off)) 8))
+           (define enc
+             (case kind
+               [(zero) (make-bytes (min needed (quotient (+ size 7) 8)) 0)]
+               [else
+                (define bits (type-size-bits st (tree-type rhs)))
+                (define nb (quotient (or bits 0) 8))
+                (define val (bitwise-and (integer-cst-value rhs) (sub1 (arithmetic-shift 1 (* 8 nb)))))
+                (define all (apply bytes (for/list ([i (in-range nb)]) (bitwise-and (arithmetic-shift val (* -8 i)) 255))))
+                (if (< skip nb) (subbytes all skip) #"")]))
+           (define len (bytes-length enc))
+           (when (or (<= len 0) (and (eq? kind 'int) (< len (- (quotient (+ size 7) 8) skip)))) (k #f))
+           (cond
+             [(>= off 0)
+              (define o (quotient off 8))
+              (define sz (min size (* needed 8) (* (- needed o) 8)))
+              (bytes-copy! buf o enc 0 (min len (quotient sz 8)))]
+             [else
+              (define sz (min (- size (- off)) (* needed 8)))
+              (bytes-copy! buf 0 enc 0 (min len (quotient sz 8)))]))
+         (define raw (for/sum ([b (in-bytes buf)] [i (in-naturals)]) (arithmetic-shift b (* 8 i))))
+         (define uns? (type-unsigned?* st type))
+         (define (signed-of x bits) (if (and (not uns?) (bitwise-bit-set? x (sub1 bits))) (- x (arithmetic-shift 1 bits)) x))
+         (define val (signed-of raw rs))
+         (define prec (type-precision* st type))
+         (define fits? (if uns? (<= 0 val (sub1 (arithmetic-shift 1 prec)))
+                           (<= (- (arithmetic-shift 1 (sub1 prec))) val (sub1 (arithmetic-shift 1 (sub1 prec))))))
+         (and fits? (build-int-cst st type val))))
+     (define (partial g)
+       (define lhs (gassign-lhs g))
+       (define lr (make-ao-ref st lhs))
+       (define ro (ao-ref-offset r)) (define rs (ao-ref-max-size r))
+       (define lo (ao-ref-offset lr)) (define ls (ao-ref-size lr))
+       (define rhs0 (gassign-rhs1 g))
+       (define rhs (if (ssa-name? rhs0) (SSA-VAL v rhs0) rhs0))
+       (define kind
+         (cond
+           [(tree-clobber-p rhs) 'clobber]
+           [(and (eq? (tree-code rhs) 'constructor) (zero? (pvector-length (constructor-elts rhs)))) 'zero]
+           [(and (icst? rhs) (type-size-bits st (tree-type rhs))) 'int]
+           [else 'other]))
+       (cond
+         [(not (and (>= rs 0) (= (ao-ref-size r) rs) (integral-type-p st type) (zero? (modulo ro 8)) (zero? (modulo rs 8))
+                    (>= (ao-ref-max-size lr) 0) (= (ao-ref-max-size lr) ls) (zero? (modulo ls 8)) (zero? (modulo lo 8))
+                    (same-base? st (ao-ref-base r) (ao-ref-base lr))
+                    (not (stmt-has-volatile-ops? g))))
+          (if (null? pds) #f 'stop)]
+         [(and (null? pds) (known-subrange? ro rs lo ls)) #f]
+         [(not (ranges-known-overlap? ro rs lo ls)) (if (null? pds) #f 'stop)]
+         [else
+          ;; non-constant or CONSTRUCTOR stores keep at most the region
+          (define-values (o1 s1)
+            (cond
+              [(eq? kind 'int) (values lo ls)]
+              [else
+               (define-values (oa sa) (if (< lo ro) (let ([d (* 8 (quotient (- ro lo) 8))]) (values (+ lo d) (- ls d))) (values lo ls)))
+               (values oa (if (> sa rs) (+ rs (modulo (- sa rs) 8)) sa))]))
+          (define off (- o1 ro))
+          (define constant? (memq kind '(int zero)))
+          (define (covered? r0) (known-subrange? 0 rs (car r0) (cdr r0)))
+          (cond
+            [(null? pds)
+             (cond
+               [(not constant?) 'stop]
+               [else
+                (set! pds (list (vector kind rhs off s1)))
+                (set! ranges (list (cons off s1)))
+                (set! last-vuse-frozen? #t)
+                (if (and (>= (gcc-major-version st) 13) (covered? (car ranges)))
+                    (let ([val (combine)]) (if val (finish val) 'stop))
+                    'continue)])]
+            [else
+             (define floor (for/last ([x (in-list ranges)] #:when (<= (car x) off)) x))
+             (cond
+               [(and floor (ranges-known-overlap? (car floor) (add1 (cdr floor)) off s1)
+                     (known-subrange? off s1 (car floor) (cdr floor)))
+                'continue]
+               [else
+                ;; merge the new range with the floor and the overlapping ranges after it
+                (define start (if (and floor (ranges-known-overlap? (car floor) (add1 (cdr floor)) off s1)) (car floor) off))
+                (define end0 (max (+ off s1) (if (and floor (= start (car floor))) (+ (car floor) (cdr floor)) 0)))
+                (define-values (end rest)
+                  (for/fold ([end end0] [keep '()]) ([x (in-list ranges)])
+                    (cond
+                      [(and floor (eq? x floor) (= start (car floor))) (values end keep)]
+                      [(and (> (car x) start) (ranges-known-overlap? start (add1 (- end start)) (car x) (cdr x)))
+                       (values (max end (+ (car x) (cdr x))) keep)]
+                      [else (values end (cons x keep))])))
+                (define merged (cons start (- end start)))
+                (set! ranges (sort (cons merged rest) < #:key car))
+                (cond
+                  [(not constant?) 'stop]
+                  [else
+                   (set! pds (cons (vector kind rhs off s1) pds))
+                   (if (covered? merged)
+                       (let ([val (combine)]) (if val (finish val) 'stop))
+                       'continue)])])])]))
+     (define (finish val)
+       (reference-insert! v (unbox last-vuse) ops type val #f)
+       (reference-lookup-1 v (vuse-ssa-val v (unbox last-vuse)) ops type))
+     ;; vn_reference_lookup_3: the same-value skip, the partial
+     ;; definitions, then the covering store case
      (define (translate vu)
        (define did (mfn-def m vu))
        (define g (and did (mfn-stmt m did)))
-       (define skip (and g (gassign? g) (gassign-single-p st g) (not (ssa-name? (gassign-lhs g)))
+       (define store? (and g (gassign? g) (gassign-single-p st g) (not (ssa-name? (gassign-lhs g)))))
+       (define skip (and store? (null? pds)
                          (not (tree-clobber-p (gassign-rhs1 g)))
                          (same-value-skip g)))
+       (define part (and (not skip) store? (partial g)))
        (cond
          [(eq? skip 'continue) #f]
          [skip skip]
+         [(eq? part 'continue) #f]
+         [part part]
+         [(pair? pds) 'stop]
          [(and g (gassign? g) (gassign-single-p st g) (not (ssa-name? (gassign-lhs g))) (not (stmt-has-volatile-ops? g))
                (>= (ao-ref-size r) 0) (= (ao-ref-size r) (ao-ref-max-size r))
                (is-gimple-reg-type st type))

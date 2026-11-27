@@ -1,0 +1,57 @@
+
+;; Function le16 (null)
+;; enabled by -tree-original
+
+
+{
+  union u16 t;
+
+    union u16 t;
+  t.b[1] = 18;
+  t.b[0] = 52;
+  return t.h;
+}
+
+
+;; Function skip (null)
+;; enabled by -tree-original
+
+
+{
+  union u32 t;
+
+    union u32 t;
+  t.s[1] = 7;
+  t.b[1] = n;
+  t.s[0] = 513;
+  return t.i;
+}
+
+
+;; Function neg (null)
+;; enabled by -tree-original
+
+
+{
+  union s16 t;
+
+    union s16 t;
+  t.b[0] = -128;
+  t.b[1] = -1;
+  return t.h;
+}
+
+
+;; Function var (null)
+;; enabled by -tree-original
+
+
+{
+  union u16 t;
+
+    union u16 t;
+  t.b[1] = 1;
+  t.b[0] = n;
+  return t.h;
+}
+

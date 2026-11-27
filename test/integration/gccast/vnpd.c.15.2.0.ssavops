@@ -1,0 +1,110 @@
+
+;; Function le16 (le16, funcdef_no=0, decl_uid=4472, cgraph_uid=1, symbol_order=0)
+
+short unsigned int le16 ()
+{
+  union u16 t;
+  short unsigned int D.4488;
+  short unsigned int _4;
+
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  t.b[1] = 18;
+  # .MEM_3 = VDEF <.MEM_2>
+  t.b[0] = 52;
+  # VUSE <.MEM_3>
+  _4 = t.h;
+  # .MEM_5 = VDEF <.MEM_3>
+  t ={v} {CLOBBER(eos)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_5>
+  return _4;
+
+}
+
+
+
+;; Function skip (skip, funcdef_no=1, decl_uid=4476, cgraph_uid=2, symbol_order=1)
+
+int skip (unsigned char n)
+{
+  union u32 t;
+  int D.4491;
+  int _6;
+
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  t.s[1] = 7;
+  # .MEM_4 = VDEF <.MEM_2>
+  t.b[1] = n_3(D);
+  # .MEM_5 = VDEF <.MEM_4>
+  t.s[0] = 513;
+  # VUSE <.MEM_5>
+  _6 = t.i;
+  # .MEM_7 = VDEF <.MEM_5>
+  t ={v} {CLOBBER(eos)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_7>
+  return _6;
+
+}
+
+
+
+;; Function neg (neg, funcdef_no=2, decl_uid=4480, cgraph_uid=3, symbol_order=2)
+
+short int neg ()
+{
+  union s16 t;
+  short int D.4494;
+  short int _4;
+
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  t.b[0] = -128;
+  # .MEM_3 = VDEF <.MEM_2>
+  t.b[1] = -1;
+  # VUSE <.MEM_3>
+  _4 = t.h;
+  # .MEM_5 = VDEF <.MEM_3>
+  t ={v} {CLOBBER(eos)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_5>
+  return _4;
+
+}
+
+
+
+;; Function var (var, funcdef_no=3, decl_uid=4484, cgraph_uid=4, symbol_order=3)
+
+short unsigned int var (unsigned char n)
+{
+  union u16 t;
+  short unsigned int D.4497;
+  short unsigned int _5;
+
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  t.b[1] = 1;
+  # .MEM_4 = VDEF <.MEM_2>
+  t.b[0] = n_3(D);
+  # VUSE <.MEM_4>
+  _5 = t.h;
+  # .MEM_6 = VDEF <.MEM_4>
+  t ={v} {CLOBBER(eos)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_6>
+  return _5;
+
+}
+
+

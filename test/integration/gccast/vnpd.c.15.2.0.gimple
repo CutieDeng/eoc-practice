@@ -1,0 +1,77 @@
+short unsigned int le16 ()
+{
+  short unsigned int D.4488;
+  union u16 t;
+
+  try
+    {
+      t.b[1] = 18;
+      t.b[0] = 52;
+      D.4488 = t.h;
+      return D.4488;
+    }
+  finally
+    {
+      t = {CLOBBER(eos)};
+    }
+}
+
+
+int skip (unsigned char n)
+{
+  int D.4491;
+  union u32 t;
+
+  try
+    {
+      t.s[1] = 7;
+      t.b[1] = n;
+      t.s[0] = 513;
+      D.4491 = t.i;
+      return D.4491;
+    }
+  finally
+    {
+      t = {CLOBBER(eos)};
+    }
+}
+
+
+short int neg ()
+{
+  short int D.4494;
+  union s16 t;
+
+  try
+    {
+      t.b[0] = -128;
+      t.b[1] = -1;
+      D.4494 = t.h;
+      return D.4494;
+    }
+  finally
+    {
+      t = {CLOBBER(eos)};
+    }
+}
+
+
+short unsigned int var (unsigned char n)
+{
+  short unsigned int D.4497;
+  union u16 t;
+
+  try
+    {
+      t.b[1] = 1;
+      t.b[0] = n;
+      D.4497 = t.h;
+      return D.4497;
+    }
+  finally
+    {
+      t = {CLOBBER(eos)};
+    }
+}
+
+
