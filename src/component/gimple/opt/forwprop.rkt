@@ -589,12 +589,20 @@
           (let fold-loop ()
             (define g2 (mfn-stmt m id))
             (define uses (stmt-real-uses g2))
+            (define prev0 (mfn-prev m id))
             (define changed
               (cond
                 [(fold-stmt st0 m id (lambda (t) (fwprop-ssa-val f t)))
                  (define g3 (mfn-stmt m id))
                  (when (and (gcond? g3) (gimple-cond-constant? g3)) (set-F-cfg-changed! f #t))
                  (for ([u (in-list uses)]) (dce-add! f u))
+                 ;; GCC >= 15 (3ae8794665e, mark_lhs_in_seq_for_dce): the
+                 ;; lhs of each statement fold_stmt inserted
+                 (when (>= major 15)
+                   (let loop ([p (mfn-prev m id)])
+                     (when (and p (not (eqv? p prev0)))
+                       (dce-add! f (stmt-get-lhs (mfn-stmt m p)))
+                       (loop (mfn-prev m p)))))
                  #t]
                 [else #f]))
             (define g4 (mfn-stmt m id))

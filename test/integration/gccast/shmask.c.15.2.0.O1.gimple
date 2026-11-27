@@ -1,0 +1,70 @@
+void hi (const short unsigned int * p, int n)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.4471>;
+    <D.4470>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 2;
+    _3 = p + _2;
+    _4 = *_3;
+    _5 = _4 >> 8;
+    _6 = (int) _5;
+    _7 = _6 & 255;
+    use (_7);
+    i = i + 1;
+    <D.4471>:
+    if (i < n) goto <D.4470>; else goto <D.4468>;
+    <D.4468>:
+  }
+}
+
+
+unsigned int lo (unsigned int x)
+{
+  unsigned int D.4490;
+  unsigned int t;
+
+  t = x << 8;
+  D.4490 = t & 65280;
+  return D.4490;
+}
+
+
+unsigned int gone (unsigned int x)
+{
+  unsigned int D.4492;
+  unsigned int t;
+
+  t = x << 16;
+  D.4492 = t & 65280;
+  return D.4492;
+}
+
+
+int top (int x)
+{
+  int D.4494;
+  int t;
+
+  t = x >> 24;
+  D.4494 = t & 255;
+  return D.4494;
+}
+
+
+int nib (unsigned char c)
+{
+  int D.4496;
+  int w;
+  int t;
+
+  w = (int) c;
+  t = w >> 4;
+  D.4496 = t & 15;
+  return D.4496;
+}
+
+

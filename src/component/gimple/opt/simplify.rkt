@@ -313,6 +313,8 @@
        [(and (memq code '(bit_and_expr bit_ior_expr bit_xor_expr)) (bitop-hoist-convert st m valueize type code a b defr))]
        ;; (X cmp1 C1) & / | (X cmp2 C2)
        [(and (memq code '(bit_and_expr bit_ior_expr)) (combine-comparisons-rule st valueize type code a b defr))]
+       ;; (X << C1) & C2, (X >> C1) & C2 with the bits the shift zeroes
+       [(and (eq? code 'bit_and_expr) integral? (icst? b) (shift-mask-rule st m valueize type a b defr))]
        ;; X / C1 cmp C2 as a range test
        [(and (comparison-code? st code) (div-compare-rule st m valueize type code a b defr))]
        ;; X op Z cmp Y op Z, Z - X cmp Z - Y (and their minus forms)
@@ -657,6 +659,85 @@
                 (let* ([y1 (if cst? (fold-const-unop st 'nop_expr t0 x1) x1)]
                        [in (and y1 (build-operand st m valueize #t t0 code x0 y1))])
                   (and in (list 'nop_expr in #f #f))))))))
+
+;; match.pd 12.5:3494-3577 / 15.2:5151-5236 (12.5 and 15.2 alike):
+;; (bit_and (convert?:s@4 (shift:s@5 (convert1?@3 @0) INTEGER_CST@1))
+;; INTEGER_CST@2), "Fold (X << C1) & C2 into (X << C1) & (C2 | ((1 << C1)
+;; - 1)), (X >> C1) & C2 into (X >> C1) & (C2 | ~((type) -1 >> C1))":
+;; @4 -> @5 a nop conversion, 0 < C1 < TYPE's precision.  ZEROBITS are
+;; the low C1 bits for a left shift; for a right shift in a mode-precision
+;; type the high C1 bits of @3's precision, or of @0's when @3 zero-extends
+;; a narrower unsigned mode-precision @0 (the shift then done in @0's type
+;; when C1 is below its precision); a signed shift keeps them only when
+;; C2 masks them all away (the shift becomes unsigned), else none.  C2
+;; within ZEROBITS gives 0; otherwise NEWMASK = C2 | ZEROBITS must be a
+;; mode mask (2^8-1, 2^16-1, 2^32-1, all ones) different from C2: the
+;; result is (bit_and @4 NEWMASK), resimplified, or with a new shift type
+;; (bit_and (convert (shift:shift_type (convert @3) @1)) NEWMASK).
+;; Masks are the 64-bit TREE_INT_CST_LOW.  The optional conversions: the
+;; variants with them first (genmatch's lower_opt).
+(define (shift-mask-rule st m valueize type a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define (conv? c) (memq c '(nop_expr convert_expr)))
+  (define m64 (sub1 (arithmetic-shift 1 64)))
+  (define (mode-prec? t) (and (memv (type-precision* st t) '(8 16 32 64 128)) #t))
+  (define tprec (type-precision* st type))
+  (define mask (bitwise-and (integer-cst-value b) m64))
+  ;; (values @4 @5) candidates: the conversion first, then @4 = @5
+  (define-values (ac a0 _a) (defr a))
+  (define c45 (append (if (conv? ac) (list (cons a (v a0))) '()) (list (cons a a))))
+  (for/or ([p (in-list c45)])
+    (define c4 (car p)) (define c5 (cdr p))
+    (define-values (sc s3 s1) (defr c5))
+    (and (memq sc '(lshift_expr rshift_expr))
+         (let ([c3 (v s3)] [c1 (v s1)])
+           (and (ssa-name? c3) (icst? c1)
+                (nop-conversion-types? st (tree-type c4) (tree-type c5))
+                (<= tprec 64)
+                (let ([sh (integer-cst-value c1)])
+                  (and (< 0 sh tprec)
+                       (let-values ([(c3c c3a _c) (defr c3)])
+                         (for/or ([c0 (in-list (append (if (conv? c3c) (list (v c3a)) '()) (list c3)))])
+                           (shift-mask-1 st m valueize type b sc c4 c5 c3 c0 c1 sh mask m64 mode-prec?))))))))))
+(define (shift-mask-1 st m valueize type b sc c4 c5 c3 c0 c1 sh mask m64 mode-prec?)
+  (define t3 (tree-type c3))
+  (define-values (zerobits shift-type)
+    (cond
+      [(eq? sc 'lshift_expr) (values (sub1 (arithmetic-shift 1 sh)) t3)]
+      [(mode-prec? t3)
+       (define inner (tree-type c0))
+       (define narrow? (and (not (eq? c3 c0)) (type-unsigned?* st inner) (mode-prec? inner)
+                            (< (type-precision* st inner) (type-precision* st t3))))
+       (define prec (if narrow? (type-precision* st inner) (type-precision* st t3)))
+       (define st0 (if (and narrow? (< sh prec)) inner t3))
+       (define z (if (< sh prec)
+                     (bitwise-and (arithmetic-shift (arithmetic-shift m64 (- (- 64 sh))) (- prec sh)) m64)
+                     m64))
+       (cond
+         [(and (not (type-unsigned?* st t3)) (= prec (type-precision* st t3)))
+          (if (zero? (bitwise-and mask z))
+              (let-values ([(ut st1) (unsigned-type-for st t3)]) (values z (and (eq? st1 st) ut)))
+              (values 0 st0))]
+         [else (values z st0)])]
+      [else (values 0 t3)]))
+  (cond
+    [(not shift-type) #f]
+    [(= (bitwise-and mask zerobits) mask) (list 'integer_cst (build-int-cst st type 0) #f #f)]
+    [else
+     (define newmask (bitwise-ior mask zerobits))
+     (define prec (for/first ([p (in-list '(8 16 32 64))] #:when (or (= p 64) (= newmask (sub1 (arithmetic-shift 1 p))))) p))
+     (and (not (= newmask mask)) (zero? (bitwise-and newmask (bitwise-and (add1 newmask) m64)))
+          (or (< prec 64) (= newmask m64))
+          (let ([newmaskt (build-int-cst st (tree-type b) newmask)])
+            (and (not (= (integer-cst-value newmaskt) (integer-cst-value b)))
+                 (cond
+                   [(eq? shift-type t3) (list 'bit_and_expr c4 newmaskt #f)]
+                   [else
+                    (define build? (and (single-use? m c4) (single-use? m c5)))
+                    (let* ([x (build-operand st m valueize build? shift-type 'nop_expr c3 #f)]
+                           [y (and x (build-operand st m valueize build? shift-type sc x c1))]
+                           [z (and y (build-operand st m valueize build? type 'nop_expr y #f))])
+                      (and z (list 'bit_and_expr z newmaskt #f)))]))))]))
 
 ;; match.pd 12.5:1947-1990 / 15.2:2673-2716 "X / C1 op C2 into a simple
 ;; range test" (12.5 and 15.2 alike): (cmp (trunc_div:s @0 INTEGER_CST@1)

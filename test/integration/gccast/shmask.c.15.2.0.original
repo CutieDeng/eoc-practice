@@ -1,0 +1,70 @@
+
+;; Function hi (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int i = 0;
+
+        int i = 0;
+    goto <D.4471>;
+    <D.4470>:;
+    use ((int) ((short unsigned int) *(p + (sizetype) ((long unsigned int) i * 2)) >> 8) & 255);
+    i++ ;
+    <D.4471>:;
+    if (i < n) goto <D.4470>; else goto <D.4468>;
+    <D.4468>:;
+  }
+}
+
+
+;; Function lo (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = x << 8;
+
+    unsigned int t = x << 8;
+  return t & 65280;
+}
+
+
+;; Function gone (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int t = x << 16;
+
+    unsigned int t = x << 16;
+  return t & 65280;
+}
+
+
+;; Function top (null)
+;; enabled by -tree-original
+
+
+{
+  int t = x >> 24;
+
+    int t = x >> 24;
+  return t & 255;
+}
+
+
+;; Function nib (null)
+;; enabled by -tree-original
+
+
+{
+  int w = (int) c;
+  int t = w >> 4;
+
+    int w = (int) c;
+    int t = w >> 4;
+  return t & 15;
+}
+

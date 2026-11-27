@@ -1,0 +1,61 @@
+
+;; Function lo (lo, funcdef_no=1, decl_uid=4473, cgraph_uid=2, symbol_order=1)
+
+unsigned int lo (unsigned int x)
+{
+  unsigned int t;
+  unsigned int _3;
+
+  <bb 2> [local count: 1073741824]:
+  t_2 = x_1(D) << 8;
+  _3 = t_2 & 65535;
+  return _3;
+
+}
+
+
+
+;; Function gone (gone, funcdef_no=2, decl_uid=4477, cgraph_uid=3, symbol_order=2)
+
+unsigned int gone (unsigned int x)
+{
+  <bb 2> [local count: 1073741824]:
+  return 0;
+
+}
+
+
+
+;; Function top (top, funcdef_no=3, decl_uid=4481, cgraph_uid=4, symbol_order=3)
+
+int top (int x)
+{
+  unsigned int _3;
+  unsigned int _4;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = (unsigned int) x_1(D);
+  _4 = _3 >> 24;
+  _5 = (int) _4;
+  return _5;
+
+}
+
+
+
+;; Function nib (nib, funcdef_no=4, decl_uid=4485, cgraph_uid=5, symbol_order=4)
+
+int nib (unsigned char c)
+{
+  int _2;
+  unsigned char _4;
+
+  <bb 2> [local count: 1073741824]:
+  _4 = c_1(D) >> 4;
+  _2 = (int) _4;
+  return _2;
+
+}
+
+

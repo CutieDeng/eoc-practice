@@ -1,0 +1,51 @@
+
+;; Function hi (hi, funcdef_no=0, decl_uid=4465, cgraph_uid=1, symbol_order=0)
+
+Removing basic block 6
+Removing basic block 7
+Removing basic block 8
+void hi (const short unsigned int * p, int n)
+{
+  unsigned long ivtmp.10;
+  int i;
+  short unsigned int _4;
+  short unsigned int _5;
+  int _6;
+  void * _19;
+  unsigned long _20;
+  unsigned long _21;
+  unsigned long _22;
+  unsigned long _23;
+
+  <bb 2> [local count: 118111600]:
+  if (n_10(D) > 0)
+    goto <bb 3>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 3> [local count: 105119324]:
+  ivtmp.10_14 = (unsigned long) p_11(D);
+  _20 = (unsigned long) n_10(D);
+  _21 = _20 * 2;
+  _22 = (unsigned long) p_11(D);
+  _23 = _21 + _22;
+
+  <bb 4> [local count: 955630224]:
+  # ivtmp.10_7 = PHI <ivtmp.10_15(4), ivtmp.10_14(3)>
+  _19 = (void *) ivtmp.10_7;
+  _4 = MEM[(const short unsigned int *)_19];
+  _5 = _4 >> 8;
+  _6 = (int) _5;
+  use (_6);
+  ivtmp.10_15 = ivtmp.10_7 + 2;
+  if (ivtmp.10_15 != _23)
+    goto <bb 4>; [89.00%]
+  else
+    goto <bb 5>; [11.00%]
+
+  <bb 5> [local count: 118111600]:
+  return;
+
+}
+
+
