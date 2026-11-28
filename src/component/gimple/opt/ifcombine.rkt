@@ -28,7 +28,8 @@
 ;; moves the counts, range information of the inner block's definitions
 ;; is reset, and CFG cleanup removes the dead edge.  The dump line is
 ;; "optimizing two comparisons to T" (GCC 12: T after the inversion and
-;; gimplification; GCC 15: the condition before them).
+;; gimplification; GCC 15: the condition before the inversion, which the
+;; gimplification rewrote in place when there was none).
 ;;
 ;; Not ported: the single-bit and bits tests (recognize_single_bit_test,
 ;; recognize_bits_test), GCC 15's noncontiguous combinations (walking
@@ -547,7 +548,15 @@
                  [(cmp) (print-cond (cmp (cadr o) (caddr o) (cadddr o)))]
                  [(name) (print-expr st (cadr o))]
                  [(not) (string-append "!" (print-expr st (cadr o)))]))
-             (define shown (if (>= major 13) (format "~a && ~a" (show o1*) (show o2*)) (print-expr st n3)))
+             ;; GCC 15 prints T itself: without the inversion it is the
+             ;; tree force_gimple_operand gimplified in place (TRUTH_AND_EXPR
+             ;; became BIT_AND_EXPR, each operand its value); with it, a
+             ;; new TRUTH_NOT_EXPR was gimplified and T is unchanged
+             (define shown
+               (cond
+                 [(< major 13) (print-expr st n3)]
+                 [result-inv (format "~a && ~a" (show o1*) (show o2*))]
+                 [else (format "~a & ~a" (print-expr st v1) (print-expr st v2))]))
              (finish! inner ig outer og outer-inv (cmp 'ne_expr n3 (build-int-cst st (boolean-type st) 0)) shown new)])])]))
   ;; fold_binary_loc on EQ_EXPR / NE_EXPR with a BOOLEAN_TYPE operand:
   ;; bool != 0 and bool == 1 are the operand, bool == 0 and bool != 1 its

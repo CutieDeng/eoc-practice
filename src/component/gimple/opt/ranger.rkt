@@ -69,7 +69,7 @@
          "range-op.rkt"
          "range-info.rkt"
          (only-in "fold.rkt" type-precision* type-unsigned?*)
-         (only-in "fnspec.rkt" call-fnspec fnspec-known? fnspec-returns-arg)
+         (only-in "fnspec.rkt" call-fnspec fnspec-known? fnspec-returns-arg call-builtin-code)
          "addr-nonzero.rkt"
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent))
 
@@ -220,11 +220,42 @@
         (hash-set! (rdc-imports d) (ver imp) #t)
         (for ([k (in-hash-keys b)]) (hash-set! (rdc-imports d) k #t)))))
 
-;; gimple_range_ssa_names: the range SSA operands of a range-op statement
+;; gimple_range_ssa_names: the range SSA operands of a range-op statement;
+;; GCC >= 13 also of a builtin call gimple_range_op_handler knows
+;; (maybe_builtin_call), which makes them GORI dependencies of the call's
+;; result (their folding stays with range-of-call)
 (define (range-ssa-names r g)
   (define st (st-of r))
   (define-values (code a b) (handler st g))
-  (if code (filter (lambda (x) (range-ssa? st x)) (list a b)) '()))
+  (cond
+    [code (filter (lambda (x) (range-ssa? st x)) (list a b))]
+    [(and (gcall? g) (>= (major r) 13)) (filter (lambda (x) (and x (range-ssa? st x))) (call-range-op-operands r g))]
+    [else '()]))
+
+;; maybe_builtin_call's operands: (list op1 op2) or '()
+(define (call-range-op-operands r g)
+  (define st (st-of r))
+  (define code (call-builtin-code st g))
+  (define lhs (gcall-lhs g))
+  (define args (gcall-args g))
+  (define (arg i) (and (< i (pvector-length args)) (pvector-ref args i)))
+  (define (is? rx) (and code (regexp-match? rx code)))
+  (define flt "(F|L|F16|F32|F64|F128|F32X|F64X|F128X)?$")
+  (define int "(L|LL|IMAX|G)?$")
+  (cond
+    [(not (and code lhs (supported-type? st (tree-type lhs)))) '()]
+    [(is? (pregexp (string-append "^BUILT_IN_COPYSIGN" flt))) (list (arg 0) (arg 1))]
+    [(or (member code '("BUILT_IN_CONSTANT_P" "BUILT_IN_ISFINITE" "BUILT_IN_ISNORMAL"))
+         (is? #px"^BUILT_IN_(SIGNBIT|ISINF)[FL]?$")
+         (is? (pregexp (string-append "^BUILT_IN_(SQRT|SIN|COS)" flt)))
+         (is? (pregexp (string-append "^BUILT_IN_(FFS|POPCOUNT|CLZ|CTZ|CLRSB)" int))))
+     (list (arg 0))]
+    [(member code '("BUILT_IN_TOUPPER" "BUILT_IN_TOLOWER"))
+     (if (and (arg 0) (types-compatible-p st (tree-type lhs) (tree-type (arg 0)))) (list (arg 0)) '())]
+    [(equal? code "BUILT_IN_STRLEN")
+     (if (= 64 (type-precision* st (tree-type lhs))) (list (arg 0)) '())]
+    [(is? (pregexp (string-append "^BUILT_IN_PARITY" int))) '()]
+    [else (let ([a (pass-through-arg r g)]) (if a (list a) '()))]))
 
 (define logical-depth 0)
 (define (get-def-chain r name)

@@ -1,0 +1,70 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
+
+void f (char * * argv, int j)
+{
+  char d;
+  char c;
+  long unsigned int i;
+  long unsigned int n;
+  char * s;
+  long unsigned int _1;
+  long unsigned int _2;
+  char * * _3;
+  _Bool _4;
+  _Bool _5;
+  _Bool _6;
+  char * _7;
+  char _8;
+  int _9;
+
+  <bb 2> [local count: 389367896]:
+  _1 = (long unsigned int) j_12(D);
+  _2 = _1 * 8;
+  _3 = argv_13(D) + _2;
+  s_15 = *_3;
+  n_16 = strlen (s_15);
+  c_17 = *s_15;
+  d_18 = MEM[(char *)s_15 + 1B];
+  _4 = c_17 == 45;
+  _5 = d_18 == 47;
+  _6 = _4 | _5;
+  if (_6 != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 3> [local count: 194683948]:
+  if (n_16 > 1)
+    goto <bb 6>; [59.00%]
+  else
+    goto <bb 8>; [41.00%]
+
+  <bb 4> [local count: 1014686024]:
+  _7 = s_15 + i_10;
+  _8 = *_7;
+  if (_8 == 58)
+    goto <bb 7>; [5.50%]
+  else
+    goto <bb 5>; [94.50%]
+
+  <bb 5> [local count: 958878293]:
+  i_19 = i_10 + 1;
+
+  <bb 6> [local count: 1073741824]:
+  # i_10 = PHI <0(3), i_19(5)>
+  if (i_10 < n_16)
+    goto <bb 4>; [94.50%]
+  else
+    goto <bb 7>; [5.50%]
+
+  <bb 7> [local count: 114863531]:
+  _9 = (int) i_10;
+  use (_9);
+
+  <bb 8> [local count: 389367898]:
+  return;
+
+}
+
+

@@ -1,0 +1,34 @@
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  char * s = *(argv + (sizetype) ((long unsigned int) j * 8));
+  long unsigned int n = strlen ((const char *) s);
+  long unsigned int i;
+  char c = *s;
+  char d = *(s + 1);
+
+    char * s = *(argv + (sizetype) ((long unsigned int) j * 8));
+    long unsigned int n = strlen ((const char *) s);
+    long unsigned int i;
+    char c = *s;
+    char d = *(s + 1);
+  if ((c == 45 || d == 47) != 0 && n > 1)
+    {
+      i = 0;
+      goto <D.4477>;
+      <D.4476>:;
+      if (*(s + (sizetype) i) == 58)
+        {
+          goto <D.4474>;
+        }
+      i++ ;
+      <D.4477>:;
+      if (i < n) goto <D.4476>; else goto <D.4474>;
+      <D.4474>:;
+      use ((int) i);
+    }
+}
+
