@@ -4,13 +4,18 @@
 ;; tree.def, the parser (parse_pattern / parse_simplify / parse_expr /
 ;; parse_for / parse_if / parse_operator_list / match predicates), and the
 ;; AST lowering (lower_opt, lower_commutative, lower_for, lower_cond),
-;; with genmatch -vv's "for expression:" printing (print_operand) so the
-;; result can be compared with genmatch built from the same tag.
+;; and the decision tree (decision_tree::insert / insert_operand /
+;; find_node with its DT_TRUE ordering barrier), with genmatch -vv's
+;; printing (print_matches, decision_tree::print) so the result can be
+;; compared with genmatch built from the same tag.
 ;;
 ;;   (genmatch-front path #:mode 'gimple|'generic) -> front
-;;   (front-listing front) -> the -vv lines, predicates first
+;;   (front-listing front) -> the "for expression:" lines, predicates first
+;;   (front-vv front) -> the -vv lines (per predicate, then the main
+;;      simplifiers: the lowered patterns and the tree); normalize-vv
+;;      renumbers the addresses
 (require racket/list racket/string racket/file racket/path "reader.rkt")
-(provide genmatch-front front-listing (struct-out front)
+(provide genmatch-front front-listing front-vv normalize-vv build-decision-tree (struct-out front) (struct-out dt)
          (struct-out simplify) (struct-out capture) (struct-out expr) (struct-out predicate)
          (struct-out c-expr) (struct-out if-expr) (struct-out with-expr)
          (struct-out operator-id) (struct-out fn-id) (struct-out user-id) (struct-out predicate-id))
@@ -619,13 +624,156 @@
               (for/list ([s (in-list (predicate-id-matchers p))]) (string-append "for expression: " (print-operand (simplify-match s))))))
    (for/list ([s (in-list (front-simplifiers f))]) (string-append "for expression: " (print-operand (simplify-match s))))))
 
-;; the lowered patterns equal genmatch -vv's from the same tag
+;; ---- the decision tree (decision_tree::insert / insert_operand / print) ----
+;; type: 'node 'operand 'true 'match 'simplify
+(struct dt (type op match-dop pos value-match for-id level parent kids
+               s pattern-no indexes uid) #:mutable)
+(define dt-counter 0)
+(define (new-dt type op match-dop parent pos for-id #:s [s #f] #:pattern-no [pn #f] #:indexes [ix #f])
+  (set! dt-counter (add1 dt-counter))
+  (dt type op match-dop pos #f for-id 0 parent '() s pn ix dt-counter))
+
+;; cmp_operand
+(define (cmp-operand o1 o2)
+  (cond
+    [(or (not o1) (not o2)) #f]
+    [(and (predicate? o1) (predicate? o2)) (eq? (predicate-p o1) (predicate-p o2))]
+    [(and (expr? o1) (expr? o2))
+     (and (eq? (expr-operation o1) (expr-operation o2))
+          (eq? (expr-generic? o1) (expr-generic? o2))
+          (eq? (expr-match-phi? o1) (expr-match-phi? o2))
+          (or (not (fn-id? (expr-operation o1))) (= (length (expr-ops o1)) (length (expr-ops o2)))))]
+    [else #f]))
+;; cmp_node
+(define (cmp-node n1 n2)
+  (cond
+    [(or (not n1) (not n2) (not (eq? (dt-type n1) (dt-type n2)))) #f]
+    [(eq? n1 n2) #t]
+    [(eq? (dt-type n1) 'true) #f]
+    [(eq? (dt-type n1) 'operand) (cmp-operand (dt-op n1) (dt-op n2))]
+    [(eq? (dt-type n1) 'match) (and (eq? (dt-match-dop n1) (dt-match-dop n2)) (eq? (dt-value-match n1) (dt-value-match n2)))]
+    [else #f]))
+;; find_node (CURRENT is current_id)
+(define (find-node kids p current)
+  (cond
+    [(and (eq? (dt-type p) 'true) (pair? kids) (eq? (dt-type (last kids)) 'true)) (last kids)]
+    [else
+     (let loop ([ks (reverse kids)] [true-node #f])
+       (cond
+         [(null? ks) #f]
+         [else
+          (define k (car ks))
+          (define tn (if (and (eq? (dt-type k) 'true) (or (not true-node) (> (dt-for-id k) (dt-for-id true-node)))) k true-node))
+          (cond
+            [(cmp-node k p)
+             (if (and tn (not (= (dt-for-id tn) current)) (> (dt-for-id tn) (dt-for-id k))) #f k)]
+            [else (loop (cdr ks) tn)])]))]))
+(define (append-node! parent n current)
+  (or (find-node (dt-kids parent) n current)
+      (begin (set-dt-kids! parent (append (dt-kids parent) (list n)))
+             (set-dt-level! n (add1 (dt-level parent)))
+             n)))
+
+;; decision_tree::insert for the simplifiers SS (pattern_no = index) -> root
+(define (build-decision-tree ss)
+  (define root (new-dt 'node #f #f #f 0 0))
+  (for ([s (in-list ss)] [pattern-no (in-naturals)])
+    (define current (simplify-id s))
+    (define indexes (make-vector (hash-count (simplify-capture-ids s)) #f))
+    (define (insert-operand p o pos parent)
+      (cond
+        [(capture? o)
+         (define ci (capture-where o))
+         (cond
+           [(not (vector-ref indexes ci))
+            (define-values (q elm)
+              (cond
+                [(capture-what o)
+                 (define q (insert-operand p (capture-what o) pos parent))
+                 ;; the last capture of a capture chain
+                 (define c (let loop ([c o]) (if (and (capture-what c) (capture? (capture-what c))) (loop (capture-what c)) c)))
+                 (define elm
+                   (cond
+                     [(not (capture-what c))
+                      (or (find-node (dt-kids p) (new-dt 'true #f #f #f 0 current) current)
+                          (let ([m (new-dt 'match #f (vector-ref indexes (capture-where c)) #f 0 current)])
+                            (set-dt-value-match! m (capture-value-match c))
+                            (find-node (dt-kids p) m current)))]
+                     [else (find-node (dt-kids p) (new-dt 'operand (capture-what c) #f #f 0 current) current)]))
+                 (values q elm)]
+                [else
+                 (define n (append-node! p (new-dt 'true o #f parent pos current) current))
+                 (values n n)]))
+            (vector-set! indexes ci elm)
+            q]
+           [else
+            (define m (new-dt 'match o (vector-ref indexes ci) parent pos current))
+            (set-dt-value-match! m (capture-value-match o))
+            (define p2 (append-node! p m current))
+            (set-dt-value-match! p2 (capture-value-match o))
+            (if (capture-what o) (insert-operand p2 (capture-what o) 0 p2) p2)])]
+        [else
+         (define p2 (append-node! p (new-dt 'operand o #f parent pos current) current))
+         (if (expr? o)
+             (for/fold ([q p2]) ([x (in-list (expr-ops o))] [i (in-naturals)]) (insert-operand q x i p2))
+             p2)]))
+    (define p (insert-operand root (simplify-match s) 0 #f))
+    (append-node! p (new-dt 'simplify #f #f #f 0 current #:s s #:pattern-no pattern-no #:indexes indexes) current))
+  root)
+
+;; print_operand with FLATTENED
+(define (print-operand-flat o)
+  (cond
+    [(capture? o) (format "@~a" (capture-where o))]
+    [(predicate? o) (predicate-id-id (predicate-p o))]
+    [(c-expr? o) "c_expr"]
+    [(expr? o) (if (null? (expr-ops o)) (id-name (expr-operation o)) (string-append "(" (id-name (expr-operation o)) ")"))]
+    [else "?"]))
+;; decision_tree::print_node, addresses as 0x<uid>
+(define (dt-lines root)
+  (define (addr n) (if n (format "0x~x" (dt-uid n)) "0x0"))
+  (let loop ([p root] [indent 0])
+    (define head
+      (case (dt-type p)
+        [(node) "root"]
+        [else
+         (string-append
+          "|" (make-string indent #\-)
+          (case (dt-type p)
+            [(operand) (print-operand-flat (dt-op p))]
+            [(true) "true"]
+            [(match) (format "match (~a)" (addr (dt-match-dop p)))]
+            [(simplify) (string-append (format "simplify_~a { " (dt-pattern-no p))
+                                       (string-append* (for/list ([x (in-vector (dt-indexes p))]) (format "~a, " (addr x))))
+                                       " } ")])
+          (if (memq (dt-type p) '(operand true match)) (format " [~a]" (dt-for-id p)) ""))]))
+    (cons (format "~a (~a, ~a), ~a, ~a" head (addr p) (addr (dt-parent p)) (dt-level p) (length (dt-kids p)))
+          (append* (for/list ([k (in-list (dt-kids p))]) (loop k (+ indent 2)))))))
+
+;; the -vv output: per user predicate its lowered matchers and tree, then
+;; the main simplifiers and tree
+(define (front-vv f)
+  (define (section ss)
+    (append (for/list ([s (in-list ss)]) (string-append "for expression: " (print-operand (simplify-match s))))
+            (dt-lines (build-decision-tree ss))))
+  (append (append* (for/list ([p (in-list (front-predicates f))]) (section (predicate-id-matchers p))))
+          (section (front-simplifiers f))))
+;; -vv text normalized for comparison: only the listing and tree lines,
+;; addresses renumbered by first appearance (0x0 kept)
+(define (normalize-vv lines)
+  (define ids (make-hash))
+  (for/list ([l (in-list lines)] #:when (regexp-match? #rx"^(for expression|root|[|])" l))
+    (regexp-replace* #px"0x[0-9a-f]+" l
+                     (lambda (a) (if (equal? a "0x0") a (format "#~a" (hash-ref! ids a (lambda () (hash-count ids)))))))))
+
+;; the lowered patterns and the decision trees equal genmatch -vv's from the
+;; same tag (oracle/vv-*.txt, normalized)
 (module+ test
   (require rackunit racket/runtime-path)
   (define-runtime-path here ".")
   (for* ([v '("12.5.0" "15.2.0")] [mode '(gimple generic)])
-    (define expected (file->lines (build-path here "oracle" (format "lowered-~a-~a.txt" v mode))))
-    (define got (front-listing (genmatch-front (build-path here "vendor" v "match.pd") #:mode mode)))
+    (define expected (file->lines (build-path here "oracle" (format "vv-~a-~a.txt" v mode))))
+    (define got (normalize-vv (front-vv (genmatch-front (build-path here "vendor" v "match.pd") #:mode mode))))
     (check-equal? (length got) (length expected) (format "~a ~a count" v mode))
     (check-equal? (for/first ([a (in-list got)] [b (in-list expected)] [i (in-naturals 1)] #:unless (equal? a b)) (list i a b)) #f
                   (format "~a ~a first difference" v mode))))

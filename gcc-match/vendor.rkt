@@ -11,6 +11,8 @@
 ;;       gencfn-macros -o) into vendor/<version>/ and record it, with the
 ;;       generator command, as a 'generated entry (no git blob); --dest REL
 ;;       stores it elsewhere in this directory (the oracle/ listings)
+;;   racket gcc-match/vendor.rkt forget --path REL
+;;       drop REL's manifest entry and delete the file
 ;;   racket gcc-match/vendor.rkt verify [--gcc-git DIR] [--remote]
 ;;       always: each vendored file's sha256 and git blob id match the
 ;;       manifest; with --gcc-git: the tag still names the recorded tag
@@ -149,6 +151,12 @@
                        (or (opt "--file") (error 'vendor "needs --file"))
                        (or (opt "--generator") (error 'vendor "needs --generator"))
                        (opt "--dest"))]
+    [("forget")
+     (define rel (or (opt "--path") (error 'vendor "needs --path")))
+     (define m (read-manifest))
+     (write-manifest! (filter (lambda (e) (not (equal? (field e 'path) rel))) (field m 'files)))
+     (when (file-exists? (build-path here rel)) (delete-file (build-path here rel)))
+     (printf "forgot ~a\n" rel)]
     [("verify")
      (define m (read-manifest))
      (define problems (append (verify-local m)
