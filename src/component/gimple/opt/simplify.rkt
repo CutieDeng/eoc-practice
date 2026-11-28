@@ -288,7 +288,17 @@
                                  (if (> (length ops) 3) 'unknown
                                      (force-leaf st m valueize type (append (list code) ops (make-list (- 3 (length ops)) #f)))))
                    'operand-equal? (lambda (x y) (operand-equal? st x y))
-                   'nonzero-bits (lambda (x) (get-nonzero-bits st x m))))
+                   'nonzero-bits (lambda (x) (get-nonzero-bits st x m))
+                   ;; range_of_expr without a statement: a constant's
+                   ;; singleton; an SSA name's range from the active ranger
+                   ;; (get_range_query (cfun)) or the global range
+                   'range-of (lambda (t global?)
+                               (cond
+                                 [(icst? t) (ir-const (tinfo st (tree-type t)) (integer-cst-value t))]
+                                 [(ssa-name? t)
+                                  (or (and (not global?) (let ([q (current-range-query)]) (and q (q t))))
+                                      (gimple-range-global st (GS-fndecl st) t))]
+                                 [else #f]))))
          (define ops (cond [c (list a b c)] [b (list a b)] [else (list a)]))
          (define r (gimple-match-proc host code type ops))
          ;; tracing also computes the hand-written rules' answer (no new

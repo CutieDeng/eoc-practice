@@ -17,11 +17,13 @@
          "../src/kernel/ir/gimple/types.rkt"
          "../src/component/gimple/state.rkt"
          "../src/component/gimple/tree.rkt"
-         (only-in "../src/component/gimple/gimplify.rkt" unsigned-type-for tree-swap-operands-p)
+         (only-in "../src/component/gimple/gimplify.rkt" unsigned-type-for signed-type-for tree-swap-operands-p)
          (only-in "../src/component/gimple/opt/fold.rkt" type-precision* type-unsigned?*)
-         (only-in "../src/component/gimple/gimple-fold.rkt" is-gimple-min-invariant))
+         (only-in "../src/component/gimple/gimple-fold.rkt" is-gimple-min-invariant)
+         (only-in "../src/component/gimple/opt/irange.rkt"
+                  irange-ti ti-prec ti-min ti-max tinfo ir-undefined? ir-varying? ir-lower ir-upper ir-num-pairs ir-varying))
 (provide (struct-out ty) (struct-out wi) (struct-out c-unknown-exn) (struct-out refproc) c-unknown
-         current-st current-host current-predicate capi-ref capi-member-ref capi-names
+         current-st current-host current-predicate capi-ref capi-member-ref capi-names capi-default-value
          c-true? c-equal? tree-code-name->symbol type-of)
 
 (struct ty (uid) #:transparent)
@@ -94,6 +96,57 @@
   (define-values (u st1) (proc (st)))
   (unless (eq? st1 (st)) (c-unknown "a new type would be created"))
   (ty u))
+
+;; ---- range queries -----------------------------------------------------------
+;; get_range_query (cfun) / get_global_range_query (): (rq 'current / 'global);
+;; an int_range_max / value_range object holds an irange (#f before set)
+(struct rq (kind))
+(struct vro ([r #:mutable]))
+(define range-classes '("int_range_max" "value_range" "int_range<1>" "int_range<2>" "irange"))
+;; the value of a declaration without an initializer, or #f
+(define (capi-default-value t) (and (member t range-classes) (vro #f)))
+(define (vro-range v what)
+  (unless (vro? v) (c-unknown "~a on ~s" what v))
+  (define r (vro-r v))
+  (unless r (c-unknown "~a of an unset range" what))
+  r)
+(define (range-of q v expr . _)
+  (unless (and (rq? q) (vro? v)) (c-unknown "range_of_expr on ~s" q))
+  (unless (Tree? expr) (c-unknown "range_of_expr of ~s" expr))
+  (unless (integral-type-p (st) (tree-type expr)) (c-unknown "range_of_expr of a non-integral operand"))
+  (define r ((hash-ref (current-host) 'range-of) expr (eq? (rq-kind q) 'global)))
+  (unless r (c-unknown "range_of_expr of a ~a" (tree-code expr)))
+  (set-vro-r! v r)
+  #t)
+(define (bound v which)
+  (define r (vro-range v "a bound"))
+  (when (ir-undefined? r) (c-unknown "a bound of an undefined range"))
+  (wi-of-int (if (eq? which 'lower) (ir-lower r) (ir-upper r)) (ti-prec (irange-ti r))))
+(define (range-kind v)
+  (define r (vro-range v "kind"))
+  (define t (irange-ti r))
+  (cond
+    [(ir-undefined? r) 'VR_UNDEFINED]
+    [(ir-varying? r) 'VR_VARYING]
+    [(= (ir-num-pairs r) 1) (if (and (= (ir-lower r) (ti-min t)) (= (ir-upper r) (ti-max t))) 'VR_VARYING 'VR_RANGE)]
+    [(= (gcc-major-version (st)) 12) (c-unknown "the legacy kind of a multi-pair range")]
+    [else 'VR_RANGE]))
+;; wide-int arithmetic reporting overflow (wide-int.h / wide-int.cc)
+(define (signed-of w sg) (if (eq? sg 'unsigned) (wi-unsigned w) (wi-signed-any w)))
+(define (ovf-arith f a b sg ovf kind)
+  (define p (cond [(wi? a) (wi-prec a)] [(wi? b) (wi-prec b)] [else (c-unknown "overflow arithmetic on integers")]))
+  (unless p (c-unknown "overflow arithmetic on widest ints"))
+  (define (val x) (if (wi? x) x (wi-of-int x p)))
+  (define exact (f (signed-of (val a) sg) (signed-of (val b) sg)))
+  (define lo (if (eq? sg 'unsigned) 0 (- (arithmetic-shift 1 (sub1 p)))))
+  (define hi (if (eq? sg 'unsigned) (mask p) (mask (sub1 p))))
+  (when ovf
+    (unless (box? ovf) (c-unknown "an overflow argument that is not a variable"))
+    (set-box! ovf (cond [(<= lo exact hi) 0]
+                        [(and (eq? kind 'mul) (not (eq? sg 'unsigned))) 2]   ; OVF_UNKNOWN
+                        [(> exact hi) 1]
+                        [else -1])))
+  (wi-of-int exact p))
 
 ;; ---- modes -----------------------------------------------------------------
 (struct md (name) #:transparent)
@@ -266,6 +319,25 @@
        [else (define m1 (type-attr (st) ou 'mode #f)) (define m2 (type-attr (st) iu 'mode #f))
              (if (and m1 m2) (equal? m1 m2) (c-unknown "tree_nop_conversion_p without modes"))]))
    "unsigned_type_for" (lambda (x) (with-st-unchanged (lambda (s) (unsigned-type-for s (type-of x)))))
+   "signed_type_for"
+   (lambda (x)
+     (unless (integral? x) (c-unknown "signed_type_for of a non-integral type"))
+     (with-st-unchanged (lambda (s) (signed-type-for s (type-of x)))))
+   "FIXED_POINT_TYPE_P" (lambda (x) (eq? (tcode x) 'fixed_point_type))
+   "BITS_PER_UNIT" (box 8)
+   "operand_equal_p"
+   (lambda (a b [flags 0])
+     (unless (eqv? flags 0) (c-unknown "operand_equal_p with flags ~a" flags))
+     ((hash-ref (current-host) 'operand-equal?) a b))
+   "fold_convert"
+   (lambda (x t)
+     (define u (type-of x))
+     (unless (and (icst? t) (or (integral-type-p (st) u) (pointer-type-p (st) u))) (c-unknown "fold_convert of a non-constant"))
+     (build-int u (int-value t)))
+   "wi::cmp"
+   (lambda (a b sg)
+     (define x (signed-of a sg)) (define y (signed-of b sg))
+     (cond [(< x y) -1] [(> x y) 1] [else 0]))
    "boolean_type_node" (lambda () (c-unknown "boolean_type_node read as a call"))
    ;; float semantics: no -ffast-math, flag_rounding_math = flag_signaling_nans = 0
    "HONOR_NANS" float-type?
@@ -425,6 +497,35 @@
    "bitwise_equal_p" (lambda (a b) (v15-only "bitwise_equal_p") (bitwise-equal? a b))
    "bitwise_inverted_equal_p"
    (refproc '(2) (lambda (a b wascmp) (v15-only "bitwise_inverted_equal_p") (bitwise-inverted-equal? a b wascmp)))
+   ;; range queries
+   "cfun" (box 'cfun)
+   "get_range_query" (lambda (f) (rq 'current))
+   "get_global_range_query" (lambda () (rq 'global))
+   "VR_UNDEFINED" (box 'VR_UNDEFINED)
+   "VR_VARYING" (box 'VR_VARYING)
+   "VR_RANGE" (box 'VR_RANGE)
+   "VR_ANTI_RANGE" (box 'VR_ANTI_RANGE)
+   "wi::OVF_NONE" (box 0)
+   "wi::OVF_UNDERFLOW" (box -1)
+   "wi::OVF_OVERFLOW" (box 1)
+   "wi::OVF_UNKNOWN" (box 2)
+   "wi::add" (lambda (a b [sg 'signed] [ovf #f]) (ovf-arith + a b sg ovf 'add))
+   "wi::sub" (lambda (a b [sg 'signed] [ovf #f]) (ovf-arith - a b sg ovf 'sub))
+   "wi::mul" (lambda (a b [sg 'signed] [ovf #f]) (ovf-arith * a b sg ovf 'mul))
+   "wi::neg"
+   (lambda (a [ovf #f])
+     (unless (and (wi? a) (wi-prec a)) (c-unknown "wi::neg"))
+     (define p (wi-prec a))
+     (when ovf
+       (unless (box? ovf) (c-unknown "an overflow argument that is not a variable"))
+       (set-box! ovf (if (= (wi-val a) (arithmetic-shift 1 (sub1 p))) 1 0)))
+     (wi-of-int (- (wi-val a)) p))
+   "wi::abs"
+   (lambda (a) (unless (and (wi? a) (wi-prec a)) (c-unknown "wi::abs")) (wi-of-int (abs (wi-signed a)) (wi-prec a)))
+   "wide_int::from"
+   (lambda (w p sg)
+     (unless (wi? w) (c-unknown "wide_int::from of ~s" w))
+     (wi-of-int (if (eq? sg 'unsigned) (wi-unsigned w) (wi-signed-any w)) p))
    "GIMPLE" (box 1)
    "GENERIC" (box 0)
    ;; the match
@@ -435,6 +536,15 @@
 ;; methods: ".name" -> (lambda (object arg ...) ...)
 (define member-table
   (hash
+   ".range_of_expr" range-of
+   ".undefined_p" (lambda (v) (ir-undefined? (vro-range v "undefined_p")))
+   ".varying_p" (lambda (v) (ir-varying? (vro-range v "varying_p")))
+   ".lower_bound" (lambda (v) (bound v 'lower))
+   ".upper_bound" (lambda (v) (bound v 'upper))
+   ".kind" range-kind
+   ".nonnegative_p" (lambda (v) (define r (vro-range v "nonnegative_p")) (when (ir-undefined? r) (c-unknown "nonnegative_p of undefined")) (>= (ir-lower r) 0))
+   ".nonpositive_p" (lambda (v) (define r (vro-range v "nonpositive_p")) (when (ir-undefined? r) (c-unknown "nonpositive_p of undefined")) (<= (ir-upper r) 0))
+   ".set_varying" (lambda (v x) (unless (vro? v) (c-unknown "set_varying")) (set-vro-r! v (ir-varying (tinfo (st) (type-of x)))) (void))
    ".to_shwi" (lambda (w) (unless (wi? w) (c-unknown ".to_shwi")) (wi-signed w))
    ".to_uhwi" (lambda (w) (unless (wi? w) (c-unknown ".to_uhwi")) (bitwise-and (wi-val w) (mask 64)))))
 

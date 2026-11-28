@@ -570,7 +570,7 @@
        (when (regexp-match? #px"^[*&]" name) (raise (unknown "a pointer declaration")))
        (define v
          (match init
-           [#f (if (member t '("wide_int" "widest_int" "tree")) #f 0)]
+           [#f (or (capi-default-value t) (if (member t '("wide_int" "widest_int" "tree")) #f 0))]
            [(list 'ctor _) (raise (unknown "a constructor declaration"))]
            [(list 'array _ _) (raise (unknown "an array declaration"))]
            [e (coerce t (c-eval env e))]))
@@ -711,7 +711,8 @@
                      (c-eval env a))))]
        [(procedure? fv) (apply fv (map (lambda (a) (c-eval env a)) args))]
        [else (raise (unknown (format "call of ~a" f)))])]
-    [(list 'call (list 'dot obj m) args)
+    [(list 'un "&" (list 'id n)) (or (c-lookup-box env n) (raise (unknown (format "address of ~a" n))))]
+    [(list 'call (list (or 'dot 'arrow) obj m) args)
      (define f (or (capi-member-ref (string-append "." m)) (raise (unknown (format "method ~a" m)))))
      (apply f (c-eval env obj) (map (lambda (a) (c-eval env a)) args))]
     [(list 'comma a b) (c-eval env a) (c-eval env b)]
@@ -724,7 +725,7 @@
 ;; not fall below the counts of the commit that added the interpreter
 (module+ test
   (require rackunit)
-  (for ([v '("12.5.0" "15.2.0")] [floor '(353 477)])
+  (for ([v '("12.5.0" "15.2.0")] [floor '(387 519)])
     (define mt (load-matcher v))
     (define fr (genmatch-front (build-path vendor-dir v "match.pd") #:mode 'gimple))
     (define ss (append (front-simplifiers fr) (append-map predicate-id-matchers (front-predicates fr))))
