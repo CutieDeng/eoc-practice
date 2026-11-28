@@ -125,21 +125,7 @@ int f9 (long unsigned int x)
 
 
 
-;; Function f10 (f10, funcdef_no=8, decl_uid=3629, cgraph_uid=9, symbol_order=8)
-
-double f10 (double x)
-{
-  double _2;
-
-  <bb 2> :
-  _2 = ABS_EXPR <x_1(D)>;
-  return _2;
-
-}
-
-
-
-;; Function f12 (f12, funcdef_no=9, decl_uid=3632, cgraph_uid=10, symbol_order=9)
+;; Function f12 (f12, funcdef_no=8, decl_uid=3629, cgraph_uid=9, symbol_order=8)
 
 int f12 (unsigned int x)
 {
@@ -155,7 +141,7 @@ int f12 (unsigned int x)
 
 
 
-;; Function f13 (f13, funcdef_no=10, decl_uid=3636, cgraph_uid=11, symbol_order=10)
+;; Function f13 (f13, funcdef_no=9, decl_uid=3633, cgraph_uid=10, symbol_order=9)
 
 int f13 (unsigned int x)
 {
@@ -170,6 +156,74 @@ int f13 (unsigned int x)
   _1 = __builtin_parity (y_4);
   _5 = t_3 + _1;
   return _5;
+
+}
+
+
+
+;; Function f14 (f14, funcdef_no=10, decl_uid=3638, cgraph_uid=11, symbol_order=10)
+
+int f14 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _2;
+  int _5;
+  int _6;
+
+  <bb 2> :
+  _1 = x_3(D) & 15;
+  c_4 = __builtin_popcount (_1);
+  if (c_4 > 4)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _6 = 7;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _5 = c_4;
+
+  <bb 5> :
+  # _2 = PHI <_6(3), _5(4)>
+  return _2;
+
+}
+
+
+
+;; Function f15 (f15, funcdef_no=11, decl_uid=3642, cgraph_uid=12, symbol_order=11)
+
+int f15 (short unsigned int s)
+{
+  int c;
+  unsigned int _1;
+  int _2;
+  int _5;
+  int _6;
+
+  <bb 2> :
+  _1 = (unsigned int) s_3(D);
+  c_4 = __builtin_clz (_1);
+  if (c_4 <= 15)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _6 = 9;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _5 = c_4;
+
+  <bb 5> :
+  # _2 = PHI <_6(3), _5(4)>
+  return _2;
 
 }
 

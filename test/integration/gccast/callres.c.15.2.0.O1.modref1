@@ -234,38 +234,11 @@ int f9 (long unsigned int x)
 
 
 
-;; Function f10 (f10, funcdef_no=8, decl_uid=4486, cgraph_uid=9, symbol_order=8)
+;; Function f12 (f12, funcdef_no=8, decl_uid=4486, cgraph_uid=9, symbol_order=8)
 
 
 
-modref analyzing 'f10/9' (ipa=0) (const)
-Analyzing flags of ssa name: x_1(D)
-  Analyzing stmt: _2 = ABS_EXPR <x_1(D)>;
-    Analyzing flags of ssa name: _2
-      Analyzing stmt: return _2;
-      current flags of _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
-    flags of ssa name _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
-  current flags of x_1(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
-flags of ssa name x_1(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
-Always executed bbbs (assuming return or EH): 2
- - modref done with result: tracked.
-double f10 (double x)
-{
-  double _2;
-
-  <bb 2> [local count: 1073741824]:
-  _2 = ABS_EXPR <x_1(D)>;
-  return _2;
-
-}
-
-
-
-;; Function f12 (f12, funcdef_no=9, decl_uid=4489, cgraph_uid=10, symbol_order=9)
-
-
-
-modref analyzing 'f12/10' (ipa=0) (const)
+modref analyzing 'f12/9' (ipa=0) (const)
 Analyzing flags of ssa name: x_1(D)
   Analyzing stmt: _3 = __builtin_parity (x_1(D));
     Analyzing flags of ssa name: _3
@@ -290,11 +263,11 @@ int f12 (unsigned int x)
 
 
 
-;; Function f13 (f13, funcdef_no=10, decl_uid=4493, cgraph_uid=11, symbol_order=10)
+;; Function f13 (f13, funcdef_no=9, decl_uid=4490, cgraph_uid=10, symbol_order=9)
 
 
 
-modref analyzing 'f13/11' (ipa=0) (const)
+modref analyzing 'f13/10' (ipa=0) (const)
 Analyzing flags of ssa name: x_2(D)
   Analyzing stmt: t_3 = __builtin_parity (x_2(D));
     Analyzing flags of ssa name: t_3
@@ -320,6 +293,89 @@ int f13 (unsigned int x)
   t_3 = __builtin_parity (x_2(D));
   _5 = t_3 * 2;
   return _5;
+
+}
+
+
+
+;; Function f14 (f14, funcdef_no=10, decl_uid=4495, cgraph_uid=11, symbol_order=10)
+
+
+
+modref analyzing 'f14/11' (ipa=0) (const)
+Analyzing flags of ssa name: x_3(D)
+  Analyzing stmt: _1 = x_3(D) & 15;
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: c_4 = __builtin_popcount (_1);
+        Analyzing flags of ssa name: c_4
+          Analyzing stmt: _2 = PHI <7(3), c_4(2)>
+            Analyzing flags of ssa name: _2
+              Analyzing stmt: return _2;
+              current flags of _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+            flags of ssa name _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+          current flags of c_4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+          Analyzing stmt: if (c_4 > 4)
+          current flags of c_4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name c_4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+    flags of ssa name _1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+  current flags of x_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+flags of ssa name x_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - modref done with result: tracked.
+int f14 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_3(D) & 15;
+  c_4 = __builtin_popcount (_1);
+  if (c_4 > 4)
+    goto <bb 3>; [21.72%]
+  else
+    goto <bb 4>; [78.28%]
+
+  <bb 3> [local count: 233216728]:
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _2 = PHI <7(3), c_4(2)>
+  return _2;
+
+}
+
+
+
+;; Function f15 (f15, funcdef_no=11, decl_uid=4499, cgraph_uid=12, symbol_order=11)
+
+
+
+modref analyzing 'f15/12' (ipa=0) (const)
+Analyzing flags of ssa name: s_3(D)
+  Analyzing stmt: _6 = (unsigned int) s_3(D);
+    Analyzing flags of ssa name: _6
+      Analyzing stmt: c_5 = __builtin_clz (_6);
+        Analyzing flags of ssa name: c_5
+          Analyzing stmt: return c_5;
+          current flags of c_5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name c_5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _6 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+    flags of ssa name _6 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+  current flags of s_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+flags of ssa name s_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+Always executed bbbs (assuming return or EH): 2
+ - modref done with result: tracked.
+int f15 (short unsigned int s)
+{
+  int c;
+  unsigned int _6;
+
+  <bb 2> [local count: 1073741824]:
+  _6 = (unsigned int) s_3(D);
+  c_5 = __builtin_clz (_6);
+  return c_5;
 
 }
 

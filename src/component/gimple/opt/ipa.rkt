@@ -113,6 +113,23 @@
       truth_not_expr lt_expr le_expr gt_expr ge_expr eq_expr ne_expr ordered_expr unordered_expr unlt_expr unle_expr ungt_expr unge_expr
       uneq_expr ltgt_expr conj_expr) 1]
     [else 0]))
+;; is_simple_builtin / is_inexpensive_builtin (builtins.cc; GCC 15 adds
+;; ISEQSIG and UNREACHABLE_TRAP)
+(define simple-builtins
+  (map (lambda (n) (string-append "BUILT_IN_" n))
+       '("CONSTANT_P" "EXPECT" "OBJECT_SIZE" "UNREACHABLE" "ASSUME_ALIGNED" "RETURN_ADDRESS" "EXTRACT_RETURN_ADDR"
+         "FROB_RETURN_ADDR" "RETURN" "AGGREGATE_INCOMING_ADDRESS" "FRAME_ADDRESS" "VA_END" "STACK_SAVE" "STACK_RESTORE"
+         "DWARF_CFA" "EH_FILTER" "EH_POINTER" "EH_COPY_VALUES")))
+(define inexpensive-builtins
+  (map (lambda (n) (string-append "BUILT_IN_" n))
+       '("ABS" "ALLOCA" "ALLOCA_WITH_ALIGN" "ALLOCA_WITH_ALIGN_AND_MAX" "BSWAP16" "BSWAP32" "BSWAP64" "BSWAP128"
+         "CLZ" "CLZIMAX" "CLZL" "CLZLL" "CTZ" "CTZIMAX" "CTZL" "CTZLL" "FFS" "FFSIMAX" "FFSL" "FFSLL" "IMAXABS"
+         "FINITE" "FINITEF" "FINITEL" "FINITED32" "FINITED64" "FINITED128" "FPCLASSIFY" "ISFINITE" "ISINF_SIGN"
+         "ISINF" "ISINFF" "ISINFL" "ISINFD32" "ISINFD64" "ISINFD128" "ISNAN" "ISNANF" "ISNANL" "ISNAND32" "ISNAND64"
+         "ISNAND128" "ISNORMAL" "ISGREATER" "ISGREATEREQUAL" "ISLESS" "ISLESSEQUAL" "ISLESSGREATER" "ISUNORDERED"
+         "ISEQSIG" "VA_ARG_PACK" "VA_ARG_PACK_LEN" "VA_COPY" "TRAP" "UNREACHABLE_TRAP" "SAVEREGS"
+         "POPCOUNTL" "POPCOUNTLL" "POPCOUNTIMAX" "POPCOUNT" "PARITYL" "PARITYLL" "PARITYIMAX" "PARITY"
+         "LABS" "LLABS" "PREFETCH" "ACC_ON_DEVICE")))
 (define (estimate-num-insns st g)
   (cond
     [(gassign? g)
@@ -130,8 +147,14 @@
     [(gcond? g) (+ 1 (operator-cost (gcond-code g) (gcond-rhs g)))]
     [(gswitch? g) (* 2 (add1 (pvector-length (gswitch-cases g))))]
     [(gcall? g)
+     (define d0 (gcall-fndecl g))
+     (define bcode (and d0 (let ([b (tree-attr d0 'built-in #f)]) (and (string? b) b))))
      (cond
        [(gcall-internal? g) 0]
+       ;; a built-in without a body in the unit: is_simple_builtin costs
+       ;; nothing, is_inexpensive_builtin target_builtin_call_cost (1)
+       [(and bcode (not (decl-flag st d0 'defined #f)) (member bcode simple-builtins)) 0]
+       [(and bcode (not (decl-flag st d0 'defined #f)) (member bcode inexpensive-builtins)) 1]
        [else
         (define d (gcall-fndecl g))
         (+ (if d 1 3)

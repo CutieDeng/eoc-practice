@@ -205,32 +205,7 @@ int f9 (long unsigned int x)
 
 
 
-;; Function f10 (f10, funcdef_no=8, decl_uid=4486, cgraph_uid=9, symbol_order=8)
-
-;; 1 loops found
-;;
-;; Loop 0
-;;  header 0, latch 1
-;;  depth 0, outer -1
-;;  nodes: 0 1 2
-;; 2 succs { 1 }
-Exporting new  global ranges:
-============================
-Global Exported: _2 = [frange] double [0.0 (0x0.0p+0), +Inf] +NAN
-========= Done =============
-double f10 (double x)
-{
-  double _2;
-
-  <bb 2> [local count: 1073741824]:
-  _2 = ABS_EXPR <x_1(D)>;
-  return _2;
-
-}
-
-
-
-;; Function f12 (f12, funcdef_no=9, decl_uid=4489, cgraph_uid=10, symbol_order=9)
+;; Function f12 (f12, funcdef_no=8, decl_uid=4486, cgraph_uid=9, symbol_order=8)
 
 ;; 1 loops found
 ;;
@@ -255,7 +230,7 @@ int f12 (unsigned int x)
 
 
 
-;; Function f13 (f13, funcdef_no=10, decl_uid=4493, cgraph_uid=11, symbol_order=10)
+;; Function f13 (f13, funcdef_no=9, decl_uid=4490, cgraph_uid=10, symbol_order=9)
 
 ;; 1 loops found
 ;;
@@ -278,6 +253,67 @@ int f13 (unsigned int x)
   t_2 = __builtin_parity (x_1(D));
   _3 = t_2 * 2;
   return _3;
+
+}
+
+
+
+;; Function f14 (f14, funcdef_no=10, decl_uid=4495, cgraph_uid=11, symbol_order=10)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+Folding predicate c_4 > 4 to 0
+Exporting new  global ranges:
+============================
+Global Exported: _1 = [irange] unsigned int [0, 15] MASK 0xf VALUE 0x0
+Global Exported: c_4 = [irange] int [0, 4]
+========= Done =============
+Removing basic block 3
+Merging blocks 2 and 4
+int f14 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_3(D) & 15;
+  c_4 = __builtin_popcount (_1);
+  return c_4;
+
+}
+
+
+
+;; Function f15 (f15, funcdef_no=11, decl_uid=4499, cgraph_uid=12, symbol_order=11)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: c_2 = [irange] int [16, 31]
+Global Exported: _3 = [irange] unsigned int [0, 65535] MASK 0xffff VALUE 0x0
+========= Done =============
+int f15 (short unsigned int s)
+{
+  int c;
+  unsigned int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = (unsigned int) s_1(D);
+  c_2 = __builtin_clz (_3);
+  return c_2;
 
 }
 

@@ -118,21 +118,7 @@ int f9 (long unsigned int x)
 
 
 
-;; Function f10 (f10, funcdef_no=8, decl_uid=4486, cgraph_uid=9, symbol_order=8)
-
-double f10 (double x)
-{
-  double _2;
-
-  <bb 2> [local count: 1073741824]:
-  _2 = ABS_EXPR <x_1(D)>;
-  return _2;
-
-}
-
-
-
-;; Function f12 (f12, funcdef_no=9, decl_uid=4489, cgraph_uid=10, symbol_order=9)
+;; Function f12 (f12, funcdef_no=8, decl_uid=4486, cgraph_uid=9, symbol_order=8)
 
 int f12 (unsigned int x)
 {
@@ -146,7 +132,7 @@ int f12 (unsigned int x)
 
 
 
-;; Function f13 (f13, funcdef_no=10, decl_uid=4493, cgraph_uid=11, symbol_order=10)
+;; Function f13 (f13, funcdef_no=9, decl_uid=4490, cgraph_uid=10, symbol_order=9)
 
 int f13 (unsigned int x)
 {
@@ -157,6 +143,48 @@ int f13 (unsigned int x)
   t_2 = __builtin_parity (x_1(D));
   _3 = t_2 * 2;
   return _3;
+
+}
+
+
+
+;; Function f14 (f14, funcdef_no=10, decl_uid=4495, cgraph_uid=11, symbol_order=10)
+
+int f14 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_3(D) & 15;
+  c_4 = __builtin_popcount (_1);
+  if (c_4 > 4)
+    goto <bb 3>; [21.72%]
+  else
+    goto <bb 4>; [78.28%]
+
+  <bb 3> [local count: 233216728]:
+
+  <bb 4> [local count: 1073741824]:
+  # _2 = PHI <7(3), c_4(2)>
+  return _2;
+
+}
+
+
+
+;; Function f15 (f15, funcdef_no=11, decl_uid=4499, cgraph_uid=12, symbol_order=11)
+
+int f15 (short unsigned int s)
+{
+  int c;
+  unsigned int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = (unsigned int) s_1(D);
+  c_2 = __builtin_clz (_3);
+  return c_2;
 
 }
 

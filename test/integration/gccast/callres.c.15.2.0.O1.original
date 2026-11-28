@@ -71,15 +71,6 @@
 }
 
 
-;; Function f10 (null)
-;; enabled by -tree-original
-
-
-{
-  return ABS_EXPR <x>;
-}
-
-
 ;; Function f12 (null)
 ;; enabled by -tree-original
 
@@ -103,5 +94,37 @@
     int t = __builtin_parity (x);
     unsigned int y = ~x;
   return __builtin_parity (y) + t;
+}
+
+
+;; Function f14 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = __builtin_popcount (x & 15);
+
+    int c = __builtin_popcount (x & 15);
+  if (c > 4)
+    {
+      return 7;
+    }
+  return c;
+}
+
+
+;; Function f15 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = __builtin_clz ((unsigned int) s);
+
+    int c = __builtin_clz ((unsigned int) s);
+  if (c <= 15)
+    {
+      return 9;
+    }
+  return c;
 }
 

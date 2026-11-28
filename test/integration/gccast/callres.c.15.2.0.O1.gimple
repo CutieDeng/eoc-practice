@@ -1,113 +1,140 @@
 int f1 (unsigned int x)
 {
-  int D.4498;
+  int D.4503;
 
-  D.4498 = __builtin_parity (x);
-  return D.4498;
+  D.4503 = __builtin_parity (x);
+  return D.4503;
 }
 
 
 int f3 (unsigned int x)
 {
-  int D.4500;
+  int D.4505;
 
   _1 = x == 0;
-  D.4500 = (int) _1;
-  return D.4500;
+  D.4505 = (int) _1;
+  return D.4505;
 }
 
 
 int f4 (unsigned int x)
 {
-  int D.4502;
+  int D.4507;
 
   _1 = x | 1;
-  D.4502 = __builtin_ctz (_1);
-  return D.4502;
+  D.4507 = __builtin_ctz (_1);
+  return D.4507;
 }
 
 
 unsigned int f5 (unsigned int x)
 {
-  unsigned int D.4504;
+  unsigned int D.4509;
 
   _1 = __builtin_bswap32 (x);
-  D.4504 = __builtin_bswap32 (_1);
-  return D.4504;
+  D.4509 = __builtin_bswap32 (_1);
+  return D.4509;
 }
 
 
 int f6 (unsigned int x)
 {
-  int D.4506;
+  int D.4511;
 
   _1 = ~x;
-  D.4506 = __builtin_parity (_1);
-  return D.4506;
+  D.4511 = __builtin_parity (_1);
+  return D.4511;
 }
 
 
 int f7 (short unsigned int s)
 {
-  int D.4508;
+  int D.4513;
 
   _1 = (unsigned int) s;
-  D.4508 = __builtin_clz (_1);
-  return D.4508;
+  D.4513 = __builtin_clz (_1);
+  return D.4513;
 }
 
 
 int f8 (int x)
 {
-  int D.4510;
+  int D.4515;
 
   _1 = x == 0;
-  D.4510 = (int) _1;
-  return D.4510;
+  D.4515 = (int) _1;
+  return D.4515;
 }
 
 
 int f9 (long unsigned int x)
 {
-  int D.4512;
+  int D.4517;
 
   _1 = x & 255;
-  D.4512 = __builtin_popcountl (_1);
-  return D.4512;
-}
-
-
-double f10 (double x)
-{
-  double D.4514;
-
-  D.4514 = ABS_EXPR <x>;
-  return D.4514;
+  D.4517 = __builtin_popcountl (_1);
+  return D.4517;
 }
 
 
 int f12 (unsigned int x)
 {
-  int D.4516;
+  int D.4519;
   int t;
 
   t = __builtin_popcount (x);
-  D.4516 = t & 1;
-  return D.4516;
+  D.4519 = t & 1;
+  return D.4519;
 }
 
 
 int f13 (unsigned int x)
 {
-  int D.4518;
+  int D.4521;
   int t;
   unsigned int y;
 
   t = __builtin_parity (x);
   y = ~x;
   _1 = __builtin_parity (y);
-  D.4518 = t + _1;
-  return D.4518;
+  D.4521 = t + _1;
+  return D.4521;
+}
+
+
+int f14 (unsigned int x)
+{
+  int D.4525;
+  int c;
+
+  _1 = x & 15;
+  c = __builtin_popcount (_1);
+  if (c > 4) goto <D.4523>; else goto <D.4524>;
+  <D.4523>:
+  D.4525 = 7;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4525;
+  <D.4524>:
+  D.4525 = c;
+  return D.4525;
+}
+
+
+int f15 (short unsigned int s)
+{
+  int D.4529;
+  int c;
+
+  _1 = (unsigned int) s;
+  c = __builtin_clz (_1);
+  if (c <= 15) goto <D.4527>; else goto <D.4528>;
+  <D.4527>:
+  D.4529 = 9;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4529;
+  <D.4528>:
+  D.4529 = c;
+  return D.4529;
 }
 
 

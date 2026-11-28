@@ -170,6 +170,8 @@
   (define (keep xs) (filter (lambda (x) (and x (range-ssa? st x))) xs))
   (cond
     [c (keep (list a b))]
+    ;; GCC >= 13: a built-in call gimple_range_op_handler knows
+    [(and (gcall? g) (>= (gcc-major-version st) 13)) (keep (call-range-op-operands/st st g))]
     [(and (gassign? g) (eq? (gassign-code g) 'cond_expr)) (keep (list (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g)))]
     [else '()]))
 
@@ -233,8 +235,8 @@
     [else '()]))
 
 ;; maybe_builtin_call's operands: (list op1 op2) or '()
-(define (call-range-op-operands r g)
-  (define st (st-of r))
+(define (call-range-op-operands r g) (call-range-op-operands/st (st-of r) g))
+(define (call-range-op-operands/st st g)
   (define code (call-builtin-code st g))
   (define lhs (gcall-lhs g))
   (define args (gcall-args g))
@@ -255,7 +257,7 @@
     [(equal? code "BUILT_IN_STRLEN")
      (if (= 64 (type-precision* st (tree-type lhs))) (list (arg 0)) '())]
     [(is? (pregexp (string-append "^BUILT_IN_PARITY" int))) '()]
-    [else (let ([a (pass-through-arg r g)]) (if a (list a) '()))]))
+    [else (let ([a (pass-through-arg/st st g)]) (if a (list a) '()))]))
 
 (define logical-depth 0)
 (define (get-def-chain r name)
@@ -590,6 +592,7 @@
       ;; whose fnspec returns its first argument folds to that argument's
       ;; range (cfn_pass_through_arg1)
       [(and (gcall? g) (pass-through-arg r g)) => (lambda (a) ((src-q-operand src) a))]
+      [(and (gcall? g) (builtin-call-range r g src)) => values]
       [(gcall? g) (range-of-call r g)]
       [else #f]))
   (cond
@@ -763,16 +766,90 @@
 ;; the first argument of a call cfn_pass_through_arg1 applies to, or #f
 ;; (the lhs and the argument of a supported type; GORI's op1_range through
 ;; it is not modelled)
-(define (pass-through-arg r g)
-  (define st (st-of r))
+(define (pass-through-arg r g) (pass-through-arg/st (st-of r) g))
+(define (pass-through-arg/st st g)
   (define lhs (gcall-lhs g))
   (define args (gcall-args g))
-  (and (>= (major r) 13) lhs (> (pvector-length args) 0)
+  (and (>= (gcc-major-version st) 13) lhs (> (pvector-length args) 0)
        (supported-type? st (tree-type lhs))
        (supported-type? st (tree-type (pvector-ref args 0)))
        (let ([spec (call-fnspec st g)])
          (and (fnspec-known? spec) (eqv? (fnspec-returns-arg spec) 0)))
        (pvector-ref args 0)))
+
+;; the ranges of the bit-counting built-ins: GCC 15's gimple-range-op.cc
+;; (cfn_ffs, cfn_popcount, cfn_clz, cfn_ctz, cfn_clrsb, cfn_parity; an
+;; undefined argument folds to VARYING) and GCC 12's
+;; fold_using_range::range_of_builtin_call (no popcount bitmask
+;; refinement; an undefined argument still gives a range).  Calls of
+;; built-in (not internal) functions only; #f for any other call
+(define (builtin-call-range r g src)
+  (define st (st-of r))
+  (define code (call-builtin-code st g))
+  (define lhs (gcall-lhs g))
+  (define args (gcall-args g))
+  (define (is? rx) (and code (regexp-match? rx code)))
+  (define kind
+    (cond
+      [(not (and code lhs (not (gcall-internal? g)) (> (pvector-length args) 0) (supported-type? st (tree-type lhs)))) #f]
+      [(is? #px"^BUILT_IN_FFS(L|LL|IMAX|G)?$") 'ffs]
+      [(is? #px"^BUILT_IN_POPCOUNT(L|LL|IMAX|G)?$") 'popcount]
+      [(is? #px"^BUILT_IN_CLZ(L|LL|IMAX|G)?$") 'clz]
+      [(is? #px"^BUILT_IN_CTZ(L|LL|IMAX|G)?$") 'ctz]
+      [(is? #px"^BUILT_IN_CLRSB(L|LL|IMAX|G)?$") 'clrsb]
+      [(is? #px"^BUILT_IN_PARITY(L|LL|IMAX|G)?$") 'parity]
+      [else #f]))
+  (and kind
+       (let ()
+         (define v15? (>= (major r) 13))
+         (define t (tinfo st (tree-type lhs)))
+         (define arg (pvector-ref args 0))
+         (define at (tinfo st (tree-type arg)))
+         (define prec (ti-prec at))
+         (define lh ((src-q-operand src) arg))
+         (define undef? (ir-undefined? lh))
+         (define (set lo hi) (ir-set t lo hi))
+         (define (floor-log2 v) (sub1 (integer-length (to-pattern v prec))))   ; -1 for 0
+         (define (has-zero?) (ir-contains? lh 0))
+         ;; range_cast to the unsigned type: its upper bound
+         (define (unsigned-upper)
+           (define negs (for/list ([p (in-list (irange-pairs lh))] #:when (< (car p) 0)) (min (cdr p) -1)))
+           (if (pair? negs) (+ (apply max negs) (arithmetic-shift 1 prec)) (ir-upper lh)))
+         (define (ffs-range)
+           (define mini (if (has-zero?) 0 1))
+           (define maxi (if undef? prec (add1 (floor-log2 (unsigned-upper)))))
+           (set mini maxi))
+         (cond
+           [(and v15? undef? (not (eq? kind 'parity))) (ir-varying t)]
+           [(eq? kind 'parity) (set 0 1)]
+           [(eq? kind 'clrsb) (set 0 (sub1 prec))]
+           [(eq? kind 'ffs) (ffs-range)]
+           [(eq? kind 'popcount)
+            (cond
+              [(not v15?) (ffs-range)]
+              [else
+               (define bm (ir-get-bitmask lh))              ; (mask . value)
+               (define (popcount x) (let loop ([x x] [n 0]) (if (zero? x) n (loop (arithmetic-shift x -1) (+ n (bitwise-and x 1))))))
+               (define high (popcount (bitwise-ior (car bm) (cdr bm))))
+               (cond
+                 [(ir-singleton lh) (set high high)]
+                 [else
+                  (define low (popcount (bitwise-and (cdr bm) (bitwise-not (car bm)))))
+                  (define-values (x _c) (ir-intersect (ffs-range) (ir-set t low high)))
+                  x])])]
+           [undef? (set 0 (sub1 prec))]                 ; GCC 12: the initial [0, prec - 1]
+           [(eq? kind 'clz)
+            (define lo (ir-lower lh))
+            (define-values (mini maxi)
+              (cond
+                [(> lo 0) (values 0 (- prec 1 (floor-log2 lo)))]
+                [else (values 0 (sub1 prec))]))
+            (define mx (to-pattern (ir-upper lh) prec))
+            (set (if (zero? mx) mini (- prec 1 (floor-log2 mx))) maxi)]
+           [(eq? kind 'ctz)
+            (define mx (to-pattern (ir-upper lh) prec))
+            (set 0 (if (zero? mx) (sub1 prec) (floor-log2 mx)))]
+           [else #f]))))
 
 (define (range-of-call r g)
   (define st (st-of r))

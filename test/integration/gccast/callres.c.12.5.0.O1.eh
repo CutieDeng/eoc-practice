@@ -3,12 +3,12 @@
 
 int f1 (unsigned int x)
 {
-  int D.3641;
+  int D.3646;
 
-  D.3641 = __builtin_parity (x);
-  goto <D.3642>;
-  <D.3642>:
-  return D.3641;
+  D.3646 = __builtin_parity (x);
+  goto <D.3647>;
+  <D.3647>:
+  return D.3646;
 }
 
 
@@ -17,13 +17,13 @@ int f1 (unsigned int x)
 
 int f3 (unsigned int x)
 {
-  int D.3643;
+  int D.3648;
 
   _1 = x == 0;
-  D.3643 = (int) _1;
-  goto <D.3644>;
-  <D.3644>:
-  return D.3643;
+  D.3648 = (int) _1;
+  goto <D.3649>;
+  <D.3649>:
+  return D.3648;
 }
 
 
@@ -32,13 +32,13 @@ int f3 (unsigned int x)
 
 int f4 (unsigned int x)
 {
-  int D.3645;
+  int D.3650;
 
   _1 = x | 1;
-  D.3645 = __builtin_ctz (_1);
-  goto <D.3646>;
-  <D.3646>:
-  return D.3645;
+  D.3650 = __builtin_ctz (_1);
+  goto <D.3651>;
+  <D.3651>:
+  return D.3650;
 }
 
 
@@ -47,13 +47,13 @@ int f4 (unsigned int x)
 
 unsigned int f5 (unsigned int x)
 {
-  unsigned int D.3647;
+  unsigned int D.3652;
 
   _1 = __builtin_bswap32 (x);
-  D.3647 = __builtin_bswap32 (_1);
-  goto <D.3648>;
-  <D.3648>:
-  return D.3647;
+  D.3652 = __builtin_bswap32 (_1);
+  goto <D.3653>;
+  <D.3653>:
+  return D.3652;
 }
 
 
@@ -62,13 +62,13 @@ unsigned int f5 (unsigned int x)
 
 int f6 (unsigned int x)
 {
-  int D.3649;
+  int D.3654;
 
   _1 = ~x;
-  D.3649 = __builtin_parity (_1);
-  goto <D.3650>;
-  <D.3650>:
-  return D.3649;
+  D.3654 = __builtin_parity (_1);
+  goto <D.3655>;
+  <D.3655>:
+  return D.3654;
 }
 
 
@@ -77,13 +77,13 @@ int f6 (unsigned int x)
 
 int f7 (short unsigned int s)
 {
-  int D.3651;
+  int D.3656;
 
   _1 = (unsigned int) s;
-  D.3651 = __builtin_clz (_1);
-  goto <D.3652>;
-  <D.3652>:
-  return D.3651;
+  D.3656 = __builtin_clz (_1);
+  goto <D.3657>;
+  <D.3657>:
+  return D.3656;
 }
 
 
@@ -92,13 +92,13 @@ int f7 (short unsigned int s)
 
 int f8 (int x)
 {
-  int D.3653;
+  int D.3658;
 
   _1 = x == 0;
-  D.3653 = (int) _1;
-  goto <D.3654>;
-  <D.3654>:
-  return D.3653;
+  D.3658 = (int) _1;
+  goto <D.3659>;
+  <D.3659>:
+  return D.3658;
 }
 
 
@@ -107,62 +107,94 @@ int f8 (int x)
 
 int f9 (long unsigned int x)
 {
-  int D.3655;
+  int D.3660;
 
   _1 = x & 255;
-  D.3655 = __builtin_popcountl (_1);
-  goto <D.3656>;
-  <D.3656>:
-  return D.3655;
+  D.3660 = __builtin_popcountl (_1);
+  goto <D.3661>;
+  <D.3661>:
+  return D.3660;
 }
 
 
 
-;; Function f10 (f10, funcdef_no=8, decl_uid=3629, cgraph_uid=9, symbol_order=8)
-
-double f10 (double x)
-{
-  double D.3657;
-
-  D.3657 = ABS_EXPR <x>;
-  goto <D.3658>;
-  <D.3658>:
-  return D.3657;
-}
-
-
-
-;; Function f12 (f12, funcdef_no=9, decl_uid=3632, cgraph_uid=10, symbol_order=9)
+;; Function f12 (f12, funcdef_no=8, decl_uid=3629, cgraph_uid=9, symbol_order=8)
 
 int f12 (unsigned int x)
 {
   int t;
-  int D.3659;
+  int D.3662;
 
   t = __builtin_popcount (x);
-  D.3659 = t & 1;
-  goto <D.3660>;
-  <D.3660>:
-  return D.3659;
+  D.3662 = t & 1;
+  goto <D.3663>;
+  <D.3663>:
+  return D.3662;
 }
 
 
 
-;; Function f13 (f13, funcdef_no=10, decl_uid=3636, cgraph_uid=11, symbol_order=10)
+;; Function f13 (f13, funcdef_no=9, decl_uid=3633, cgraph_uid=10, symbol_order=9)
 
 int f13 (unsigned int x)
 {
   unsigned int y;
   int t;
-  int D.3661;
+  int D.3664;
 
   t = __builtin_parity (x);
   y = ~x;
   _1 = __builtin_parity (y);
-  D.3661 = t + _1;
-  goto <D.3662>;
-  <D.3662>:
-  return D.3661;
+  D.3664 = t + _1;
+  goto <D.3665>;
+  <D.3665>:
+  return D.3664;
+}
+
+
+
+;; Function f14 (f14, funcdef_no=10, decl_uid=3638, cgraph_uid=11, symbol_order=10)
+
+int f14 (unsigned int x)
+{
+  int c;
+  int D.3668;
+
+  _1 = x & 15;
+  c = __builtin_popcount (_1);
+  if (c > 4) goto <D.3666>; else goto <D.3667>;
+  <D.3666>:
+  D.3668 = 7;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <D.3669>;
+  <D.3667>:
+  D.3668 = c;
+  goto <D.3669>;
+  <D.3669>:
+  return D.3668;
+}
+
+
+
+;; Function f15 (f15, funcdef_no=11, decl_uid=3642, cgraph_uid=12, symbol_order=11)
+
+int f15 (short unsigned int s)
+{
+  int c;
+  int D.3672;
+
+  _1 = (unsigned int) s;
+  c = __builtin_clz (_1);
+  if (c <= 15) goto <D.3670>; else goto <D.3671>;
+  <D.3670>:
+  D.3672 = 9;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <D.3673>;
+  <D.3671>:
+  D.3672 = c;
+  goto <D.3673>;
+  <D.3673>:
+  return D.3672;
 }
 
 

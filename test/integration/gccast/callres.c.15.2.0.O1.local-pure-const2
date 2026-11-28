@@ -170,31 +170,11 @@ int f9 (long unsigned int x)
 
 
 
-;; Function f10 (f10, funcdef_no=8, decl_uid=4486, cgraph_uid=9, symbol_order=8)
+;; Function f12 (f12, funcdef_no=8, decl_uid=4486, cgraph_uid=9, symbol_order=8)
 
 
 
- local analysis of f10/9
-   scanning: _2 = ABS_EXPR <x_1(D)>;
-  scanning: return _2;
-Function is locally const.
-double f10 (double x)
-{
-  double _2;
-
-  <bb 2> [local count: 1073741824]:
-  _2 = ABS_EXPR <x_1(D)>;
-  return _2;
-
-}
-
-
-
-;; Function f12 (f12, funcdef_no=9, decl_uid=4489, cgraph_uid=10, symbol_order=9)
-
-
-
- local analysis of f12/10
+ local analysis of f12/9
    scanning: _2 = __builtin_parity (x_1(D));
   scanning: return _2;
 Function is locally const.
@@ -210,11 +190,11 @@ int f12 (unsigned int x)
 
 
 
-;; Function f13 (f13, funcdef_no=10, decl_uid=4493, cgraph_uid=11, symbol_order=10)
+;; Function f13 (f13, funcdef_no=9, decl_uid=4490, cgraph_uid=10, symbol_order=9)
 
 
 
- local analysis of f13/11
+ local analysis of f13/10
    scanning: t_2 = __builtin_parity (x_1(D));
   scanning: _3 = t_2 * 2;
   scanning: return _3;
@@ -228,6 +208,52 @@ int f13 (unsigned int x)
   t_2 = __builtin_parity (x_1(D));
   _3 = t_2 * 2;
   return _3;
+
+}
+
+
+
+;; Function f14 (f14, funcdef_no=10, decl_uid=4495, cgraph_uid=11, symbol_order=10)
+
+
+
+ local analysis of f14/11
+   scanning: _1 = x_3(D) & 15;
+  scanning: c_4 = __builtin_popcount (_1);
+  scanning: return c_4;
+Function is locally const.
+int f14 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_3(D) & 15;
+  c_4 = __builtin_popcount (_1);
+  return c_4;
+
+}
+
+
+
+;; Function f15 (f15, funcdef_no=11, decl_uid=4499, cgraph_uid=12, symbol_order=11)
+
+
+
+ local analysis of f15/12
+   scanning: _3 = (unsigned int) s_1(D);
+  scanning: c_2 = __builtin_clz (_3);
+  scanning: return c_2;
+Function is locally const.
+int f15 (short unsigned int s)
+{
+  int c;
+  unsigned int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = (unsigned int) s_1(D);
+  c_2 = __builtin_clz (_3);
+  return c_2;
 
 }
 

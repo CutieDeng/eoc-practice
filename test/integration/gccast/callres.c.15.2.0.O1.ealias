@@ -182,29 +182,7 @@ int f9 (long unsigned int x)
 
 
 
-;; Function f10 (f10, funcdef_no=8, decl_uid=4486, cgraph_uid=9, symbol_order=8)
-
-
-Collapsing static cycles and doing variable substitution
-Building predecessor graph
-Detecting pointer and location equivalences
-Rewriting constraints and unifying variables
-Uniting pointer but not location equivalent variables
-Finding indirect cycles
-Solving graph
-double f10 (double x)
-{
-  double _2;
-
-  <bb 2> :
-  _2 = ABS_EXPR <x_1(D)>;
-  return _2;
-
-}
-
-
-
-;; Function f12 (f12, funcdef_no=9, decl_uid=4489, cgraph_uid=10, symbol_order=9)
+;; Function f12 (f12, funcdef_no=8, decl_uid=4486, cgraph_uid=9, symbol_order=8)
 
 
 Collapsing static cycles and doing variable substitution
@@ -227,7 +205,7 @@ int f12 (unsigned int x)
 
 
 
-;; Function f13 (f13, funcdef_no=10, decl_uid=4493, cgraph_uid=11, symbol_order=10)
+;; Function f13 (f13, funcdef_no=9, decl_uid=4490, cgraph_uid=10, symbol_order=9)
 
 
 Collapsing static cycles and doing variable substitution
@@ -249,6 +227,65 @@ int f13 (unsigned int x)
   _1 = __builtin_parity (x_2(D));
   _5 = _1 + t_3;
   return _5;
+
+}
+
+
+
+;; Function f14 (f14, funcdef_no=10, decl_uid=4495, cgraph_uid=11, symbol_order=10)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int f14 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _2;
+
+  <bb 2> :
+  _1 = x_3(D) & 15;
+  c_4 = __builtin_popcount (_1);
+  if (c_4 > 4)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> :
+  # _2 = PHI <7(3), c_4(2)>
+  return _2;
+
+}
+
+
+
+;; Function f15 (f15, funcdef_no=11, decl_uid=4499, cgraph_uid=12, symbol_order=11)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int f15 (short unsigned int s)
+{
+  int c;
+  unsigned int _6;
+
+  <bb 2> :
+  _6 = (unsigned int) s_3(D);
+  c_5 = __builtin_clz (_6);
+  return c_5;
 
 }
 
