@@ -289,6 +289,14 @@
                                      (force-leaf st m valueize type (append (list code) ops (make-list (- 3 (length ops)) #f)))))
                    'operand-equal? (lambda (x y) (operand-equal? st x y))
                    'nonzero-bits (lambda (x) (get-nonzero-bits st x m))
+                   ;; SSA_NAME_RANGE_INFO and SSA_NAME_DEF_STMT (not through valueize)
+                   'range-info (lambda (x) (range-info st (GS-fndecl st) x))
+                   'nonzero? (lambda (x) (tree-expr-nonzero? st x))
+                   'ssa-def (lambda (x)
+                              (cond [(and m (not (procedure? m))) (mfn-def-stmt m x)]
+                                    [(ssa-def-stmt-oracle) => (lambda (f) (f x))]
+                                    [(procedure? m) 'unknown]
+                                    [else #f]))
                    ;; range_of_expr without a statement: a constant's
                    ;; singleton; an SSA name's range from the active ranger
                    ;; (get_range_query (cfun)) or the global range

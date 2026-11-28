@@ -264,7 +264,9 @@
     ;; ESCAPED = *ESCAPED
     (for ([d (in-list (hash-values escaped))]) (escape! (content-of d)))
     (when changed? (loop)))
-  (set-decl-flag st fndecl 'pta
+  ;; 'pta-ran: PTA has computed SSA_NAME_PTR_INFO solutions in this
+  ;; function at least once (never cleared; inlining clears 'pta only)
+  (set-decl-flag (set-decl-flag st fndecl 'pta-ran #t) fndecl 'pta
                  (pta-info (for/hasheqv ([(k d) (in-hash escaped)]) (values k #t))
                            (for/hasheqv ([(k v) (in-hash names)]) (values k v))
                            (for/hasheqv ([(k v) (in-hash contents)]) (values k v)))))

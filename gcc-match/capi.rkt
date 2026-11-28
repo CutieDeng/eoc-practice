@@ -21,7 +21,7 @@
          (only-in "../src/component/gimple/opt/fold.rkt" type-precision* type-unsigned?*)
          (only-in "../src/component/gimple/gimple-fold.rkt" is-gimple-min-invariant)
          (only-in "../src/component/gimple/opt/irange.rkt"
-                  irange-ti ti-prec ti-min ti-max tinfo ir-undefined? ir-varying? ir-lower ir-upper ir-num-pairs ir-varying))
+                  irange-ti ti-prec ti-min ti-max tinfo ir-get-bitmask ir-undefined? ir-varying? ir-lower ir-upper ir-num-pairs ir-varying))
 (provide (struct-out ty) (struct-out wi) (struct-out c-unknown-exn) (struct-out refproc) c-unknown
          current-st current-host current-predicate capi-ref capi-member-ref capi-names capi-default-value
          c-true? c-equal? tree-code-name->symbol type-of)
@@ -147,6 +147,67 @@
                         [(> exact hi) 1]
                         [else -1])))
   (wi-of-int exact p))
+
+;; get_known_nonzero_bits_1 (tree-ssanames.cc 15.2): the bits known to be
+;; one, from the stored range info's bitmask
+(define (known-nonzero-bits-1 t)
+  (cond
+    [(icst? t) (to-wide t)]
+    [(not (Tree? t)) (c-unknown "get_known_nonzero_bits of ~s" t)]
+    [else
+     (define p (element-precision t))
+     (cond
+       [(or (not (eq? (tree-code t) 'ssa_name)) (pointer? t)) (wi-of-int 0 p)]
+       [(not (integral? t)) (wi-of-int 0 p)]
+       [else
+        (define r ((hash-ref (current-host) 'range-info) t))
+        (cond
+          [(or (not r) (ir-undefined? r)) (wi-of-int 0 p)]
+          [else
+           (define bm (ir-get-bitmask r))             ; (mask . value)
+           (wi-of-int (bitwise-and (cdr bm) (bitwise-not (car bm))) p)])])]))
+
+;; ---- ptrs_compare_unequal (tree-ssa-alias.cc) ---------------------------------
+;; get_base_address
+(define (base-address t)
+  (let loop ([t t])
+    (cond
+      [(and (Tree? t) (memq (tree-code t) '(component_ref array_ref array_range_ref bit_field_ref realpart_expr imagpart_expr view_convert_expr)))
+       (loop (tree-operand t 0))]
+      [(and (Tree? t) (memq (tree-code t) '(mem_ref target_mem_ref)) (eq? (tree-code (tree-operand t 0)) 'addr_expr))
+       (tree-operand (tree-operand t 0) 0)]
+      [(and (Tree? t) (eq? (tree-code t) 'with_size_expr)) #f]
+      [else t])))
+;; SSA_NAME_PTR_INFO solutions exist only once the function's own PTA ran:
+;; inlined names get none without IPA PTA, and the infos CCP / VRP create
+;; (alignment, nonnull) are pt_solution_reset, ANYTHING and NULL, for which
+;; every branch below answers false.  After PTA the solution is needed.
+(define (ptrs-compare-unequal p1 p2)
+  (define v15? (>= (gcc-major-version (st)) 15))               ; the SSA / SSA and SSA / 0 cases
+  (define (obj-of p)
+    (cond
+      [(and (Tree? p) (eq? (tree-code p) 'addr_expr))
+       (define tem (base-address (tree-operand p 0)))
+       (cond
+         [(not tem) (values 'fail p)]
+         [(memq (tree-code tem) '(var_decl parm_decl result_decl)) (values tem p)]
+         [(eq? (tree-code tem) 'mem_ref) (values #f (tree-operand tem 0))]
+         [else (values #f p)])]
+      [else (values #f p)]))
+  (let/ec return
+    (define-values (o1 q1) (obj-of p1))
+    (when (eq? o1 'fail) (return #f))
+    (define-values (o2 q2) (obj-of p2))
+    (when (eq? o2 'fail) (return #f))
+    (define (ssa? x) (and (Tree? x) (eq? (tree-code x) 'ssa_name)))
+    (define-values (obj1 ptr1 obj2 ptr2)
+      (if (and (ssa? q1) o2) (values o2 q2 o1 q1) (values o1 q1 o2 q2)))
+    (define pta? (decl-flag (st) (GS-fndecl (st)) 'pta-ran #f))
+    (cond
+      [(and obj1 obj2) #f]
+      [(and obj1 (ssa? ptr2)) (if pta? (c-unknown "ptrs_compare_unequal with points-to solutions") #f)]
+      [(and (ssa? ptr1) v15?) (if pta? (c-unknown "ptrs_compare_unequal with points-to solutions") #f)]
+      [else #f])))
 
 ;; ---- modes -----------------------------------------------------------------
 (struct md (name) #:transparent)
@@ -469,6 +530,25 @@
    (lambda (t)
      (unless (and (Tree? t) (memq (tree-code t) '(ssa_name integer_cst))) (c-unknown "tree_nonzero_bits of ~a" (and (Tree? t) (tree-code t))))
      (wi-of-int ((hash-ref (current-host) 'nonzero-bits) t) (type-precision* (st) (tree-type t))))
+   "get_known_nonzero_bits"
+   (lambda (t)
+     (unless (>= (gcc-major-version (st)) 14) (c-unknown "get_known_nonzero_bits before GCC 14"))
+     (define (k1 x) (known-nonzero-bits-1 x))
+     (cond
+       [(and (Tree? t) (eq? (tree-code t) 'bit_ior_expr)) (wi-op2 (k1 (tree-operand t 0)) (k1 (tree-operand t 1)) (lambda (a b p) (bitwise-ior a b)))]
+       [(and (Tree? t) (eq? (tree-code t) 'ssa_name))
+        (define g ((hash-ref (current-host) 'ssa-def) t))
+        (when (eq? g 'unknown) (c-unknown "SSA_NAME_DEF_STMT without the function's statements"))
+        (if (and (gassign? g) (eq? (gassign-code g) 'bit_ior_expr))
+            (wi-op2 (wi-op2 (k1 t) (k1 (gassign-rhs1 g)) (lambda (a b p) (bitwise-ior a b))) (k1 (gassign-rhs2 g))
+                    (lambda (a b p) (bitwise-ior a b)))
+            (k1 t))]
+       [else (k1 t)]))
+   "ptrs_compare_unequal" (lambda (a b) (ptrs-compare-unequal a b))
+   "tree_expr_nonzero_p"
+   (lambda (t)
+     (unless (and (Tree? t) (memq (tree-code t) '(integer_cst ssa_name addr_expr))) (c-unknown "tree_expr_nonzero_p of ~a" (and (Tree? t) (tree-code t))))
+     ((hash-ref (current-host) 'nonzero?) t))
    "gcc_unreachable" (lambda () (c-unknown "gcc_unreachable reached"))
    "gcc_assert" (lambda (v) (unless (c-true? v) (c-unknown "gcc_assert failed")) (void))
    ;; machine modes (the 'mode attribute of types: "QI" "SI" "DI" "SF" "BLK" ...)
