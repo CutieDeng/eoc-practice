@@ -959,9 +959,13 @@
   (reference-insert! v (vuse-ssa-val v vuse) ops (tree-type op)
                      (if (ssa-name? result) (SSA-VAL v result) result) vdef))
 
-;; calls: (fn . valueized args) as the key
+;; calls: (fn . valueized args) as the key; a direct callee by its decl
+;; (operand_equal_p on two &DECL of one declaration)
 (define (call-ops v g)
-  (define fn (gcall-fn g))
+  (define fn0 (gcall-fn g))
+  (define fn (if (and fn0 (eq? (tree-code fn0) 'addr_expr) (eq? (tree-code (tree-operand fn0 0)) 'function_decl))
+                 (list 'fndecl (decl-uid (tree-operand fn0 0)))
+                 fn0))
   (cons (vro 'call_expr (gcall-fntype g) fn #f #f -1)
         (append* (for/list ([a (in-pvector (gcall-args g))])
                    (let-values ([(ops _) (valueize-refs v (copy-reference-ops v a))]) ops)))))

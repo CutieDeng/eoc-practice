@@ -1,0 +1,113 @@
+int f1 (unsigned int x)
+{
+  int D.4498;
+
+  D.4498 = __builtin_parity (x);
+  return D.4498;
+}
+
+
+int f3 (unsigned int x)
+{
+  int D.4500;
+
+  _1 = x == 0;
+  D.4500 = (int) _1;
+  return D.4500;
+}
+
+
+int f4 (unsigned int x)
+{
+  int D.4502;
+
+  _1 = x | 1;
+  D.4502 = __builtin_ctz (_1);
+  return D.4502;
+}
+
+
+unsigned int f5 (unsigned int x)
+{
+  unsigned int D.4504;
+
+  _1 = __builtin_bswap32 (x);
+  D.4504 = __builtin_bswap32 (_1);
+  return D.4504;
+}
+
+
+int f6 (unsigned int x)
+{
+  int D.4506;
+
+  _1 = ~x;
+  D.4506 = __builtin_parity (_1);
+  return D.4506;
+}
+
+
+int f7 (short unsigned int s)
+{
+  int D.4508;
+
+  _1 = (unsigned int) s;
+  D.4508 = __builtin_clz (_1);
+  return D.4508;
+}
+
+
+int f8 (int x)
+{
+  int D.4510;
+
+  _1 = x == 0;
+  D.4510 = (int) _1;
+  return D.4510;
+}
+
+
+int f9 (long unsigned int x)
+{
+  int D.4512;
+
+  _1 = x & 255;
+  D.4512 = __builtin_popcountl (_1);
+  return D.4512;
+}
+
+
+double f10 (double x)
+{
+  double D.4514;
+
+  D.4514 = ABS_EXPR <x>;
+  return D.4514;
+}
+
+
+int f12 (unsigned int x)
+{
+  int D.4516;
+  int t;
+
+  t = __builtin_popcount (x);
+  D.4516 = t & 1;
+  return D.4516;
+}
+
+
+int f13 (unsigned int x)
+{
+  int D.4518;
+  int t;
+  unsigned int y;
+
+  t = __builtin_parity (x);
+  y = ~x;
+  _1 = __builtin_parity (y);
+  D.4518 = t + _1;
+  return D.4518;
+}
+
+

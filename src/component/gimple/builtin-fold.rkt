@@ -45,7 +45,7 @@
 
 (provide strlen-tree-fails? fold-builtin-call fold-snprintf-chk fold-sprintf-to-copy c-getstr string-arg
          addr-object-size fold-object-size-call object-size-value fold-memcpy fold-memcpy-chk fold-memory-chk fold-memset
-         plain-int-type char-array-type range-bounds-hook)
+         plain-int-type char-array-type range-bounds-hook builtin-decl/types)
 
 (define (builtin-code d)
   (define b (and d (tree-attr d 'built-in #f)))
@@ -133,6 +133,31 @@
                                           (cons 'attributes (fourth proto))
                                           (cons 'late-node late?))))
        (define nums (hash-ref (hash-ref (GS-globals st) 'symbols (hash)) (string-append "__builtin_" (first proto)) #f))
+       (define d* (if nums
+                      (tree-set-attr (tree-set-attr d 'symbol-order (first nums)) 'cgraph-uid (second nums))
+                      d))
+       (values d* (gs-set-globals st (hash-set (GS-globals st) key d*))))]))
+
+;; builtin_decl_implicit (CODE) for a call a match.pd result builds: the
+;; unit's own declaration when a body refers to it, one made before, or a
+;; new one of return type RET and argument types ARGS (a late node)
+(define (builtin-decl/types st code name ret args attrs)
+  (define key (string->symbol code))
+  (cond
+    [(hash-ref (hash-ref (GS-globals st) 'tu-builtin-fns (hash)) code #f) => (lambda (a) (values (tree-operand a 0) st))]
+    [(hash-ref (GS-globals st) key #f) => (lambda (d) (values d st))]
+    [else
+     (let*-values ([(fnty st) (function-type st ret args)]
+                   [(uid st) (fresh-uid st)])
+       (define d (make-tree 'function_decl #:type fnty
+                            #:attrs (list (cons 'uid uid) (cons 'name name)
+                                          (cons 'built-in code) (cons 'public #t) (cons 'external #t)
+                                          (cons 'artificial #f) (cons 'ignored #f) (cons 'static #f) (cons 'used #f)
+                                          (cons 'addressable #f) (cons 'readonly #t) (cons 'register #f) (cons 'volatile #f)
+                                          (cons 'result #f) (cons 'arguments (pvector-empty)) (cons 'size #f) (cons 'size-unit #f)
+                                          (cons 'attributes attrs)
+                                          (cons 'late-node #t))))
+       (define nums (hash-ref (hash-ref (GS-globals st) 'symbols (hash)) name #f))
        (define d* (if nums
                       (tree-set-attr (tree-set-attr d 'symbol-order (first nums)) 'cgraph-uid (second nums))
                       d))

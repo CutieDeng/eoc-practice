@@ -1,0 +1,107 @@
+
+;; Function f1 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_parity (x);
+}
+
+
+;; Function f3 (null)
+;; enabled by -tree-original
+
+
+{
+  return x == 0;
+}
+
+
+;; Function f4 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_ctz (x | 1);
+}
+
+
+;; Function f5 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_bswap32 (__builtin_bswap32 (x));
+}
+
+
+;; Function f6 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_parity (~x);
+}
+
+
+;; Function f7 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_clz ((unsigned int) s);
+}
+
+
+;; Function f8 (null)
+;; enabled by -tree-original
+
+
+{
+  return x == 0;
+}
+
+
+;; Function f9 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_popcountl (x & 255);
+}
+
+
+;; Function f10 (null)
+;; enabled by -tree-original
+
+
+{
+  return ABS_EXPR <x>;
+}
+
+
+;; Function f12 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = __builtin_popcount (x);
+
+    int t = __builtin_popcount (x);
+  return t & 1;
+}
+
+
+;; Function f13 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = __builtin_parity (x);
+  unsigned int y = ~x;
+
+    int t = __builtin_parity (x);
+    unsigned int y = ~x;
+  return __builtin_parity (y) + t;
+}
+

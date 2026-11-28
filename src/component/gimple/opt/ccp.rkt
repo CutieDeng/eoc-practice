@@ -62,7 +62,7 @@
          "range-info.rkt"
          "mfn.rkt"
          (only-in "../gimple-fold.rkt" fold-const-aggregate-ref/valueized)
-         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? use-count-oracle simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-state-box def-operand-valueize ssa-def-stmt-oracle))
+         (only-in "simplify.rkt" simplify-builtin-call gimple-fold-stmt-to-constant follow-ssa-edges? use-count-oracle simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-state-box def-operand-valueize ssa-def-stmt-oracle))
 
 (provide ccp dce-from-worklist)
 
@@ -712,6 +712,9 @@
        [(gcond? g) (replace! (gimple-cond-make c g (not (integer-zerop r))))]
        [(gassign? g) (replace! (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (tree-code r) r #f #f))]
        [else #f])]
+    ;; gimple_simplify of a built-in call (fold_stmt with
+    ;; follow_single_use_edges)
+    [(and (gcall? g) (parameterize ([follow-ssa-edges? 'single-use]) (simplify-builtin-call st m values g))) => replace!]
     ;; gimple_fold_call -> gimple_fold_builtin (the object size and
     ;; snprintf_chk cases)
     [(fold-object-size-call st g) => replace!]

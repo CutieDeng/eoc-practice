@@ -103,9 +103,11 @@
       (define top
         (for/first ([k (in-list (dt-kids (matcher-root mt)))]
                     #:when (let ([e (dt-op k)])
-                             (and (expr? e) (operator-id? (expr-operation e))
+                             (and (expr? e)
                                   (= (length (expr-ops e)) (length ops))
-                                  (code-matches? (expr-operation e) code))))
+                                  (if (string? code)
+                                      (fn-matches? (expr-operation e) code)
+                                      (and (operator-id? (expr-operation e)) (code-matches? (expr-operation e) code))))))
           k))
       (cond
         [(not top) #f]
@@ -336,14 +338,15 @@
 (define (leaf-missing mt s) (car (leaf-info mt s)))
 (define (leaf-translated? mt s) (null? (leaf-missing mt s)))
 ;; result operations this interpreter builds: tree codes only
-(define (result-supported? o)
+;; a function may be the outermost result operation; nested calls are not built
+(define (result-supported? o [top? #t])
   (cond
     [(not o) #t]
-    [(capture? o) (result-supported? (capture-what o))]
-    [(expr? o) (and (let ([id (first-subst (expr-operation o))]) (or (operator-id? id) (predicate-id? id)))
-                    (andmap result-supported? (expr-ops o)))]
-    [(if-expr? o) (and (result-supported? (if-expr-true o)) (result-supported? (if-expr-false o)))]
-    [(with-expr? o) (result-supported? (with-expr-sub o))]
+    [(capture? o) (result-supported? (capture-what o) #f)]
+    [(expr? o) (and (let ([id (first-subst (expr-operation o))]) (or (operator-id? id) (predicate-id? id) (and top? (fn-id? id))))
+                    (andmap (lambda (x) (result-supported? x #f)) (expr-ops o)))]
+    [(if-expr? o) (and (result-supported? (if-expr-true o) top?) (result-supported? (if-expr-false o) top?))]
+    [(with-expr? o) (result-supported? (with-expr-sub o) top?)]
     [else #t]))
 
 ;; capture_info for GIMPLE: captures whose expression is :s (force_single_use)
@@ -364,7 +367,10 @@
 (define (gen-simplify mt host env n)
   (define s (dt-s n))
   (define info (leaf-info mt s))
-  (unless (null? (car info)) (raise (unknown (cons (simplify-id s) (car info)))))
+;; names outside capi.rkt raise unknown when evaluated: C's && / ?: / if
+  ;; skip the same code GCC skips, so the answer is GCC's either way
+  (define blocking (filter (lambda (n) (member n '("<parse error>" "<result operation>"))) (car info)))
+  (unless (null? blocking) (raise (unknown (cons (simplify-id s) blocking))))
   (stat! (list 'reached (simplify-id s)))
   (define indexes (dt-indexes n))
   (define captures
@@ -423,6 +429,16 @@
 ;; the top-level result: (list code op0 op1 op2) in simplify-step's format
 (define (transform-top mt host cenv indexes r type lseq? fail)
   (cond
+    ;; a call result: (list 'cfn "CFN_..." op ...), for the host to build
+    [(and (expr? r) (fn-id? (first-subst (expr-operation r))))
+     (when (expr-force-leaf? r) (raise (unknown "a forced-leaf call result")))
+     (define name (let ([op (expr-operation r)])
+                    (if (user-id? op)
+                        (let ([v (hash-ref (c-env-iters cenv) (user-id-id op) #f)]) (and (symbol? v) (symbol->string v)))
+                        (fn-id-id op))))
+     (unless name (raise (unknown "an unbound function operator")))
+     (define ops (for/list ([o (in-list (expr-ops r))]) (transform mt host cenv indexes o type lseq? fail 2)))
+     (list* 'cfn name ops)]
     [(expr? r)
      (define opr (first-subst (expr-operation r)))
      (define ops (transform-operands mt host cenv indexes r opr type lseq? fail))

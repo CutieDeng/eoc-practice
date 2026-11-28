@@ -129,9 +129,11 @@
 
 (define (import-tu tu #:optimize [optimize 0])
   (define st0 (make-gs (TU-gcc-version tu) #:next-uid (add1 (max-uid tu)) #:optimize optimize))
+  (define builtins (make-hash))          ; BUILT_IN_ code -> &decl, the unit's built-in callees
   (define st1
     (for/fold ([st st0]) ([fn (in-list (TU-fns tu))])
       (define-values (d b st*) (convert-fn st fn))
+      (when b (collect-builtin-decls! b builtins))
       ;; a function defined in the unit: a call serialized before the
       ;; definition refers to a snapshot of the decl still marked
       ;; DECL_EXTERNAL (the prototype); the passes run after parsing,
@@ -139,8 +141,26 @@
       (if b (set-decl-flag st* d 'defined #t) st*)))
   ;; the end-of-unit symbol numbers by name (nodes a fold introduces)
   (define st2 (install-global-types st1))
-  (gs-set-globals st2 (hash-set (GS-globals st2) 'symbols
-                                (for/hash ([e (in-list (TU-symbols tu))]) (values (car e) (cdr e))))))
+  (gs-set-globals st2 (hash-set (hash-set (GS-globals st2) 'symbols
+                                          (for/hash ([e (in-list (TU-symbols tu))]) (values (car e) (cdr e))))
+                                'tu-builtin-fns (for/hash ([(k v) (in-hash builtins)]) (values k v)))))
+
+;; the calls' &DECL of the BUILT_IN_NORMAL functions a body calls (DECL is
+;; the one decl GCC's builtin_decl_implicit returns for that code)
+(define (collect-builtin-decls! t acc)
+  (define seen (make-hasheq))
+  (let walk ([t t])
+    (when (and (Tree? t) (not (hash-ref seen t #f)))
+      (hash-set! seen t #t)
+      (cond
+        [(and (eq? (tree-code t) 'addr_expr) (Tree? (tree-operand t 0)) (eq? (tree-code (tree-operand t 0)) 'function_decl))
+         (define b (tree-attr (tree-operand t 0) 'built-in #f))
+         (when (and (string? b) (regexp-match? #rx"^BUILT_IN_" b) (not (hash-ref acc b #f)))
+           (hash-set! acc b t))]
+        [(eq? (tree-code t) 'function_decl) (void)]
+        [else
+         (for ([o (in-pvector (tree-ops t))]) (walk o))
+         (for ([k '(body vars)]) (let ([v (tree-attr t k #f)]) (cond [(Tree? v) (walk v)] [(pvector? v) (for ([x (in-pvector v)]) (walk x))])))]))))
 
 (define (import-fn st fn)
   (define-values (decl body st1) (convert-fn st fn))
