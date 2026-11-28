@@ -1,0 +1,95 @@
+
+;; Function main (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool dbg = 0;
+  char * old = 0B;
+
+    _Bool dbg = 0;
+    char * old = 0B;
+  if (argc > 1)
+    {
+      dbg = 1;
+    }
+  if (get () != 0)
+    {
+      return 1;
+    }
+  if (old == 0B && (int) !dbg)
+    {
+      set (1);
+    }
+  return 0;
+}
+return 0;
+
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  return ~x & 1;
+}
+
+
+;; Function g (null)
+;; enabled by -tree-original
+
+
+{
+  int x = y & 3;
+
+    int x = y & 3;
+  set (x);
+  return ~x & 3;
+}
+
+
+;; Function h (null)
+;; enabled by -tree-original
+
+
+{
+  int m = -1;
+
+    int m = -1;
+  return x ^ m;
+}
+
+
+;; Function k (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool c = a < b;
+  _Bool one = 1;
+
+    _Bool c = a < b;
+    _Bool one = 1;
+  return (int) (c ^ one);
+}
+
+
+;; Function e (null)
+;; enabled by -tree-original
+
+
+{
+  short unsigned int t = 48640;
+
+    short unsigned int t = 48640;
+  if (*(unsigned char *) &t == 190)
+    {
+      return 1;
+    }
+  if (*((unsigned char *) &t + 1) == 190)
+    {
+      return 2;
+    }
+  return 0;
+}
+

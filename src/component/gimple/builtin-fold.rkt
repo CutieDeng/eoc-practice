@@ -43,7 +43,7 @@
          (only-in "gimple-fold.rkt" array-ref-low-bound array-ref-element-size fold-build-mem-ref is-gimple-reg-type)
          (only-in "object-size.rkt" compute-builtin-object-size M64))
 
-(provide fold-builtin-call fold-snprintf-chk fold-sprintf-to-copy c-getstr string-arg
+(provide strlen-tree-fails? fold-builtin-call fold-snprintf-chk fold-sprintf-to-copy c-getstr string-arg
          addr-object-size fold-object-size-call object-size-value fold-memcpy fold-memcpy-chk fold-memory-chk fold-memset
          plain-int-type char-array-type range-bounds-hook)
 
@@ -748,3 +748,20 @@
              (define ref (fold-build-mem-ref st et dest (build-int-cst st (ptr-type st) 0)))
              (define store (gassign (gcall-loc g) (gcall-flags g) ref 'integer_cst (build-int-cst st et cval) #f #f))
              (values (if lhs (list store (gassign (gcall-loc g) (hasheq) lhs (tree-code dest) dest #f #f)) (list store)) st)]))])]))
+
+;; get_range_strlen_tree failing on a non-SSA operand T (pointer-valued
+;; loads only; the other forms are taken as not failing)
+(define (strlen-tree-fails? st t)
+  (define (array-type? ty) (eq? (type-code st ty) 'array_type))
+  (case (tree-code t)
+    [(mem_ref)
+     (not (and (array-type? (tree-type t))
+               (eq? (type-code st (type-type st (tree-type t))) 'integer_type)
+               (eq? (tree-code (tree-operand t 0)) 'addr_expr)))]
+    [(component_ref) (not (array-type? (tree-type (tree-operand t 1))))]
+    [(array_ref)
+     (define ot (let loop ([ty (tree-type (tree-operand t 0))])
+                  (if (and (array-type? ty) (array-type? (type-type st ty))) (loop (type-type st ty)) ty)))
+     (not (and (array-type? ot) (integral-type-p st (type-type st ot))))]
+    [(var_decl parm_decl) (not (array-type? (tree-type t)))]
+    [else #f]))

@@ -1,0 +1,66 @@
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  switch ((int) *(*(argv + (sizetype) ((long unsigned int) j * 8)) + 1))
+    {
+      case 98:;
+      a ();
+      goto <D.3622>;
+      case 100:;
+      b ();
+      goto <D.3622>;
+      case 120:;
+      a ();
+      b ();
+      goto <D.3622>;
+      <D.3622>:;
+    }
+  return 0;
+}
+
+
+;; Function g (null)
+;; enabled by -tree-original
+
+
+{
+  long unsigned int n = strlen ((const char *) *(argv + (sizetype) ((long unsigned int) j * 8)));
+
+    long unsigned int n = strlen ((const char *) *(argv + (sizetype) ((long unsigned int) j * 8)));
+  if (n > 1)
+    {
+      a ();
+    }
+  return n;
+}
+
+
+;; Function h (null)
+;; enabled by -tree-original
+
+
+{
+  return strlen ((const char *) p->name) + 1;
+}
+
+
+;; Function k (null)
+;; enabled by -tree-original
+
+
+{
+  return strlen ((const char *) gp) + 2;
+}
+
+
+;; Function m (null)
+;; enabled by -tree-original
+
+
+{
+  return strlen ((const char *) tab[i]) + 3;
+}
+

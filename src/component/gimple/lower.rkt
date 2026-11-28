@@ -64,14 +64,24 @@
   ;; finds no length; "Global Exported" from GCC 13 on, kept in the
   ;; decl flag 'lower-messages.  Ported cases of the failure: a pointer
   ;; variable or parameter that does not point to an array, a temporary
-  ;; set by a call.  Not ported: the other arguments (left without range)
+  ;; set by a call, a temporary copied from a load get_range_strlen_tree
+  ;; fails on (strlen-tree-fails?).  Not ported: the other arguments
+  ;; (left without range)
   (define (strlen-range st g)
     (define lhs (gcall-lhs g))
     (define d (gcall-fndecl g))
     (define args (gcall-args g))
     (define (unknown? a)
       (cond
-        [(ssa-name? a) (gcall? (hash-ref ssa-defs (ssa-name-version a) #f))]
+        [(ssa-name? a)
+         (define g (hash-ref ssa-defs (ssa-name-version a) #f))
+         (cond
+           [(gcall? g) #t]
+           ;; a copy: get_range_strlen of its rhs
+           [(and (gassign? g) (eq? (gimple-rhs-class st (gassign-code g)) 'single))
+            (define r (gassign-rhs1 g))
+            (if (ssa-name? r) (unknown? r) (strlen-tree-fails? st r))]
+           [else #f])]
         [(memq (tree-code a) '(var_decl parm_decl))
          (define ty (tree-type a))
          (and (pointer-type-p st ty) (not (eq? (type-code st (type-type st ty)) 'array_type)))]

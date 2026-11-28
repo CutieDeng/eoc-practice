@@ -42,6 +42,7 @@
          "../../../driver/dominance/dom.rkt"
          "../state.rkt"
          "../tree.rkt"
+         (only-in "../builtin-fold.rkt" strlen-tree-fails?)
          "../gimple.rkt"
          "../gimplify.rkt"
          "../cfg.rkt"
@@ -411,7 +412,8 @@
      (cond
        [(and (integral-type-p st ti) (<= (type-precision* st ti) (type-precision* st (tree-type idx)))
              (or (not mn) (fits? mn)) (or (not mx) (fits? mx)))
-        (dce-add! f idx)
+        ;; the old index is not queued for simple DCE (pass_forwprop
+        ;; queues the uses of a statement only when fold_stmt changed it)
         ;; the case labels keep their values (preprocess_case_label_vec_for_gimple drops none here)
         (mfn-replace! m id (gswitch (gswitch-loc g) (gswitch-flags g) def (gswitch-default-case g) cases))
         #t]
@@ -424,9 +426,13 @@
 ;; [0, max_object_size () - 2] (set_strlen_range / set_range_info;
 ;; "Global Exported" from GCC 13 on).  get_range_strlen fails for a
 ;; default definition, a call result, an assignment other than a copy /
-;; nop conversion / COND_EXPR, and a PHI whose arguments all fail.  Not
-;; ported: lengths of constant strings and arrays (the call folded to a
-;; constant, the bounded range), COND_EXPR and non-SSA arguments.
+;; nop conversion / COND_EXPR, a PHI whose arguments all fail, and (in
+;; get_range_strlen_tree, c_strlen finding no string) a pointer loaded
+;; through a MEM_REF that is not an integer array of a declaration, a
+;; COMPONENT_REF whose field is not an array, an ARRAY_REF whose element
+;; is not integral, or a non-array PARM_DECL / VAR_DECL.  Not ported:
+;; lengths of constant strings and arrays (the call folded to a constant,
+;; the bounded range), COND_EXPR and the other non-SSA operands.
 ;; ------------------------------------------------------------
 
 (define (strlen-range! st fndecl m id emit!)
@@ -446,7 +452,7 @@
 (define (strlen-unknown? st m arg)
   (let walk ([t arg] [seen '()])
     (cond
-      [(not (ssa-name? t)) #f]
+      [(not (ssa-name? t)) (strlen-tree-fails? st t)]
       [(memv (ssa-name-version t) seen) #t]
       [else
        (define d (mfn-def-stmt m t))

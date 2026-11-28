@@ -1,0 +1,118 @@
+int main (int argc, char * * argv)
+{
+  int D.4497;
+
+  {
+    _Bool dbg;
+    char * old;
+
+    dbg = 0;
+    old = 0B;
+    if (argc > 1) goto <D.4493>; else goto <D.4494>;
+    <D.4493>:
+    dbg = 1;
+    <D.4494>:
+    _1 = get ();
+    if (_1 != 0) goto <D.4495>; else goto <D.4496>;
+    <D.4495>:
+    D.4497 = 1;
+    // predicted unlikely by early return (on trees) predictor.
+    return D.4497;
+    <D.4496>:
+    _2 = old == 0B;
+    _3 = ~dbg;
+    _4 = _2 & _3;
+    if (_4 != 0) goto <D.4498>; else goto <D.4499>;
+    <D.4498>:
+    set (1);
+    <D.4499>:
+    D.4497 = 0;
+    return D.4497;
+  }
+  D.4497 = 0;
+  return D.4497;
+}
+
+
+int f (int x)
+{
+  int D.4501;
+
+  _1 = ~x;
+  D.4501 = _1 & 1;
+  return D.4501;
+}
+
+
+int g (int y)
+{
+  int D.4503;
+  int x;
+
+  x = y & 3;
+  set (x);
+  _1 = ~x;
+  D.4503 = _1 & 3;
+  return D.4503;
+}
+
+
+int h (int x)
+{
+  int D.4505;
+  int m;
+
+  m = -1;
+  D.4505 = x ^ m;
+  return D.4505;
+}
+
+
+int k (int a, int b)
+{
+  int D.4507;
+  _Bool c;
+  _Bool one;
+
+  c = a < b;
+  one = 1;
+  _1 = c ^ one;
+  D.4507 = (int) _1;
+  return D.4507;
+}
+
+
+int e ()
+{
+  int D.4511;
+  short unsigned int t;
+
+  try
+    {
+      t = 48640;
+      t.0_1 = &t;
+      _2 = MEM[(unsigned char *)t.0_1];
+      if (_2 == 190) goto <D.4509>; else goto <D.4510>;
+      <D.4509>:
+      D.4511 = 1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4511;
+      <D.4510>:
+      _3 = &t + 1;
+      _4 = *_3;
+      if (_4 == 190) goto <D.4512>; else goto <D.4513>;
+      <D.4512>:
+      D.4511 = 2;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4511;
+      <D.4513>:
+      D.4511 = 0;
+      return D.4511;
+    }
+  finally
+    {
+      t = {CLOBBER(eos)};
+    }
+}
+
+

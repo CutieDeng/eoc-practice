@@ -25,6 +25,8 @@
 ;; match.pd rules ported (fold.rkt holds the constant folding):
 ;;   x + 0, x - 0, x * 1, x * 0, x & 0, x & -1, x | 0, x | -1, x ^ 0,
 ;;   x / 1, x << 0, x >> 0, x - x, x ^ x, x & x, x | x, -(-x), ~~x,
+;;   ~X & C -> X ^ C (nonzero bits), X ^ ~0 -> ~X, BIT_FIELD_REF of an
+;;   INTEGER_CST,
 ;;   (T) x for a useless conversion,
 ;;   -(A + C) -> -C - A, -(A - B) -> B - A, -1 - A -> ~A, ~A + 1 -> -A,
 ;;   -A - 1 -> ~A, x == x / x != x, (a cmp b) != 0 / == 0 on booleans,
@@ -64,7 +66,7 @@
          (only-in "../gimple-fold.rkt" get-addr-base-and-unit-offset maybe-fold-reference fold-gimple-assign-single
                   fold-const-aggregate-ref/valueized fold-build-mem-ref bool-compare-identity))
 
-(provide follow-ssa-edges? simplify-state-box def-operand-valueize current-range-query lookup-hook use-count-oracle materialize-hook tree-expr-nonzero? fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide follow-ssa-edges? simplify-state-box def-operand-valueize ssa-def-stmt-oracle current-range-query lookup-hook use-count-oracle materialize-hook tree-expr-nonzero? fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -225,6 +227,30 @@
   (define g (and (ssa-name? v) (follow-def? m v) (mfn-def-stmt m v)))
   (and g (gassign? g) (values (gassign-code g) (gassign-rhs1 g) (gassign-rhs2 g))))
 
+;; get_nonzero_bits (tree-ssanames.cc) as a bit pattern of X's precision:
+;; a constant's bits, an integral SSA name's range-info nonzero bits, all
+;; ones otherwise (SSA_NAME_PTR_INFO alignment is not modelled).  GCC >=
+;; 15 also intersects the nonzero bits of the operands of a BIT_AND_EXPR
+;; definition (SSA_NAME_DEF_STMT: M's definition, else the
+;; ssa-def-stmt-oracle parameter)
+(define ssa-def-stmt-oracle (make-parameter #f))
+(define (get-nonzero-bits st x [m #f])
+  (define prec (type-precision* st (tree-type x)))
+  (define (nz1 t)
+    (cond
+      [(icst? t) (to-pattern (integer-cst-value t) prec)]
+      [(and (ssa-name? t) (integral-type-p st (tree-type t)))
+       (define info (range-info st (GS-fndecl st) t))
+       (if (and info (not (ir-undefined? info))) (to-pattern (ir-nonzero-bits info) prec) (to-pattern -1 prec))]
+      [else (to-pattern -1 prec)]))
+  (define g
+    (and (>= (gcc-major-version st) 15) (ssa-name? x)
+         (cond [(and m (not (procedure? m))) (mfn-def-stmt m x)]
+               [(ssa-def-stmt-oracle) => (lambda (f) (f x))]
+               [else #f])))
+  (if (and g (gassign? g) (eq? (gassign-code g) 'bit_and_expr))
+      (bitwise-and (nz1 x) (nz1 (gassign-rhs1 g)) (nz1 (gassign-rhs2 g)))
+      (nz1 x)))
 (define (all-ones? st t)
   (and (icst? t)
        (let ([prec (type-precision* st (tree-type t))])
@@ -275,6 +301,15 @@
        [(and (>= (gcc-major-version st) 15) (memq code '(trunc_div_expr exact_div_expr rshift_expr))
              integral? (icst? b) (eq? ac 'plus_expr) (icst? a2)
              (div-plus-const st m valueize type code a (if (ssa-name? a1) (valueize a1) a1) a2 b))]
+       ;; match.pd 12.5:1117 / 15.2:1582: (bit_and (bit_not SSA_NAME@0)
+       ;; INTEGER_CST@1) -> (bit_xor @0 @1) when get_nonzero_bits (@0) &
+       ;; ~@1 == 0.  Its first operand is an expression, which genmatch's
+       ;; decision tree tries before the capture patterns (x & 0, x & -1)
+       [(and (eq? code 'bit_and_expr) (eq? ac 'bit_not_expr) (icst? b) (ssa-name? a1)
+             (integral-type-p st (tree-type a1))
+             (zero? (bitwise-and (get-nonzero-bits st a1 m)
+                                 (bitwise-not (to-pattern (integer-cst-value b) (type-precision* st (tree-type a1)))))))
+        (bin 'bit_xor_expr a1 b)]
        ;; x * 0, x & 0
        [(and (memq code '(mult_expr bit_and_expr)) (integer-zerop b) integral?) (val (build-int-cst st type 0))]
        ;; (-A) * (-B) -> A * B
@@ -286,18 +321,14 @@
        ;; match.pd 12.5:1233 / 15.2:1697 (GIMPLE): x & C -> x when
        ;; get_nonzero_bits (x) & ~C == 0
        [(and (eq? code 'bit_and_expr) (ssa-name? a) (icst? b) (integral-type-p st (tree-type a))
-             (let* ([prec (type-precision* st (tree-type a))]
-                    [info (range-info st (GS-fndecl st) a)]
-                    [nz (if (and info (not (ir-undefined? info))) (to-pattern (ir-nonzero-bits info) prec) (to-pattern -1 prec))])
-               (zero? (bitwise-and nz (bitwise-not (to-pattern (integer-cst-value b) prec))))))
+             (zero? (bitwise-and (get-nonzero-bits st a m)
+                                 (bitwise-not (to-pattern (integer-cst-value b) (type-precision* st (tree-type a)))))))
         (val a)]
        ;; match.pd 15.2:1714 (GIMPLE, GCC >= 14): x | C -> C when
        ;; get_nonzero_bits (x) & ~C == 0
        [(and (>= (gcc-major-version st) 14) (eq? code 'bit_ior_expr) (ssa-name? a) (icst? b) (integral-type-p st (tree-type a))
-             (let* ([prec (type-precision* st (tree-type a))]
-                    [info (range-info st (GS-fndecl st) a)]
-                    [nz (if (and info (not (ir-undefined? info))) (to-pattern (ir-nonzero-bits info) prec) (to-pattern -1 prec))])
-               (zero? (bitwise-and nz (bitwise-not (to-pattern (integer-cst-value b) prec))))))
+             (zero? (bitwise-and (get-nonzero-bits st a m)
+                                 (bitwise-not (to-pattern (integer-cst-value b) (type-precision* st (tree-type a)))))))
         (val b)]
        ;; (bit_xor (cmp @0 @1) integer_truep) -> the inverted comparison
        ;; (12.5 and 15.2; integral / pointer operands have no NaNs)
@@ -311,6 +342,9 @@
        [(and (memq code '(bit_and_expr bit_ior_expr)) (same-operand? a b)) (val a)]
        ;; (bitop (convert @0) (convert? @1)) -> (convert (bitop @0 (convert @1)))
        [(and (memq code '(bit_and_expr bit_ior_expr bit_xor_expr)) (bitop-hoist-convert st m valueize type code a b defr))]
+       ;; match.pd 12.5:1219 / 15.2:1683: X ^ ~0 -> ~X (after the patterns
+       ;; whose first operand is an expression)
+       [(and (eq? code 'bit_xor_expr) integral? (all-ones? st b)) (un 'bit_not_expr a)]
        ;; (X cmp1 C1) & / | (X cmp2 C2)
        [(and (memq code '(bit_and_expr bit_ior_expr)) (combine-comparisons-rule st valueize type code a b defr))]
        ;; (X << C1) & C2, (X >> C1) & C2 with the bits the shift zeroes
@@ -455,7 +489,7 @@
 ;; constant compares its bits; an integral SSA name's global range
 ;; (get_range_query (cfun) is the global query outside ranger passes)
 ;; must not contain W, or W must have a bit outside its nonzero bits
-(define (expr-not-equal-to? st t w)
+(define (expr-not-equal-to? st t w [m #f])
   (cond
     [(icst? t) (not (= (to-pattern (integer-cst-value t) (type-precision* st (tree-type t))) w))]
     [(and (ssa-name? t) (integral-type-p st (tree-type t)))
@@ -463,8 +497,7 @@
      (define ti* (tinfo st (tree-type t)))
      (define prec (ti-prec ti*))
      (define r (let ([q (current-range-query)]) (or (and q (q t)) (gimple-range-global st fn t))))
-     (define info (range-info st fn t))
-     (define nz (if (and info (not (ir-undefined? info))) (to-pattern (ir-nonzero-bits info) prec) (to-pattern -1 prec)))
+     (define nz (get-nonzero-bits st t m))
      (or (and (not (ir-undefined? r)) (not (ir-contains? r (from-pattern w ti*))))
          (not (zero? (to-pattern (bitwise-and w (bitwise-not nz)) prec))))]
     [else #f]))
@@ -578,7 +611,7 @@
   (define smin (arithmetic-shift 1 (sub1 prec)))
   (define wraps? (type-unsigned?* st type))     ; TYPE_OVERFLOW_WRAPS (no -fwrapv)
   (define plus? (eq? code 'plus_expr))
-  (define (ne? t w) (expr-not-equal-to? st t w))
+  (define (ne? t w) (expr-not-equal-to? st t w m))
   (define (nonzero? t) (tree-expr-nonzero? st t))
   (define one (build-int-cst st type 1))
   (define-values (a0 a1) (mult-ops a))
@@ -1739,6 +1772,14 @@
   (define (prec t) (type-attr st t 'precision #f))
   (cond
     [(not xty) #f]
+    ;; gimple_resimplify3's constant folding: fold_ternary BIT_FIELD_REF
+    ;; of a constant through native_encode_expr / native_interpret_expr
+    ;; (little-endian), here for an INTEGER_CST read as an integral type:
+    ;; byte-aligned, the bytes inside the constant's type and at least
+    ;; the result type's size
+    [(and (icst? x) (integral-type-p st xty) (integral-type-p st type) (icst? size) (icst? pos)
+          (bit-field-ref-of-cst st type x (integer-cst-value size) (integer-cst-value pos)))
+     => as-value]
     [(and d (eq? (tree-code d) 'bit_field_ref))
      (bfr (tree-operand d 0) size
           (build-int-cst st (tree-type (tree-operand d 2)) (+ (integer-cst-value (tree-operand d 2)) (integer-cst-value pos))))]
@@ -1758,6 +1799,19 @@
                    (zero? (remainder (prec xty) 8)) (zero? (remainder (prec type) 8)))))
      (conv 'nop_expr x)]
     [else #f]))
+
+;; BITSIZE bits at BITPOS of the integer constant X as TYPE, or #f
+(define (bit-field-ref-of-cst st type x bitsize bitpos)
+  (define xbytes (let ([u (type-attr st (tree-type x) 'size-unit #f)]) (and (icst? u) (integer-cst-value u))))
+  (define tbytes (let ([u (type-attr st type 'size-unit #f)]) (and (icst? u) (integer-cst-value u))))
+  (and xbytes tbytes (zero? (remainder bitpos 8)) (zero? (remainder bitsize 8)) (<= bitsize 512)
+       (let* ([off (quotient bitpos 8)]
+              [len (min (quotient bitsize 8) (- xbytes off))])
+         (and (> len 0) (>= (* 8 len) bitsize) (>= len tbytes)
+              (let* ([xprec (type-precision* st (tree-type x))]
+                     [bits (to-pattern (integer-cst-value x) (* 8 xbytes))]
+                     [v (bitwise-and (arithmetic-shift bits (- bitpos)) (sub1 (arithmetic-shift 1 (* 8 tbytes))))])
+                (and xprec (build-int-cst st type v)))))))
 
 ;; fold_stmt_1's first step (12.5 and 15.2 alike): maybe_canonicalize_
 ;; mem_ref_addr on a single assignment's rhs (a reference or an address)

@@ -62,7 +62,7 @@
          "range-info.rkt"
          "mfn.rkt"
          (only-in "../gimple-fold.rkt" fold-const-aggregate-ref/valueized)
-         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? use-count-oracle simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-state-box def-operand-valueize))
+         (only-in "simplify.rkt" gimple-fold-stmt-to-constant follow-ssa-edges? use-count-oracle simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-state-box def-operand-valueize ssa-def-stmt-oracle))
 
 (provide ccp dce-from-worklist)
 
@@ -408,7 +408,8 @@
   (define (valueize-1 t)
     (if (and (ssa-name? t) (not (ssa-default-def? t)) (sim-again-def? c t)) t (valueize t)))
   (or (let ([r (parameterize ([follow-ssa-edges? (not generic-cond?)] [use-count-oracle (use-counts-of (C-cfg c))]
-                              [def-operand-valueize valueize-1])
+                              [def-operand-valueize valueize-1]
+                              [ssa-def-stmt-oracle (lambda (t) (eng-def-stmt (C-eng c) t))])
                  (gimple-fold-stmt-to-constant st def-of g valueize))])
         (and r (or (ssa-name? r) (is-gimple-min-invariant st r)) r))
       (gimple-simplify-const st g valueize)
