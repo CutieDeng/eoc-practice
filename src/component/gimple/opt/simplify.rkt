@@ -62,6 +62,7 @@
          "../gimple.rkt"
          "../gimplify.rkt"
          "ssa-ops.rkt"
+         (only-in "fnspec.rkt" call-builtin-code)
          "fold.rkt"
          "irange.rkt"
          "range-info.rkt"
@@ -298,6 +299,12 @@
                    ;; SSA_NAME_RANGE_INFO and SSA_NAME_DEF_STMT (not through valueize)
                    'range-info (lambda (x) (range-info st (GS-fndecl st) x))
                    'nonzero? (lambda (x) (tree-expr-nonzero? st x))
+                   ;; gimple_call_combined_fn: internal calls are not modelled
+                   'combined-fn (lambda (g)
+                                  (cond [(gcall-internal? g) 'unknown]
+                                        [(call-builtin-code st g) => (lambda (c) (string-append "CFN_" c))]
+                                        [else #f]))
+                   'call-args (lambda (g) (for/list ([x (in-pvector (gcall-args g))]) x))
                    'num-uses (lambda (x) (if (and m (not (procedure? m))) (mfn-num-uses m x) 'unknown))
                    'ssa-def (lambda (x)
                               (cond [(and m (not (procedure? m))) (mfn-def-stmt m x)]

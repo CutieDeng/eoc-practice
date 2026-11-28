@@ -77,6 +77,13 @@
     [(operator-id? id) (eq? code (op-code-symbol id))]
     [else #f]))
 
+;; does combined function CFN (a "CFN_..." name) select kid operation ID
+(define (fn-matches? id cfn)
+  (cond
+    [(user-id? id) (for/or ([s (in-list (user-id-substitutes id))]) (fn-matches? s cfn))]
+    [(fn-id? id) (equal? (fn-id-id id) cfn)]
+    [else #f]))
+
 ;; ---- the walk -------------------------------------------------------------------
 (struct succeed (value))                   ; raised to the enclosing function
 (struct unknown (why))                     ; raised to gimple-match
@@ -175,7 +182,15 @@
            [(and (gphi? d) (pair? gimple-exprs)
                  (for/or ([k (in-list gimple-exprs)]) (let ([e (dt-op k)]) (and (expr-match-phi? e) (code-matches? (expr-operation e) 'cond_expr)))))
             (raise (unknown "COND_EXPR matched on a PHI"))]
-           [(and (gcall? d) (pair? fns)) (raise (unknown "a call matched as a combined function"))]
+           ;; gimple_call_combined_fn: a CFN name, #f for CFN_LAST
+           [(and (gcall? d) (pair? fns))
+            (define cfn ((hash-ref host 'combined-fn) d))
+            (when (eq? cfn 'unknown) (raise (unknown "an internal function call")))
+            (when cfn
+              (define nargs (length ((hash-ref host 'call-args) d)))
+              (for ([k (in-list fns)]
+                    #:when (and (fn-matches? (expr-operation (dt-op k)) cfn) (= (length (expr-ops (dt-op k))) nargs)))
+                (gen-node mt host env k d)))]
            [else (void)]))
        (for ([k (in-list generic-exprs)] #:when (code-matches? (expr-operation (dt-op k)) 'ssa_name))
          (gen-node mt host env k #f))]
@@ -224,8 +239,7 @@
 (define (gimple-expr-ops mt host env n e def)
   (define id (first-subst (expr-operation e)))
   (define nops (length (expr-ops e)))
-  (unless (operator-id? id) (raise (unknown "a function operand")))
-  (define code (operator-id-code id))
+  (define code (if (operator-id? id) (operator-id-code id) "CALL"))
   (define tree-ops?
     (or (expr-generic? e) (member code '("REALPART_EXPR" "IMAGPART_EXPR" "BIT_FIELD_REF" "VIEW_CONVERT_EXPR"))))
   (define ops
@@ -238,6 +252,7 @@
            (unless (and (Tree? c) (or (eq? (tree-code c) 'ssa_name) (is-gimple-min-invariant (current-st) c)))
              (fail #f))
            (valueize host c)]
+          [(gcall? def) (valueize host (list-ref ((hash-ref host 'call-args) def) i))]
           [else (valueize host (case i [(0) (gassign-rhs1 def)] [(1) (gassign-rhs2 def)] [else (gassign-rhs3 def)]))]))))
   (when ops
     (define opno ((matcher-commutative-op mt) id))
