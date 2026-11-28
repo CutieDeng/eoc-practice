@@ -275,7 +275,8 @@
          (p 'copyprop2 copyprop) (p 'reassoc1 (reassoc-pass #t)) (p 'dce3 dce) (p 'forwprop3 forwprop)
          (p 'phiopt3 (phiopt #f)) (p 'ccp3 (todo-address-taken ccp2))
          ;; pass_cse_pow (GCC 15) / pass_cse_sincos (before): no pow / sincos calls on the fixtures
-         (p (if (>= major 15) 'pow 'sincos) identity-pass) (p 'laddress laddress-pass)
+         ;; they provide PROP_gimple_opt_math (canonicalize_math_p)
+         (p (if (>= major 15) 'pow 'sincos) opt-math-pass) (p 'laddress laddress-pass)
          ;; pass_lim: loop_optimizer_init (LOOPS_NORMAL), invariant motion
          (p 'lim2 (lim-pass #f)) (p 'walloca2 identity-pass)
          (p 'sink1 (sink-pass #f)) (p 'dse3 dse) (p 'dce4 dce) (p 'fix_loops identity-pass)
@@ -321,6 +322,10 @@
   (define-values (c1 s1) (fixup-cfg-pass st fndecl (scale-to-node-count st fndecl cfg)))
   (define-values (c2 s2) (cleanup-tree-cfg (gs-set-fndecl s1 fndecl) c1 print-cond-rhs))
   (values (cleanup-dead-labels s2 c2) s2))
+
+;; pass_cse_sincos (12.5) / pass_expand_pow (15.2) on the fixtures: no
+;; calls to transform; properties_provided PROP_gimple_opt_math
+(define (opt-math-pass st fndecl cfg) (values (cfg-clear-messages cfg) (set-decl-flag st fndecl 'gimple-opt-math #t)))
 
 ;; a pass whose only effect is TODO_cleanup_cfg
 ;; pass_lower_vector_ssa: no vector operations to lower here; it

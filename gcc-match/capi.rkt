@@ -13,7 +13,7 @@
 ;; integers, booleans, wide ints (wi val prec: VAL the bit pattern of PREC
 ;; bits; widest_int: PREC #f, VAL signed).
 
-(require racket/list racket/match
+(require racket/list racket/match racket/math
          "../src/kernel/ir/gimple/types.rkt"
          "../src/component/gimple/state.rkt"
          "../src/component/gimple/tree.rkt"
@@ -22,7 +22,7 @@
          (only-in "../src/component/gimple/gimple-fold.rkt" is-gimple-min-invariant)
          (only-in "../src/component/gimple/opt/irange.rkt"
                   irange-ti ti-prec ti-min ti-max tinfo ir-get-bitmask ir-undefined? ir-varying? ir-lower ir-upper ir-num-pairs ir-varying))
-(provide (struct-out ty) (struct-out wi) (struct-out c-unknown-exn) (struct-out refproc) c-unknown
+(provide (struct-out ty) (struct-out wi) (struct-out c-unknown-exn) (struct-out refproc) (struct-out lazy) c-unknown
          current-st current-host current-predicate capi-ref capi-member-ref capi-names capi-default-value
          c-true? c-equal? tree-code-name->symbol type-of)
 
@@ -40,6 +40,8 @@
 ;; a function whose arguments at POSITIONS are C++ references: the
 ;; evaluator passes the variable's box there
 (struct refproc (positions proc))
+;; a global whose value depends on the state (integer_type_node)
+(struct lazy (thunk))
 (define (st) (current-st))
 
 (define (c-true? v) (not (or (eq? v #f) (eqv? v 0))))
@@ -208,6 +210,72 @@
       [(and obj1 (ssa? ptr2)) (if pta? (c-unknown "ptrs_compare_unequal with points-to solutions") #f)]
       [(and (ssa? ptr1) v15?) (if pta? (c-unknown "ptrs_compare_unequal with points-to solutions") #f)]
       [else #f])))
+
+;; ---- const_binop / int_const_binop (fold-const.cc, 12.5 and 15.2 alike) -----
+(define (comparison-code? c) (memq c '(lt_expr le_expr gt_expr ge_expr eq_expr ne_expr)))
+(define (compare-csts code a b)
+  (define x (int-value a)) (define y (int-value b))
+  (case code [(lt_expr) (< x y)] [(le_expr) (<= x y)] [(gt_expr) (> x y)] [(ge_expr) (>= x y)] [(eq_expr) (= x y)] [(ne_expr) (not (= x y))]))
+(define (int-const-binop code a b)
+  (cond
+    [(not (and (icst? a) (icst? b)))
+     (when (and (Tree? a) (Tree? b) (memq (tree-code a) '(integer_cst real_cst)) (memq (tree-code b) '(integer_cst real_cst)))
+       (c-unknown "const_binop of real constants"))
+     (if (and (Tree? a) (Tree? b) (constant-class-p (st) a) (constant-class-p (st) b))
+         (c-unknown "const_binop of ~a and ~a" (tree-code a) (tree-code b))
+         #f)]
+    [else
+     (define u (tree-type a))
+     (define p (type-precision* (st) u))
+     (define sg (if (type-unsigned?* (st) u) 'unsigned 'signed))
+     (define x (wi-of-int (int-value a) p))
+     ;; arg2 at arg1's precision, extended by its own type's sign
+     (define y (wi-of-int (int-value b) p))
+     (define (sv w) (signed-of w sg))
+     (define lo (if (eq? sg 'unsigned) 0 (- (arithmetic-shift 1 (sub1 p)))))
+     (define hi (if (eq? sg 'unsigned) (mask p) (mask (sub1 p))))
+     (define-values (r ovf)
+       (case code
+         [(plus_expr pointer_plus_expr) (let ([e (+ (sv x) (sv y))]) (values e (not (<= lo e hi))))]
+         [(minus_expr) (let ([e (- (sv x) (sv y))]) (values e (not (<= lo e hi))))]
+         [(mult_expr) (let ([e (* (sv x) (sv y))]) (values e (not (<= lo e hi))))]
+         [(bit_and_expr) (values (bitwise-and (wi-val x) (wi-val y)) #f)]
+         [(bit_ior_expr) (values (bitwise-ior (wi-val x) (wi-val y)) #f)]
+         [(bit_xor_expr) (values (bitwise-xor (wi-val x) (wi-val y)) #f)]
+         [(lshift_expr rshift_expr)
+          (define n (wi-signed y))
+          (cond
+            [(< n 0) (values 'none #f)]
+            [(eq? code 'lshift_expr) (values (if (>= n p) 0 (arithmetic-shift (wi-val x) n)) #f)]
+            [else (values (if (>= n p) (if (< (sv x) 0) -1 0) (arithmetic-shift (sv x) (- n))) #f)])]
+         [(trunc_div_expr exact_div_expr trunc_mod_expr)
+          (cond
+            [(zero? (wi-val y)) (values 'none #f)]
+            [else
+             (define q (quotient (sv x) (sv y)))
+             (values (if (eq? code 'trunc_mod_expr) (remainder (sv x) (sv y)) q) (not (<= lo q hi)))])]
+         [(min_expr) (values (min (sv x) (sv y)) #f)]
+         [(max_expr) (values (max (sv x) (sv y)) #f)]
+         [else (c-unknown "const_binop ~a" code)]))
+     (cond
+       [(eq? r 'none) #f]
+       [else
+        ;; force_fit_type: TREE_OVERFLOW for signed overflow (overflowable 1)
+        (define over (or (and (eq? sg 'signed) ovf) (tree-attr a 'overflow #f) (tree-attr b 'overflow #f)))
+        (define t (build-int u r))
+        (if over
+            (make-tree 'integer_cst #:type u #:attrs (list (cons 'value (int-value t)) (cons 'constant #t) (cons 'overflow #t)))
+            t)])]))
+(define (wi-div a b sg)
+  (unless (and (wi? a) (wi-prec a)) (c-unknown "wide int division"))
+  (define y (signed-of b sg))
+  (when (zero? y) (c-unknown "wide int division by zero"))
+  (wi-of-int (quotient (signed-of a sg) y) (wi-prec a)))
+(define (float-query t what f)
+  (cond
+    [(not (float-type? t)) #f]
+    [(and (Tree? t) (eq? (tree-code t) 'real_cst) (real? (tree-attr t 'real #f))) (f (tree-attr t 'real #f))]
+    [else (c-unknown "~a of a floating-point operand" what)]))
 
 ;; ---- modes -----------------------------------------------------------------
 (struct md (name) #:transparent)
@@ -549,6 +617,84 @@
    (lambda (t)
      (unless (and (Tree? t) (memq (tree-code t) '(integer_cst ssa_name addr_expr))) (c-unknown "tree_expr_nonzero_p of ~a" (and (Tree? t) (tree-code t))))
      ((hash-ref (current-host) 'nonzero?) t))
+   ;; options (verified with gcc-12 / gcc-15 -O1 -Q --help=optimizers)
+   "flag_errno_math" (box 1)
+   "flag_non_call_exceptions" (box 0)
+   "canonicalize_math_p" (lambda () (not (decl-flag (st) (GS-fndecl (st)) 'gimple-opt-math #f)))
+   ;; constant folding
+   "const_binop"
+   (case-lambda
+     [(code a b) (int-const-binop code a b)]
+     [(code x a b)
+      (cond
+        [(and (symbol? code) (comparison-code? code))
+         (unless (and (icst? a) (icst? b)) (c-unknown "const_binop comparison of non-constants"))
+         (define u (type-of x))
+         (unless (or (integral-type-p (st) u) (pointer-type-p (st) u)) (c-unknown "const_binop comparison result type"))
+         (build-int u (if (compare-csts code a b) 1 0))]
+        [else (c-unknown "const_binop with a type and ~a" code)])])
+   "int_const_binop" (lambda (code a b [overflowable 1]) (unless (eqv? overflowable 1) (c-unknown "int_const_binop overflowable ~a" overflowable)) (int-const-binop code a b))
+   "drop_tree_overflow" (lambda (t) (unless (icst? t) (c-unknown "drop_tree_overflow of a non-INTEGER_CST")) (build-int (tree-type t) (int-value t)))
+   "TREE_SIDE_EFFECTS" (lambda (t) (and (Tree? t) (tree-side-effects t) #t))
+   "inverse_conditions_p"
+   (lambda (c1 c2)
+     (define (cmp? t) (and (Tree? t) (comparison-class-p (st) t)))
+     (and (cmp? c1) (cmp? c2)
+          (eq? (invert-comparison (tree-code c1) (float-type? (tree-operand c1 0))) (tree-code c2))
+          ((hash-ref (current-host) 'operand-equal?) (tree-operand c1 0) (tree-operand c2 0))
+          ((hash-ref (current-host) 'operand-equal?) (tree-operand c1 1) (tree-operand c2 1))))
+   ;; NaN / infinity queries: false when the type has none
+   "tree_expr_maybe_nan_p" (lambda (t) (float-query t "tree_expr_maybe_nan_p" (lambda (v) (nan? v))))
+   "tree_expr_nan_p" (lambda (t) (float-query t "tree_expr_nan_p" (lambda (v) (nan? v))))
+   "tree_expr_maybe_infinite_p" (lambda (t) (float-query t "tree_expr_maybe_infinite_p" (lambda (v) (infinite? v))))
+   "tree_expr_maybe_signaling_nan_p" (lambda (t) #f)                ; HONOR_SNANS: flag_signaling_nans = 0
+   ;; integer constants
+   "tree_int_cst_sign_bit"
+   (lambda (t) (unless (icst? t) (c-unknown "tree_int_cst_sign_bit"))
+     (define p (type-precision* (st) (tree-type t)))
+     (if (bitwise-bit-set? (bitwise-and (int-value t) (mask p)) (sub1 p)) 1 0))
+   "tree_int_cst_equal"
+   (lambda (a b) (or (equal? a b) (and (icst? a) (icst? b) (= (int-value a) (int-value b)))))
+   "tree_fits_uhwi_p" (lambda (t) (and (icst? t) (<= 0 (int-value t) (mask 64))))
+   "tree_fits_shwi_p" (lambda (t) (and (icst? t) (<= (- (arithmetic-shift 1 63)) (int-value t) (mask 63))))
+   "tree_to_uhwi" (lambda (t) (unless (and (icst? t) (<= 0 (int-value t) (mask 64))) (c-unknown "tree_to_uhwi")) (int-value t))
+   "tree_to_shwi" (lambda (t) (unless (and (icst? t) (<= (- (arithmetic-shift 1 63)) (int-value t) (mask 63))) (c-unknown "tree_to_shwi")) (int-value t))
+   "integer_type_node" (lazy (lambda () (ty (integer-type (st)))))
+   "build_each_one_cst" (lambda (x) (build-const (type-of x) 1 "build_each_one_cst"))
+   "num_imm_uses"
+   (lambda (t) (define n ((hash-ref (current-host) 'num-uses) t)) (when (eq? n 'unknown) (c-unknown "num_imm_uses without use lists")) n)
+   ;; wide ints
+   "wi::only_sign_bit_p"
+   (lambda (w [p #f])
+     (unless (and (wi? w) (wi-prec w)) (c-unknown "wi::only_sign_bit_p"))
+     (define q (or p (wi-prec w)))
+     (= (bitwise-and (wi-val w) (mask q)) (arithmetic-shift 1 (sub1 q))))
+   "wi::neg_p" (lambda (w [sg 'signed]) (if (eq? sg 'unsigned) #f (< (wi-signed-any w) 0)))
+   "wi::exact_log2"
+   (lambda (w) (define v (wi-unsigned w)) (if (and (> v 0) (= v (arithmetic-shift 1 (sub1 (integer-length v))))) (sub1 (integer-length v)) -1))
+   "wi::clz" (lambda (w) (unless (and (wi? w) (wi-prec w)) (c-unknown "wi::clz")) (- (wi-prec w) (integer-length (wi-val w))))
+   "wi::ctz" (lambda (w) (unless (and (wi? w) (wi-prec w)) (c-unknown "wi::ctz"))
+               (if (zero? (wi-val w)) (wi-prec w) (let loop ([v (wi-val w)] [n 0]) (if (odd? v) n (loop (arithmetic-shift v -1) (add1 n))))))
+   "wi::popcount" (lambda (w) (unless (and (wi? w) (wi-prec w)) (c-unknown "wi::popcount"))
+                    (let loop ([v (wi-val w)] [n 0]) (if (zero? v) n (loop (arithmetic-shift v -1) (+ n (bitwise-and v 1))))))
+   "wi::mask" (lambda (width neg p) (wi-of-int (let ([m (mask width)]) (if (c-true? neg) (bitwise-not m) m)) p))
+   "wi::shifted_mask" (lambda (start width neg p) (wi-of-int (let ([m (arithmetic-shift (mask width) start)]) (if (c-true? neg) (bitwise-not m) m)) p))
+   "wi::zext" (lambda (w off) (unless (and (wi? w) (wi-prec w)) (c-unknown "wi::zext")) (wi-of-int (bitwise-and (wi-val w) (mask off)) (wi-prec w)))
+   "wi::sext"
+   (lambda (w off) (unless (and (wi? w) (wi-prec w)) (c-unknown "wi::sext"))
+     (define v (bitwise-and (wi-val w) (mask off)))
+     (wi-of-int (if (and (> off 0) (bitwise-bit-set? v (sub1 off))) (- v (arithmetic-shift 1 off)) v) (wi-prec w)))
+   "wi::uhwi" (lambda (v p) (wi-of-int v p))
+   "wi::shwi" (lambda (v p) (wi-of-int v p))
+   "wi::sdiv_trunc" (lambda (a b) (wi-div a b 'signed))
+   "wi::udiv_trunc" (lambda (a b) (wi-div a b 'unsigned))
+   "wi::div_trunc" (lambda (a b sg [ovf #f]) (when ovf (c-unknown "wi::div_trunc with overflow")) (wi-div a b sg))
+   "wi::multiple_of_p"
+   (lambda (a b sg [res #f])
+     (when res (c-unknown "wi::multiple_of_p with a result"))
+     (define x (signed-of a sg)) (define y (signed-of b sg))
+     (when (zero? y) (c-unknown "wi::multiple_of_p by zero"))
+     (zero? (remainder x y)))
    "gcc_unreachable" (lambda () (c-unknown "gcc_unreachable reached"))
    "gcc_assert" (lambda (v) (unless (c-true? v) (c-unknown "gcc_assert failed")) (void))
    ;; machine modes (the 'mode attribute of types: "QI" "SI" "DI" "SF" "BLK" ...)

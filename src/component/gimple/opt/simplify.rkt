@@ -283,6 +283,12 @@
                    'build (lambda (type code ops lseq?)
                             (cond
                               [(> (length ops) 2) 'unknown]
+                              [(eq? code 'view_convert_expr)
+                                   (define x (car ops))
+                                   (if (int-view-convert? st type x)
+                                       (build-operand st m valueize lseq? type 'nop_expr x #f)
+                                       'unknown)]
+                              [(and (eq? (gimple-rhs-class st code) 'single) (not (eq? code (tree-code (car ops))))) 'unknown]
                               [else (build-operand st m valueize lseq? type code (car ops) (and (pair? (cdr ops)) (cadr ops)))]))
                    'force-leaf (lambda (type code ops)
                                  (if (> (length ops) 3) 'unknown
@@ -292,6 +298,7 @@
                    ;; SSA_NAME_RANGE_INFO and SSA_NAME_DEF_STMT (not through valueize)
                    'range-info (lambda (x) (range-info st (GS-fndecl st) x))
                    'nonzero? (lambda (x) (tree-expr-nonzero? st x))
+                   'num-uses (lambda (x) (if (and m (not (procedure? m))) (mfn-num-uses m x) 'unknown))
                    'ssa-def (lambda (x)
                               (cond [(and m (not (procedure? m))) (mfn-def-stmt m x)]
                                     [(ssa-def-stmt-oracle) => (lambda (f) (f x))]
@@ -308,7 +315,7 @@
                                       (gimple-range-global st (GS-fndecl st) t))]
                                  [else #f]))))
          (define ops (cond [c (list a b c)] [b (list a b)] [else (list a)]))
-         (define r (gimple-match-proc host code type ops))
+         (define r (genmatch-top-result st type (gimple-match-proc host code type ops)))
          ;; tracing also computes the hand-written rules' answer (no new
          ;; statements) for comparison
          (when (genmatch-trace)
@@ -316,6 +323,26 @@
                              (parameterize ([genmatch-interp? #f] [materialize-hook #f] [genmatch-trace #f])
                                (simplify-step st m valueize type code a b c))))
          (and (pair? r) r))))
+
+;; match.pd folds (view_convert X) of integral / pointer types of one
+;; precision to (convert X) (12.5 and 15.2)
+(define (int-view-convert? st type x)
+  (define tx (tree-type x))
+  (and tx (or (integral-type-p st type) (pointer-type-p st type))
+       (or (integral-type-p st tx) (pointer-type-p st tx))
+       (= (type-precision* st type) (type-precision* st tx))))
+;; a top-level result whose code is a GIMPLE_SINGLE_RHS operation (not a
+;; value): (view_convert X) as (convert X); others are left to the
+;; hand-written rules
+(define (genmatch-top-result st type r)
+  (cond
+    [(not (pair? r)) r]
+    [(not (cadr r)) r]
+    [(eq? (car r) (tree-code (cadr r))) r]
+    [(eq? (car r) 'view_convert_expr)
+     (if (int-view-convert? st type (cadr r)) (list 'nop_expr (cadr r) #f #f) 'unknown)]
+    [(eq? (gimple-rhs-class st (car r)) 'single) 'unknown]
+    [else r]))
 
 ;; one simplification step on (code op1 op2 op3) with result TYPE:
 ;; #f, or (list code op1 op2 op3) with a GIMPLE rhs class (single rhs = a value)

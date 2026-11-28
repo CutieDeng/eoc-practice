@@ -33,7 +33,7 @@
          "../src/component/gimple/tree.rkt"
          (only-in "../src/component/gimple/gimplify.rkt" tree-swap-operands-p)
          (only-in "../src/component/gimple/gimple-fold.rkt" is-gimple-min-invariant))
-(provide gimple-match matcher-stats leaf-translated? load-matcher (struct-out matcher))
+(provide gimple-match matcher-stats leaf-translated? leaf-missing load-matcher (struct-out matcher))
 
 (define-runtime-path vendor-dir "vendor")
 
@@ -517,6 +517,7 @@
      (define e (capi-ref name))
      (cond
        [(box? e) (unbox e)]
+       [(lazy? e) ((lazy-thunk e))]
        [e e]
        [(hash-ref (tree-code-names (matcher-version (current-matcher))) name #f) (tree-code-name->symbol name)]
        [else (raise (unknown (format "name ~a" name)))])]))
@@ -725,7 +726,7 @@
 ;; not fall below the counts of the commit that added the interpreter
 (module+ test
   (require rackunit)
-  (for ([v '("12.5.0" "15.2.0")] [floor '(390 524)])
+  (for ([v '("12.5.0" "15.2.0")] [floor '(461 613)])
     (define mt (load-matcher v))
     (define fr (genmatch-front (build-path vendor-dir v "match.pd") #:mode 'gimple))
     (define ss (append (front-simplifiers fr) (append-map predicate-id-matchers (front-predicates fr))))
