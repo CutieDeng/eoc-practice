@@ -261,8 +261,8 @@
                       k)
                     '()
                     (format "~a ~a" v mode))
-      ;; the cfn-operators.pd include is recorded once
-      (check-equal? (hash-ref h 'missing-include 0) 1))
+      ;; cfn-operators.pd is vendored next to match.pd
+      (check-equal? (hash-ref h 'missing-include 0) 0))
     ;; (simplify ...) occurrences: the text count equals the GIMPLE and
     ;; GENERIC readings together minus the ones outside #if (read twice)
     (define text-count (length (regexp-match* #px"\\(simplify\\b" src)))
