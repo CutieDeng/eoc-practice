@@ -1,124 +1,172 @@
 int f1 (char * s)
 {
-  int D.3637;
+  int D.3649;
   char c;
 
   c = *s;
   _1 = c == 45;
   _2 = c == 47;
   _3 = _1 | _2;
-  D.3637 = (int) _3;
-  return D.3637;
+  D.3649 = (int) _3;
+  return D.3649;
 }
 
 
 int f2 (int x)
 {
-  int D.3639;
+  int D.3651;
 
   _1 = x == 43;
   _2 = x == 75;
   _3 = _1 | _2;
-  D.3639 = (int) _3;
-  return D.3639;
+  D.3651 = (int) _3;
+  return D.3651;
 }
 
 
 int f3 (int x)
 {
-  int D.3641;
+  int D.3653;
 
   _1 = x > 1;
   _2 = x <= 5;
   _3 = _1 & _2;
-  D.3641 = (int) _3;
-  return D.3641;
+  D.3653 = (int) _3;
+  return D.3653;
 }
 
 
 void f4 ()
 {
   VID.0_1 = VID;
-  if (VID.0_1 == 0) goto <D.3643>; else goto <D.3644>;
-  <D.3643>:
+  if (VID.0_1 == 0) goto <D.3655>; else goto <D.3656>;
+  <D.3655>:
   PID.1_2 = PID;
-  if (PID.1_2 == 0) goto <D.3645>; else goto <D.3646>;
-  <D.3645>:
+  if (PID.1_2 == 0) goto <D.3657>; else goto <D.3658>;
+  <D.3657>:
   VID = 1;
   PID = 2;
-  <D.3646>:
-  <D.3644>:
+  <D.3658>:
+  <D.3656>:
 }
 
 
 int f5 (int x)
 {
-  int D.3650;
-
-  if (x == 3) goto <D.3647>; else goto <D.3649>;
-  <D.3649>:
-  if (x == 4) goto <D.3647>; else goto <D.3648>;
-  <D.3647>:
-  D.3650 = g (x);
-  // predicted unlikely by early return (on trees) predictor.
-  return D.3650;
-  <D.3648>:
-  D.3650 = 0;
-  return D.3650;
-}
-
-
-int f7 (unsigned int x, unsigned int y)
-{
-  int D.3656;
-
-  if (x <= 7) goto <D.3652>; else goto <D.3653>;
-  <D.3652>:
-  if (y <= 7) goto <D.3654>; else goto <D.3655>;
-  <D.3654>:
-  D.3656 = g (2);
-  // predicted unlikely by early return (on trees) predictor.
-  return D.3656;
-  <D.3655>:
-  <D.3653>:
-  D.3656 = 0;
-  return D.3656;
-}
-
-
-int f8 (int x, int y)
-{
   int D.3662;
 
-  if (x < 0) goto <D.3658>; else goto <D.3659>;
-  <D.3658>:
-  if (y < 0) goto <D.3660>; else goto <D.3661>;
-  <D.3660>:
-  D.3662 = g (3);
+  if (x == 3) goto <D.3659>; else goto <D.3661>;
+  <D.3661>:
+  if (x == 4) goto <D.3659>; else goto <D.3660>;
+  <D.3659>:
+  D.3662 = g (x);
   // predicted unlikely by early return (on trees) predictor.
   return D.3662;
-  <D.3661>:
-  <D.3659>:
+  <D.3660>:
   D.3662 = 0;
   return D.3662;
 }
 
 
-int f9 (int x, short int y)
+int f7 (unsigned int x, unsigned int y)
 {
   int D.3668;
 
-  if (x == 0) goto <D.3664>; else goto <D.3665>;
+  if (x <= 7) goto <D.3664>; else goto <D.3665>;
   <D.3664>:
-  if (y == 0) goto <D.3666>; else goto <D.3667>;
+  if (y <= 7) goto <D.3666>; else goto <D.3667>;
   <D.3666>:
-  D.3668 = g (4);
+  D.3668 = g (2);
   // predicted unlikely by early return (on trees) predictor.
   return D.3668;
   <D.3667>:
   <D.3665>:
   D.3668 = 0;
   return D.3668;
+}
+
+
+int f8 (int x, int y)
+{
+  int D.3674;
+
+  if (x < 0) goto <D.3670>; else goto <D.3671>;
+  <D.3670>:
+  if (y < 0) goto <D.3672>; else goto <D.3673>;
+  <D.3672>:
+  D.3674 = g (3);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3674;
+  <D.3673>:
+  <D.3671>:
+  D.3674 = 0;
+  return D.3674;
+}
+
+
+int f9 (int x, short int y)
+{
+  int D.3680;
+
+  if (x == 0) goto <D.3676>; else goto <D.3677>;
+  <D.3676>:
+  if (y == 0) goto <D.3678>; else goto <D.3679>;
+  <D.3678>:
+  D.3680 = g (4);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3680;
+  <D.3679>:
+  <D.3677>:
+  D.3680 = 0;
+  return D.3680;
+}
+
+
+int f6 (int x, int y)
+{
+  int D.3686;
+
+  if (x == -1) goto <D.3682>; else goto <D.3683>;
+  <D.3682>:
+  if (y == -1) goto <D.3684>; else goto <D.3685>;
+  <D.3684>:
+  D.3686 = g (1);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3686;
+  <D.3685>:
+  <D.3683>:
+  D.3686 = 0;
+  return D.3686;
+}
+
+
+int f10 (int x, unsigned int y)
+{
+  int D.3688;
+
+  y.2_1 = (int) y;
+  _2 = x | y.2_1;
+  _3 = _2 != 0;
+  D.3688 = (int) _3;
+  return D.3688;
+}
+
+
+int f11 (int x, int y)
+{
+  int D.3694;
+
+  if (x == 0) goto <D.3690>; else goto <D.3691>;
+  <D.3690>:
+  if (y == 0) goto <D.3692>; else goto <D.3693>;
+  <D.3692>:
+  D.3694 = g (5);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3694;
+  <D.3693>:
+  <D.3691>:
+  D.3694 = 0;
+  return D.3694;
 }
 
 

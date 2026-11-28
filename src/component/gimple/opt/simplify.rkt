@@ -25,6 +25,7 @@
 ;; match.pd rules ported (fold.rkt holds the constant folding):
 ;;   x + 0, x - 0, x * 1, x * 0, x & 0, x & -1, x | 0, x | -1, x ^ 0,
 ;;   x / 1, x << 0, x >> 0, x - x, x ^ x, x & x, x | x, -(-x), ~~x,
+;;   (x == 0) & (y == 0) and the -1 / | forms (bitop-cmp-pair),
 ;;   ~X & C -> X ^ C (nonzero bits), X ^ ~0 -> ~X, ~(A cmp B) for a 1-bit
 ;;   type, BIT_FIELD_REF of an
 ;;   INTEGER_CST,
@@ -346,6 +347,10 @@
        ;; match.pd 12.5:1219 / 15.2:1683: X ^ ~0 -> ~X (after the patterns
        ;; whose first operand is an expression)
        [(and (eq? code 'bit_xor_expr) integral? (all-ones? st b)) (un 'bit_not_expr a)]
+       ;; match.pd 12.5:998-1016 / 15.2:1398-1417 (the same text), before the
+       ;; comparison combinations in file order: (x == 0 & y == 0) -> (x |
+       ;; y) == 0, (x != 0 | y != 0) -> (x | y) != 0, and with -1 and bit_and
+       [(and (memq code '(bit_and_expr bit_ior_expr)) (bitop-cmp-pair st m valueize type code a b defr))]
        ;; (X cmp1 C1) & / | (X cmp2 C2)
        [(and (memq code '(bit_and_expr bit_ior_expr)) (combine-comparisons-rule st valueize type code a b defr))]
        ;; (X << C1) & C2, (X >> C1) & C2 with the bits the shift zeroes
@@ -672,6 +677,32 @@
 ;; (a bit-precision type such as _Bool), or, for a non-constant @1, TYPE
 ;; -> @0 is a nop conversion with @2 and @3 single-use.  The optional
 ;; conversion: the variant with it first (genmatch's lower_opt).
+;; (for bitop (bit_and bit_ior) cmp (eq ne)
+;;  (simplify (bitop (cmp @0 integer_zerop@2) (cmp @1 integer_zerop))
+;;   (if (INTEGRAL_TYPE_P (TREE_TYPE (@0)) && INTEGRAL_TYPE_P (TREE_TYPE (@1))
+;;        && TYPE_PRECISION (TREE_TYPE (@0)) == TYPE_PRECISION (TREE_TYPE (@1)))
+;;    (cmp (bit_ior @0 (convert @1)) @2)))
+;;  (simplify (bitop (cmp @0 integer_all_onesp@2) (cmp @1 integer_all_onesp))
+;;   (if (...the same...)) (cmp (bit_and @0 (convert @1)) @2)))
+(define (bitop-cmp-pair st m valueize type code a b defr)
+  (define (v x) (if (ssa-name? x) (valueize x) x))
+  (define cmp (if (eq? code 'bit_and_expr) 'eq_expr 'ne_expr))
+  (define-values (ac a0 a1) (defr a))
+  (define-values (bc b0 b1) (defr b))
+  (and (eq? ac cmp) (eq? bc cmp)
+       (let ([x (v a0)] [c2 (v a1)] [y (v b0)] [c3 (v b1)])
+         (define tx (tree-type x)) (define ty (tree-type y))
+         (define inner
+           (cond
+             [(and (integer-zerop c2) (integer-zerop c3)) 'bit_ior_expr]
+             [(and (all-ones? st c2) (all-ones? st c3)) 'bit_and_expr]
+             [else #f]))
+         (and inner (integral-type-p st tx) (integral-type-p st ty)
+              (= (type-precision* st tx) (type-precision* st ty))
+              (let* ([cy (build-operand st m valueize #t tx 'nop_expr y #f)]
+                     [in (and cy (build-operand st m valueize #t tx inner x cy))])
+                (and in (list cmp in c2 #f)))))))
+
 (define (bitop-hoist-convert st m valueize type code a b defr)
   (define (v x) (if (ssa-name? x) (valueize x) x))
   (define (conv? c) (memq c '(nop_expr convert_expr)))

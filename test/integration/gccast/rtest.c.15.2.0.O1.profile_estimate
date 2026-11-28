@@ -334,3 +334,123 @@ int f9 (int x, short int y)
 }
 
 
+
+;; Function f6 (f6, funcdef_no=8, decl_uid=4495, cgraph_uid=9, symbol_order=8)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+Predictions for bb 2
+  DS theory heuristics: 11.56%
+  combined heuristics: 11.56%
+  opcode values nonequal (on trees) heuristics of edge 2->3: 34.00%
+  call heuristics of edge 2->3: 33.00%
+  early return (on trees) heuristics of edge 2->3: 34.00%
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+int f6 (int x, int y)
+{
+  int _4;
+  int _8;
+  int _11;
+
+  <bb 2> [local count: 1073741824]:
+  _8 = x_6(D) & y_7(D);
+  if (_8 == -1)
+    goto <bb 3>; [11.56%]
+  else
+    goto <bb 4>; [88.44%]
+
+  <bb 3> [local count: 124124552]:
+  _11 = g (1);
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _4 = PHI <_11(3), 0(2)>
+  return _4;
+
+}
+
+
+
+;; Function f10 (f10, funcdef_no=9, decl_uid=4499, cgraph_uid=10, symbol_order=9)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int f10 (int x, unsigned int y)
+{
+  int y.4_1;
+  int _2;
+  _Bool _3;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  y.4_1 = (int) y_4(D);
+  _2 = y.4_1 | x_5(D);
+  _3 = _2 != 0;
+  _6 = (int) _3;
+  return _6;
+
+}
+
+
+
+;; Function f11 (f11, funcdef_no=10, decl_uid=4503, cgraph_uid=11, symbol_order=10)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+Predictions for bb 2
+  DS theory heuristics: 20.24%
+  combined heuristics: 20.24%
+  call heuristics of edge 2->3: 33.00%
+  early return (on trees) heuristics of edge 2->3: 34.00%
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+int f11 (int x, int y)
+{
+  int _1;
+  int _2;
+  int _9;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_4(D) | y_5(D);
+  if (_1 == 0)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 4>; [79.76%]
+
+  <bb 3> [local count: 217325344]:
+  _9 = g (5);
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _2 = PHI <_9(3), 0(2)>
+  return _2;
+
+}
+
+

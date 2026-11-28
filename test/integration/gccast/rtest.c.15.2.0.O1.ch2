@@ -277,3 +277,100 @@ int f9 (int x, short int y)
 }
 
 
+
+;; Function f6 (f6, funcdef_no=8, decl_uid=4495, cgraph_uid=9, symbol_order=8)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+int f6 (int x, int y)
+{
+  int _1;
+  int _5;
+  int _8;
+
+  <bb 2> [local count: 1073741824]:
+  _5 = x_3(D) & y_4(D);
+  if (_5 == -1)
+    goto <bb 3>; [11.56%]
+  else
+    goto <bb 4>; [88.44%]
+
+  <bb 3> [local count: 124124552]:
+  _8 = g (1);
+
+  <bb 4> [local count: 1073741824]:
+  # _1 = PHI <_8(3), 0(2)>
+  return _1;
+
+}
+
+
+
+;; Function f10 (f10, funcdef_no=9, decl_uid=4499, cgraph_uid=10, symbol_order=9)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+int f10 (int x, unsigned int y)
+{
+  int y.4_1;
+  int _2;
+  _Bool _3;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  y.4_1 = (int) y_4(D);
+  _2 = y.4_1 | x_5(D);
+  _3 = _2 != 0;
+  _6 = (int) _3;
+  return _6;
+
+}
+
+
+
+;; Function f11 (f11, funcdef_no=10, decl_uid=4503, cgraph_uid=11, symbol_order=10)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+int f11 (int x, int y)
+{
+  int _1;
+  int _2;
+  int _8;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_4(D) | y_5(D);
+  if (_1 == 0)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 4>; [79.76%]
+
+  <bb 3> [local count: 217325344]:
+  _8 = g (5);
+
+  <bb 4> [local count: 1073741824]:
+  # _2 = PHI <_8(3), 0(2)>
+  return _2;
+
+}
+
+

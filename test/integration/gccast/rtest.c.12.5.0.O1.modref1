@@ -383,3 +383,166 @@ int f9 (int x, short int y)
 }
 
 
+
+;; Function f6 (f6, funcdef_no=8, decl_uid=3638, cgraph_uid=9, symbol_order=8)
+
+
+
+modref analyzing 'f6/8' (ipa=0)
+Analyzing flags of ssa name: x_6(D)
+  Analyzing stmt: _8 = x_6(D) & y_7(D);
+    Analyzing flags of ssa name: _8
+      Analyzing stmt: if (_8 == -1)
+      current flags of _8 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _8 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_6(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_6(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: y_7(D)
+  Analyzing stmt: _8 = x_6(D) & y_7(D);
+  current flags of y_7(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name y_7(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - Analyzing call:_11 = g (1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+int f6 (int x, int y)
+{
+  int _4;
+  int _8;
+  int _11;
+
+  <bb 2> [local count: 1073741824]:
+  _8 = x_6(D) & y_7(D);
+  if (_8 == -1)
+    goto <bb 3>; [11.56%]
+  else
+    goto <bb 4>; [88.44%]
+
+  <bb 3> [local count: 124124552]:
+  _11 = g (1);
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _4 = PHI <_11(3), 0(2)>
+  return _4;
+
+}
+
+
+
+;; Function f10 (f10, funcdef_no=9, decl_uid=3642, cgraph_uid=10, symbol_order=9)
+
+
+
+modref analyzing 'f10/9' (ipa=0) (const)
+Analyzing flags of ssa name: x_5(D)
+  Analyzing stmt: _2 = y.4_1 | x_5(D);
+    Analyzing flags of ssa name: _2
+      Analyzing stmt: _3 = _2 != 0;
+      current flags of _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: y_4(D)
+  Analyzing stmt: y.4_1 = (int) y_4(D);
+    Analyzing flags of ssa name: y.4_1
+      Analyzing stmt: _2 = y.4_1 | x_5(D);
+      current flags of y.4_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name y.4_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of y_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name y_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Try dse
+  parm 0 flags: not_returned_directly
+  parm 1 flags: not_returned_directly
+int f10 (int x, unsigned int y)
+{
+  int y.4_1;
+  int _2;
+  _Bool _3;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  y.4_1 = (int) y_4(D);
+  _2 = y.4_1 | x_5(D);
+  _3 = _2 != 0;
+  _6 = (int) _3;
+  return _6;
+
+}
+
+
+
+;; Function f11 (f11, funcdef_no=10, decl_uid=3646, cgraph_uid=11, symbol_order=10)
+
+
+
+modref analyzing 'f11/10' (ipa=0)
+Analyzing flags of ssa name: x_4(D)
+  Analyzing stmt: _1 = x_4(D) | y_5(D);
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: if (_1 == 0)
+      current flags of _1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: y_5(D)
+  Analyzing stmt: _1 = x_4(D) | y_5(D);
+  current flags of y_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name y_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - Analyzing call:_9 = g (5);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+int f11 (int x, int y)
+{
+  int _1;
+  int _2;
+  int _9;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_4(D) | y_5(D);
+  if (_1 == 0)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 4>; [79.76%]
+
+  <bb 3> [local count: 217325344]:
+  _9 = g (5);
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _2 = PHI <_9(3), 0(2)>
+  return _2;
+
+}
+
+

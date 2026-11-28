@@ -71,3 +71,29 @@ f9 (int x, short y)
     return g (4);
   return 0;
 }
+
+/* match.pd (x == -1) & (y == -1) -> (x & y) == -1 once ifcombine made
+   the condition a BIT_AND (forwprop1) */
+int
+f6 (int x, int y)
+{
+  if (x == -1 && y == -1)
+    return g (1);
+  return 0;
+}
+
+/* the | / != form written with bitwise operators */
+int
+f10 (int x, unsigned y)
+{
+  return (x != 0) | (y != 0);
+}
+
+/* the == 0 form in GIMPLE: (x == 0) & (y == 0) -> (x | y) == 0 */
+int
+f11 (int x, int y)
+{
+  if (x == 0 && y == 0)
+    return g (5);
+  return 0;
+}
