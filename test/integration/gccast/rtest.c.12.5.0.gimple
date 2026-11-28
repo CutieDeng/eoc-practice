@@ -1,0 +1,124 @@
+int f1 (char * s)
+{
+  int D.3637;
+  char c;
+
+  c = *s;
+  _1 = c == 45;
+  _2 = c == 47;
+  _3 = _1 | _2;
+  D.3637 = (int) _3;
+  return D.3637;
+}
+
+
+int f2 (int x)
+{
+  int D.3639;
+
+  _1 = x == 43;
+  _2 = x == 75;
+  _3 = _1 | _2;
+  D.3639 = (int) _3;
+  return D.3639;
+}
+
+
+int f3 (int x)
+{
+  int D.3641;
+
+  _1 = x > 1;
+  _2 = x <= 5;
+  _3 = _1 & _2;
+  D.3641 = (int) _3;
+  return D.3641;
+}
+
+
+void f4 ()
+{
+  VID.0_1 = VID;
+  if (VID.0_1 == 0) goto <D.3643>; else goto <D.3644>;
+  <D.3643>:
+  PID.1_2 = PID;
+  if (PID.1_2 == 0) goto <D.3645>; else goto <D.3646>;
+  <D.3645>:
+  VID = 1;
+  PID = 2;
+  <D.3646>:
+  <D.3644>:
+}
+
+
+int f5 (int x)
+{
+  int D.3650;
+
+  if (x == 3) goto <D.3647>; else goto <D.3649>;
+  <D.3649>:
+  if (x == 4) goto <D.3647>; else goto <D.3648>;
+  <D.3647>:
+  D.3650 = g (x);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3650;
+  <D.3648>:
+  D.3650 = 0;
+  return D.3650;
+}
+
+
+int f7 (unsigned int x, unsigned int y)
+{
+  int D.3656;
+
+  if (x <= 7) goto <D.3652>; else goto <D.3653>;
+  <D.3652>:
+  if (y <= 7) goto <D.3654>; else goto <D.3655>;
+  <D.3654>:
+  D.3656 = g (2);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3656;
+  <D.3655>:
+  <D.3653>:
+  D.3656 = 0;
+  return D.3656;
+}
+
+
+int f8 (int x, int y)
+{
+  int D.3662;
+
+  if (x < 0) goto <D.3658>; else goto <D.3659>;
+  <D.3658>:
+  if (y < 0) goto <D.3660>; else goto <D.3661>;
+  <D.3660>:
+  D.3662 = g (3);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3662;
+  <D.3661>:
+  <D.3659>:
+  D.3662 = 0;
+  return D.3662;
+}
+
+
+int f9 (int x, short int y)
+{
+  int D.3668;
+
+  if (x == 0) goto <D.3664>; else goto <D.3665>;
+  <D.3664>:
+  if (y == 0) goto <D.3666>; else goto <D.3667>;
+  <D.3666>:
+  D.3668 = g (4);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3668;
+  <D.3667>:
+  <D.3665>:
+  D.3668 = 0;
+  return D.3668;
+}
+
+

@@ -43,8 +43,12 @@
 ;; x + y (the last form has no fixture: the earlier folds already
 ;; rewrite x - -y); the negates themselves stay (dead) for DCE.
 ;;
-;; Not ported (none fires on the fixtures): maybe_optimize_range_tests
-;; / optimize_range_tests, undistribute_ops_list, the bit-ref vector
+;; Range tests (optimize_range_tests on BIT_AND / BIT_IOR operand
+;; lists, maybe_optimize_range_tests on chains of conditions): merging of
+;; ranges of one name, the xor / diff forms, cmp_bitwise; the bit-test
+;; form, var_bound, the replacement of inter-bb operands built from &/|
+;; chains and rewrite_to_defined_overflow stop with "not ported".
+;; Not ported (none fires on the fixtures): undistribute_ops_list, the bit-ref vector
 ;; case, transform_add_to_multiply, eliminate_duplicate_pair,
 ;; eliminate_not_pairs, eliminate_redundant_comparison, powi and
 ;; copysign, rank_ops_for_fma (no FMA for integral types), the
@@ -74,7 +78,13 @@
          "ssa-ops.rkt"
          "mfn.rkt"
          "loops.rkt"
-         (only-in "fold.rkt" fold-const-binop fold-const-unop type-unsigned?* type-precision*))
+         (only-in "fold.rkt" fold-const-binop fold-const-unop type-unsigned?* type-precision*)
+         "range-fold.rkt"
+         (only-in "generic-fold.rkt" with-gs gs gs! icst icst-val ty-prec ty-uns? ty-max ty-undef? nonstandard-int-type
+                  gf-build2 gf-strip-nops operand-equal? invert-cmp swap-cmp)
+         (only-in "irange.rkt" ir-undefined? ir-varying? ir-upper ir-lower)
+         (only-in "range-info.rkt" gimple-range-global reset-range-info)
+         (only-in "simplify.rkt" fold-stmt-no-follow get-nonzero-bits))
 
 (provide reassoc-pass)
 
@@ -667,6 +677,7 @@
 
   ;; reassociate_bb
   (define (reassociate-bb! bb)
+    (maybe-range-tests-at! bb)
     (let loop ([id (mfn-last m bb)])
       (when id
         (define prev0 (mfn-prev m id))
@@ -687,7 +698,8 @@
              (hash-set! visited id #t)
              (define ops0 (linearize! id '()))
              (define orig-len (length ops0))
-             (define ops1a (optimize-ops code (sort ops0 oe<?)))
+             (define ops1b (optimize-ops code (sort ops0 oe<?)))
+             (define ops1a (if (memq code '(bit_ior_expr bit_and_expr)) (range-tests-on-ops code ops1b) ops1b))
              ;; negate_result: a trailing -1 of a multiplication is dropped
              ;; and the result negated
              (define negate? (and (eq? code 'mult_expr) (> (length ops1a) 1) (minus-one? (oe-op (last ops1a)))))
@@ -853,10 +865,928 @@
          (unless (null? work)
            (visit! (car work))
            (loop (append (reverse (gcc-sons d (car work))) (cdr work)))))]))
+  ;; ======================================================================
+  ;; range tests: optimize_range_tests (within a BIT_AND / BIT_IOR operand
+  ;; list) and maybe_optimize_range_tests (across a chain of conditions);
+  ;; the fold-const helpers are in range-fold.rkt
+  ;; ======================================================================
+  (struct rentry (exp in-p low high strict idx) #:mutable)
+  (struct rop (op rank id) #:mutable)     ; op: tree, #f (the GIMPLE_COND of block ID) or 'error
+  (define cfg-cleanup-needed #f)
+  ;; ssa_name_maybe_undef_p (GCC >= 15, mark_ssa_maybe_undefs): an
+  ;; undefined default definition (not of a parameter), or a PHI result
+  ;; with such an argument, transitively
+  (define maybe-undef
+    (let ([h (make-hasheqv)])
+      (when (>= (gcc-major-version st0) 15)
+        (for ([n (in-list names)] #:when (and (ssa-default-def? n) (not (ssa-virtual? n))))
+          (define v (ssa-name-var n))
+          (unless (and v (memq (tree-code v) '(parm_decl result_decl)))
+            (hash-set! h (ssa-name-version n) #t)))
+        (let loop ()
+          (define changed #f)
+          (for* ([bb (in-pvector (cfg-bbs cfg))] [pid (in-list (mfn-phis m bb))])
+            (define ph (mfn-stmt m pid))
+            (define r (gphi-result ph))
+            (when (and (not (ssa-virtual? r)) (not (hash-ref h (ssa-name-version r) #f))
+                       (for/or ([a (in-pvector (gphi-args ph))])
+                         (and (ssa-name? (cdr a)) (hash-ref h (ssa-name-version (cdr a)) #f))))
+              (hash-set! h (ssa-name-version r) #t)
+              (set! changed #t)))
+          (when changed (loop))))
+      h))
+  (define (maybe-undef? t) (and (ssa-name? t) (hash-ref maybe-undef (ssa-name-version t) #f)))
+  ;; the same tree (pointer equality in GCC; SSA names by version here)
+  (define (same-exp? a b) (or (eq? a b) (and a b (ssa-name? a) (ssa-name? b) (= (ssa-name-version a) (ssa-name-version b)))))
+  (define (G) (gs))
+  (define (bool-type) (boolean-type (G)))
+  (define (fresh! type) (let-values ([(n s) (make-ssa-name (G) type)]) (gs! s) n))
+  (define (last-stmt-id bb) (mfn-last m bb))
+  (define (def-stmt t) (let ([id (and (ssa-name? t) (mfn-def m t))]) (and id (mfn-stmt m id))))
+  (define (int-type? t) (integral-type-p (G) t))
+  (define (bool-like? t) (or (eq? (type-code (G) t) 'boolean_type) (and (= 1 (ty-prec t)) (ty-uns? t))))
+
+  ;; init_range_entry
+  (define (init-range-entry! r exp0 cond-id)
+    (set-rentry-exp! r #f) (set-rentry-in-p! r #f) (set-rentry-strict! r #f)
+    (set-rentry-low! r #f) (set-rentry-high! r #f)
+    (unless (and exp0 (not (and (ssa-name? exp0) (int-type? (tree-type exp0)))))
+      (let/ec return
+        (define exp exp0)
+        (define low (if exp (icst (tree-type exp) 0) (icst (bool-type) 0)))
+        (define high low)
+        (define in-p #f) (define strict #f)
+        (define is-bool
+          (cond
+            [(not exp) #t]
+            [(= 1 (ty-prec (tree-type exp))) (if (ty-uns? (tree-type exp)) #t (return (void)))]
+            [(eq? (type-code (G) (tree-type exp)) 'boolean_type) #t]
+            [else #f]))
+        (let loop ()
+          (define-values (code arg0 arg1 exp-type ok)
+            (cond
+              [exp
+               (define g (def-stmt exp))
+               (if (and g (gassign? g))
+                   (values (gassign-code g) (gassign-rhs1 g) (gassign-rhs2 g) (tree-type exp) #t)
+                   (values #f #f #f #f #f))]
+              [else
+               (define g (mfn-stmt m cond-id))
+               (values (gcond-code g) (gcond-lhs g) (gcond-rhs g) (bool-type) #t)]))
+          (when (and ok (ssa-name? arg0) (not (maybe-undef? arg0)))
+            (define (step!)
+              (define-values (nexp l h i s) (make-range-step code arg0 arg1 exp-type low high in-p strict))
+              (when nexp
+                (set! low l) (set! high h) (set! in-p i) (set! strict s) (set! exp nexp)
+                (loop)))
+            (case code
+              [(bit_not_expr)
+               (when (and (eq? (type-code (G) (tree-type exp)) 'boolean_type)
+                          (or (and high (integer-zerop high)) (and low (integer-onep low))))
+                 (set! in-p (not in-p)) (set! exp arg0) (loop))]
+              [(ssa_name) (set! exp arg0) (loop)]
+              [(nop_expr convert_expr)
+               (cond
+                 [is-bool
+                  (when (and (or (= 1 (ty-prec exp-type)) (eq? (type-code (G) exp-type) 'boolean_type))
+                             (> (ty-prec (tree-type arg0)) 1))
+                    (return (void)))]
+                 [(= 1 (ty-prec (tree-type arg0))) (if (ty-uns? (tree-type arg0)) (set! is-bool #t) (return (void)))]
+                 [(eq? (type-code (G) (tree-type arg0)) 'boolean_type) (set! is-bool #t)])
+               (step!)]
+              [(eq_expr ne_expr lt_expr le_expr ge_expr gt_expr) (set! is-bool #t) (step!)]
+              [else (if is-bool (step!) (return (void)))])))
+        (when is-bool
+          (set-rentry-exp! r exp) (set-rentry-in-p! r in-p) (set-rentry-low! r low)
+          (set-rentry-high! r high) (set-rentry-strict! r strict)))))
+
+  ;; range_entry_cmp as a less-than
+  (define (rentry<? p q)
+    (define (ssa? r) (and (rentry-exp r) (ssa-name? (rentry-exp r))))
+    (define (by-idx) (< (rentry-idx p) (rentry-idx q)))
+    (cond
+      [(ssa? p)
+       (cond
+         [(not (ssa? q)) #f]
+         [(< (ssa-name-version (rentry-exp p)) (ssa-name-version (rentry-exp q))) #t]
+         [(> (ssa-name-version (rentry-exp p)) (ssa-name-version (rentry-exp q))) #f]
+         [else
+          (define pl (rentry-low p)) (define ql (rentry-low q))
+          (define ph (rentry-high p)) (define qh (rentry-high q))
+          (cond
+            [(and pl (not ql)) #f]
+            [(and (not pl) ql) #t]
+            [(and pl ql (< (icst-val pl) (icst-val ql))) #t]
+            [(and pl ql (> (icst-val pl) (icst-val ql))) #f]
+            [(and ph (not qh)) #t]
+            [(and (not ph) qh) #f]
+            [(and ph qh (< (icst-val ph) (icst-val qh))) #t]
+            [(and ph qh (> (icst-val ph) (icst-val qh))) #f]
+            [else (by-idx)])])]
+      [(ssa? q) #t]
+      [else (by-idx)]))
+
+  ;; insert the statements of SEQ (and any made for TEM) before / after AT,
+  ;; numbered like AT -> the last inserted id
+  (define (insert-seq! at before? gs*)
+    (define u (hash-ref uid at 1))
+    (for/fold ([pos at]) ([g (in-list gs*)])
+      (define nid (if (and before? (eqv? pos at)) (mfn-insert-before! m at g) (mfn-insert-after! m pos g)))
+      (hash-set! uid nid u)
+      (if before? at nid)))
+  ;; force_into_ssa_name (TEM): its statements, then a copy of a constant
+  (define (force-into-ssa tem)
+    (define-values (v stmts) (force-gimple-operand tem))
+    (cond
+      [(ssa-name? v) (values v stmts)]
+      [else (define n (fresh! (tree-type v))) (values n (append stmts (list (gassign #f (hasheq) n (tree-code v) v #f #f))))]))
+
+  (define (bb-of-op o) (rop-id o))
+  (define (ior-op? opcode o) (or (eq? opcode 'bit_ior_expr) (and (eq? opcode 'error) (eq? (rop-rank o) 'bit_ior_expr))))
+
+  ;; arith_code_with_undefined_signed_overflow
+  (define (undefined-overflow-code? c) (memq c '(abs_expr absu_expr mult_expr minus_expr negate_expr plus_expr pointer_plus_expr)))
+
+  ;; update_range_test
+  (define (update-range-test! range others opcode ops exp seq in-p low high strict)
+    (define idx (rentry-idx range))
+    (define swap-with #f)
+    (define rewrite-first #f) (define rewrite-last #f)
+    (when (eq? opcode 'error)
+      (define orig-bb (rop-id (vector-ref ops idx)))
+      (define range-bb orig-bb)
+      (for ([o (in-list others)])
+        (define this-bb (rop-id (vector-ref ops (rentry-idx o))))
+        (when (and (not (= range-bb this-bb)) (dom-dominates? dom (dom-index dom this-bb) (dom-index dom range-bb)))
+          (set! swap-with o) (set! range-bb this-bb) (set! idx (rentry-idx o))))
+      (when (and (pair? seq) swap-with)
+        (set! rewrite-first range-bb) (set! rewrite-last orig-bb)
+        (set! idx (rentry-idx range)) (set! swap-with #f)))
+    (define o (vector-ref ops idx))
+    (define op (rop-op o))
+    (define stmt-id (if op (mfn-def m op) (last-stmt-id (rop-id o))))
+    (define optype (if op (tree-type op) (bool-type)))
+    (define tem0 (build-range-check optype exp in-p low high))
+    (cond
+      [(not tem0) #f]
+      [(and op (ssa-default-def? op))
+       ;; no place for the new comparison: only OP itself can be the test
+       #f]
+      [else
+       (when swap-with
+         (define t (rentry-idx range)) (set-rentry-idx! range (rentry-idx swap-with)) (set-rentry-idx! swap-with t))
+       ;; rewrite_to_defined_overflow of the blocks in between
+       (when rewrite-last
+         (let loop ([bb rewrite-last])
+           (unless (= bb rewrite-first)
+             (for ([id (in-list (mfn-stmts m bb))])
+               (define g (mfn-stmt m id))
+               (when (and (gassign? g) (ssa-name? (gassign-lhs g)))
+                 (define t (tree-type (gassign-lhs g)))
+                 (when (and (or (int-type? t) (pointer-type-p (G) t)) (ty-undef? t)
+                            (undefined-overflow-code? (gassign-code g)))
+                   (error 'reassoc "range test: rewrite_to_defined_overflow is not ported"))))
+             (loop (pvector-first (cfg-preds cfg bb))))))
+       (define tem1 (if (ior-op? opcode o) (invert-truthvalue tem0) tem0))
+       (define tem2 (fold-convert-range optype tem1))
+       (define stmt (mfn-stmt m stmt-id))
+       (define-values (tem stmts) (force-into-ssa tem2))
+       (cond
+         [(not (same-exp? op (rentry-exp range)))
+          (insert-seq! stmt-id #t (append seq stmts))]
+         [(not (gphi? stmt))
+          (insert-seq! stmt-id #f (append seq stmts))]
+         [else (error 'reassoc "range test: insertion after a PHI is not ported")])
+       (for ([g (in-list (append seq stmts))])
+         (void))
+       (set-rop-op! o tem)
+       (set-rentry-exp! range exp) (set-rentry-low! range low) (set-rentry-high! range high)
+       (set-rentry-in-p! range in-p) (set-rentry-strict! range #f)
+       (for ([r (in-list others)])
+         (define oo (vector-ref ops (rentry-idx r)))
+         (cond
+           [(eq? opcode 'error)
+            (set-rop-op! oo (if (rop-op oo)
+                                (icst (tree-type (rop-op oo)) (if (eq? (rop-rank oo) 'bit_ior_expr) 0 1))
+                                (icst (bool-type) (if (eq? (rop-rank oo) 'bit_ior_expr) 0 1))))]
+           [else (set-rop-op! oo 'error)])
+         (set-rentry-exp! r #f) (set-rentry-low! r #f) (set-rentry-high! r #f))
+       #t]))
+
+  ;; the precision of TYPE's mode
+  (define (mode-prec t)
+    (case (type-attr (G) t 'mode #f)
+      [("QI") 8] [("HI") 16] [("SI") 32] [("DI") 64] [("TI") 128] [else (ty-prec t)]))
+  (define (standard-int? t)
+    (and (= (ty-prec t) (mode-prec t))))
+
+  ;; optimize_range_tests_xor
+  (define (rt-xor! opcode type lowi lowj highi highj ops ri rj)
+    (define lowxor (const-op 'bit_xor_expr type lowi lowj))
+    (cond
+      [(not (and lowxor (integer-pow2? lowxor))) #f]
+      [(not (cst-equal? lowxor (const-op 'bit_xor_expr type highi highj))) #f]
+      [else
+       (define-values (t exp lx li hi)
+         (if (standard-int? type)
+             (values type (rentry-exp ri) lowxor lowi highi)
+             (let ([t2 (nonstandard-int-type (mode-prec type) (ty-uns? type))])
+               (values t2 (fold-convert-range t2 (rentry-exp ri)) (fold-convert-range t2 lowxor)
+                       (fold-convert-range t2 lowi) (fold-convert-range t2 highi)))))
+       (define tem (icst t (bitwise-not (icst-val lx))))
+       (define exp2 (gf-build2 'bit_and_expr t exp tem))
+       (update-range-test! ri (list rj) opcode ops exp2 '() (rentry-in-p ri)
+                           (const-op 'bit_and_expr t li tem) (const-op 'bit_and_expr t hi tem)
+                           (or (rentry-strict ri) (rentry-strict rj)))]))
+  ;; optimize_range_tests_diff
+  (define (rt-diff! opcode type lowi lowj highi highj ops ri rj)
+    (define tem1 (const-op 'minus_expr type highi lowi))
+    (define tem2 (const-op 'minus_expr type highj lowj))
+    (define d (const-op 'minus_expr type lowj lowi))
+    (cond
+      [(not (and tem1 (cst-equal? tem1 tem2))) #f]
+      [(not (and d (integer-pow2? d))) #f]
+      [else
+       (define t (if (standard-int? type) (unsigned-type-for! type) (nonstandard-int-type (mode-prec type) #t)))
+       (define mask (icst t (bitwise-not (icst-val (fold-convert-range t d)))))
+       (define e1 (gf-build2 'minus_expr t (fold-convert-range t (rentry-exp ri)) (fold-convert-range t lowi)))
+       (define e2 (gf-build2 'bit_and_expr t e1 mask))
+       (update-range-test! ri (list rj) opcode ops e2 '() (rentry-in-p ri) (icst t 0) (fold-convert-range t tem2)
+                           (or (rentry-strict ri) (rentry-strict rj)))]))
+  ;; optimize_range_tests_1
+  (define (rt-1! opcode first ranges ops xor?)
+    (define n (vector-length ranges))
+    (for/fold ([any #f]) ([i (in-range first n)])
+      (define ri (vector-ref ranges i))
+      (define type (and (rentry-exp ri) (tree-type (rentry-exp ri))))
+      (cond
+        [(or (not (rentry-exp ri)) (rentry-in-p ri) (not (int-type? type)) (not (rentry-high ri))) any]
+        [else
+         (define lowi (or (rentry-low ri) (rf-type-min type)))
+         (define highi (rentry-high ri))
+         (or (for/or ([j (in-range (add1 i) (min n (+ i 64)))])
+               (define rj (vector-ref ranges j))
+               (and (same-exp? (rentry-exp ri) (rentry-exp rj)) (not (rentry-in-p rj)) (rentry-low rj)
+                    (let ([lowj (rentry-low rj)] [highj (or (rentry-high rj) (rf-type-max type))])
+                      (and (> (icst-val lowj) (icst-val highi))
+                           ((if xor? rt-xor! rt-diff!) opcode type lowi lowj highi highj ops ri rj)))))
+             any)])))
+
+  ;; optimize_range_tests_to_bit_test: the candidates are found; the
+  ;; rewrite (the shift and mask test, branch_fixup) is not ported
+  (define (rt-bit-test! opcode first ranges ops)
+    (define n (vector-length ranges))
+    (define prec 64)
+    (for ([i (in-range first (sub1 n))])
+      (define ri (vector-ref ranges i))
+      (define type (and (rentry-exp ri) (tree-type (rentry-exp ri))))
+      (when (and (rentry-exp ri) (not (rentry-in-p ri)) (int-type? type) (rentry-high ri))
+        (define lowi (or (rentry-low ri) (rf-type-min type)))
+        (define-values (exp _mask lowi2) (extract-bit-test-mask (rentry-exp ri) prec lowi lowi (rentry-high ri) #t))
+        (when exp
+          (define candidates
+            (for/list ([j (in-range (add1 i) (min n (+ i 64)))]
+                       #:when (let ([rj (vector-ref ranges j)])
+                                (and (rentry-exp rj) (not (rentry-in-p rj))
+                                     (let ([e (rentry-exp rj)])
+                                       (or (same-exp? e exp)
+                                           (and (eq? (tree-code e) 'bit_and_expr)
+                                                (let ([e2 (tree-operand e 0)])
+                                                  (or (same-exp? e2 exp)
+                                                      (and (eq? (tree-code e2) 'plus_expr)
+                                                           (same-exp? (gf-strip-nops (tree-operand e2 0)) exp)))))))
+                                     (rentry-low rj)
+                                     (let-values ([(e2 _m _l) (extract-bit-test-mask (rentry-exp rj) prec lowi2 (rentry-low rj)
+                                                                                      (or (rentry-high rj) (rf-type-max (tree-type (rentry-low rj)))) #f)])
+                                       (same-exp? e2 exp)))))
+              j))
+          (define entry-test-needed
+            (not (and (ssa-name? exp)
+                      (let ([r (gimple-range-global (G) fndecl exp)])
+                        (and r (not (ir-undefined? r)) (not (ir-varying? r))
+                             (<= (- (ir-upper r) (ir-lower r)) (sub1 prec)))))))
+          (when (>= (length candidates) (if entry-test-needed 2 1))
+            (error 'reassoc "range test: optimize_range_tests_to_bit_test is not ported"))))))
+  ;; extract_bit_test_mask -> (values exp mask totallow) (the mask is not
+  ;; needed for the candidate search)
+  (define (extract-bit-test-mask exp prec totallow low high first?)
+    (define tem (const-op 'minus_expr (tree-type high) high (fold-convert-range (tree-type high) low)))
+    (cond
+      [(or (not tem) (tree-overflow? tem) (< (icst-val tem) 0) (>= (icst-val tem) prec)) (values #f #f #f)]
+      [else
+       (define mx (add1 (icst-val tem)))
+       (define-values (exp1 handled? tl)
+         (cond
+           [(and (eq? (tree-code exp) 'bit_and_expr) (icst? (tree-operand exp 1)))
+            (define pr (ty-prec (tree-type exp)))
+            (define msk (bitwise-and (bitwise-not (icst-val (tree-operand exp 1))) (sub1 (arithmetic-shift 1 pr))))
+            (cond
+              [(and (= 1 (bitcount msk)) (< msk (- prec mx)))
+               (define e0 (tree-operand exp 0))
+               (cond
+                 [(and (integer-zerop low) (eq? (tree-code e0) 'plus_expr) (icst? (tree-operand e0 1)))
+                  (define ret (gf-strip-nops (tree-operand e0 0)))
+                  (define bias (- (icst-val (tree-operand e0 1))))
+                  (cond
+                    [first? (values ret #t (icst (tree-type ret) bias))]
+                    [(not (< (icst-val totallow) bias)) (values #f #t #f)]
+                    [(< (- bias (icst-val totallow)) (- prec mx (+ msk 0))) (values ret #t totallow)]
+                    [else (values e0 #f totallow)])]
+                 [else (values e0 #f totallow)])]
+              [else (values exp #f totallow)])]
+           [else (values exp #f totallow)]))
+       (cond
+         [handled? (values exp1 #t tl)]
+         [first? (values exp1 #t low)]
+         [(not (< (icst-val totallow) (icst-val low))) (values exp1 #t totallow)]
+         [else
+          (define t2 (- (icst-val low) (icst-val totallow)))
+          (if (> t2 (- prec mx)) (values #f #f #f) (values exp1 #t totallow))])]))
+  (define (bitcount n) (let loop ([n n] [c 0]) (if (zero? n) c (loop (arithmetic-shift n -1) (+ c (bitwise-and n 1))))))
+
+  ;; optimize_range_tests_var_bound
+  (define (rt-var-bound! opcode first ranges ops first-bb)
+    (define n (vector-length ranges))
+    (define mp (make-hasheqv))
+    (for ([i (in-range first n)])
+      (define r (vector-ref ranges i))
+      (when (and (rentry-exp r) (ssa-name? (rentry-exp r)) (rentry-in-p r))
+        (define t (tree-type (rentry-exp r)))
+        (when (and (int-type? t) (not (ty-uns? t)) (rentry-low r) (integer-zerop (rentry-low r)) (not (rentry-high r)))
+          (hash-set! mp (ssa-name-version (rentry-exp r)) i))))
+    (cond
+      [(zero? (hash-count mp)) #f]
+      [else
+       (for/fold ([any #f]) ([i (in-range 0 n)])
+         (define r (vector-ref ranges i))
+         (define in-p0 (rentry-in-p r))
+         (cond
+           [(not (and (rentry-low r) (rentry-high r))) any]
+           [else
+            (define in-p
+              (cond
+                [(and (integer-zerop (rentry-low r)) (integer-zerop (rentry-high r))) in-p0]
+                [(and (rentry-exp r) (= 1 (ty-prec (tree-type (rentry-exp r)))) (ty-uns? (tree-type (rentry-exp r)))
+                      (integer-onep (rentry-low r)) (integer-onep (rentry-high r)))
+                 (not in-p0)]
+                [else 'skip]))
+            (define-values (sid ccode rhs1 rhs2)
+              (cond
+                [(eq? in-p 'skip) (values #f #f #f #f)]
+                [(rentry-exp r)
+                 (define g (and (ssa-name? (rentry-exp r)) (def-stmt (rentry-exp r))))
+                 (if (and g (gassign? g))
+                     (values (mfn-def m (rentry-exp r)) (gassign-code g) (gassign-rhs1 g) (gassign-rhs2 g))
+                     (values #f #f #f #f))]
+                [else
+                 (define o (vector-ref ops (rentry-idx r)))
+                 (define lid (last-stmt-id (rop-id o)))
+                 (define g (mfn-stmt m lid))
+                 (if (gcond? g) (values lid (gcond-code g) (gcond-lhs g) (gcond-rhs g)) (values #f #f #f #f))]))
+            (cond
+              [(not (and sid (ssa-name? rhs1) rhs2 (ssa-name? rhs2) (memq ccode '(gt_expr ge_expr lt_expr le_expr)))) any]
+              [else
+               (define c1 (if in-p (invert-cmp ccode) ccode))
+               (define-values (a b c2) (if (memq c1 '(gt_expr ge_expr)) (values rhs2 rhs1 (swap-cmp c1)) (values rhs1 rhs2 c1)))
+               (define k (hash-ref mp (ssa-name-version a) #f))
+               (cond
+                 [(not k) any]
+                 [else
+                  (define b2
+                    (let loop ([b b])
+                      (cond
+                        [(not (eq? opcode 'error)) b]
+                        [else
+                         (define gid (mfn-def m b))
+                         (define g (and gid (mfn-stmt m gid)))
+                         (define bb2 (and gid (mfn-bb m gid)))
+                         (cond
+                           [(and bb2 (not (= bb2 first-bb)) (dom-dominates? dom (dom-index dom first-bb) (dom-index dom bb2)))
+                            (cond
+                              [(and (gassign? g) (memq (gassign-code g) '(nop_expr convert_expr)) (int-type? (tree-type (gassign-rhs1 g))))
+                               (define op0 (gassign-rhs1 g))
+                               (cond
+                                 [(and (ty-uns? (tree-type op0)) (> (ty-prec (tree-type b)) (ty-prec (tree-type op0)))) b]
+                                 [(and (= (ty-prec (tree-type b)) (ty-prec (tree-type op0))) (ssa-name? op0)) (loop op0)]
+                                 [else #f])]
+                              [(and (gassign? g) (eq? (gassign-code g) 'bit_and_expr) (icst? (gassign-rhs2 g))
+                                    (>= (icst-val (gassign-rhs2 g)) 0))
+                               b]
+                              [else #f])]
+                           [else b])])))
+                  (cond
+                    [(not b2) any]
+                    [(let ([nz (get-nonzero-bits (G) b2)]) (bitwise-bit-set? nz (sub1 (ty-prec (tree-type b2))))) any]
+                    [else (error 'reassoc "range test: optimize_range_tests_var_bound is not ported")])])])]))]))
+
+  ;; optimize_range_tests_cmp_bitwise
+  (define (rt-cmp-bitwise! opcode first ranges ops)
+    (define n (vector-length ranges))
+    (define v15? (>= (gcc-major-version st0) 15))
+    (define buckets (make-hasheqv))
+    (define chains (make-vector n 0))
+    (define (rg k) (vector-ref ranges (sub1 k)))           ; 1-based
+    (define (psi) (nonstandard-int-type 64 #t))           ; pointer_sized_int_node
+    (define (ptr-like? t) (pointer-type-p (G) t))
+    (define (useless? a b) (useless-type-conversion-p (G) a b))
+    (for ([i (in-range first n)])
+      (define r (vector-ref ranges i))
+      (define e (rentry-exp r))
+      (when (and e (ssa-name? e) (> (ty-prec (tree-type e)) 1) (not (eq? (type-code (G) (tree-type e)) 'boolean_type)))
+        (define idx
+          (cond
+            [(and (rentry-low r) (rentry-high r) (rentry-in-p r) (cst-equal? (rentry-low r) (rentry-high r)))
+             (define ix (if (integer-zerop (rentry-low r)) 0 1))
+             (if (and (= ix 1) (not (= (icst-val (rentry-low r)) (if (ty-uns? (tree-type e)) (ty-max (tree-type e)) -1)))) #f ix)]
+            [(and (rentry-high r) (icst? (rentry-high r)) (rentry-in-p r))
+             (define prec (ty-prec (tree-type e)))
+             (define w (bitwise-and (icst-val (rentry-high r)) (sub1 (arithmetic-shift 1 prec))))
+             (define l (- prec (integer-length w)))
+             (cond
+               [(or (<= l 0) (>= l prec) (not (= w (sub1 (arithmetic-shift 1 (- prec l)))))) #f]
+               [(not (or (and (ty-uns? (tree-type e)) (not (rentry-low r))) (and (rentry-low r) (integer-zerop (rentry-low r))))) #f]
+               [else 2])]
+            [(and (not (rentry-high r)) (rentry-low r) (not early?) (not (ty-uns? (tree-type e))) (integer-zerop (rentry-low r))) 3]
+            [else #f]))
+        (when idx
+          (define b (+ (* 4 (ty-prec (tree-type e))) idx))
+          (vector-set! chains i (hash-ref buckets b 0))
+          (hash-set! buckets b (add1 i)))))
+    (define any #f)
+    (define (chain-from j) (let loop ([j j] [acc '()]) (if (= j 0) (reverse acc) (loop (vector-ref chains (sub1 j)) (cons j acc)))))
+    (for ([b (in-list (sort (hash-keys buckets) <))])
+      (let bucket ()
+        (define i (hash-ref buckets b 0))
+        (when (and (> i 0) (> (vector-ref chains (sub1 i)) 0))
+          (define redo? #f)
+          (define skip? #f)
+          (when (= (remainder b 4) 2)
+            (define this-prev i) (define other-prev 0)
+            (for ([j (in-list (chain-from (vector-ref chains (sub1 i))))])
+              (cond
+                [(cst-equal? (rentry-high (rg i)) (rentry-high (rg j))) (vector-set! chains (sub1 this-prev) j) (set! this-prev j)]
+                [(= other-prev 0) (hash-set! buckets b j) (set! other-prev j)]
+                [else (vector-set! chains (sub1 other-prev) j) (set! other-prev j)]))
+            (vector-set! chains (sub1 this-prev) 0)
+            (unless (= other-prev 0) (vector-set! chains (sub1 other-prev) 0))
+            (when (= 0 (vector-ref chains (sub1 i)))
+              (set! skip? #t)
+              (when (> other-prev 0) (set! redo? #t))))
+          (unless skip?
+            (define k
+              (for/fold ([k i]) ([j (in-list (chain-from (vector-ref chains (sub1 i))))])
+                (if (stmt-dominates? (mfn-def m (rentry-exp (rg k))) (mfn-def m (rentry-exp (rg j)))) j k)))
+            (define type1 (let ([t (tree-type (rentry-exp (rg k)))]) (if (and v15? (ptr-like? t)) (psi) t)))
+            (define type2 #f)
+            (define strict #f)
+            (define cands '())
+            (define (push! j) (set! cands (append cands (list (rg j)))))
+            (define (norm t) (if (and v15? (ptr-like? t)) (psi) t))
+            (for ([j (in-list (chain-from i))])
+              (define type (norm (tree-type (rentry-exp (rg j)))))
+              (set! strict (or strict (rentry-strict (rg j))))
+              (cond
+                [(= (remainder b 4) 3)
+                 (when (useless? type1 type)
+                   (unless (eq? (rentry-in-p (rg j)) (rentry-in-p (rg k))) (push! j))
+                   (set! type2 type1))]
+                [(or (= j k) (useless? type1 type)) (void)]
+                [(or (not type2) (useless? type2 type)) (unless type2 (set! type2 type)) (push! j)]
+                [else (void)]))
+            (define l (length cands))
+            (for ([j (in-list (chain-from i))] #:unless (= j k))
+              (define type (norm (tree-type (rentry-exp (rg j)))))
+              (cond
+                [(= (remainder b 4) 3)
+                 (when (and (useless? type1 type) (eq? (rentry-in-p (rg j)) (rentry-in-p (rg k)))) (push! j))]
+                [(useless? type1 type) (push! j)]
+                [(or (not type2) (useless? type2 type)) (void)]
+                [else (push! j)]))
+            (push! k)
+            (define seq '())
+            (define (emit! type code a [b #f])
+              (define nm (fresh! type))
+              (set! seq (append seq (list (gassign #f (hasheq) nm code a b #f))))
+              nm)
+            (define op #f)
+            (for ([r (in-list cands)] [id (in-naturals)])
+              (cond
+                [(= id 0) (set! op (rentry-exp r))]
+                [else
+                 (when (or (= id l) (and v15? (ptr-like? (tree-type op))))
+                   (define code (if (= (remainder b 4) 3) 'bit_not_expr 'nop_expr))
+                   (define type3 (if (>= id l) type1 (psi)))
+                   (set! op (emit! type3 code op)))
+                 (define type (tree-type (rentry-exp r)))
+                 (define exp
+                   (if (or (and v15? (ptr-like? type)) (and (>= id l) (not (useless? type1 type))))
+                       (emit! (if (>= id l) type1 (psi)) 'nop_expr (rentry-exp r))
+                       (rentry-exp r)))
+                 (define code (if (= (remainder b 4) 3)
+                                  (if (rentry-in-p r) 'bit_ior_expr 'bit_and_expr)
+                                  (if (= (remainder b 4) 1) 'bit_and_expr 'bit_ior_expr)))
+                 (set! op (emit! (if (>= id l) type1 type2) code op exp))]))
+            (when (and v15? (ptr-like? (tree-type (rentry-exp (rg k)))))
+              (set! op (emit! (tree-type (rentry-exp (rg k))) 'nop_expr op)))
+            (define others (drop-right cands 1))
+            (define rk (rg k))
+            (cond
+              [(update-range-test! rk others opcode ops op seq (rentry-in-p rk) (rentry-low rk) (rentry-high rk) strict)
+               (set! any #t)]
+              [else
+               ;; gimple_seq_discard
+               (for ([g (in-list seq)]) (gs! (ssa-queue-release (G) (ssa-name-version (gassign-lhs g)))))])
+            (when (and (= (remainder b 4) 2) (not (= (hash-ref buckets b 0) i))) (set! redo? #t)))
+          (when redo? (bucket)))))
+    any)
+
+  ;; optimize_range_tests -> any changes?
+  (define (optimize-range-tests! opcode ops first-bb)
+    (define length (vector-length ops))
+    (cond
+      [(= length 1) #f]
+      [else
+       (define ranges
+         (for/vector ([o (in-vector ops)] [i (in-naturals)])
+           (define r (rentry #f #f #f #f #f i))
+           (init-range-entry! r (rop-op o) (and (not (rop-op o)) (last-stmt-id (rop-id o))))
+           (when (ior-op? opcode o) (set-rentry-in-p! r (not (rentry-in-p r))))
+           r))
+       (define sorted (list->vector (sort (vector->list ranges) rentry<?)))
+       (define first (or (for/first ([r (in-vector sorted)] [i (in-naturals)] #:when (and (rentry-exp r) (ssa-name? (rentry-exp r)))) i) length))
+       (define any #f)
+       ;; merge ranges of the same expression
+       (let loop ([i first])
+         (when (< i length)
+           (define ri (vector-ref sorted i))
+           (define-values (j in-p low high strict)
+             (let jl ([j (add1 i)] [in-p (rentry-in-p ri)] [low (rentry-low ri)] [high (rentry-high ri)] [strict (rentry-strict ri)])
+               (cond
+                 [(>= j length) (values j in-p low high strict)]
+                 [else
+                  (define rj (vector-ref sorted j))
+                  (cond
+                    [(not (same-exp? (rentry-exp ri) (rentry-exp rj))) (values j in-p low high strict)]
+                    [else
+                     (define-values (ok n-in n-lo n-hi) (merge-ranges in-p low high (rentry-in-p rj) (rentry-low rj) (rentry-high rj)))
+                     (if ok
+                         (jl (add1 j) n-in n-lo n-hi (or strict (rentry-strict rj)))
+                         (values j in-p low high strict))])])))
+           (cond
+             [(= j (add1 i)) (loop (add1 i))]
+             [(update-range-test! ri (for/list ([k (in-range (add1 i) j)]) (vector-ref sorted k)) opcode ops (rentry-exp ri) '()
+                                  in-p low high strict)
+              (set! any #t) (loop j)]
+             [else (loop (add1 i))])))
+       (set! any (or (rt-1! opcode first sorted ops #t) any))
+       (set! any (or (rt-1! opcode first sorted ops #f) any))
+       (rt-bit-test! opcode first sorted ops)
+       (set! any (or (rt-var-bound! opcode first sorted ops first-bb) any))
+       (set! any (or (rt-cmp-bitwise! opcode first sorted ops) any))
+       any]))
+
+  ;; the intra-block entry: OPS (oe list) of a BIT_AND / BIT_IOR chain
+  ;; -> the new oe list
+  (define (range-tests-on-ops code ops)
+    (define v (for/vector ([o (in-list ops)]) (rop (oe-op o) (oe-rank o) (oe-id o))))
+    (define-values (any st2)
+      (with-gs st (lambda () (optimize-range-tests! code v #f))))
+    (set! st st2)
+    (if any
+        (for/list ([r (in-vector v)] #:unless (eq? (rop-op r) 'error)) (oe (rop-op r) (rop-rank r) (rop-id r)))
+        ops))
+
+  ;; ---- inter-bb range tests ------------------------------------------
+  (define (succ-edges bb) (if (= bb EXIT) '() (pvector->list (cfg-succs cfg bb))))
+  (define (preds-of bb) (pvector->list (cfg-preds cfg bb)))
+  (define (single-pred bb) (let ([p (preds-of bb)]) (and (= 1 (length p)) (car p))))
+  (define (single-succ bb) (let ([s (succ-edges bb)]) (and (= 1 (length s)) (GEdge-dest (car s)))))
+  (define (edge-to src dest) (for/first ([e (in-list (succ-edges src))] #:when (= (GEdge-dest e) dest)) e))
+  (define (tf-edge? e) (or (edge-flag? e EDGE-TRUE-VALUE) (edge-flag? e EDGE-FALSE-VALUE)))
+  (define (last-stmt bb) (let ([id (mfn-last m bb)]) (and id (mfn-stmt m id))))
+  (define (phi-arg ph src) (for/first ([a (in-pvector (gphi-args ph))] #:when (= (car a) src)) (cdr a)))
+  (define (cast-assign? g) (and (gassign? g) (memq (gassign-code g) '(nop_expr convert_expr)) #t))
+  (define (cmp-assign? g) (and (gassign? g) (eq? (tree-code-class (G) (gassign-code g)) 'tcc_comparison)))
+  (define (single-use-stmt t) (let ([u (mfn-use-ids m t)]) (and (mfn-single-use? m t) (= 1 (length u)) (car u))))
+  ;; final_range_test_p
+  (define (final-range-test? id)
+    (define g (mfn-stmt m id))
+    (define bb (mfn-bb m id))
+    (cond
+      [(not (or (cast-assign? g) (cmp-assign? g))) #f]
+      [(not (single-succ bb)) #f]
+      [(edge-flag? (car (succ-edges bb)) EDGE-COMPLEX) #f]
+      [else
+       (define lhs (gassign-lhs g)) (define rhs (gassign-rhs1 g))
+       (define dest (single-succ bb))
+       (cond
+         [(and (cast-assign? g) (not (and (int-type? (tree-type lhs)) (ssa-name? rhs) (eq? (type-code (G) (tree-type rhs)) 'boolean_type)))) #f]
+         [(and (not (cast-assign? g)) (not (eq? (type-code (G) (tree-type lhs)) 'boolean_type))) #f]
+         [else
+          (define u (single-use-stmt lhs))
+          (cond
+            [(not (and u (mfn-phi? m u) (= (mfn-bb m u) dest))) #f]
+            [else
+             (define t (if (cast-assign? g) rhs lhs))
+             (define tb (and (ssa-name? t) (let ([d (mfn-def m t)]) (and d (mfn-bb m d)))))
+             (and tb (inside? (loop-containing bb) tb) #t)])])]))
+  ;; empty_block_p
+  (define (empty-block? bb) (and (null? (mfn-phis m bb)) (for/and ([id (in-list (mfn-stmts m bb))]) (glabel? (mfn-stmt m id)))))
+  ;; suitable_cond_bb -> (values ok other-bb swapped?)
+  (define (suitable-cond-bb bb test-bb other-bb backward?)
+    (let/ec return
+      (define (fail) (return #f other-bb #f))
+      (when (= test-bb bb) (fail))
+      (define lid (mfn-last m bb))
+      (define g (and lid (mfn-stmt m lid)))
+      (when (or (not g) (and (not (gcond? g)) (or backward? (not (final-range-test? lid))))
+                (hash-ref visited lid #f) (eqv? other-bb bb))
+        (fail))
+      (define is-cond (gcond? g))
+      (define other other-bb)
+      (cond
+        [is-cond
+         (unless (= 2 (length (succ-edges bb))) (fail))
+         (define other-seen #f)
+         (for ([e (in-list (succ-edges bb))])
+           (unless (tf-edge? e) (fail))
+           (cond
+             [(= (GEdge-dest e) test-bb) (unless backward? (fail))]
+             [else
+              (when (= (GEdge-dest e) bb) (fail))
+              (unless other
+                (for ([e2 (in-list (succ-edges test-bb))])
+                  (cond [(not (tf-edge? e2)) (fail)]
+                        [(= (GEdge-dest e) (GEdge-dest e2)) (set! other (GEdge-dest e))]))
+                (unless other (fail)))
+              (cond [(= (GEdge-dest e) other) (set! other-seen #t)]
+                    [backward? (fail)])]))
+         (unless (and other other-seen) (fail))]
+        [(not (eqv? (single-succ bb) other)) (fail)])
+      ;; the PHIs of OTHER
+      (define e-src bb) (define e2-src test-bb) (define swapped #f)
+      (let retry ()
+        (for ([pid (in-list (mfn-phis m other))])
+          (define ph (mfn-stmt m pid))
+          (define a1 (phi-arg ph e-src)) (define a2 (phi-arg ph e2-src))
+          (unless (operand-equal? a1 a2)
+            (cond
+              [(not is-cond)
+               (unless (and (same-exp? a1 (gassign-lhs g)) (or (integer-zerop a2) (integer-onep a2))) (fail))]
+              [else
+               (define tl (last-stmt test-bb))
+               (cond
+                 [(gcond? tl)
+                  (unless (if backward? (= e2-src test-bb) (= e-src bb)) (fail))
+                  (define from (if backward? test-bb bb))
+                  (define cur (if backward? e2-src e-src))
+                  (define e3 (for/first ([e (in-list (succ-edges from))] #:unless (= (GEdge-dest e) other)) e))
+                  (define d (and e3 (GEdge-dest e3)))
+                  (cond
+                    [(and d (empty-block? d) (eqv? (single-succ d) other) (single-pred d)
+                          (= (GEdge-flags (car (succ-edges d))) EDGE-FALLTHRU))
+                     (if backward? (set! e2-src d) (set! e-src d))
+                     (set! swapped #t)
+                     (retry)
+                     (return #t other swapped)]
+                    [else (fail)])]
+                 [(and (same-exp? a2 (gassign-lhs tl)) (or (integer-zerop a1) (integer-onep a1))) (void)]
+                 [else (fail)])]))))
+      (values #t other swapped)))
+  ;; no_side_effect_bb
+  (define (no-side-effect-bb? bb)
+    (and (null? (mfn-phis m bb))
+         (let ([last (mfn-last m bb)])
+           (let loop ([ids (mfn-stmts m bb)])
+             (cond
+               [(null? ids) #f]
+               [else
+                (define id (car ids)) (define g (mfn-stmt m id))
+                (cond
+                  [(stmt-has-side-effects? (G) g) #f]
+                  [(= id last) #t]
+                  [(not (gassign? g)) #f]
+                  [(not (ssa-name? (gassign-lhs g))) #f]
+                  [(rhs-could-trap? g) #f]
+                  [(for/or ([u (in-list (mfn-use-ids m (gassign-lhs g)))]) (not (= (mfn-bb m u) bb))) #f]
+                  [else (loop (cdr ids))])])))))
+  ;; gimple_assign_rhs_could_trap_p
+  (define (rhs-could-trap? g)
+    (define code (gassign-code g))
+    (define (ref-trap? t)
+      (cond
+        [(or (not t) (ssa-name? t) (is-gimple-min-invariant (G) t)) #f]
+        [else
+         (case (tree-code t)
+           [(mem_ref target_mem_ref)
+            (define b (tree-operand t 0))
+            (not (and (eq? (tree-code b) 'addr_expr) (eq? (tree-code t) 'mem_ref)))]
+           [(array_ref array_range_ref) #t]
+           [(component_ref realpart_expr imagpart_expr bit_field_ref view_convert_expr) (ref-trap? (tree-operand t 0))]
+           [else #f])]))
+    (or (ref-trap? (gassign-rhs1 g)) (ref-trap? (gassign-rhs2 g))
+        (and (memq code '(trunc_div_expr ceil_div_expr floor_div_expr round_div_expr exact_div_expr
+                          trunc_mod_expr ceil_mod_expr floor_mod_expr round_mod_expr))
+             (let ([d (gassign-rhs2 g)]) (not (and (icst? d) (not (zero? (icst-val d)))))))
+        (let ([t (if (eq? (tree-code-class (G) code) 'tcc_comparison) (tree-type (gassign-rhs1 g)) (tree-type (gassign-lhs g)))])
+          (and (scalar-float-type-p (G) t) (not (memq code '(ssa_name nop_expr convert_expr))) #t))))
+  ;; get_ops
+  (define (get-ops! var code ops l)
+    (define id (mfn-def m var))
+    (cond
+      [(not (and id (reassociable-op? id code l))) #f]
+      [else
+       (define g (mfn-stmt m id))
+       (hash-set! visited id #t)
+       (for ([r (list (gassign-rhs1 g) (gassign-rhs2 g))])
+         (when (and (ssa-name? r) (not (get-ops! r code ops l)) (mfn-single-use? m r))
+           (set-box! ops (append (unbox ops) (list (rop r code 0))))))
+       #t]))
+  ;; update_ops -> the new var or #f
+  (define (update-ops! var code ops pidx l)
+    (define id (mfn-def m var))
+    (cond
+      [(not (and id (reassociable-op? id code l))) #f]
+      [else
+       (define g (mfn-stmt m id))
+       (define r0 (gassign-rhs1 g)) (define r1 (gassign-rhs2 g))
+       (define (upd r)
+         (cond
+           [(not (ssa-name? r)) r]
+           [(update-ops! r code ops pidx l) => values]
+           [(mfn-single-use? m r) (begin0 (rop-op (vector-ref ops (unbox pidx))) (set-box! pidx (add1 (unbox pidx))))]
+           [else r]))
+       (define r2 (upd r0)) (define r3 (upd r1))
+       (cond
+         [(and (not (and (same-exp? r2 r0) (same-exp? r3 r1))) (not (and (same-exp? r2 r1) (same-exp? r3 r0))))
+          (define nv (fresh! (tree-type var)))
+          (define nid (mfn-insert-before! m id (gassign (gassign-loc g) (hasheq) nv (gassign-code g) r2 r3 #f)))
+          (hash-set! uid nid (hash-ref uid id 1))
+          (hash-set! visited nid #t)
+          (define folded (fold-stmt-no-follow (G) (mfn-stmt m nid)))
+          (unless (equal? folded (mfn-stmt m nid)) (mfn-replace! m nid folded))
+          nv]
+         [else var])]))
+
+  ;; maybe_optimize_range_tests -> cfg cleanup needed?
+  (define (maybe-optimize-range-tests! stmt-id)
+    (let/ec return
+      (define (done) (return #f))
+      (define g0 (mfn-stmt m stmt-id))
+      (define first-bb (mfn-bb m stmt-id))
+      (define last-bb first-bb)
+      (define other-bb #f)
+      (cond
+        [(gcond? g0) (unless (= 2 (length (succ-edges first-bb))) (done))]
+        [(and (gassign? g0) (final-range-test? stmt-id)) (set! other-bb (single-succ first-bb))]
+        [else (done)])
+      (let loop ()
+        (define p (single-pred first-bb))
+        (when p
+          (define-values (ok o _sw) (suitable-cond-bb p first-bb other-bb #t))
+          (set! other-bb o)
+          (when (and ok (no-side-effect-bb? first-bb))
+            (set! first-bb p)
+            (loop))))
+      (when (= first-bb last-bb)
+        (set! other-bb #f)
+        (unless (gcond? g0) (done))
+        (let/ec break
+          (for ([e (in-list (succ-edges first-bb))])
+            (when (or (not (tf-edge? e)) (= (GEdge-dest e) first-bb)) (done))
+            (define d (GEdge-dest e))
+            (when (single-pred d)
+              (define lid (mfn-last m d))
+              (define g (and lid (mfn-stmt m lid)))
+              (cond
+                [(and g (gcond? g) (= 2 (length (succ-edges d))))
+                 (define-values (ok o _sw) (suitable-cond-bb first-bb d #f #t))
+                 (if ok (begin (set! other-bb o) (break (void))) (set! other-bb #f))]
+                [(and g (gassign? g) (final-range-test? lid) (edge-to first-bb (single-succ d)))
+                 (set! other-bb (single-succ d))
+                 (when (= other-bb first-bb) (set! other-bb #f))]))))
+        (unless other-bb (done)))
+      ;; the forward search
+      (let loop ()
+        (when (= 2 (length (succ-edges last-bb)))
+          (define e (for/first ([e (in-list (succ-edges last-bb))] #:unless (eqv? (GEdge-dest e) other-bb)) e))
+          (when (and e (single-pred (GEdge-dest e)))
+            (define-values (ok o _sw) (suitable-cond-bb (GEdge-dest e) last-bb other-bb #f))
+            (set! other-bb o)
+            (when (and ok (no-side-effect-bb? (GEdge-dest e)))
+              (set! last-bb (GEdge-dest e))
+              (loop)))))
+      (when (= first-bb last-bb) (done))
+      ;; collect the operands, last block first
+      (define ops (box '()))
+      (define bbinfo '())                       ; (vector op first last), last block first
+      (let loop ([bb last-bb])
+        (define e0 (edge-to bb other-bb))
+        (define lid (mfn-last m bb))
+        (define g (mfn-stmt m lid))
+        (hash-set! visited lid #t)
+        (define first-idx (length (unbox ops)))
+        (cond
+          [(not (gcond? g))
+           (define lhs (gassign-lhs g)) (define rhs (gassign-rhs1 g))
+           (define phi (mfn-stmt m (single-use-stmt lhs)))
+           (define d-arg (phi-arg phi first-bb))
+           (define code (if (integer-zerop d-arg) 'bit_and_expr 'bit_ior_expr))
+           (define l (loop-containing bb))
+           (define ent
+             (cond
+               [(and (ssa-name? rhs) (not (cmp-assign? g)) (not (get-ops! rhs code ops l)) (mfn-single-use? m rhs))
+                (set-box! ops (append (unbox ops) (list (rop rhs code 0))))
+                (vector rhs first-idx (add1 first-idx))]
+               [(and (cmp-assign? g) (not (get-ops! lhs code ops l)) (mfn-single-use? m lhs))
+                (set-box! ops (append (unbox ops) (list (rop lhs code 0))))
+                (vector lhs first-idx (add1 first-idx))]
+               [else (vector rhs first-idx (length (unbox ops)))]))
+           (set! bbinfo (append bbinfo (list ent)))
+           (for ([o (in-list (list-tail (unbox ops) first-idx))]) (set-rop-id! o bb))
+           (loop (single-pred bb))]
+          [else
+           (define e
+             (cond
+               [(= bb last-bb)
+                (define-values (ok _o swapped) (suitable-cond-bb (single-pred last-bb) last-bb other-bb #t))
+                (if swapped (for/first ([x (in-list (succ-edges bb))] #:unless (eq? x e0)) x) e0)]
+               [else e0]))
+           (define code (gcond-code g)) (define lhs (gcond-lhs g)) (define rhs (gcond-rhs g))
+           (define l (loop-containing bb))
+           (define ent
+             (cond
+               [(and (ssa-name? lhs) (int-type? (tree-type lhs))
+                     (or (not (memq code '(eq_expr ne_expr)))
+                         (not (and (integer-zerop rhs) (eq? (type-code (G) (tree-type rhs)) 'boolean_type)))
+                         (not (get-ops! lhs (if (not (eq? (not (edge-flag? e EDGE-TRUE-VALUE)) (eq? code 'eq_expr))) 'bit_and_expr 'bit_ior_expr)
+                                        ops l))))
+                (set-box! ops (append (unbox ops) (list (rop #f (if (edge-flag? e EDGE-TRUE-VALUE) 'bit_ior_expr 'bit_and_expr) bb))))
+                (vector #f first-idx (add1 first-idx))]
+               [(> (length (unbox ops)) first-idx) (vector lhs first-idx (length (unbox ops)))]
+               [else (vector #f first-idx first-idx)]))
+           (set! bbinfo (append bbinfo (list ent)))
+           (for ([o (in-list (list-tail (unbox ops) first-idx))]) (set-rop-id! o bb))
+           (unless (= bb first-bb) (loop (single-pred bb)))]))
+      (define opsv (list->vector (unbox ops)))
+      (define any (and (> (vector-length opsv) 1) (optimize-range-tests! 'error opsv first-bb)))
+      (define cleanup #f)
+      (when any
+        (define max-idx 0)
+        (let loop ([bb last-bb] [idx 0])
+          (define ent (list-ref bbinfo idx))
+          (when (and (< (vector-ref ent 1) (vector-ref ent 2)) (vector-ref ent 0))
+            (set! max-idx idx)
+            (define lid (mfn-last m bb))
+            (define pidx (box (vector-ref ent 1)))
+            (define new-op
+              (or (update-ops! (vector-ref ent 0) (rop-rank (vector-ref opsv (vector-ref ent 1))) opsv pidx (loop-containing bb))
+                  (begin0 (rop-op (vector-ref opsv (unbox pidx))) (set-box! pidx (add1 (unbox pidx))))))
+            (vector-set! ent 1 (unbox pidx))
+            (unless (same-exp? new-op (vector-ref ent 0))
+              (error 'reassoc "range test: replacing an inter-bb range test operand is not ported")))
+          (unless (= bb first-bb) (loop (single-pred bb) (add1 idx))))
+        (let loop ([bb last-bb] [idx 0])
+          (define ent (list-ref bbinfo idx))
+          (when (and (< (vector-ref ent 1) (vector-ref ent 2)) (not (vector-ref ent 0))
+                     (rop-op (vector-ref opsv (vector-ref ent 1))))
+            (when (> idx max-idx) (set! max-idx idx))
+            (define lid (mfn-last m bb))
+            (define c (mfn-stmt m lid))
+            (define nop (rop-op (vector-ref opsv (vector-ref ent 1))))
+            (define bfalse (icst (bool-type) 0))
+            (cond
+              [(integer-zerop nop)
+               (mfn-replace! m lid (gcond (gcond-loc c) (gcond-flags c) 'ne_expr bfalse bfalse (gcond-true-label c) (gcond-false-label c)))
+               (set! cleanup #t)]
+              [(integer-onep nop)
+               (mfn-replace! m lid (gcond (gcond-loc c) (gcond-flags c) 'ne_expr (icst (bool-type) 1) bfalse (gcond-true-label c) (gcond-false-label c)))
+               (set! cleanup #t)]
+              [else
+               (mfn-replace! m lid (gcond (gcond-loc c) (gcond-flags c) 'ne_expr nop bfalse (gcond-true-label c) (gcond-false-label c)))]))
+          (unless (= bb first-bb) (loop (single-pred bb) (add1 idx))))
+        ;; reset_flow_sensitive_info_in_bb
+        (let loop ([bb last-bb] [idx 0])
+          (when (< idx max-idx)
+            (for ([id (in-list (mfn-stmts m bb))])
+              (define d (stmt-ssa-lhs (mfn-stmt m id)))
+              (when d (gs! (reset-range-info (G) fndecl d))))
+            (loop (single-pred bb) (add1 idx)))))
+      cleanup))
+  (define (maybe-range-tests-at! bb)
+    (define lid (mfn-last m bb))
+    (when (and lid (not (hash-ref visited lid #f)))
+      (define-values (c st2) (with-gs st (lambda () (maybe-optimize-range-tests! lid))))
+      (set! st st2)
+      (when c (set! cfg-cleanup-needed #t))))
+
   (walk-tree dom ENTRY break-up-subtract-bb!)
   (walk-tree pdom EXIT reassociate-bb!)
   (repropagate-negates!)
-  (values (mfn->gcfg m) st))
+  ;; a range test folded a condition: TODO_cleanup_cfg
+  (if cfg-cleanup-needed
+      (cleanup-tree-cfg st (mfn->gcfg m) print-cond-rhs)
+      (values (mfn->gcfg m) st)))
 
 
 ;; calculate_dominance_info (CDI_POST_DOMINATORS), dom_info::calc_dfs_tree

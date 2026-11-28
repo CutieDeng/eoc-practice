@@ -1,0 +1,308 @@
+
+;; Function f1 (f1, funcdef_no=0, decl_uid=4466, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of f1/1
+   scanning: c_6 = *s_5(D);
+    Indirect ref read is not const
+  scanning: _1 = c_6 == 45;
+  scanning: _2 = c_6 == 47;
+  scanning: _3 = _1 | _2;
+  scanning: _7 = (int) _3;
+  scanning: return _7;
+Function is locally pure.
+Function found to be pure: f1/1
+Declaration updated to be pure: f1/1
+int f1 (char * s)
+{
+  char c;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  c_6 = *s_5(D);
+  _1 = c_6 == 45;
+  _2 = c_6 == 47;
+  _3 = _1 | _2;
+  _7 = (int) _3;
+  return _7;
+
+}
+
+
+
+;; Function f2 (f2, funcdef_no=1, decl_uid=4470, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of f2/2
+   scanning: _1 = x_4(D) == 43;
+  scanning: _2 = x_4(D) == 75;
+  scanning: _3 = _1 | _2;
+  scanning: _5 = (int) _3;
+  scanning: return _5;
+Function is locally const.
+Function found to be const: f2/2
+Declaration updated to be const: f2/2
+int f2 (int x)
+{
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_4(D) == 43;
+  _2 = x_4(D) == 75;
+  _3 = _1 | _2;
+  _5 = (int) _3;
+  return _5;
+
+}
+
+
+
+;; Function f3 (f3, funcdef_no=2, decl_uid=4473, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of f3/3
+   scanning: x.0_1 = (unsigned int) x_4(D);
+  scanning: _2 = x.0_1 + 4294967294;
+  scanning: _3 = _2 <= 3;
+  scanning: _5 = (int) _3;
+  scanning: return _5;
+Function is locally const.
+Function found to be const: f3/3
+Declaration updated to be const: f3/3
+int f3 (int x)
+{
+  unsigned int x.0_1;
+  unsigned int _2;
+  _Bool _3;
+  int _5;
+
+  <bb 2> [local count: 1073741824]:
+  x.0_1 = (unsigned int) x_4(D);
+  _2 = x.0_1 + 4294967294;
+  _3 = _2 <= 3;
+  _5 = (int) _3;
+  return _5;
+
+}
+
+
+
+;; Function f4 (f4, funcdef_no=3, decl_uid=4476, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of f4/4
+   scanning: VID.1_1 = VID;
+    global memory read is not const
+  scanning: if (VID.1_1 == 0)
+  scanning: PID.2_2 = PID;
+    global memory read is not const
+  scanning: if (PID.2_2 == 0)
+  scanning: VID = 1;
+    static/global memory write is not const/pure
+  scanning: PID = 2;
+    static/global memory write is not const/pure
+  scanning: return;
+void f4 ()
+{
+  short unsigned int VID.1_1;
+  short unsigned int PID.2_2;
+
+  <bb 2> [local count: 1073741824]:
+  VID.1_1 = VID;
+  if (VID.1_1 == 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  PID.2_2 = PID;
+  if (PID.2_2 == 0)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 4> [local count: 268435456]:
+  VID = 1;
+  PID = 2;
+
+  <bb 5> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function f5 (f5, funcdef_no=4, decl_uid=4479, cgraph_uid=5, symbol_order=4)
+
+
+
+ local analysis of f5/5
+   scanning: x.3_1 = (unsigned int) x_5(D);
+  scanning: _2 = x.3_1 + 4294967293;
+  scanning: if (_2 <= 1)
+  scanning: _9 = g (x_5(D));
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: return _3;
+Function is locally looping.
+int f5 (int x)
+{
+  unsigned int x.3_1;
+  unsigned int _2;
+  int _3;
+  int _9;
+
+  <bb 2> [local count: 1073741824]:
+  x.3_1 = (unsigned int) x_5(D);
+  _2 = x.3_1 + 4294967293;
+  if (_2 <= 1)
+    goto <bb 3>; [14.99%]
+  else
+    goto <bb 4>; [85.01%]
+
+  <bb 3> [local count: 160953896]:
+  _9 = g (x_5(D));
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _3 = PHI <_9(3), 0(2)>
+  return _3;
+
+}
+
+
+
+;; Function f7 (f7, funcdef_no=5, decl_uid=4483, cgraph_uid=6, symbol_order=5)
+
+
+
+ local analysis of f7/6
+   scanning: _1 = x_6(D) <= 7;
+  scanning: _2 = y_7(D) <= 7;
+  scanning: _3 = _1 & _2;
+  scanning: if (_3 != 0)
+  scanning: _11 = g (2);
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: return _4;
+Function is locally looping.
+int f7 (unsigned int x, unsigned int y)
+{
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  int _4;
+  int _11;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_6(D) <= 7;
+  _2 = y_7(D) <= 7;
+  _3 = _1 & _2;
+  if (_3 != 0)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 4>; [79.76%]
+
+  <bb 3> [local count: 217325344]:
+  _11 = g (2);
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _4 = PHI <_11(3), 0(2)>
+  return _4;
+
+}
+
+
+
+;; Function f8 (f8, funcdef_no=6, decl_uid=4487, cgraph_uid=7, symbol_order=6)
+
+
+
+ local analysis of f8/7
+   scanning: _1 = x_6(D) < 0;
+  scanning: _2 = y_7(D) < 0;
+  scanning: _3 = _1 & _2;
+  scanning: if (_3 != 0)
+  scanning: _11 = g (3);
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: return _4;
+Function is locally looping.
+int f8 (int x, int y)
+{
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  int _4;
+  int _11;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_6(D) < 0;
+  _2 = y_7(D) < 0;
+  _3 = _1 & _2;
+  if (_3 != 0)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 4>; [79.76%]
+
+  <bb 3> [local count: 217325344]:
+  _11 = g (3);
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _4 = PHI <_11(3), 0(2)>
+  return _4;
+
+}
+
+
+
+;; Function f9 (f9, funcdef_no=7, decl_uid=4491, cgraph_uid=8, symbol_order=7)
+
+
+
+ local analysis of f9/8
+   scanning: _1 = x_6(D) == 0;
+  scanning: _2 = y_7(D) == 0;
+  scanning: _3 = _1 & _2;
+  scanning: if (_3 != 0)
+  scanning: _11 = g (4);
+  scanning: // predicted unlikely by early return (on trees) predictor.
+  scanning: return _4;
+Function is locally looping.
+int f9 (int x, short int y)
+{
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  int _4;
+  int _11;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_6(D) == 0;
+  _2 = y_7(D) == 0;
+  _3 = _1 & _2;
+  if (_3 != 0)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 4>; [79.76%]
+
+  <bb 3> [local count: 217325344]:
+  _11 = g (4);
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _4 = PHI <_11(3), 0(2)>
+  return _4;
+
+}
+
+

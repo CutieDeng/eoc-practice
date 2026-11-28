@@ -212,6 +212,9 @@
                            (eq? (ty-uns? (tree-type a)) (ty-uns? (tree-type b)))
                            (= (ty-prec (tree-type a)) (ty-prec (tree-type b))))]
        [(ssa_name) (= (ssa-name-version a) (ssa-name-version b))]
+       ;; constants without operands compare by value (and type)
+       [(string_cst) (and (equal? (string-cst-bytes a) (string-cst-bytes b)) (equal? (tree-type a) (tree-type b)))]
+       [(real_cst) (and (equal? (real-cst-value a) (real-cst-value b)) (equal? (tree-type a) (tree-type b)))]
        [(var_decl parm_decl result_decl function_decl label_decl field_decl const_decl) (eqv? (decl-uid a) (decl-uid b))]
        [(polynomial_chrec)
         (and (= (tree-attr a 'var) (tree-attr b 'var))

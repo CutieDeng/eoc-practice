@@ -1,0 +1,95 @@
+
+;; Function f1 (null)
+;; enabled by -tree-original
+
+
+{
+  char c = *s;
+
+    char c = *s;
+  return (int) (c == 45 || c == 47);
+}
+
+
+;; Function f2 (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) (x == 43 || x == 75);
+}
+
+
+;; Function f3 (null)
+;; enabled by -tree-original
+
+
+{
+  return (int) (x > 1 && x <= 5);
+}
+
+
+;; Function f4 (null)
+;; enabled by -tree-original
+
+
+{
+  if (VID == 0 && PID == 0)
+    {
+      VID = 1;
+      PID = 2;
+    }
+}
+
+
+;; Function f5 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == 3 || x == 4)
+    {
+      return g (x);
+    }
+  return 0;
+}
+
+
+;; Function f7 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x <= 7 && y <= 7)
+    {
+      return g (2);
+    }
+  return 0;
+}
+
+
+;; Function f8 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x < 0 && y < 0)
+    {
+      return g (3);
+    }
+  return 0;
+}
+
+
+;; Function f9 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == 0 && y == 0)
+    {
+      return g (4);
+    }
+  return 0;
+}
+
