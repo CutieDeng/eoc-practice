@@ -495,6 +495,15 @@
   (when (or (>= (* tail 2 8) (ao-ref-size r)) (>= (* head 2 8) (ao-ref-size r)))
     (error 'dse "maybe_trim_complex_store is not ported")))
 
+;; gsi_remove + release_defs: the statement's definitions (the virtual
+;; one first, SSA_OP_ALL_DEFS order) are released in the walk's order;
+;; the store's vdef is unlinked first (unlink_stmt_vdef)
+(define (remove-and-release! m id #:unlink? [unlink? #t])
+  (define defs (stmt-defs-for-release (mfn-stmt m id)))
+  (when unlink? (mfn-unlink-vdef! m id))
+  (mfn-remove! m id)
+  (for ([d (in-list defs)]) (log-ssa-release! (ssa-name-version d))))
+
 ;; delete_dead_or_redundant_call: a call with an lhs becomes LHS = PTR
 (define (delete-dead-call! m id)
   (define g (mfn-stmt m id))
@@ -504,9 +513,7 @@
      (define ptr (pvector-ref (gcall-args g) 0))
      (mfn-unlink-vdef! m id)
      (mfn-replace! m id (gassign (gcall-loc g) (hasheq) lhs (if (ssa-name? ptr) 'ssa_name (tree-code ptr)) ptr #f #f))]
-    [else
-     (mfn-unlink-vdef! m id)
-     (mfn-remove! m id)]))
+    [else (remove-and-release! m id)]))
 
 (define (gassign-rhs1* g) (if (gassign? g) (gassign-rhs1 g) #f))
 
@@ -561,7 +568,7 @@
            (define defs (stmt-def-names g))
            (when (and (= 1 (length defs)) (mfn-zero-uses? m (car defs))
                       (not (stmt-has-side-effects? (S) g)) (not (stmt-ends-bb? g)))
-             (mfn-remove! m id))])
+             (remove-and-release! m id #:unlink? #f))])
         ;; a trimmed head may insert statements before ID: they are not
         ;; visited (gsi_prev from the call)
         (loop prev)))
@@ -569,7 +576,11 @@
     (define removed?
       (for/fold ([removed? #f]) ([pid (in-list (mfn-phis m bb))])
         (cond
-          [(mfn-zero-uses? m (gphi-result (mfn-stmt m pid))) (mfn-remove! m pid) #t]
+          [(mfn-zero-uses? m (gphi-result (mfn-stmt m pid)))
+           (define res (gphi-result (mfn-stmt m pid)))
+           (mfn-remove! m pid)
+           (log-ssa-release! (ssa-name-version res))
+           #t]
           [else removed?])))
     (when (and removed? (null? (mfn-phis m bb))) (set! cfg-changed #t)))
   (define cfg1 (mfn->gcfg m))
@@ -586,8 +597,7 @@
     ;; not a store: dse_optimize_call through the callee's modref summary
     [(not r)
      (when (and (gcall? g) (dse-optimize-call? st m dom id g))
-       (mfn-unlink-vdef! m id)
-       (mfn-remove! m id))]
+       (remove-and-release! m id))]
     [(memstar-code st g)
      (define size (pvector-ref (gcall-args g) 2))
      (cond
@@ -612,7 +622,5 @@
           [(and (gassign? g) (tree-clobber-p (gassign-rhs1 g)) (not by-clobber)) (void)]
           [(and (gcall? g) (stmt-has-side-effects? st g))
            (mfn-replace! m id (gcall (gcall-loc g) (gcall-flags g) #f (gcall-fn g) (gcall-args g) (gcall-fntype g) (gcall-internal? g) (gcall-ecf g)))]
-          [else
-           (mfn-unlink-vdef! m id)
-           (mfn-remove! m id)])]
+          [else (remove-and-release! m id)])]
        [else (void)])]))

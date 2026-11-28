@@ -1,0 +1,293 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=0)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 12 7 8 9 10 11 14 13
+;;
+;; Loop 1
+;;  header 14, latch 11
+;;  depth 1, outer 0
+;;  nodes: 14 11 9 7
+;; 2 succs { 3 4 }
+;; 3 succs { 13 }
+;; 4 succs { 5 12 }
+;; 5 succs { 12 }
+;; 12 succs { 14 }
+;; 7 succs { 8 9 }
+;; 8 succs { 13 }
+;; 9 succs { 10 11 }
+;; 10 succs { 13 }
+;; 11 succs { 14 }
+;; 14 succs { 7 13 }
+;; 13 succs { 1 }
+Predictions for bb 2
+  DS theory heuristics: 26.36%
+  combined heuristics: 26.36%
+  opcode values positive (on trees) heuristics of edge 2->3: 41.00%
+  early return (on trees) heuristics of edge 2->3: 34.00%
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+  DS theory heuristics: 33.00%
+  combined heuristics: 33.00%
+  call heuristics of edge 4->5: 33.00%
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+Predictions for bb 12
+1 edges in bb 12 predicted to even probabilities
+Predictions for bb 7
+  first match heuristics: 3.66%
+  combined heuristics: 3.66%
+  opcode values positive (on trees) heuristics of edge 7->8 (ignored): 41.00%
+  call heuristics of edge 7->9 (ignored): 33.00%
+  loop exit heuristics of edge 7->8: 3.66%
+  early return (on trees) heuristics of edge 7->8 (ignored): 34.00%
+Predictions for bb 8
+1 edges in bb 8 predicted to even probabilities
+Predictions for bb 9
+  first match heuristics: 3.66%
+  combined heuristics: 3.66%
+  opcode values positive (on trees) heuristics of edge 9->10 (ignored): 41.00%
+  loop exit heuristics of edge 9->10: 3.66%
+  early return (on trees) heuristics of edge 9->10 (ignored): 34.00%
+Predictions for bb 10
+1 edges in bb 10 predicted to even probabilities
+Predictions for bb 11
+1 edges in bb 11 predicted to even probabilities
+Predictions for bb 14
+  first match heuristics: 99.00%
+  combined heuristics: 99.00%
+  call heuristics of edge 14->7 (ignored): 33.00%
+  loop iterations heuristics of edge 14->13: 1.00%
+Predictions for bb 13
+1 edges in bb 13 predicted to even probabilities
+cyclic probability of bb 14 is 0.918858; turning freq 0.736400 to 9.075466
+void f (int n)
+{
+  int i;
+  int force.0_1;
+  int _2;
+  int _3;
+  int _4;
+
+  <bb 2> [local count: 118312577]:
+  if (n_9(D) < 0)
+    goto <bb 3>; [26.36%]
+  else
+    goto <bb 4>; [73.64%]
+
+  <bb 3> [local count: 31187195]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 13>; [100.00%]
+
+  <bb 4> [local count: 87125382]:
+  force.0_1 = force;
+  if (force.0_1 != 0)
+    goto <bb 5>; [33.00%]
+  else
+    goto <bb 12>; [67.00%]
+
+  <bb 5> [local count: 28751376]:
+  g (5);
+
+  <bb 12> [local count: 87125382]:
+  # i_6 = PHI <0(5), 0(4)>
+  goto <bb 14>; [100.00%]
+
+  <bb 7> [local count: 1063004409]:
+  _2 = g (i_5);
+  if (_2 < 0)
+    goto <bb 8>; [3.66%]
+  else
+    goto <bb 9>; [96.34%]
+
+  <bb 8> [local count: 38905963]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 13>; [100.00%]
+
+  <bb 9> [local count: 1024098447]:
+  _3 = i_5 + 7;
+  _4 = g (_3);
+  if (_4 < 0)
+    goto <bb 10>; [3.66%]
+  else
+    goto <bb 11>; [96.34%]
+
+  <bb 10> [local count: 37482004]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 13>; [100.00%]
+
+  <bb 11> [local count: 986616442]:
+  i_15 = i_5 + 1;
+
+  <bb 14> [local count: 1073741824]:
+  # i_5 = PHI <i_6(12), i_15(11)>
+  if (i_5 <= 99)
+    goto <bb 7>; [99.00%]
+  else
+    goto <bb 13>; [1.00%]
+
+  <bb 13> [local count: 118312578]:
+  return;
+
+}
+
+
+
+;; Function k (k, funcdef_no=1, decl_uid=3617, cgraph_uid=2, symbol_order=1)
+
+Created preheader block for loop 1
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6 7 8 9 14 11 12 13 16 15
+;;
+;; Loop 1
+;;  header 16, latch 13
+;;  depth 1, outer 0
+;;  nodes: 16 13 11
+;; 2 succs { 6 3 4 5 }
+;; 3 succs { 6 }
+;; 4 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 7 8 }
+;; 7 succs { 8 }
+;; 8 succs { 9 14 }
+;; 9 succs { 14 }
+;; 14 succs { 16 }
+;; 11 succs { 12 13 }
+;; 12 succs { 15 }
+;; 13 succs { 16 }
+;; 16 succs { 11 15 }
+;; 15 succs { 1 }
+Predictions for bb 2
+4 edges in bb 2 predicted to even probabilities
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+Predictions for bb 5
+1 edges in bb 5 predicted to even probabilities
+Predictions for bb 6
+  DS theory heuristics: 33.00%
+  combined heuristics: 33.00%
+  call heuristics of edge 6->7: 33.00%
+Predictions for bb 7
+1 edges in bb 7 predicted to even probabilities
+Predictions for bb 8
+  DS theory heuristics: 33.00%
+  combined heuristics: 33.00%
+  call heuristics of edge 8->9: 33.00%
+Predictions for bb 9
+1 edges in bb 9 predicted to even probabilities
+Predictions for bb 14
+1 edges in bb 14 predicted to even probabilities
+Predictions for bb 11
+  first match heuristics: 5.50%
+  combined heuristics: 5.50%
+  opcode values positive (on trees) heuristics of edge 11->12 (ignored): 41.00%
+  loop exit heuristics of edge 11->12: 5.50%
+  early return (on trees) heuristics of edge 11->12 (ignored): 34.00%
+Predictions for bb 12
+1 edges in bb 12 predicted to even probabilities
+Predictions for bb 13
+1 edges in bb 13 predicted to even probabilities
+Predictions for bb 16
+  first match heuristics: 75.00%
+  combined heuristics: 75.00%
+  call heuristics of edge 16->11 (ignored): 33.00%
+  loop iterations heuristics of edge 16->15: 25.00%
+Predictions for bb 15
+1 edges in bb 15 predicted to even probabilities
+cyclic probability of bb 16 is 0.708750; turning freq 1.000000 to 3.433476
+int k (char * * argv, int argc)
+{
+  int i;
+  char * old;
+  _Bool dbg;
+  int _1;
+  char * _3;
+  char _5;
+  int force.1_10;
+  int _11;
+  int _13;
+
+  <bb 2> [local count: 312727306]:
+  _1 = g (argc_20(D));
+  _3 = MEM[(char * *)argv_24(D) + 8B];
+  _5 = MEM[(char *)_3 + 1B];
+  switch (_5) <default: <L3> [25.00%], case 97: <L0> [25.00%], case 98: <L1> [25.00%], case 99: <L2> [25.00%]>
+
+  <bb 3> [local count: 78181827]:
+<L0>:
+  g (1);
+  goto <bb 6>; [100.00%]
+
+  <bb 4> [local count: 78181827]:
+<L1>:
+  g (2);
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 78181827]:
+<L2>:
+  g (3);
+
+  <bb 6> [local count: 312727306]:
+<L3>:
+  if (_1 == 0)
+    goto <bb 7>; [33.00%]
+  else
+    goto <bb 8>; [67.00%]
+
+  <bb 7> [local count: 103200010]:
+  g (4);
+
+  <bb 8> [local count: 312727306]:
+  force.1_10 = force;
+  if (force.1_10 != 0)
+    goto <bb 9>; [33.00%]
+  else
+    goto <bb 14>; [67.00%]
+
+  <bb 9> [local count: 103200010]:
+  g (6);
+
+  <bb 14> [local count: 312727306]:
+  # i_22 = PHI <0(9), 0(8)>
+  goto <bb 16>; [100.00%]
+
+  <bb 11> [local count: 805306369]:
+  _11 = g (i_12);
+  if (_11 < 0)
+    goto <bb 12>; [5.50%]
+  else
+    goto <bb 13>; [94.50%]
+
+  <bb 12> [local count: 44291850]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 15>; [100.00%]
+
+  <bb 13> [local count: 761014520]:
+  i_33 = i_12 + 1;
+
+  <bb 16> [local count: 1073741824]:
+  # i_12 = PHI <i_22(14), i_33(13)>
+  if (i_12 <= 2)
+    goto <bb 11>; [75.00%]
+  else
+    goto <bb 15>; [25.00%]
+
+  <bb 15> [local count: 312727306]:
+  # _13 = PHI <1(12), 0(16)>
+  return _13;
+
+}
+
+

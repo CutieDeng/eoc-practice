@@ -1,0 +1,210 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=0)
+
+void f (int n)
+{
+  int i;
+  int force.0_1;
+  int _2;
+  int _3;
+  int _4;
+
+  <bb 2> :
+  if (n_9(D) < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 13>; [INV]
+
+  <bb 4> :
+  # VUSE <.MEM_10(D)>
+  force.0_1 = force;
+  if (force.0_1 != 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  # .MEM_11 = VDEF <.MEM_10(D)>
+  g (5);
+
+  <bb 6> :
+  # .MEM_6 = PHI <.MEM_10(D)(4), .MEM_11(5)>
+  i_12 = 0;
+  goto <bb 12>; [INV]
+
+  <bb 7> :
+  # .MEM_13 = VDEF <.MEM_7>
+  _2 = g (i_5);
+  if (_2 < 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 13>; [INV]
+
+  <bb 9> :
+  _3 = i_5 + 7;
+  # .MEM_14 = VDEF <.MEM_13>
+  _4 = g (_3);
+  if (_4 < 0)
+    goto <bb 10>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 10> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 13>; [INV]
+
+  <bb 11> :
+  i_15 = i_5 + 1;
+
+  <bb 12> :
+  # i_5 = PHI <i_12(6), i_15(11)>
+  # .MEM_7 = PHI <.MEM_6(6), .MEM_14(11)>
+  if (i_5 <= 99)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 13>; [INV]
+
+  <bb 13> :
+  # .MEM_8 = PHI <.MEM_10(D)(3), .MEM_13(8), .MEM_14(10), .MEM_7(12)>
+<L11>:
+  # VUSE <.MEM_8>
+  return;
+
+}
+
+
+
+;; Function k (k, funcdef_no=1, decl_uid=3617, cgraph_uid=2, symbol_order=1)
+
+int k (char * * argv, int argc)
+{
+  int i;
+  char * old;
+  _Bool dbg;
+  int D.3649;
+  int _1;
+  char * * _2;
+  char * _3;
+  char * _4;
+  char _5;
+  int _6;
+  _Bool _7;
+  int force.1_8;
+  int _9;
+  int _11;
+  int _29;
+  int _32;
+
+  <bb 2> :
+  # .MEM_19 = VDEF <.MEM_17(D)>
+  _1 = g (argc_18(D));
+  dbg_20 = _1 != 0;
+  old_21 = 0B;
+  _2 = argv_22(D) + 8;
+  # VUSE <.MEM_19>
+  _3 = *_2;
+  _4 = _3 + 1;
+  # VUSE <.MEM_19>
+  _5 = *_4;
+  _6 = (int) _5;
+  switch (_6) <default: <L3> [INV], case 97: <L0> [INV], case 98: <L1> [INV], case 99: <L2> [INV]>
+
+  <bb 3> :
+<L0>:
+  # .MEM_25 = VDEF <.MEM_19>
+  g (1);
+  goto <bb 6>; [INV]
+
+  <bb 4> :
+<L1>:
+  # .MEM_24 = VDEF <.MEM_19>
+  g (2);
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+<L2>:
+  # .MEM_23 = VDEF <.MEM_19>
+  g (3);
+
+  <bb 6> :
+  # .MEM_12 = PHI <.MEM_19(2), .MEM_25(3), .MEM_24(4), .MEM_23(5)>
+<L3>:
+  if (old_21 == 0B)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 7> :
+  _7 = ~dbg_20;
+  if (_7 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  # .MEM_26 = VDEF <.MEM_12>
+  g (4);
+
+  <bb 9> :
+  # .MEM_13 = PHI <.MEM_12(6), .MEM_12(7), .MEM_26(8)>
+  # VUSE <.MEM_13>
+  force.1_8 = force;
+  if (force.1_8 != 0)
+    goto <bb 10>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 10> :
+  # .MEM_27 = VDEF <.MEM_13>
+  g (6);
+
+  <bb 11> :
+  # .MEM_14 = PHI <.MEM_13(9), .MEM_27(10)>
+  i_28 = 0;
+  goto <bb 15>; [INV]
+
+  <bb 12> :
+  # .MEM_30 = VDEF <.MEM_15>
+  _9 = g (i_10);
+  if (_9 < 0)
+    goto <bb 13>; [INV]
+  else
+    goto <bb 14>; [INV]
+
+  <bb 13> :
+  _32 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 17>; [INV]
+
+  <bb 14> :
+  i_31 = i_10 + 1;
+
+  <bb 15> :
+  # i_10 = PHI <i_28(11), i_31(14)>
+  # .MEM_15 = PHI <.MEM_14(11), .MEM_30(14)>
+  if (i_10 <= 2)
+    goto <bb 12>; [INV]
+  else
+    goto <bb 16>; [INV]
+
+  <bb 16> :
+  _29 = 0;
+
+  <bb 17> :
+  # _11 = PHI <_32(13), _29(16)>
+  # .MEM_16 = PHI <.MEM_30(13), .MEM_15(16)>
+<L16>:
+  # VUSE <.MEM_16>
+  return _11;
+
+}
+
+

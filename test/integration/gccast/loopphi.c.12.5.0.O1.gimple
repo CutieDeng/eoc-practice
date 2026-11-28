@@ -1,0 +1,95 @@
+void f (int n)
+{
+  int i;
+
+  if (n < 0) goto <D.3631>; else goto <D.3632>;
+  <D.3631>:
+  // predicted unlikely by early return (on trees) predictor.
+  return;
+  <D.3632>:
+  force.0_1 = force;
+  if (force.0_1 != 0) goto <D.3633>; else goto <D.3634>;
+  <D.3633>:
+  g (5);
+  <D.3634>:
+  i = 0;
+  goto <D.3614>;
+  <D.3613>:
+  _2 = g (i);
+  if (_2 < 0) goto <D.3635>; else goto <D.3636>;
+  <D.3635>:
+  // predicted unlikely by early return (on trees) predictor.
+  return;
+  <D.3636>:
+  _3 = i + 7;
+  _4 = g (_3);
+  if (_4 < 0) goto <D.3637>; else goto <D.3638>;
+  <D.3637>:
+  // predicted unlikely by early return (on trees) predictor.
+  return;
+  <D.3638>:
+  i = i + 1;
+  <D.3614>:
+  if (i <= 99) goto <D.3613>; else goto <D.3611>;
+  <D.3611>:
+}
+
+
+int k (char * * argv, int argc)
+{
+  int D.3647;
+  _Bool dbg;
+  char * old;
+  int i;
+
+  _1 = g (argc);
+  dbg = _1 != 0;
+  old = 0B;
+  _2 = argv + 8;
+  _3 = *_2;
+  _4 = _3 + 1;
+  _5 = *_4;
+  _6 = (int) _5;
+  switch (_6) <default: <D.3640>, case 97: <D.3622>, case 98: <D.3623>, case 99: <D.3624>>
+  <D.3622>:
+  g (1);
+  goto <D.3625>;
+  <D.3623>:
+  g (2);
+  goto <D.3625>;
+  <D.3624>:
+  g (3);
+  goto <D.3625>;
+  <D.3625>:
+  <D.3640>:
+  _7 = old == 0B;
+  _8 = ~dbg;
+  _9 = _7 & _8;
+  if (_9 != 0) goto <D.3641>; else goto <D.3642>;
+  <D.3641>:
+  g (4);
+  <D.3642>:
+  force.1_10 = force;
+  if (force.1_10 != 0) goto <D.3643>; else goto <D.3644>;
+  <D.3643>:
+  g (6);
+  <D.3644>:
+  i = 0;
+  goto <D.3629>;
+  <D.3628>:
+  _11 = g (i);
+  if (_11 < 0) goto <D.3645>; else goto <D.3646>;
+  <D.3645>:
+  D.3647 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3647;
+  <D.3646>:
+  i = i + 1;
+  <D.3629>:
+  if (i <= 2) goto <D.3628>; else goto <D.3626>;
+  <D.3626>:
+  D.3647 = 0;
+  return D.3647;
+}
+
+

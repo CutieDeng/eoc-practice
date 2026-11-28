@@ -25,7 +25,8 @@
 ;; match.pd rules ported (fold.rkt holds the constant folding):
 ;;   x + 0, x - 0, x * 1, x * 0, x & 0, x & -1, x | 0, x | -1, x ^ 0,
 ;;   x / 1, x << 0, x >> 0, x - x, x ^ x, x & x, x | x, -(-x), ~~x,
-;;   ~X & C -> X ^ C (nonzero bits), X ^ ~0 -> ~X, BIT_FIELD_REF of an
+;;   ~X & C -> X ^ C (nonzero bits), X ^ ~0 -> ~X, ~(A cmp B) for a 1-bit
+;;   type, BIT_FIELD_REF of an
 ;;   INTEGER_CST,
 ;;   (T) x for a useless conversion,
 ;;   -(A + C) -> -C - A, -(A - B) -> B - A, -1 - A -> ~A, ~A + 1 -> -A,
@@ -444,6 +445,13 @@
        ;; -(-x), ~~x
        [(and (eq? code 'negate_expr) (eq? ac 'negate_expr) (useless-type-conversion-p st type (tree-type a1))) (val a1)]
        [(and (eq? code 'bit_not_expr) (eq? ac 'bit_not_expr) (useless-type-conversion-p st type (tree-type a1))) (val a1)]
+       ;; match.pd 12.5:4674 / 15.2:6876: (bit_not (cmp @0 @1)) -> the
+       ;; inverted comparison for a 1-bit integral type (integral / pointer
+       ;; operands: no NaNs)
+       [(and (eq? code 'bit_not_expr) ac (comparison-code? st ac) integral? (= 1 (type-precision* st type))
+             (let ([t (tree-type a1)]) (or (integral-type-p st t) (pointer-type-p st t)))
+             (invert-tree-comparison ac))
+        (bin (invert-tree-comparison ac) a1 a2)]
        ;; -(A + C) -> -C - A   (negate_expr_p C)
        [(and (eq? code 'negate_expr) (eq? ac 'plus_expr) integral?
              (or (negate-expr-p st a2) (negate-expr-p st a1)))

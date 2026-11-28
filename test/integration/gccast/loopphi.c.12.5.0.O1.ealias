@@ -1,0 +1,443 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+n = &NONLOCAL
+force = NONLOCAL
+force.0_1 = force
+callescape(12) = NONLOCAL
+CALLUSED(13) = callescape(12)
+callarg(15) = &NONLOCAL
+callarg(15) = callarg(15) + UNKNOWN
+callarg(15) = *callarg(15) + UNKNOWN
+CALLUSED(13) = callarg(15)
+*callarg(15) = callescape(12)
+CALLCLOBBERED(14) = callarg(15)
+callescape(12) = callarg(15)
+ESCAPED = &NONLOCAL
+callescape(16) = NONLOCAL
+CALLUSED(17) = callescape(16)
+callarg(19) = i_5
+callarg(19) = callarg(19) + UNKNOWN
+callarg(19) = *callarg(19) + UNKNOWN
+CALLUSED(17) = callarg(19)
+*callarg(19) = callescape(16)
+CALLCLOBBERED(18) = callarg(19)
+callescape(16) = callarg(19)
+ESCAPED = i_5
+_2 = NONLOCAL
+_2 = callarg(19)
+_3 = i_5
+_3 = &NONLOCAL
+callescape(23) = NONLOCAL
+CALLUSED(24) = callescape(23)
+callarg(26) = _3
+callarg(26) = callarg(26) + UNKNOWN
+callarg(26) = *callarg(26) + UNKNOWN
+CALLUSED(24) = callarg(26)
+*callarg(26) = callescape(23)
+CALLCLOBBERED(25) = callarg(26)
+callescape(23) = callarg(26)
+ESCAPED = _3
+_4 = NONLOCAL
+_4 = callarg(26)
+i_15 = i_5
+i_15 = &NONLOCAL
+i_5 = &NULL
+i_5 = i_15
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as force
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+n = { NONLOCAL }
+force.0_1 = { ESCAPED NONLOCAL } same as force
+force = { ESCAPED NONLOCAL }
+g = { }
+callescape(12) = { ESCAPED NONLOCAL }
+CALLUSED(13) = { ESCAPED NONLOCAL } same as callescape(12)
+CALLCLOBBERED(14) = { ESCAPED NONLOCAL } same as callarg(15)
+callarg(15) = { ESCAPED NONLOCAL }
+callescape(16) = { NULL ESCAPED NONLOCAL }
+CALLUSED(17) = { NULL ESCAPED NONLOCAL } same as callescape(16)
+CALLCLOBBERED(18) = { NULL ESCAPED NONLOCAL } same as callarg(19)
+callarg(19) = { NULL ESCAPED NONLOCAL }
+i_5 = { NULL NONLOCAL }
+_2 = { NULL ESCAPED NONLOCAL } same as callescape(16)
+_3 = { NULL NONLOCAL } same as i_5
+callescape(23) = { NULL ESCAPED NONLOCAL }
+CALLUSED(24) = { NULL ESCAPED NONLOCAL } same as callescape(23)
+CALLCLOBBERED(25) = { NULL ESCAPED NONLOCAL } same as callarg(26)
+callarg(26) = { NULL ESCAPED NONLOCAL }
+_4 = { NULL ESCAPED NONLOCAL } same as callescape(23)
+i_15 = { NULL NONLOCAL } same as i_5
+
+
+Alias information for f
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+void f (int n)
+{
+  int i;
+  int force.0_1;
+  int _2;
+  int _3;
+  int _4;
+
+  <bb 2> :
+  if (n_9(D) < 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 13>; [INV]
+
+  <bb 4> :
+  force.0_1 = force;
+  if (force.0_1 != 0)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 5> :
+  g (5);
+
+  <bb 6> :
+  goto <bb 12>; [INV]
+
+  <bb 7> :
+  _2 = g (i_5);
+  if (_2 < 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 13>; [INV]
+
+  <bb 9> :
+  _3 = i_5 + 7;
+  _4 = g (_3);
+  if (_4 < 0)
+    goto <bb 10>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 10> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 13>; [INV]
+
+  <bb 11> :
+  i_15 = i_5 + 1;
+
+  <bb 12> :
+  # i_5 = PHI <0(6), i_15(11)>
+  if (i_5 <= 99)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 13>; [INV]
+
+  <bb 13> :
+  return;
+
+}
+
+
+
+;; Function k (k, funcdef_no=1, decl_uid=3617, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+argv = &NONLOCAL
+argc = &NONLOCAL
+callescape(11) = NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = argc
+callarg(14) = callarg(14) + UNKNOWN
+callarg(14) = *callarg(14) + UNKNOWN
+CALLUSED(12) = callarg(14)
+*callarg(14) = callescape(11)
+CALLCLOBBERED(13) = callarg(14)
+callescape(11) = callarg(14)
+ESCAPED = argc
+_1 = NONLOCAL
+_1 = callarg(14)
+_3 = *argv
+_5 = *_3
+_6 = _5
+callescape(20) = NONLOCAL
+CALLUSED(21) = callescape(20)
+callarg(23) = &NONLOCAL
+callarg(23) = callarg(23) + UNKNOWN
+callarg(23) = *callarg(23) + UNKNOWN
+CALLUSED(21) = callarg(23)
+*callarg(23) = callescape(20)
+CALLCLOBBERED(22) = callarg(23)
+callescape(20) = callarg(23)
+ESCAPED = &NONLOCAL
+callescape(24) = NONLOCAL
+CALLUSED(25) = callescape(24)
+callarg(27) = &NONLOCAL
+callarg(27) = callarg(27) + UNKNOWN
+callarg(27) = *callarg(27) + UNKNOWN
+CALLUSED(25) = callarg(27)
+*callarg(27) = callescape(24)
+CALLCLOBBERED(26) = callarg(27)
+callescape(24) = callarg(27)
+ESCAPED = &NONLOCAL
+callescape(28) = NONLOCAL
+CALLUSED(29) = callescape(28)
+callarg(31) = &NONLOCAL
+callarg(31) = callarg(31) + UNKNOWN
+callarg(31) = *callarg(31) + UNKNOWN
+CALLUSED(29) = callarg(31)
+*callarg(31) = callescape(28)
+CALLCLOBBERED(30) = callarg(31)
+callescape(28) = callarg(31)
+ESCAPED = &NONLOCAL
+callescape(33) = NONLOCAL
+CALLUSED(34) = callescape(33)
+callarg(36) = &NONLOCAL
+callarg(36) = callarg(36) + UNKNOWN
+callarg(36) = *callarg(36) + UNKNOWN
+CALLUSED(34) = callarg(36)
+*callarg(36) = callescape(33)
+CALLCLOBBERED(35) = callarg(36)
+callescape(33) = callarg(36)
+ESCAPED = &NONLOCAL
+force = NONLOCAL
+force.1_10 = force
+callescape(39) = NONLOCAL
+CALLUSED(40) = callescape(39)
+callarg(42) = &NONLOCAL
+callarg(42) = callarg(42) + UNKNOWN
+callarg(42) = *callarg(42) + UNKNOWN
+CALLUSED(40) = callarg(42)
+*callarg(42) = callescape(39)
+CALLCLOBBERED(41) = callarg(42)
+callescape(39) = callarg(42)
+ESCAPED = &NONLOCAL
+callescape(43) = NONLOCAL
+CALLUSED(44) = callescape(43)
+callarg(46) = i_12
+callarg(46) = callarg(46) + UNKNOWN
+callarg(46) = *callarg(46) + UNKNOWN
+CALLUSED(44) = callarg(46)
+*callarg(46) = callescape(43)
+CALLCLOBBERED(45) = callarg(46)
+callescape(43) = callarg(46)
+ESCAPED = i_12
+_11 = NONLOCAL
+_11 = callarg(46)
+i_33 = i_12
+i_33 = &NONLOCAL
+i_12 = &NULL
+i_12 = i_33
+_13 = &NONLOCAL
+_13 = &NULL
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL } same as force
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+argv = { NONLOCAL }
+argc = { NONLOCAL } same as argv
+g = { }
+callescape(11) = { ESCAPED NONLOCAL }
+CALLUSED(12) = { ESCAPED NONLOCAL } same as callescape(11)
+CALLCLOBBERED(13) = { ESCAPED NONLOCAL } same as callarg(14)
+callarg(14) = { ESCAPED NONLOCAL }
+_1 = { ESCAPED NONLOCAL } same as callescape(11)
+dbg_22 = { }
+_3 = { ESCAPED NONLOCAL }
+_5 = { ESCAPED }
+_6 = { ESCAPED } same as _5
+callescape(20) = { ESCAPED NONLOCAL }
+CALLUSED(21) = { ESCAPED NONLOCAL } same as callescape(20)
+CALLCLOBBERED(22) = { ESCAPED NONLOCAL } same as callarg(23)
+callarg(23) = { ESCAPED NONLOCAL }
+callescape(24) = { ESCAPED NONLOCAL }
+CALLUSED(25) = { ESCAPED NONLOCAL } same as callescape(24)
+CALLCLOBBERED(26) = { ESCAPED NONLOCAL } same as callarg(27)
+callarg(27) = { ESCAPED NONLOCAL }
+callescape(28) = { ESCAPED NONLOCAL }
+CALLUSED(29) = { ESCAPED NONLOCAL } same as callescape(28)
+CALLCLOBBERED(30) = { ESCAPED NONLOCAL } same as callarg(31)
+callarg(31) = { ESCAPED NONLOCAL }
+_8 = { }
+callescape(33) = { ESCAPED NONLOCAL }
+CALLUSED(34) = { ESCAPED NONLOCAL } same as callescape(33)
+CALLCLOBBERED(35) = { ESCAPED NONLOCAL } same as callarg(36)
+callarg(36) = { ESCAPED NONLOCAL }
+force.1_10 = { ESCAPED NONLOCAL } same as force
+force = { ESCAPED NONLOCAL }
+callescape(39) = { ESCAPED NONLOCAL }
+CALLUSED(40) = { ESCAPED NONLOCAL } same as callescape(39)
+CALLCLOBBERED(41) = { ESCAPED NONLOCAL } same as callarg(42)
+callarg(42) = { ESCAPED NONLOCAL }
+callescape(43) = { NULL ESCAPED NONLOCAL }
+CALLUSED(44) = { NULL ESCAPED NONLOCAL } same as callescape(43)
+CALLCLOBBERED(45) = { NULL ESCAPED NONLOCAL } same as callarg(46)
+callarg(46) = { NULL ESCAPED NONLOCAL }
+i_12 = { NULL NONLOCAL }
+_11 = { NULL ESCAPED NONLOCAL } same as callescape(43)
+i_33 = { NULL NONLOCAL } same as i_12
+_13 = { NULL NONLOCAL } same as i_12
+k = { }
+
+
+Alias information for k
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_3, points-to non-local, points-to escaped, points-to NULL, points-to vars: { }
+argv_24(D), points-to non-local, points-to NULL, points-to vars: { }
+
+int k (char * * argv, int argc)
+{
+  int i;
+  char * old;
+  _Bool dbg;
+  int _1;
+  char * _3;
+  char _5;
+  int _6;
+  _Bool _8;
+  int force.1_10;
+  int _11;
+  int _13;
+
+  <bb 2> :
+  _1 = g (argc_20(D));
+  dbg_22 = _1 != 0;
+  _3 = MEM[(char * *)argv_24(D) + 8B];
+  _5 = MEM[(char *)_3 + 1B];
+  _6 = (int) _5;
+  switch (_5) <default: <L3> [INV], case 97: <L0> [INV], case 98: <L1> [INV], case 99: <L2> [INV]>
+
+  <bb 3> :
+<L0>:
+  g (1);
+  goto <bb 6>; [INV]
+
+  <bb 4> :
+<L1>:
+  g (2);
+  goto <bb 6>; [INV]
+
+  <bb 5> :
+<L2>:
+  g (3);
+
+  <bb 6> :
+<L3>:
+  _8 = _1 == 0;
+  if (_1 == 0)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 8>; [INV]
+
+  <bb 7> :
+  g (4);
+
+  <bb 8> :
+  force.1_10 = force;
+  if (force.1_10 != 0)
+    goto <bb 9>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 9> :
+  g (6);
+
+  <bb 10> :
+  goto <bb 14>; [INV]
+
+  <bb 11> :
+  _11 = g (i_12);
+  if (_11 < 0)
+    goto <bb 12>; [INV]
+  else
+    goto <bb 13>; [INV]
+
+  <bb 12> :
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 15>; [INV]
+
+  <bb 13> :
+  i_33 = i_12 + 1;
+
+  <bb 14> :
+  # i_12 = PHI <0(10), i_33(13)>
+  if (i_12 <= 2)
+    goto <bb 11>; [INV]
+  else
+    goto <bb 15>; [INV]
+
+  <bb 15> :
+  # _13 = PHI <1(12), 0(14)>
+  return _13;
+
+}
+
+

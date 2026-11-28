@@ -1,0 +1,82 @@
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  int i;
+
+    int i;
+  if (n < 0)
+    {
+      return;
+    }
+  if (force != 0)
+    {
+      g (5);
+    }
+  i = 0;
+  goto <D.4471>;
+  <D.4470>:;
+  if (g (i) < 0)
+    {
+      return;
+    }
+  if (g (i + 7) < 0)
+    {
+      return;
+    }
+  i++ ;
+  <D.4471>:;
+  if (i <= 99) goto <D.4470>; else goto <D.4468>;
+  <D.4468>:;
+}
+
+
+;; Function k (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool dbg = g (argc) != 0;
+  char * old = 0B;
+  int i;
+
+    _Bool dbg = g (argc) != 0;
+    char * old = 0B;
+    int i;
+  switch ((int) *(*(argv + 8) + 1))
+    {
+      case 97:;
+      g (1);
+      goto <D.4482>;
+      case 98:;
+      g (2);
+      goto <D.4482>;
+      case 99:;
+      g (3);
+      goto <D.4482>;
+      <D.4482>:;
+    }
+  if (old == 0B && (int) !dbg)
+    {
+      g (4);
+    }
+  if (force != 0)
+    {
+      g (6);
+    }
+  i = 0;
+  goto <D.4486>;
+  <D.4485>:;
+  if (g (i) < 0)
+    {
+      return 1;
+    }
+  i++ ;
+  <D.4486>:;
+  if (i <= 2) goto <D.4485>; else goto <D.4483>;
+  <D.4483>:;
+  return 0;
+}
+

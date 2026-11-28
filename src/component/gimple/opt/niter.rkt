@@ -52,10 +52,30 @@
     (define id (mfn-def m x))
     (define g (and id (mfn-stmt m id)))
     (and g (gphi? g) (= (mfn-bb m id) (Loop-header l)) g))
+  ;; instantiate_parameters of an invariant: a PHI outside the loop whose
+  ;; arguments all have the same constant value (interpret_condition_phi:
+  ;; chrec_merge of equal constants), through copies
+  (define (instantiate-const x)
+    (let walk ([x x] [depth 0])
+      (define (const-of y) (let ([r (walk y (add1 depth))]) (and (icst? r) r)))
+      (cond
+        [(icst? x) x]
+        [(or (not (ssa-name? x)) (ssa-default-def? x) (> depth 8)) x]
+        [else
+         (define g (mfn-def-stmt m x))
+         (cond
+           [(and g (gphi? g) (positive? (pvector-length (gphi-args g))))
+            (define cs (for/list ([a (in-pvector (gphi-args g))]) (const-of (cdr a))))
+            (if (and (andmap values cs)
+                     (for/and ([c (in-list (cdr cs))]) (= (integer-cst-value c) (integer-cst-value (car cs)))))
+                (car cs)
+                x)]
+           [(and g (gassign? g) (eq? (gassign-code g) 'ssa_name)) (or (const-of (gassign-rhs1 g)) x)]
+           [else x])])))
   (cond
     [(icst? t) (values t 0)]
     [(not (ssa-name? t)) (values #f #f)]
-    [(invariant? t) (values t 0)]
+    [(invariant? t) (values (instantiate-const t) 0)]
     [else
      (let analyze ([x t] [depth 0])
        (cond
@@ -89,7 +109,7 @@
                             (define s (loop (gassign-rhs1 g) (add1 d)))
                             (and s (- s (integer-cst-value (gassign-rhs2 g))))]
                            [else #f])])))
-                  (if step (values init step) (values #f #f))]))]
+                  (if step (values (instantiate-const init) step) (values #f #f))]))]
          [else
           (define g (mfn-def-stmt m x))
           (cond
