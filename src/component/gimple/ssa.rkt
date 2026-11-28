@@ -45,7 +45,7 @@
 
 ;; adapter value
 (struct ga (st cfg vop stamp [only #:auto #:mutable]) #:auto-value #f)     ; vop: the .MEM declaration; stamp: next use-list stamp; only: uids of the variables to rename (update_ssa) or #f
-(define (ga-only? a d) (or (not (ga-only a)) (intbits-ref (ga-only a) (decl-uid d))))
+(define (ga-only? a d) (or (not (ga-only a)) (and d (intbits-ref (ga-only a) (decl-uid d)) #t)))
 (define (ga* st cfg vop stamp only) (let ([a (ga st cfg vop stamp)]) (set-ga-only! a only) a))
 ;; update_ssa with the virtual operand marked for renaming (rename_vops):
 ;; every VUSE / VDEF and virtual PHI takes part; existing virtual names

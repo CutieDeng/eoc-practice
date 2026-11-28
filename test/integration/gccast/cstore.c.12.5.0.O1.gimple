@@ -1,0 +1,148 @@
+int f (int n)
+{
+  int D.3658;
+  int D.3661;
+  int i;
+  int s;
+  typedef struct 
+{
+  const char * d;
+  unsigned char r;
+} struct struct 
+{
+  const char * d;
+  unsigned char r;
+};
+  struct 
+{
+  const char * d;
+  unsigned char r;
+} os[2];
+
+  try
+    {
+      s = 0;
+      os = *lC2;
+      if (n < 0) goto <D.3656>; else goto <D.3657>;
+      <D.3656>:
+      D.3658 = 0;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.3658;
+      <D.3657>:
+      force.0_1 = force;
+      if (force.0_1 != 0) goto <D.3659>; else goto <D.3660>;
+      <D.3659>:
+      os[1].r = 0;
+      <D.3660>:
+      i = 0;
+      goto <D.3621>;
+      <D.3620>:
+      _2 = os[i].r;
+      _3 = (int) _2;
+      D.3661 = g (_3);
+      s = D.3661 + s;
+      i = i + 1;
+      <D.3621>:
+      if (i <= 1) goto <D.3620>; else goto <D.3618>;
+      <D.3618>:
+      D.3658 = s;
+      return D.3658;
+    }
+  finally
+    {
+      os = {CLOBBER(eol)};
+    }
+}
+
+
+void h (int * p, int c, int a)
+{
+  *p = a;
+  if (c != 0) goto <D.3664>; else goto <D.3665>;
+  <D.3664>:
+  *p = 5;
+  <D.3665>:
+}
+
+
+void k (int * p, int c)
+{
+  if (c != 0) goto <D.3666>; else goto <D.3667>;
+  <D.3666>:
+  *p = 5;
+  <D.3667>:
+}
+
+
+void m (int * p, int c, int a, int b)
+{
+  if (c != 0) goto <D.3668>; else goto <D.3669>;
+  <D.3668>:
+  *p = a;
+  goto <D.3670>;
+  <D.3669>:
+  *p = b;
+  <D.3670>:
+}
+
+
+int q (int c)
+{
+  int D.3673;
+  int x;
+
+  try
+    {
+      x = 1;
+      take (&x);
+      if (c != 0) goto <D.3671>; else goto <D.3672>;
+      <D.3671>:
+      x = 2;
+      <D.3672>:
+      D.3673 = x;
+      return D.3673;
+    }
+  finally
+    {
+      x = {CLOBBER(eol)};
+    }
+}
+
+
+int r (int c, int i, int j)
+{
+  int D.3678;
+  int a[4];
+
+  try
+    {
+      a[0] = 1;
+      a[1] = 2;
+      a[2] = 3;
+      a[3] = 4;
+      if (c != 0) goto <D.3676>; else goto <D.3677>;
+      <D.3676>:
+      a[i] = 0;
+      <D.3677>:
+      _1 = a[j];
+      D.3678 = g (_1);
+      return D.3678;
+    }
+  finally
+    {
+      a = {CLOBBER(eol)};
+    }
+}
+
+
+void t (int * p, int c, int a)
+{
+  *p = a;
+  g (1);
+  if (c != 0) goto <D.3681>; else goto <D.3682>;
+  <D.3681>:
+  *p = 5;
+  <D.3682>:
+}
+
+

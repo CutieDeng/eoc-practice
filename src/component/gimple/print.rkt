@@ -50,6 +50,8 @@
          (format "~a~a_t" (pick "uint" "int") prec)
          (format "<unnamed-~a:~a>" (pick "unsigned" "signed") prec))]))
 
+;; TDF_SLIM for the types dump_mem_ref prints
+(define print-slim (make-parameter #f))
 (define (print-type st ty)
   (define code (type-code st ty))
   (case code
@@ -67,10 +69,11 @@
     ;; a nameless record without TDF_SLIM: print_struct_decl at the
     ;; current spc (the body; fields at spc + 2, skipping one of the type
     ;; itself or a pointer to it)
+    ;; (TDF_SLIM, print-slim: nothing after the keyword)
     [(record_type union_type)
      (define nm (type-name-string st ty))
      (string-append (quals-prefix st ty) (if (eq? code 'record_type) "struct " "union ")
-                    (or nm (print-struct-body st ty)))]
+                    (or nm (if (print-slim) "" (print-struct-body st ty))))]
     [(pointer_type reference_type)
      (define pointee (type-type st ty))
      (cond
@@ -432,8 +435,9 @@
            (define size1 (let ([pt (pointee op1type)]) (and pt (type-attr st pt 'size #f))))
            (string-append
             "MEM"
-            (if (and size0 size1 (= (integer-cst-value size0) (integer-cst-value size1))) "" (format " <~a> " (print-type st (tree-type e))))
-            (format "[(~a)~a" (print-type st op1type) (pe op0))
+            (if (and size0 size1 (= (integer-cst-value size0) (integer-cst-value size1))) ""
+                (format " <~a> " (parameterize ([print-slim #t]) (print-type st (tree-type e)))))
+            (format "[(~a)~a" (parameterize ([print-slim #t]) (print-type st op1type)) (pe op0))
             (if (integer-zerop op1) "" (format " + ~a" (pe op1)))
             (if (eq? code 'target_mem_ref)
                 (let ([idx (tree-operand e 2)] [stp (tree-operand e 3)] [idx2 (tree-operand e 4)])

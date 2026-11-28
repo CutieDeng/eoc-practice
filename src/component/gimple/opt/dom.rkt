@@ -95,7 +95,7 @@
          "threadupdate.rkt"
          "thread-killed.rkt"
          (only-in "update-ssa.rkt" update-ssa)
-         (only-in "alias.rkt" walk-non-aliased-vuses make-ao-ref))
+         (only-in "alias.rkt" walk-non-aliased-vuses make-ao-ref get-ref-base-and-extent))
 
 (provide dom-pass dom-pass*)
 
@@ -201,13 +201,24 @@
       [(and (pvector-empty? (tree-ops t)) (constant-class-p st t))
        (list 'const (tree-code t) (type-key (tree-type t)) (Tree-attrs t))]
       [else (cons (tree-code t) (for/list ([o (in-pvector (tree-ops t))]) (tkey o)))]))
+;; a MEM_REF or handled component of known constant size: base, bit
+  ;; offset and size (avail_expr_hash / equal_mem_array_ref_p, 12.5 and
+  ;; 15.2), so MEM[&x + 4] and x.f meet; other operands by structure
+  (define (ref-key t)
+    (cond
+      [(and t (Tree? t) (or (eq? (tree-code t) 'mem_ref) (handled-component-p t)))
+       (define-values (base off size max) (get-ref-base-and-extent st t))
+       (if (and base (exact-integer? max) (>= max 0) (eqv? size max) (exact-integer? off))
+           (list 'memref (tkey base) off size)
+           (tkey t))]
+      [else (tkey t)]))
   ;; hashable expression of a statement: (kind type . parts) or #f
   (define (stmt-expr g)
     (cond
       [(gassign? g)
        (define code (gassign-code g))
        (case (gimple-rhs-class st code)
-         [(single) (list 'single (type-key (tree-type (gassign-rhs1 g))) (tkey (gassign-rhs1 g)))]
+         [(single) (list 'single (type-key (tree-type (gassign-rhs1 g))) (ref-key (gassign-rhs1 g)))]
          [(unary) (list 'unary (type-key (tree-type (gassign-lhs g))) (if (memq code '(nop_expr convert_expr)) 'nop_expr code)
                         (tkey (gassign-rhs1 g)))]
          [(binary) (list 'binary (type-key (tree-type (gassign-lhs g))) code (tkey (gassign-rhs1 g)) (tkey (gassign-rhs2 g)))]

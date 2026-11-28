@@ -1,0 +1,66 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
+
+int f (int n)
+{
+  struct 
+  {
+    const char * d;
+    unsigned char r;
+  } os[2];
+  int s;
+  int i;
+  int force.0_1;
+  unsigned char _2;
+  int _3;
+  unsigned int ivtmp_4;
+  int _6;
+  int _16;
+  unsigned char cstore_21;
+  unsigned char cstore_22;
+  unsigned char _28;
+  int _29;
+  int _31;
+  unsigned int ivtmp_34;
+
+  <bb 2> [local count: 485983368]:
+  os = *lC2;
+  if (n_12(D) < 0)
+    goto <bb 7>; [26.36%]
+  else
+    goto <bb 3>; [73.64%]
+
+  <bb 3> [local count: 357878152]:
+  force.0_1 = force;
+  if (force.0_1 != 0)
+    goto <bb 5>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 4> [local count: 178939076]:
+  cstore_21 = MEM <struct [2]> [(void *)&os][1].r;
+
+  <bb 5> [local count: 357878154]:
+  # cstore_22 = PHI <cstore_21(4), 0(3)>
+  MEM <struct [2]> [(void *)&os][1].r = cstore_22;
+  _28 = os[0].r;
+  _29 = (int) _28;
+  _31 = g (_29);
+  s_32 = _31;
+  i_33 = 1;
+  ivtmp_34 = 1;
+  _2 = os[i_33].r;
+  _3 = (int) _2;
+  _16 = g (_3);
+  s_17 = _16 + s_32;
+  i_18 = i_33 + 1;
+  ivtmp_4 = ivtmp_34 + 4294967295;
+
+  <bb 7> [local count: 485983368]:
+  # _6 = PHI <0(2), s_17(5)>
+  os ={v} {CLOBBER(eos)};
+  return _6;
+
+}
+
+

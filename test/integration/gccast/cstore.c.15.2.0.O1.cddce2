@@ -1,0 +1,74 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4467, cgraph_uid=1, symbol_order=0)
+
+int f (int n)
+{
+  struct 
+  {
+    const char * d;
+    unsigned char r;
+  } os[2];
+  int s;
+  int i;
+  int force.0_1;
+  unsigned char _2;
+  int _3;
+  int _6;
+  int _16;
+  unsigned char cstore_21;
+  unsigned char cstore_22;
+
+  <bb 2> [local count: 485983368]:
+  os = *lC2;
+  if (n_12(D) < 0)
+    goto <bb 9>; [26.36%]
+  else
+    goto <bb 3>; [73.64%]
+
+  <bb 3> [local count: 357878152]:
+  force.0_1 = force;
+  if (force.0_1 != 0)
+    goto <bb 10>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 10> [local count: 178939076]:
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 178939076]:
+  cstore_21 = MEM <struct [2]> [(void *)&os][1].r;
+
+  <bb 5> [local count: 357878152]:
+  # cstore_22 = PHI <cstore_21(4), 0(10)>
+  MEM <struct [2]> [(void *)&os][1].r = cstore_22;
+
+  <bb 6> [local count: 715863672]:
+  # i_24 = PHI <i_18(8), 0(5)>
+  # s_25 = PHI <s_17(8), 0(5)>
+  _2 = os[i_24].r;
+  _3 = (int) _2;
+  _16 = g (_3);
+  s_17 = _16 + s_25;
+  i_18 = i_24 + 1;
+  if (i_18 <= 1)
+    goto <bb 8>; [50.01%]
+  else
+    goto <bb 11>; [49.99%]
+
+  <bb 11> [local count: 357878153]:
+  # s_8 = PHI <s_17(6)>
+  goto <bb 7>; [100.00%]
+
+  <bb 8> [local count: 357985519]:
+  goto <bb 6>; [100.00%]
+
+  <bb 9> [local count: 128105215]:
+
+  <bb 7> [local count: 485983368]:
+  # _6 = PHI <0(9), s_8(11)>
+  os ={v} {CLOBBER(eos)};
+  return _6;
+
+}
+
+

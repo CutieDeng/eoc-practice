@@ -1,0 +1,137 @@
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  int i;
+  int s = 0;
+  typedef struct 
+  {
+    const char * d;
+    unsigned char r;
+  } struct struct 
+  {
+    const char * d;
+    unsigned char r;
+  };
+  struct 
+  {
+    const char * d;
+    unsigned char r;
+  } os[2] = {{.d=(const char *) "a", .r=1}, {.d=(const char *) "b", .r=2}};
+
+    int i;
+    int s = 0;
+    struct 
+  {
+    const char * d;
+    unsigned char r;
+  } os[2] = {{.d=(const char *) "a", .r=1}, {.d=(const char *) "b", .r=2}};
+  if (n < 0)
+    {
+      return 0;
+    }
+  if (force != 0)
+    {
+      os[1].r = 0;
+    }
+  i = 0;
+  goto <D.4478>;
+  <D.4477>:;
+  SAVE_EXPR <g ((int) os[i].r)>, s = SAVE_EXPR <g ((int) os[i].r)> + s;
+  i++ ;
+  <D.4478>:;
+  if (i <= 1) goto <D.4477>; else goto <D.4475>;
+  <D.4475>:;
+  return s;
+}
+
+
+;; Function h (null)
+;; enabled by -tree-original
+
+
+{
+  *p = a;
+  if (c != 0)
+    {
+      *p = 5;
+    }
+}
+
+
+;; Function k (null)
+;; enabled by -tree-original
+
+
+{
+  if (c != 0)
+    {
+      *p = 5;
+    }
+}
+
+
+;; Function m (null)
+;; enabled by -tree-original
+
+
+{
+  if (c != 0)
+    {
+      *p = a;
+    }
+  else
+    {
+      *p = b;
+    }
+}
+
+
+;; Function q (null)
+;; enabled by -tree-original
+
+
+{
+  int x = 1;
+
+    int x = 1;
+  take (&x);
+  if (c != 0)
+    {
+      x = 2;
+    }
+  return x;
+}
+
+
+;; Function r (null)
+;; enabled by -tree-original
+
+
+{
+  int a[4] = {1, 2, 3, 4};
+
+    int a[4] = {1, 2, 3, 4};
+  if (c != 0)
+    {
+      a[i] = 0;
+    }
+  return g (a[j]);
+}
+
+
+;; Function t (null)
+;; enabled by -tree-original
+
+
+{
+  *p = a;
+  g (1);
+  if (c != 0)
+    {
+      *p = 5;
+    }
+}
+
