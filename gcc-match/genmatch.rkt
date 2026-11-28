@@ -36,7 +36,8 @@
 ;; ---- operands ------------------------------------------------------------
 (struct capture (where what value-match) #:transparent)
 (struct predicate (p) #:transparent)
-(struct c-expr (code kind) #:transparent)                    ; kind: 'brace / 'paren; code: text
+(struct c-expr (code kind ids) #:transparent)                ; kind: 'brace / 'paren; code: text;
+                                                             ; ids: ((user-id-name . oper) ...) from lower_for (c_expr::ids)
 (struct expr (operation ops commutative? opt-grp single-use? type force-leaf? match-phi? generic?) #:transparent)
 (struct if-expr (cond true false) #:transparent)
 (struct with-expr (with sub) #:transparent)
@@ -45,10 +46,12 @@
                    #:opt-grp [g (expr-opt-grp e)] #:generic? [gen (expr-generic? e)])
   (expr op ops c g (expr-single-use? e) (expr-type e) (expr-force-leaf? e) (expr-match-phi? e) gen))
 
-;; kind: 'simplify / 'match; for-vec: list of lists of user-ids (outermost first)
-(struct simplify (kind id match result for-vec capture-ids) #:transparent)
+;; kind: 'simplify / 'match; for-vec: list of lists of user-ids (outermost first);
+;; for-subst: ((user-id . oper) ...), genmatch's for_subst_vec (delayed substitutions)
+(struct simplify (kind id match result for-vec capture-ids for-subst) #:transparent)
 
-(struct front (predicates simplifiers) #:transparent)      ; predicates: user predicate-ids in order
+(struct front (predicates simplifiers commutative-op) #:transparent) ; predicates: user predicate-ids in order;
+                                                             ; commutative-op: genmatch commutative_op of the version
 
 ;; ---- the operator table (tree.def) --------------------------------------
 (define (read-tree-def path)
@@ -232,7 +235,7 @@
   (define (parse-op d)
     (cond
       [(pair? d) (parse-expr d)]
-      [(cxx? d) (c-expr (cxx-text d) 'brace)]
+      [(cxx? d) (c-expr (cxx-text d) 'brace '())]
       [(symbol? d)
        (define-values (name q bang hat flags vm cap) (decode-atom (symbol->string d)))
        (define base
@@ -258,7 +261,7 @@
     (cond
       [(not (pair? d)) (parse-op d)]
       [(eq? (car d) 'if)
-       (define c (c-expr (cexpr-text (cadr d)) 'paren))
+       (define c (c-expr (cexpr-text (cadr d)) 'paren '()))
        (define rest (cddr d))
        (define-values (t f)
          (cond
@@ -271,14 +274,14 @@
             (values t f)]))
        (if-expr c t f)]
       [(eq? (car d) 'with)
-       (with-expr (c-expr (cxx-text (cadr d)) 'brace) (parse-result (caddr d) result matcher))]
+       (with-expr (c-expr (cxx-text (cadr d)) 'brace '()) (parse-result (caddr d) result matcher))]
       [(eq? (car d) 'switch)
        ;; (switch (if C R) ... [default]) -> nested if-exprs
        (let loop ([clauses (cdr d)])
          (define cl (car clauses))
          (cond
            [(and (pair? cl) (eq? (car cl) 'if))
-            (define c (c-expr (cexpr-text (cadr cl)) 'paren))
+            (define c (c-expr (cexpr-text (cadr cl)) 'paren '()))
             (define t (let ([r (caddr cl)]) (if (pair? r) (parse-result r result matcher) (parse-op r))))
             (if-expr c t (if (null? (cdr clauses)) #f (loop (cdr clauses))))]
            [else (if (pair? cl) (parse-result cl result matcher) (parse-op cl))]))]
@@ -321,7 +324,7 @@
   (define (push-simplify! kind match result target)
     (define fors (reverse active-fors))           ; outermost first
     (define fv (if (pair? oper-lists) (append fors (list oper-lists)) fors))
-    (define s (simplify kind last-id match result fv capture-ids))
+    (define s (simplify kind last-id match result fv capture-ids '()))
     (set! last-id (add1 last-id))
     (if (eq? target 'main)
         (set! simplifiers (cons s simplifiers))
@@ -405,7 +408,7 @@
        (set! active-fors (cdr active-fors))
        (for ([u (in-list ids)]) (hash-remove! operators (user-id-id u)))]
       [(if)
-       (set! active-ifs (cons (c-expr (cexpr-text (cadr d)) 'paren) active-ifs))
+       (set! active-ifs (cons (c-expr (cexpr-text (cadr d)) 'paren '()) active-ifs))
        (for ([p (in-list (cddr d))]) (parse-pattern! p))
        (set! active-ifs (cdr active-ifs))]
       [(define_predicates)
@@ -528,7 +531,8 @@
       [(with-expr? o) (with-expr (replace-id (with-expr-with o) id with) (replace-id (with-expr-sub o) id with))]
       [(if-expr? o) (if-expr (replace-id (if-expr-cond o) id with) (replace-id (if-expr-true o) id with)
                              (and (if-expr-false o) (replace-id (if-expr-false o) id with)))]
-      [else o]))                                   ; c_expr: substituted at code generation
+      [(c-expr? o) (struct-copy c-expr o [ids (append (c-expr-ids o) (list (cons (user-id-id id) with)))])]
+      [else o]))
   (define (lower-for sin)
     (define for-vec (simplify-for-vec sin))
     (let loop ([fi (sub1 (length for-vec))] [work (list sin)])
@@ -562,13 +566,16 @@
                      (for*/list ([j (in-range max-n)]
                                  [ns (in-value
                                       (let/ec skip
-                                        (for/fold ([m (simplify-match s)] [r (simplify-result s)]
-                                                   #:result (struct-copy simplify s [match m] [result r]))
+                                        (for/fold ([m (simplify-match s)] [r (simplify-result s)] [subst '()]
+                                                   #:result (struct-copy simplify s [match m] [result r]
+                                                                         [for-subst (append (simplify-for-subst s)
+                                                                                            (if (and r can-delay) (reverse subst) '()))]))
                                                   ([u (in-list ids)])
                                           (define oper (list-ref (user-id-substitutes u) (remainder j (length (user-id-substitutes u)))))
                                           (when (and (eq? oper null-id) (or (contains-id? m u) (and r (contains-id? r u)))) (skip #f))
                                           (values (if (or v12? (eq? (simplify-kind sin) 'simplify) (not can-delay)) (replace-id m u oper) m)
-                                                  (if (and r (not can-delay)) (replace-id r u oper) r)))))]
+                                                  (if (and r (not can-delay)) (replace-id r u oper) r)
+                                                  (cons (cons u oper) subst)))))]
                                  #:when ns)
                        ns))))])])))
   (define (kind-of s) (cond [(operator-id? s) 'op] [(fn-id? s) 'fn] [(user-id? s) 'user] [(predicate-id? s) 'pred] [else 'null]))
@@ -603,7 +610,7 @@
 
   (define preds (reverse predicates))
   (for ([p (in-list preds)]) (set-predicate-id-matchers! p (lower (predicate-id-matchers p))))
-  (front preds (lower (reverse simplifiers))))
+  (front preds (lower (reverse simplifiers)) commutative-op))
 
 ;; ---- print_operand / print_matches ----------------------------------------
 (define (print-operand o)

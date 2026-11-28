@@ -53,6 +53,7 @@
 
 (require "addr-nonzero.rkt"
          racket/list
+         racket/runtime-path
          (only-in "../builtin-fold.rkt" fold-snprintf-chk fold-object-size-call object-size-value fold-memory-chk)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
@@ -68,7 +69,7 @@
          (only-in "../gimple-fold.rkt" get-addr-base-and-unit-offset maybe-fold-reference fold-gimple-assign-single
                   fold-const-aggregate-ref/valueized fold-build-mem-ref bool-compare-identity))
 
-(provide follow-ssa-edges? simplify-state-box def-operand-valueize ssa-def-stmt-oracle get-nonzero-bits current-range-query lookup-hook use-count-oracle materialize-hook tree-expr-nonzero? fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide genmatch-interp? genmatch-trace follow-ssa-edges? simplify-state-box def-operand-valueize ssa-def-stmt-oracle get-nonzero-bits current-range-query lookup-hook use-count-oracle materialize-hook tree-expr-nonzero? fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -260,6 +261,44 @@
 
 (define (same-operand? a b) (or (equal? a b) (and (ssa-name? a) (ssa-name? b) (ssa-name=? a b))))
 
+;; ---- match.pd through gcc-match/interp.rkt (GPLv3, loaded at run time) ----
+;; genmatch-interp?: #t uses the interpreter; genmatch-trace: #f or a
+;; procedure called with (code type ops answer) for every query
+(define genmatch-interp? (make-parameter (not (getenv "GENMATCH_OFF"))))
+(define genmatch-trace (make-parameter #f))
+(define-runtime-path interp-path "../../../../gcc-match/interp.rkt")
+(define gimple-match-proc #f)
+(define (genmatch-step st m valueize type code a b c def-rhs*)
+  (and (genmatch-interp?)
+       (let ()
+         (unless gimple-match-proc (set! gimple-match-proc (dynamic-require interp-path 'gimple-match)))
+         (define (get-def t)
+           (and (ssa-name? t) (follow-def? m t) (if (procedure? m) (m t) (mfn-def-stmt m t))))
+         (define host
+           (hasheq 'st st
+                   'valueize (lambda (x) (valueize x))
+                   'get-def get-def
+                   'single-use? (lambda (t) (single-use? m t))
+                   'seq? (and (materialize-hook) #t)
+                   'build (lambda (type code ops lseq?)
+                            (cond
+                              [(> (length ops) 2) 'unknown]
+                              [else (build-operand st m valueize lseq? type code (car ops) (and (pair? (cdr ops)) (cadr ops)))]))
+                   'force-leaf (lambda (type code ops)
+                                 (if (> (length ops) 3) 'unknown
+                                     (force-leaf st m valueize type (append (list code) ops (make-list (- 3 (length ops)) #f)))))
+                   'operand-equal? (lambda (x y) (operand-equal? st x y))
+                   'nonzero-bits (lambda (x) (get-nonzero-bits st x m))))
+         (define ops (cond [c (list a b c)] [b (list a b)] [else (list a)]))
+         (define r (gimple-match-proc host code type ops))
+         ;; tracing also computes the hand-written rules' answer (no new
+         ;; statements) for comparison
+         (when (genmatch-trace)
+           ((genmatch-trace) code type ops r
+                             (parameterize ([genmatch-interp? #f] [materialize-hook #f] [genmatch-trace #f])
+                               (simplify-step st m valueize type code a b c))))
+         (and (pair? r) r))))
+
 ;; one simplification step on (code op1 op2 op3) with result TYPE:
 ;; #f, or (list code op1 op2 op3) with a GIMPLE rhs class (single rhs = a value)
 (define (simplify-step st m valueize type code a b c)
@@ -278,6 +317,10 @@
     ;; constants
     [(and (eq? cls 'binary) (fold-const-binop st code type a b)) => val]
     [(and (eq? cls 'unary) (fold-const-unop st code type a)) => val]
+    ;; match.pd through genmatch's decision tree (gcc-match/interp.rkt):
+    ;; a result when the first applicable pattern in genmatch's order is
+    ;; translated; otherwise the hand-written rules below
+    [(and (memq cls '(binary unary)) (genmatch-step st m valueize type code a b c def-rhs*)) => values]
     [(eq? cls 'binary)
      (define-values (ac a1 a2) (defr a))
      (define-values (bc b1 b2) (defr b))

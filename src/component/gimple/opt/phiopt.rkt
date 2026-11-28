@@ -532,9 +532,14 @@
   (define (D* t)
     (or (and (ssa-name? t) (for/first ([g (in-list seq)] #:when (ssa-name=? (gassign-lhs g) t)) g))
         (D t)))
+  ;; a (convert X) whose conversion is useless is X itself, not built
+  ;; (genmatch's expr::gen_transform for CONVERT_EXPR)
   (define (simp type code a b)
-    (parameterize ([materialize-hook (lambda (code type x [y #f]) (push! type code x y))])
-      (or (simplify-assign-rhs st D* values type code a b #f) (list code a b #f))))
+    (cond
+      [(and (eq? code 'nop_expr) (useless-type-conversion-p st type (tree-type a))) (list (tree-code a) a #f #f)]
+      [else
+       (parameterize ([materialize-hook (lambda (code type x [y #f]) (push! type code x y))])
+         (or (simplify-assign-rhs st D* values type code a b #f) (list code a b #f)))]))
   (define (single? r) (eq? (gimple-rhs-class st (car r)) 'single))
   (define (inner n)
     (cond
