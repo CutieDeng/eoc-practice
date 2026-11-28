@@ -1,0 +1,191 @@
+
+;; Function f (f, funcdef_no=0, decl_uid=4477, cgraph_uid=1, symbol_order=0)
+
+int f ()
+{
+  char * p;
+  int size;
+  int D.4506;
+  int _1;
+  int size.0_2;
+  long unsigned int _3;
+  int size.1_4;
+  int _5;
+  int _15;
+  int _16;
+
+  <bb 2> :
+  # .MEM_8 = VDEF <.MEM_7(D)>
+  _1 = get ();
+  # .MEM_9 = VDEF <.MEM_8>
+  size = _1;
+  # VUSE <.MEM_9>
+  size.0_2 = size;
+  _3 = (long unsigned int) size.0_2;
+  # .MEM_10 = VDEF <.MEM_9>
+  p_11 = calloc (1, _3);
+  if (p_11 == 0B)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _16 = -1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  # VUSE <.MEM_10>
+  size.1_4 = size;
+  # .MEM_12 = VDEF <.MEM_10>
+  printf ("%d\n", size.1_4);
+  # .MEM_13 = VDEF <.MEM_12>
+  take (&size);
+  # .MEM_14 = VDEF <.MEM_13>
+  use (p_11);
+  # VUSE <.MEM_14>
+  _15 = size;
+
+  <bb 5> :
+  # _5 = PHI <_16(3), _15(4)>
+  # .MEM_6 = PHI <.MEM_10(3), .MEM_14(4)>
+  # .MEM_17 = VDEF <.MEM_6>
+  size ={v} {CLOBBER(eos)};
+
+  <bb 6> :
+<L3>:
+  # VUSE <.MEM_17>
+  return _5;
+
+}
+
+
+
+;; Function g (g, funcdef_no=1, decl_uid=4483, cgraph_uid=2, symbol_order=1)
+
+int g (const char * src, long unsigned int n)
+{
+  char buf[8];
+  int y;
+  int x;
+  int D.4509;
+  int _1;
+  int x.2_2;
+  int _12;
+
+  <bb 2> :
+  # .MEM_4 = VDEF <.MEM_3(D)>
+  _1 = get ();
+  # .MEM_5 = VDEF <.MEM_4>
+  x = _1;
+  # .MEM_6 = VDEF <.MEM_5>
+  take (&x);
+  # VUSE <.MEM_6>
+  y_7 = x;
+  # .MEM_10 = VDEF <.MEM_6>
+  __builtin_memcpy (&buf, src_8(D), n_9(D));
+  # VUSE <.MEM_10>
+  x.2_2 = x;
+  # .MEM_11 = VDEF <.MEM_10>
+  printf ("%d %d %s\n", y_7, x.2_2, &buf);
+  _12 = 0;
+  # .MEM_13 = VDEF <.MEM_11>
+  x ={v} {CLOBBER(eos)};
+  # .MEM_14 = VDEF <.MEM_13>
+  buf ={v} {CLOBBER(eos)};
+
+  <bb 3> :
+<L1>:
+  # VUSE <.MEM_14>
+  return _12;
+
+}
+
+
+
+;; Function h (h, funcdef_no=2, decl_uid=4489, cgraph_uid=3, symbol_order=2)
+
+int h ()
+{
+  int r;
+  void * p;
+  int D.4512;
+  int _7;
+
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  gi = 1;
+  # .MEM_3 = VDEF <.MEM_2>
+  p_4 = malloc (4);
+  # VUSE <.MEM_3>
+  r_5 = gi;
+  # .MEM_6 = VDEF <.MEM_3>
+  use (p_4);
+  _7 = r_5;
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_6>
+  return _7;
+
+}
+
+
+
+;; Function k (k, funcdef_no=3, decl_uid=4494, cgraph_uid=4, symbol_order=3)
+
+unsigned int k ()
+{
+  unsigned int r;
+  void * p;
+  unsigned int D.4514;
+  unsigned int _7;
+
+  <bb 2> :
+  # .MEM_2 = VDEF <.MEM_1(D)>
+  gu = 1;
+  # .MEM_3 = VDEF <.MEM_2>
+  p_4 = malloc (4);
+  # VUSE <.MEM_3>
+  r_5 = gu;
+  # .MEM_6 = VDEF <.MEM_3>
+  use (p_4);
+  _7 = r_5;
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_6>
+  return _7;
+
+}
+
+
+
+;; Function m (m, funcdef_no=4, decl_uid=4499, cgraph_uid=5, symbol_order=4)
+
+int m (int * q)
+{
+  int r;
+  void * p;
+  int D.4516;
+  int _8;
+
+  <bb 2> :
+  # .MEM_3 = VDEF <.MEM_1(D)>
+  *q_2(D) = 1;
+  # .MEM_4 = VDEF <.MEM_3>
+  p_5 = malloc (4);
+  # VUSE <.MEM_4>
+  r_6 = *q_2(D);
+  # .MEM_7 = VDEF <.MEM_4>
+  use (p_5);
+  _8 = r_6;
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_7>
+  return _8;
+
+}
+
+

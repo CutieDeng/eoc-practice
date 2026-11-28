@@ -41,7 +41,8 @@
          "mfn.rkt"
          "simplify.rkt"
          (only-in "fnspec.rkt" call-fnspec fnspec-known? fnspec-global-memory-read? fnspec-arg-specified?
-                  fnspec-arg-maybe-read? fnspec-arg-max-size-arg fnspec-arg-size-by-type?)
+                  fnspec-arg-maybe-read? fnspec-arg-max-size-arg fnspec-arg-size-by-type?
+                  fnspec-global-memory-written? fnspec-arg-maybe-written? fnspec-errno-maybe-written? call-builtin-code)
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent type-size-bits))
 
 (provide pta-call-hooks call-kills-hook store-kills-ref? (struct-out ao-ref) make-ao-ref ao-ref-of-decl get-ref-base-and-extent
@@ -216,7 +217,7 @@
 ;; statements
 ;; ------------------------------------------------------------
 
-;; call_may_clobber_ref_p_1 without modref / fnspec / points-to
+;; call_may_clobber_ref_p_1 without modref / points-to
 (define (call-may-clobber-ref? st g r)
   (define ecf (call-ecf st g))
   (cond
@@ -230,6 +231,7 @@
        [(and (decl-p st base) (not (may-be-aliased? st base))
              (or (decl-flag st base 'readonly #f) (not (is-global-var? base))))
         #f]
+       [(check-fnspec st g r #t) => (lambda (res) (= res 1))]
        ;; pt_solution_includes (gimple_call_clobber_set (call), base)
        [(and (decl-p st base) (pta-says-no? car st g base)) #f]
        [else #t])]))
@@ -308,18 +310,24 @@
              [else #f])))]
     [else #f]))
 
-;; check_fnspec (CALL, REF, false): a known fnspec that does not read
-;; global memory reads only what its pointer arguments point to (each
-;; argument's access from ao_ref_init_from_ptr_and_range, its maximum
-;; size from the size argument or the parameter type): 1 when one of
-;; them may alias REF, else 0; #f without such a fnspec (-1)
-(define (check-fnspec-use st g r)
+;; check_fnspec (CALL, REF, CLOBBER?): a known fnspec that does not
+;; read (CLOBBER? #f) or write (CLOBBER? #t) global memory accesses only
+;; what its pointer arguments point to (each argument's access from
+;; ao_ref_init_from_ptr_and_range, its maximum size from the size
+;; argument or the parameter type): 1 when one of them may alias REF or,
+;; for a clobber, the call may set errno and REF may be errno, else 0.
+;; Without such a fnspec: 1 for the __sync_* / __atomic_* and GOMP
+;; barrier builtins, else #f (-1)
+(define (check-fnspec st g r clobber?)
   (define spec (call-fnspec st g))
-  (and (fnspec-known? spec) (not (fnspec-global-memory-read? spec))
-       (let ([args (gcall-args g)])
-         (if (for/or ([a (in-pvector args)] [i (in-naturals)])
+  (cond
+    [(and (fnspec-known? spec)
+          (not (if clobber? (fnspec-global-memory-written? spec) (fnspec-global-memory-read? spec))))
+     (define args (gcall-args g))
+     (if (or (for/or ([a (in-pvector args)] [i (in-naturals)])
                (and (pointer-type-p st (tree-type a))
-                    (or (not (fnspec-arg-specified? spec i)) (fnspec-arg-maybe-read? spec i))
+                    (or (not (fnspec-arg-specified? spec i))
+                        (if clobber? (fnspec-arg-maybe-written? spec i) (fnspec-arg-maybe-read? spec i)))
                     (let* ([size
                             (cond
                               [(not (fnspec-arg-specified? spec i)) #f]
@@ -332,7 +340,37 @@
                               [else #f])]
                            [bits (and size (icst? size) (>= (integer-cst-value size) 0) (* 8 (integer-cst-value size)))])
                       (refs-may-alias? st (ptr-range-ref st a bits) r))))
-             1 0))))
+             ;; flag_errno_math is on (C default, not overridden on Darwin)
+             (and clobber? (fnspec-errno-maybe-written? spec) (ref-may-alias-errno? st r)))
+         1 0)]
+    [(barrier-builtin? (call-builtin-code st g)) 1]
+    [else #f]))
+(define (check-fnspec-use st g r) (check-fnspec st g r #f))
+;; sync-builtins.def and the GOMP barriers of check_fnspec
+(define (barrier-builtin? code)
+  (and code
+       (or (regexp-match? #rx"^BUILT_IN_(SYNC|ATOMIC)_" code)
+           (member code '("BUILT_IN_GOMP_ATOMIC_START" "BUILT_IN_GOMP_ATOMIC_END" "BUILT_IN_GOMP_BARRIER"
+                          "BUILT_IN_GOMP_BARRIER_CANCEL" "BUILT_IN_GOMP_TASKWAIT" "BUILT_IN_GOMP_TASKGROUP_END"
+                          "BUILT_IN_GOMP_CRITICAL_START" "BUILT_IN_GOMP_CRITICAL_END"
+                          "BUILT_IN_GOMP_CRITICAL_NAME_START" "BUILT_IN_GOMP_CRITICAL_NAME_END"
+                          "BUILT_IN_GOMP_LOOP_END" "BUILT_IN_GOMP_LOOP_END_CANCEL" "BUILT_IN_GOMP_ORDERED_START"
+                          "BUILT_IN_GOMP_ORDERED_END" "BUILT_IN_GOMP_SECTIONS_END" "BUILT_IN_GOMP_SECTIONS_END_CANCEL"
+                          "BUILT_IN_GOMP_SINGLE_COPY_START" "BUILT_IN_GOMP_SINGLE_COPY_END"))
+           #t)))
+;; default_ref_may_alias_errno (aarch64-apple-darwin does not override
+;; it): REF's base has a signed SImode type and is an external
+;; declaration, or is a dereference of an SSA pointer (no points-to
+;; information: may point to nonlocal memory)
+(define (ref-may-alias-errno? st r)
+  (define base (ao-ref-base r))
+  (define ty (and base (tree-type base)))
+  (cond
+    [(not ty) #t]
+    [(or (type-attr st ty 'unsigned #f) (not (equal? (type-attr st ty 'mode #f) "SI"))) #f]
+    [(decl-p st base) (and (decl-external base) (not (tree-static base)))]
+    [(eq? (tree-code base) 'mem_ref) (ssa-name? (tree-operand base 0))]
+    [else #f]))
 ;; ao_ref_init_from_ptr_and_range (PTR, known, 0, -1, MAX) without
 ;; looking through an SSA pointer's definition
 (define (ptr-range-ref st ptr max-bits)

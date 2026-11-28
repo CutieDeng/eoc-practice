@@ -1,0 +1,105 @@
+int f ()
+{
+  int D.4506;
+  int size;
+  char * p;
+
+  try
+    {
+      _1 = get ();
+      size = _1;
+      size.0_2 = size;
+      _3 = (long unsigned int) size.0_2;
+      p = calloc (1, _3);
+      if (p == 0B) goto <D.4504>; else goto <D.4505>;
+      <D.4504>:
+      D.4506 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4506;
+      <D.4505>:
+      size.1_4 = size;
+      printf ("%d\n", size.1_4);
+      take (&size);
+      use (p);
+      D.4506 = size;
+      return D.4506;
+    }
+  finally
+    {
+      size = {CLOBBER(eos)};
+    }
+}
+
+
+int g (const char * src, long unsigned int n)
+{
+  int D.4509;
+  int x;
+  int y;
+  char buf[8];
+
+  try
+    {
+      _1 = get ();
+      x = _1;
+      take (&x);
+      y = x;
+      __builtin_memcpy (&buf, src, n);
+      x.2_2 = x;
+      printf ("%d %d %s\n", y, x.2_2, &buf);
+      D.4509 = 0;
+      return D.4509;
+    }
+  finally
+    {
+      x = {CLOBBER(eos)};
+      buf = {CLOBBER(eos)};
+    }
+}
+
+
+int h ()
+{
+  int D.4512;
+  void * p;
+  int r;
+
+  gi = 1;
+  p = malloc (4);
+  r = gi;
+  use (p);
+  D.4512 = r;
+  return D.4512;
+}
+
+
+unsigned int k ()
+{
+  unsigned int D.4514;
+  void * p;
+  unsigned int r;
+
+  gu = 1;
+  p = malloc (4);
+  r = gu;
+  use (p);
+  D.4514 = r;
+  return D.4514;
+}
+
+
+int m (int * q)
+{
+  int D.4516;
+  void * p;
+  int r;
+
+  *q = 1;
+  p = malloc (4);
+  r = *q;
+  use (p);
+  D.4516 = r;
+  return D.4516;
+}
+
+

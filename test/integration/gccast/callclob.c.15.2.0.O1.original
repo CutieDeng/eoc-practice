@@ -1,0 +1,91 @@
+
+;; Function f (null)
+;; enabled by -tree-original
+
+
+{
+  int size;
+  char * p = (char *) calloc (1, (long unsigned int) size);
+
+    int size;
+  size = get ();
+    char * p = (char *) calloc (1, (long unsigned int) size);
+  if (p == 0B)
+    {
+      return -1;
+    }
+  printf ((const char *) "%d\n", size);
+  take (&size);
+  use ((void *) p);
+  return size;
+}
+
+
+;; Function g (null)
+;; enabled by -tree-original
+
+
+{
+  int x;
+  int y;
+  char buf[8];
+
+    int x;
+    int y;
+    char buf[8];
+  x = get ();
+  take (&x);
+  y = x;
+  __builtin_memcpy ((void *) &buf, (const void *) src, n);
+  printf ((const char *) "%d %d %s\n", y, x, (char *) &buf);
+  return 0;
+}
+
+
+;; Function h (null)
+;; enabled by -tree-original
+
+
+{
+  void * p = malloc (4);
+  int r = gi;
+
+  gi = 1;
+    void * p = malloc (4);
+    int r = gi;
+  use (p);
+  return r;
+}
+
+
+;; Function k (null)
+;; enabled by -tree-original
+
+
+{
+  void * p = malloc (4);
+  unsigned int r = gu;
+
+  gu = 1;
+    void * p = malloc (4);
+    unsigned int r = gu;
+  use (p);
+  return r;
+}
+
+
+;; Function m (null)
+;; enabled by -tree-original
+
+
+{
+  void * p = malloc (4);
+  int r = *q;
+
+  *q = 1;
+    void * p = malloc (4);
+    int r = *q;
+  use (p);
+  return r;
+}
+
