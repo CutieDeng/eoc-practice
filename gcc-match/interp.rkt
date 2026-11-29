@@ -780,7 +780,7 @@
 ;; not fall below the counts of the commit that added the interpreter
 (module+ test
   (require rackunit)
-  (for ([v '("12.5.0" "15.2.0")] [floor '(461 613)])
+  (for ([v '("12.5.0" "15.2.0")] [floor '(562 747)])
     (define mt (load-matcher v))
     (define fr (genmatch-front (build-path vendor-dir v "match.pd") #:mode 'gimple))
     (define ss (append (front-simplifiers fr) (append-map predicate-id-matchers (front-predicates fr))))

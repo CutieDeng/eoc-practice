@@ -22,7 +22,7 @@
          (only-in "../src/component/gimple/gimple-fold.rkt" is-gimple-min-invariant)
          (only-in "../src/component/gimple/opt/optabs.rkt" ifn-supported?)
          (only-in "../src/component/gimple/opt/irange.rkt"
-                  irange-ti ti-prec ti-min ti-max tinfo ir-get-bitmask ir-undefined? ir-varying? ir-lower ir-upper ir-num-pairs ir-varying))
+                  irange-ti ti-prec ti-min ti-max tinfo ir-get-bitmask ir-equal? ir-set ir-undefined? ir-varying? ir-lower ir-upper ir-num-pairs ir-varying))
 (provide (struct-out ty) (struct-out wi) (struct-out c-unknown-exn) (struct-out refproc) (struct-out lazy) c-unknown
          current-st current-host current-predicate capi-ref capi-member-ref capi-names capi-default-value
          c-true? c-equal? tree-code-name->symbol type-of)
@@ -277,6 +277,29 @@
     [(not (float-type? t)) #f]
     [(and (Tree? t) (eq? (tree-code t) 'real_cst) (real? (tree-attr t 'real #f))) (f (tree-attr t 'real #f))]
     [else (c-unknown "~a of a floating-point operand" what)]))
+
+;; const_unop on an INTEGER_CST of an integral type (fold-const.cc): the
+;; result through force_fit_type, TREE_OVERFLOW for a signed overflow
+(define (to-unsigned-pattern t) (bitwise-and (int-value t) (mask (type-precision* (st) (tree-type t)))))
+(define (const-unop code u a)
+  (unless (and (icst? a) (or (integral-type-p (st) u) (pointer-type-p (st) u))) (c-unknown "const_unop ~a of a non-integer constant" code))
+  (define p (type-precision* (st) u))
+  (define signed? (not (type-unsigned?* (st) u)))
+  (define lo (if signed? (- (arithmetic-shift 1 (sub1 p))) 0))
+  (define hi (if signed? (mask (sub1 p)) (mask p)))
+  (define v (int-value a))
+  (define-values (r ovf)
+    (case code
+      [(negate_expr) (let ([e (- v)]) (values e (and signed? (not (<= lo e hi)))))]
+      [(abs_expr) (let ([e (abs v)]) (values e (and signed? (not (<= lo e hi)))))]
+      [(bit_not_expr) (values (bitwise-not v) #f)]
+      [(nop_expr convert_expr)
+       (values v (and signed? (not (pointer-type-p (st) (tree-type a))) (not (<= lo v hi))))]
+      [else (c-unknown "const_unop ~a" code)]))
+  (define t (build-int u r))
+  (if (or ovf (tree-attr a 'overflow #f))
+      (make-tree 'integer_cst #:type u #:attrs (list (cons 'value (int-value t)) (cons 'constant #t) (cons 'overflow #t)))
+      t))
 
 ;; ---- modes -----------------------------------------------------------------
 (struct md (name) #:transparent)
@@ -711,6 +734,89 @@
    "BITS_PER_WORD" (box 64)
    "unsigned_type_node"
    (lazy (lambda () (with-st-unchanged (lambda (s) (unsigned-type-for s (integer-type s))))))
+   ;; batch: ranges, sizes, constants, wide ints
+   "ssa_name_has_boolean_range"
+   (lambda (t)
+     (unless (and (Tree? t) (eq? (tree-code t) 'ssa_name)) (c-unknown "ssa_name_has_boolean_range of a non-SSA name"))
+     (define u (tree-type t))
+     (cond
+       [(and (= (gcc-major-version (st)) 12) (eq? (type-code (st) u) 'boolean_type)) #t]
+       [(and (integral-type-p (st) u) (type-unsigned?* (st) u) (= (type-precision* (st) u) 1)) #t]
+       [(and (integral-type-p (st) u) (> (type-precision* (st) u) 1))
+        (define r ((hash-ref (current-host) 'range-of) t #f))
+        (unless r (c-unknown "ssa_name_has_boolean_range without a range"))
+        (or (ir-equal? r (ir-set (tinfo (st) u) 0 1))
+            (= ((hash-ref (current-host) 'nonzero-bits) t) 1))]
+       [else #f]))
+   "as_internal_fn"
+   (lambda (cfn)
+     (unless (and (string? cfn) (regexp-match? #rx"^CFN_" cfn) (not (regexp-match? #rx"^CFN_BUILT_IN_" cfn))) (c-unknown "as_internal_fn of ~s" cfn))
+     (string-append "IFN_" (substring cfn 4)))
+   "TYPE_SIZE"
+   (lambda (x) (define z (type-attr (st) (type-of x) 'size #f)) (unless (icst? z) (c-unknown "TYPE_SIZE without a constant")) z)
+   "TYPE_SIZE_UNIT"
+   (lambda (x) (define z (type-attr (st) (type-of x) 'size-unit #f)) (unless (icst? z) (c-unknown "TYPE_SIZE_UNIT without a constant")) z)
+   "ALL_FRACT_MODE_P" (lambda (m) #f)
+   "DECIMAL_FLOAT_TYPE_P" (lambda (x) (and (scalar-float-type-p (st) (type-of x)) (member (md-name (type-mode (type-of x))) '("SD" "DD" "TD")) #t))
+   "VOID_TYPE_P" (lambda (x) (eq? (tcode x) 'void_type))
+   "VECTOR_BOOLEAN_TYPE_P" (lambda (x) (when (eq? (tcode x) 'vector_type) (c-unknown "VECTOR_BOOLEAN_TYPE_P of a vector")) #f)
+   "truth_type_for" (lambda (x) (when (eq? (tcode x) 'vector_type) (c-unknown "truth_type_for a vector")) (ty (boolean-type (st))))
+   "SCALAR_TYPE_MODE" (lambda (x) (when (memq (tcode x) '(vector_type complex_type)) (c-unknown "SCALAR_TYPE_MODE")) (type-mode (type-of x)))
+   "NULL" (box #f)
+   "integer_zero_node" (lazy (lambda () (build-int (integer-type (st)) 0)))
+   "integer_one_node" (lazy (lambda () (build-int (integer-type (st)) 1)))
+   "boolean_true_node" (lazy (lambda () (build-int (boolean-type (st)) 1)))
+   "boolean_false_node" (lazy (lambda () (build-int (boolean-type (st)) 0)))
+   "HOST_WIDE_INT_1U" (box 1)
+   "HOST_WIDE_INT_1" (box 1)
+   "HOST_WIDE_INT_M1U" (box (mask 64))
+   "HOST_WIDE_INT_MAX" (box (mask 63))
+   "HOST_WIDE_INT_MIN" (box (- (arithmetic-shift 1 63)))
+   "ceil_log2" (lambda (n) (if (<= n 1) 0 (integer-length (sub1 n))))
+   "exact_log2" (lambda (n) (if (and (> n 0) (= n (arithmetic-shift 1 (sub1 (integer-length n))))) (sub1 (integer-length n)) -1))
+   "floor_log2" (lambda (n) (if (<= n 0) -1 (sub1 (integer-length n))))
+   "compare_tree_int"
+   (lambda (t u)
+     (unless (icst? t) (c-unknown "compare_tree_int"))
+     (define v (int-value t))
+     (cond [(< v 0) -1] [(> v (mask 64)) 1] [(= v u) 0] [(< v u) -1] [else 1]))
+   "tree_int_cst_min_precision"
+   (lambda (t sg)
+     (unless (icst? t) (c-unknown "tree_int_cst_min_precision"))
+     (define v (let ([x (int-value t)]) (if (< x 0) (bitwise-not x) x)))
+     (if (zero? v) 1 (+ (integer-length v) (if (eq? sg 'signed) 1 0))))
+   "may_negate_without_overflow_p"
+   (lambda (t)
+     (unless (icst? t) (c-unknown "may_negate_without_overflow_p of a non-INTEGER_CST"))
+     (define u (tree-type t))
+     (and (not (type-unsigned?* (st) u))
+          (not (= (to-unsigned-pattern t) (arithmetic-shift 1 (sub1 (type-precision* (st) u)))))))
+   ;; sign_bit_p (fold-const.cc) on GIMPLE operands (no NOP_EXPR trees)
+   "sign_bit_p"
+   (lambda (e v)
+     (unless (and (Tree? e) (memq (tree-code e) '(ssa_name integer_cst))) (c-unknown "sign_bit_p of ~a" (and (Tree? e) (tree-code e))))
+     (cond
+       [(not (integral-type-p (st) (tree-type e))) #f]
+       [(not (icst? v)) #f]
+       [(tree-attr v 'overflow #f) #f]
+       [else
+        (define w (type-precision* (st) (tree-type e)))
+        (and (= (bitwise-and (int-value v) (mask w)) (arithmetic-shift 1 (sub1 w))) e)]))
+   "build_low_bits_mask" (lambda (x bits) (build-const (type-of x) (mask bits) "build_low_bits_mask"))
+   "wi::one" (lambda (p) (wi-of-int 1 p))
+   "wi::zero" (lambda (p) (wi-of-int 0 p))
+   "wi::lshift" (lambda (w n) (unless (and (wi? w) (wi-prec w)) (c-unknown "wi::lshift"))
+                  (define k (if (wi? n) (wi-unsigned n) n)) (wi-of-int (if (>= k (wi-prec w)) 0 (arithmetic-shift (wi-val w) k)) (wi-prec w)))
+   "wi::lrshift" (lambda (w n) (unless (and (wi? w) (wi-prec w)) (c-unknown "wi::lrshift"))
+                   (define k (if (wi? n) (wi-unsigned n) n)) (wi-of-int (if (>= k (wi-prec w)) 0 (arithmetic-shift (wi-val w) (- k))) (wi-prec w)))
+   "wi::arshift" (lambda (w n) (unless (and (wi? w) (wi-prec w)) (c-unknown "wi::arshift"))
+                   (define k (if (wi? n) (wi-unsigned n) n)) (wi-of-int (arithmetic-shift (wi-signed w) (- (min k (wi-prec w)))) (wi-prec w)))
+   "wi::set_bit_in_zero" (lambda (b p) (wi-of-int (arithmetic-shift 1 b) p))
+   "widest_int::from" (lambda (w sg) (unless (wi? w) (c-unknown "widest_int::from")) (wi (if (eq? sg 'unsigned) (wi-unsigned w) (wi-signed-any w)) #f))
+   ;; aarch64.h: ((VALUE) = GET_MODE_UNIT_BITSIZE (MODE), 2)
+   "CLZ_DEFINED_VALUE_AT_ZERO" (refproc '(1) (lambda (m b) (set-box! b (mode-precision m)) 2))
+   "CTZ_DEFINED_VALUE_AT_ZERO" (refproc '(1) (lambda (m b) (set-box! b (mode-precision m)) 2))
+   "const_unop" (lambda (code x a) (const-unop code (type-of x) a))
    "gcc_unreachable" (lambda () (c-unknown "gcc_unreachable reached"))
    "gcc_assert" (lambda (v) (unless (c-true? v) (c-unknown "gcc_assert failed")) (void))
    ;; machine modes (the 'mode attribute of types: "QI" "SI" "DI" "SF" "BLK" ...)
