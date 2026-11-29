@@ -334,6 +334,11 @@
                                         [(call-builtin-code st g) => (lambda (c) (string-append "CFN_" c))]
                                         [else #f]))
                    'call-args (lambda (g) (for/list ([x (in-pvector (gcall-args g))]) x))
+                   ;; FOR_EACH_IMM_USE_FAST: the statements using X
+                   'use-stmts (lambda (x)
+                                (if (and m (not (procedure? m)) (ssa-name? x))
+                                    (for/list ([u (in-list (mfn-use-ids m x))]) (mfn-stmt m u))
+                                    'unknown))
                    'num-uses (lambda (x) (if (and m (not (procedure? m))) (mfn-num-uses m x) 'unknown))
                    'ssa-def (lambda (x)
                               (cond [(and m (not (procedure? m))) (mfn-def-stmt m x)]

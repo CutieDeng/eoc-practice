@@ -1,0 +1,90 @@
+unsigned int h1 (unsigned int x)
+{
+  unsigned int D.4493;
+  unsigned int y;
+
+  y = x / 3;
+  D.4493 = y / 5;
+  return D.4493;
+}
+
+
+unsigned int h2 (unsigned int x)
+{
+  unsigned int D.4495;
+  unsigned int y;
+  unsigned int z;
+
+  y = x / 3;
+  z = y % 5;
+  _1 = y / 5;
+  D.4495 = z + _1;
+  return D.4495;
+}
+
+
+long int h3 (int * p, int * q)
+{
+  long int D.4497;
+
+  D.4497 = q - p;
+  return D.4497;
+}
+
+
+int h4 (int a)
+{
+  int D.4499;
+
+  D.4499 = MIN_EXPR <a, 5>;
+  return D.4499;
+}
+
+
+int h5 (int a)
+{
+  int D.4501;
+
+  D.4501 = MIN_EXPR <a, 6>;
+  return D.4501;
+}
+
+
+unsigned int h6 (unsigned int x)
+{
+  unsigned int D.4503;
+  unsigned int y;
+
+  y = x * 8;
+  D.4503 = y >> 2;
+  return D.4503;
+}
+
+
+int h7 (int a)
+{
+  int D.4505;
+
+  if (a != 0) goto <D.4506>; else goto <D.4507>;
+  <D.4506>:
+  D.4505 = a;
+  goto <D.4508>;
+  <D.4507>:
+  D.4505 = 1;
+  <D.4508>:
+  return D.4505;
+}
+
+
+long int h8 (long int * p, long int * q)
+{
+  long int D.4510;
+  long int d;
+
+  _1 = q - p;
+  d = _1 /[ex] 8;
+  D.4510 = d * 3;
+  return D.4510;
+}
+
+

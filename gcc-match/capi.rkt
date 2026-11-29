@@ -301,6 +301,17 @@
       (make-tree 'integer_cst #:type u #:attrs (list (cons 'value (int-value t)) (cons 'constant #t) (cons 'overflow #t)))
       t))
 
+;; real_onep / real_minus_onep (tree.cc): a REAL_CST equal to V, false for
+;; other trees; complex and vector constants are not modelled
+(define (real-cst-is t v what)
+  (cond
+    [(and (Tree? t) (eq? (tree-code t) 'real_cst))
+     (define x (tree-attr t 'real #f))
+     (unless (real? x) (c-unknown "~a of an unmodelled REAL_CST" what))
+     (= x v)]
+    [(and (Tree? t) (memq (tree-code t) '(complex_cst vector_cst))) (c-unknown "~a of a ~a" what (tree-code t))]
+    [else #f]))
+
 ;; ---- modes -----------------------------------------------------------------
 (struct md (name) #:transparent)
 (define (type-mode u)
@@ -826,6 +837,102 @@
    "CLZ_DEFINED_VALUE_AT_ZERO" (refproc '(1) (lambda (m b) (set-box! b (mode-precision m)) 2))
    "CTZ_DEFINED_VALUE_AT_ZERO" (refproc '(1) (lambda (m b) (set-box! b (mode-precision m)) 2))
    "const_unop" (lambda (code x a) (const-unop code (type-of x) a))
+   ;; tree.cc tree_ctz on GIMPLE operands
+   "tree_ctz"
+   (lambda (e)
+     (unless (Tree? e) (c-unknown "tree_ctz of ~s" e))
+     (define u (tree-type e))
+     (cond
+       [(not (or (integral-type-p (st) u) (pointer-type-p (st) u))) 0]
+       [else
+        (define p (type-precision* (st) u))
+        (define (ctz v) (if (zero? v) p (let loop ([v v] [n 0]) (if (odd? v) n (loop (arithmetic-shift v -1) (add1 n))))))
+        (case (tree-code e)
+          [(integer_cst) (min (ctz (bitwise-and (int-value e) (mask p))) p)]
+          [(ssa_name) (min (ctz (bitwise-and ((hash-ref (current-host) 'nonzero-bits) e) (mask p))) p)]
+          [else (c-unknown "tree_ctz of a ~a" (tree-code e))])]))
+   "tree_int_cst_le" (lambda (a b) (unless (and (icst? a) (icst? b)) (c-unknown "tree_int_cst_le")) (<= (int-value a) (int-value b)))
+   "tree_int_cst_lt" (lambda (a b) (unless (and (icst? a) (icst? b)) (c-unknown "tree_int_cst_lt")) (< (int-value a) (int-value b)))
+   "pow2p_hwi" (lambda (x) (let ([v (bitwise-and x (mask 64))]) (and (not (zero? v)) (zero? (bitwise-and v (sub1 v))))))
+   ;; gimple-match-head.cc: GIMPLE values have no side effects
+   "expr_no_side_effects_p" (lambda (t) #t)
+   "tree_single_nonzero_warnv_p"
+   (refproc '(1) (lambda (t b)
+                   (unless (and (Tree? t) (memq (tree-code t) '(integer_cst ssa_name addr_expr))) (c-unknown "tree_single_nonzero_warnv_p of ~a" (and (Tree? t) (tree-code t))))
+                   ((hash-ref (current-host) 'nonzero?) t)))
+   ;; wide-int.cc: extended Euclid at precision + 1
+   "wi::mod_inv"
+   (lambda (a b)
+     (unless (and (wi? a) (wi? b) (wi-prec a) (eqv? (wi-prec a) (wi-prec b))) (c-unknown "wi::mod_inv"))
+     (define p (add1 (wi-prec a)))
+     (define (w x) (bitwise-and x (mask p)))
+     (define (sgn x) (if (bitwise-bit-set? x (sub1 p)) (- x (arithmetic-shift 1 p)) x))
+     (cond
+       [(= (wi-val b) 1) (wi 1 p)]
+       [else
+        (let loop ([c (wi-val a)] [d (wi-val b)] [x0 0] [x1 1])
+          (cond
+            [(> c 1)
+             (when (zero? d) (c-unknown "wi::mod_inv of non-coprime values"))
+             (define q (quotient c d))
+             (loop d (remainder c d) (w (- x1 (* q x0))) x0)]
+            [else (wi (w (if (< (sgn x1) 0) (+ x1 d) x1)) p)]))]))
+   ;; fold-const.cc (GCC 15) minmax_from_comparison
+   "minmax_from_comparison"
+   (lambda (cmp e0 e1 e2 e3)
+     (unless (>= (gcc-major-version (st)) 15) (c-unknown "minmax_from_comparison before GCC 15"))
+     (define opeq (hash-ref (current-host) 'operand-equal?))
+     (cond
+       [(float-type? e0) 'error_mark]                     ; HONOR_NANS / HONOR_SIGNED_ZEROS
+       [(not (opeq e0 e2)) 'error_mark]
+       [else
+        (define code
+          (cond
+            [(and (icst? e3) (icst? e1))
+             (define x1 (int-value e1)) (define x3 (int-value e3))
+             (define (bound which)
+               (define r ((hash-ref (current-host) 'range-of) e0 #f))
+               (unless r (c-unknown "minmax_from_comparison without a range"))
+               (if (ir-undefined? r) (if (eq? which 'lower) (ti-min (tinfo (st) (tree-type e0))) (ti-max (tinfo (st) (tree-type e0))))
+                   (if (eq? which 'lower) (ir-lower r) (ir-upper r))))
+             (define c1
+               (cond
+                 [(= x1 (- x3 1))
+                  (cond [(eq? cmp 'le_expr) 'lt_expr] [(eq? cmp 'gt_expr) 'ge_expr]
+                        [(and (eq? cmp 'ne_expr) (eq? (tree-code e0) 'ssa_name) (= (bound 'lower) x1)) 'max_expr]
+                        [else 'error_mark])]
+                 [else 'error_mark]))
+             (cond
+               [(= x1 (+ x3 1))
+                (cond [(eq? cmp 'lt_expr) 'le_expr] [(eq? cmp 'ge_expr) 'gt_expr]
+                      [(and (eq? cmp 'ne_expr) (eq? (tree-code e0) 'ssa_name) (= (bound 'upper) x1)) 'min_expr]
+                      [else c1])]
+               [else c1])]
+            [else 'error_mark]))
+        (cond
+          [(or (not (eq? code 'error_mark)) (opeq e1 e3))
+           (cond [(memq cmp '(lt_expr le_expr)) 'min_expr] [(memq cmp '(gt_expr ge_expr)) 'max_expr] [else code])]
+          [else code])]))
+   "optimize_successive_divisions_p"
+   (lambda (divisor inner)
+     (define uses ((hash-ref (current-host) 'use-stmts) inner))
+     (when (eq? uses 'unknown) (c-unknown "optimize_successive_divisions_p without use lists"))
+     (not (for/or ([g (in-list uses)])
+            (and (gassign? g) (eq? (gassign-code g) 'trunc_mod_expr)
+                 ((hash-ref (current-host) 'operand-equal?) (gassign-rhs2 g) divisor)))))
+   ;; TYPE_MIN_VALUE / TYPE_MAX_VALUE of an integral type (the type's bounds)
+   "TYPE_MIN_VALUE"
+   (lambda (x) (define u (type-of x))
+     (unless (integral-type-p (st) u) (c-unknown "TYPE_MIN_VALUE of a ~a" (type-code (st) u)))
+     (define p (type-precision* (st) u))
+     (build-int u (if (type-unsigned?* (st) u) 0 (- (arithmetic-shift 1 (sub1 p))))))
+   "TYPE_MAX_VALUE"
+   (lambda (x) (define u (type-of x))
+     (unless (integral-type-p (st) u) (c-unknown "TYPE_MAX_VALUE of a ~a" (type-code (st) u)))
+     (define p (type-precision* (st) u))
+     (build-int u (if (type-unsigned?* (st) u) (mask p) (mask (sub1 p)))))
+   "real_onep" (lambda (t) (real-cst-is t 1.0 "real_onep"))
+   "real_minus_onep" (lambda (t) (real-cst-is t -1.0 "real_minus_onep"))
    "gcc_unreachable" (lambda () (c-unknown "gcc_unreachable reached"))
    "gcc_assert" (lambda (v) (unless (c-true? v) (c-unknown "gcc_assert failed")) (void))
    ;; machine modes (the 'mode attribute of types: "QI" "SI" "DI" "SF" "BLK" ...)

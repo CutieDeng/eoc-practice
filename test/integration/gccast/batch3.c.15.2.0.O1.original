@@ -1,0 +1,86 @@
+
+;; Function h1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int y = x / 3;
+
+    unsigned int y = x / 3;
+  return y / 5;
+}
+
+
+;; Function h2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int y = x / 3;
+  unsigned int z = y % 5;
+
+    unsigned int y = x / 3;
+    unsigned int z = y % 5;
+  return y / 5 + z;
+}
+
+
+;; Function h3 (null)
+;; enabled by -tree-original
+
+
+{
+  return q - p;
+}
+
+
+;; Function h4 (null)
+;; enabled by -tree-original
+
+
+{
+  return MIN_EXPR <a, 5>;
+}
+
+
+;; Function h5 (null)
+;; enabled by -tree-original
+
+
+{
+  return MIN_EXPR <a, 6>;
+}
+
+
+;; Function h6 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int y = x * 8;
+
+    unsigned int y = x * 8;
+  return y / 4;
+}
+
+
+;; Function h7 (null)
+;; enabled by -tree-original
+
+
+{
+  return a != 0 ? a : 1;
+}
+
+
+;; Function h8 (null)
+;; enabled by -tree-original
+
+
+{
+  long int d = (q - p) /[ex] 8;
+
+    long int d = (q - p) /[ex] 8;
+  return d * 3;
+}
+
