@@ -913,3 +913,156 @@ int f15 (short unsigned int s)
 }
 
 
+
+;; Function f2 (f2, funcdef_no=12, decl_uid=3646, cgraph_uid=13, symbol_order=12)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+c = &NONLOCAL
+_1 = c
+callescape(11) = &NONLOCAL
+CALLUSED(12) = callescape(11)
+callarg(14) = _1
+callarg(14) = callarg(14) + UNKNOWN
+_3 = &NONLOCAL
+_3 = callarg(14)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+c = { NONLOCAL }
+_1 = { NONLOCAL } same as c
+__builtin_popcount = { }
+callescape(11) = { NONLOCAL } same as c
+CALLUSED(12) = { NONLOCAL } same as c
+CALLCLOBBERED(13) = { }
+callarg(14) = { NONLOCAL }
+_3 = { NONLOCAL } same as callarg(14)
+f2 = { }
+
+
+Alias information for f2
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+int f2 (unsigned char c)
+{
+  unsigned int _1;
+  int _3;
+
+  <bb 2> :
+  _1 = (unsigned int) c_2(D);
+  _3 = __builtin_popcount (_1);
+  return _3;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=13, decl_uid=3649, cgraph_uid=14, symbol_order=13)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+x = &NONLOCAL
+_1 = x
+_1 = &NONLOCAL
+_2 = _1
+callescape(12) = &NONLOCAL
+CALLUSED(13) = callescape(12)
+callarg(15) = _2
+callarg(15) = callarg(15) + UNKNOWN
+c_5 = &NONLOCAL
+c_5 = callarg(15)
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+x = { NONLOCAL }
+_1 = { NONLOCAL } same as x
+_2 = { NONLOCAL } same as x
+ffs = { }
+callescape(12) = { NONLOCAL } same as x
+CALLUSED(13) = { NONLOCAL } same as x
+CALLCLOBBERED(14) = { }
+callarg(15) = { NONLOCAL }
+c_5 = { NONLOCAL } same as callarg(15)
+f16 = { }
+
+
+Alias information for f16
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to vars: { }
+
+Flow-insensitive points-to information
+
+
+int f16 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _2;
+
+  <bb 2> :
+  _1 = x_4(D) | 1;
+  _2 = (int) _1;
+  c_5 = __builtin_ffs (_2);
+  return c_5;
+
+}
+
+

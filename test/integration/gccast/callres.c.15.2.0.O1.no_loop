@@ -179,3 +179,35 @@ int f15 (short unsigned int s)
 }
 
 
+
+;; Function f2 (f2, funcdef_no=12, decl_uid=4503, cgraph_uid=13, symbol_order=12)
+
+int f2 (unsigned char c)
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = .POPCOUNT (c_1(D));
+  return _2;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=13, decl_uid=4506, cgraph_uid=14, symbol_order=13)
+
+int f16 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_3(D) | 1;
+  _6 = __builtin_ctz (_1);
+  c_4 = _6 + 1;
+  return c_4;
+
+}
+
+

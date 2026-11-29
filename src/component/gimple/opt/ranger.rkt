@@ -234,10 +234,22 @@
     [(and (gcall? g) (>= (major r) 13)) (filter (lambda (x) (and x (range-ssa? st x))) (call-range-op-operands r g))]
     [else '()]))
 
+;; the combined function of a call as a BUILT_IN_ code: a built-in's
+;; code, and for an internal call of the integer functions the
+;; corresponding BUILT_IN_ name (CASE_CFN_POPCOUNT covers CFN_POPCOUNT)
+(define (call-range-code st g)
+  (cond
+    [(gcall-internal? g)
+     (define fn (gcall-fn g))
+     (define name (and fn (tree-attr fn 'internal-fn #f)))
+     (and name (member name '("POPCOUNT" "CLZ" "CTZ" "FFS" "PARITY" "CLRSB"))
+          (string-append "BUILT_IN_" name))]
+    [else (call-builtin-code st g)]))
+
 ;; maybe_builtin_call's operands: (list op1 op2) or '()
 (define (call-range-op-operands r g) (call-range-op-operands/st (st-of r) g))
 (define (call-range-op-operands/st st g)
-  (define code (call-builtin-code st g))
+  (define code (call-range-code st g))
   (define lhs (gcall-lhs g))
   (define args (gcall-args g))
   (define (arg i) (and (< i (pvector-length args)) (pvector-ref args i)))
@@ -785,13 +797,15 @@
 ;; built-in (not internal) functions only; #f for any other call
 (define (builtin-call-range r g src)
   (define st (st-of r))
-  (define code (call-builtin-code st g))
+  (define code (call-range-code st g))
   (define lhs (gcall-lhs g))
   (define args (gcall-args g))
   (define (is? rx) (and code (regexp-match? rx code)))
   (define kind
     (cond
-      [(not (and code lhs (not (gcall-internal? g)) (> (pvector-length args) 0) (supported-type? st (tree-type lhs)))) #f]
+      [(not (and code lhs (> (pvector-length args) 0) (supported-type? st (tree-type lhs)))) #f]
+      ;; .CLZ / .CTZ with the value at zero: op_cfn_c[lt]z_internal (not ported)
+      [(and (gcall-internal? g) (> (pvector-length args) 1)) #f]
       [(is? #px"^BUILT_IN_FFS(L|LL|IMAX|G)?$") 'ffs]
       [(is? #px"^BUILT_IN_POPCOUNT(L|LL|IMAX|G)?$") 'popcount]
       [(is? #px"^BUILT_IN_CLZ(L|LL|IMAX|G)?$") 'clz]

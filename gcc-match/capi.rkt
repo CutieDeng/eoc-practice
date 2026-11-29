@@ -20,6 +20,7 @@
          (only-in "../src/component/gimple/gimplify.rkt" unsigned-type-for signed-type-for tree-swap-operands-p)
          (only-in "../src/component/gimple/opt/fold.rkt" type-precision* type-unsigned?*)
          (only-in "../src/component/gimple/gimple-fold.rkt" is-gimple-min-invariant)
+         (only-in "../src/component/gimple/opt/optabs.rkt" ifn-supported?)
          (only-in "../src/component/gimple/opt/irange.rkt"
                   irange-ti ti-prec ti-min ti-max tinfo ir-get-bitmask ir-undefined? ir-varying? ir-lower ir-upper ir-num-pairs ir-varying))
 (provide (struct-out ty) (struct-out wi) (struct-out c-unknown-exn) (struct-out refproc) (struct-out lazy) c-unknown
@@ -695,6 +696,21 @@
      (define x (signed-of a sg)) (define y (signed-of b sg))
      (when (zero? y) (c-unknown "wi::multiple_of_p by zero"))
      (zero? (remainder x y)))
+   ;; target optabs (opt/optabs.rkt)
+   "direct_internal_fn_supported_p"
+   (lambda (ifn x opt)
+     (unless (and (string? ifn) (regexp-match? #rx"^IFN_" ifn)) (c-unknown "direct_internal_fn_supported_p of ~s" ifn))
+     (define m (type-mode (type-of x)))
+     (define r (ifn-supported? (st) (substring ifn 4) (md-name m)))
+     (when (eq? r 'unknown) (c-unknown "optab of ~a" ifn))
+     r)
+   "OPTIMIZE_FOR_SPEED" (box 'speed)
+   "OPTIMIZE_FOR_BOTH" (box 'both)
+   "OPTIMIZE_FOR_SIZE" (box 'size)
+   "MAX_FIXED_MODE_SIZE" (box 128)
+   "BITS_PER_WORD" (box 64)
+   "unsigned_type_node"
+   (lazy (lambda () (with-st-unchanged (lambda (s) (unsigned-type-for s (integer-type s))))))
    "gcc_unreachable" (lambda () (c-unknown "gcc_unreachable reached"))
    "gcc_assert" (lambda (v) (unless (c-true? v) (c-unknown "gcc_assert failed")) (void))
    ;; machine modes (the 'mode attribute of types: "QI" "SI" "DI" "SF" "BLK" ...)
@@ -774,6 +790,9 @@
    ".to_shwi" (lambda (w) (unless (wi? w) (c-unknown ".to_shwi")) (wi-signed w))
    ".to_uhwi" (lambda (w) (unless (wi? w) (c-unknown ".to_uhwi")) (bitwise-and (wi-val w) (mask 64)))))
 
-(define (capi-ref name) (hash-ref table name #f))
+;; combined_fn / internal_fn constants: their names
+(define (capi-ref name)
+  (or (hash-ref table name #f)
+      (and (regexp-match? #rx"^(CFN|IFN)_[A-Z0-9_]+$" name) (box name))))
 (define (capi-member-ref name) (hash-ref member-table name #f))
 (define (capi-names) (append (hash-keys table) (hash-keys member-table)))

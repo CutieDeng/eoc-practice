@@ -228,3 +228,55 @@ int f15 (short unsigned int s)
 }
 
 
+
+;; Function f2 (f2, funcdef_no=12, decl_uid=4503, cgraph_uid=13, symbol_order=12)
+
+int f2 (unsigned char c)
+{
+  unsigned int _1;
+  int _3;
+
+  <bb 2> :
+  _1 = (unsigned int) c_2(D);
+  _3 = __builtin_popcount (_1);
+  return _3;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=13, decl_uid=4506, cgraph_uid=14, symbol_order=13)
+
+int f16 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _2;
+  int _3;
+  int _6;
+  int _7;
+
+  <bb 2> :
+  _1 = x_4(D) | 1;
+  _2 = (int) _1;
+  c_5 = __builtin_ffs (_2);
+  if (c_5 == 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _7 = 5;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _6 = c_5;
+
+  <bb 5> :
+  # _3 = PHI <_7(3), _6(4)>
+  return _3;
+
+}
+
+

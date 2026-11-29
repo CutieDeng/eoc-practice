@@ -15,3 +15,7 @@ int f13 (unsigned x) { int t = __builtin_parity (x); unsigned y = ~x; return t +
 /* the ranges of built-in calls fold the conditions */
 int f14 (unsigned x) { int c = __builtin_popcount (x & 0xf); if (c > 4) return 7; return c; }
 int f15 (unsigned short s) { int c = __builtin_clz ((unsigned) s); if (c < 16) return 9; return c; }
+/* GCC 15: popcount of a zero-extended char is the internal .POPCOUNT
+   (popcount<mode>2 covers QImode); ffs of a non-zero value is ctz + 1 */
+int f2 (unsigned char c) { return __builtin_popcount (c); }
+int f16 (unsigned x) { int c = __builtin_ffs (x | 1); if (c == 0) return 5; return c; }

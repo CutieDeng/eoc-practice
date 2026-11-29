@@ -396,6 +396,8 @@
     (if (cmp (op-prio x) (op-prio node)) (string-append "(" (pe x) ")") (pe x)))
   (cond
     [(not e) "<null>"]
+    ;; the callee of an internal call: .NAME (internal_fn_name)
+    [(and (eq? (tree-code e) 'identifier_node) (tree-attr e 'internal-fn #f)) (string-append "." (tree-attr e 'internal-fn))]
     [else
      (define code (tree-code e))
      (case code

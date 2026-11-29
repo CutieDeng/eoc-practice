@@ -329,3 +329,55 @@ int f15 (short unsigned int s)
 }
 
 
+
+;; Function f2 (f2, funcdef_no=12, decl_uid=3646, cgraph_uid=13, symbol_order=12)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int f2 (unsigned char c)
+{
+  unsigned int _1;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = (unsigned int) c_2(D);
+  _3 = __builtin_popcount (_1);
+  return _3;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=13, decl_uid=3649, cgraph_uid=14, symbol_order=13)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int f16 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_4(D) | 1;
+  _2 = (int) _1;
+  c_5 = __builtin_ffs (_2);
+  return c_5;
+
+}
+
+

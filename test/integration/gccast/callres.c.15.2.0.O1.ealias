@@ -290,3 +290,51 @@ int f15 (short unsigned int s)
 }
 
 
+
+;; Function f2 (f2, funcdef_no=12, decl_uid=4503, cgraph_uid=13, symbol_order=12)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int f2 (unsigned char c)
+{
+  int _3;
+
+  <bb 2> :
+  _3 = .POPCOUNT (c_2(D));
+  return _3;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=13, decl_uid=4506, cgraph_uid=14, symbol_order=13)
+
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+int f16 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _2;
+
+  <bb 2> :
+  _1 = x_4(D) | 1;
+  _2 = (int) _1;
+  c_5 = __builtin_ffs (_2);
+  return c_5;
+
+}
+
+

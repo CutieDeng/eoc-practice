@@ -64,6 +64,7 @@
          "../gimplify.rkt"
          "ssa-ops.rkt"
          (only-in "fnspec.rkt" call-builtin-code)
+         (only-in "optabs.rkt" ifn-supported? ifn-ecf)
          "fold.rkt"
          "irange.rkt"
          "range-info.rkt"
@@ -110,6 +111,8 @@
 ;; statement; #f inside a result that must not build statements (lseq
 ;; NULL)
 (define materialize-hook (make-parameter #f))
+;; the same for a call result: (cfn type args) -> the SSA name or #f
+(define materialize-call-hook (make-parameter #f))
 ;; mprts_hook: (code type op [op2]) -> an existing value for a nested
 ;; result or #f; maybe_push_res_to_seq asks it before building, also
 ;; when no statement may be built (VN sets vn_lookup_simplify_result)
@@ -288,6 +291,13 @@
                    'build (lambda (type code ops lseq?)
                             (parameterize ([genmatch-call-results? #f])
                             (cond
+                              ;; a nested call: maybe_push_res_to_seq needs a sequence
+                              [(string? code)
+                               (cond
+                                 [(not (const-builtin-cfn? code)) 'unknown]
+                                 [(not lseq?) #f]
+                                 [(materialize-call-hook) => (lambda (h) (h code type ops))]
+                                 [else 'unknown])]
                               [(> (length ops) 2) 'unknown]
                               [(eq? code 'view_convert_expr)
                                    (define x (car ops))
@@ -307,7 +317,9 @@
                    'nonzero? (lambda (x) (tree-expr-nonzero? st x))
                    ;; gimple_call_combined_fn: internal calls are not modelled
                    'combined-fn (lambda (g)
-                                  (cond [(gcall-internal? g) 'unknown]
+                                  (cond [(gcall-internal? g)
+                                         (define fn (gcall-fn g))
+                                         (if (and fn (tree-attr fn 'internal-fn #f)) (string-append "CFN_" (tree-attr fn 'internal-fn)) 'unknown)]
                                         [(call-builtin-code st g) => (lambda (c) (string-append "CFN_" c))]
                                         [else #f]))
                    'call-args (lambda (g) (for/list ([x (in-pvector (gcall-args g))]) x))
@@ -366,12 +378,26 @@
    (for*/list ([f '("POPCOUNT" "PARITY" "CTZ" "CLZ" "FFS" "CLRSB")] [s '("" "L" "LL" "IMAX")]) (string-append "BUILT_IN_" f s))
    '("BUILT_IN_BSWAP16" "BUILT_IN_BSWAP32" "BUILT_IN_BSWAP64" "BUILT_IN_BSWAP128"
      "BUILT_IN_FABS" "BUILT_IN_FABSF" "BUILT_IN_FABSL" "BUILT_IN_COPYSIGN" "BUILT_IN_COPYSIGNF" "BUILT_IN_COPYSIGNL")))
+(define internal-const-fns '("POPCOUNT" "CLZ" "CTZ" "FFS" "PARITY" "CLRSB"))
 (define (const-builtin-cfn? name)
-  (and (string-prefix? name "CFN_") (member (substring name 4) const-builtin-codes) #t))
+  (and (string-prefix? name "CFN_")
+       (or (member (substring name 4) const-builtin-codes) (member (substring name 4) internal-const-fns))
+       #t))
 (define ECF-CONST-NOTHROW-LEAF 1089)
-;; gimple_build_call of builtin_decl_implicit (CODE) defining LHS
+;; gimple_build_call of builtin_decl_implicit (CODE) defining LHS, or
+;; build_call_internal when the optab exists for the argument's mode
 ;; (maybe_push_res_to_seq): -> (values gcall st) or (values #f st)
 (define (build-cfn-call st cfn lhs args loc)
+  (define code (substring cfn 4))
+  (cond
+    [(member code internal-const-fns)
+     (define mode (type-attr st (tree-type (car args)) 'mode #f))
+     (if (eq? (ifn-supported? st code mode) #t)
+         (values (gcall loc (hasheq) lhs (make-tree 'identifier_node #:attrs (list (cons 'id code) (cons 'internal-fn code))) (list->pvector args) #f #t (ifn-ecf code))
+                 st)
+         (values #f st))]
+    [else (build-builtin-cfn-call st cfn lhs args loc)]))
+(define (build-builtin-cfn-call st cfn lhs args loc)
   (define code (substring cfn 4))
   (define name (string-append "__builtin_" (string-downcase (substring code 9))))
   (define tu-fn (hash-ref (hash-ref (GS-globals st) 'tu-builtin-fns (hash)) code #f))
@@ -390,9 +416,12 @@
 ;; -> the new statement or #f
 (define (simplify-builtin-call st m valueize g)
   (define lhs (gcall-lhs g))
-  (define code (call-builtin-code st g))
+  (define fn (gcall-fn g))
+  (define code (if (gcall-internal? g)
+                   (let ([n (and fn (tree-attr fn 'internal-fn #f))]) (and n (member n internal-const-fns) n))
+                   (let ([c (call-builtin-code st g)]) (and c (member c const-builtin-codes) c))))
   (cond
-    [(not (and lhs (ssa-name? lhs) code (member code const-builtin-codes) (not (gcall-internal? g)))) #f]
+    [(not (and lhs (ssa-name? lhs) code)) #f]
     [else
      (define cfn (string-append "CFN_" code))
      (define args (for/list ([a (in-pvector (gcall-args g))]) (if (ssa-name? a) (or (valueize a) a) a)))
@@ -411,8 +440,7 @@
                    (gcall (gcall-loc g) (gcall-flags g) lhs (gcall-fn g) (list->pvector (cddr r)) (gcall-fntype g) #f (gcall-ecf g)))]
              [(simplify-state-box)
               (define-values (c st1) (build-cfn-call (unbox (simplify-state-box)) (cadr r) lhs (cddr r) (gcall-loc g)))
-              (set-box! (simplify-state-box) st1)
-              c]
+              (and c (begin (set-box! (simplify-state-box) st1) c))]
              [else #f])]
           [else
            (define rt (if (eq? (gimple-rhs-class st (car r)) 'single) (tree-type (cadr r)) (tree-type lhs)))
@@ -1900,7 +1928,8 @@
 ;; ------------------------------------------------------------
 
 (define (fold-stmt st m id valueize)
-  (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))])
+  (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))]
+                 [materialize-call-hook (and (simplify-state-box) (lambda (cfn type args) (materialize-call! m id cfn type args)))])
     (fold-stmt* st m id valueize)))
 
 ;; gimple_simplify of the condition (CODE A B) of statement ID with a
@@ -1910,7 +1939,8 @@
 ;; other result a new statement R before ID and R != 0.
 ;; -> #f, (list 'cond code a b) or (list 'const true?)
 (define (simplify-cond-at st m id valueize code a b)
-  (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))])
+  (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))]
+                 [materialize-call-hook (and (simplify-state-box) (lambda (cfn type args) (materialize-call! m id cfn type args)))])
     (define bool (boolean-type st))
     (define r (simplify-assign-rhs st m valueize bool code a b #f))
     (cond
@@ -1931,8 +1961,19 @@
 ;; (fold_stmt_1 not in place): nested results become statements before
 ;; ID when simplify-state-box holds the GIMPLE state
 (define (simplify-assign-rhs-at st m id valueize type code a b c)
-  (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))])
+  (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))]
+                 [materialize-call-hook (and (simplify-state-box) (lambda (cfn type args) (materialize-call! m id cfn type args)))])
     (simplify-assign-rhs st m valueize type code a b c)))
+
+;; a nested call result: a new SSA name defined by the call before
+;; statement ID, or #f when the call cannot be built
+(define (materialize-call! m id cfn type args)
+  (define b (simplify-state-box))
+  (define-values (name st1) (make-ssa-name (unbox b) type))
+  (define-values (c st2) (build-cfn-call st1 cfn name args (stmt-loc (mfn-stmt m id))))
+  (cond
+    [c (set-box! b st2) (mfn-insert-before! m id c) name]
+    [else #f]))
 
 ;; gimple_build + maybe_push_res_to_seq: a new SSA name for CODE (X [Y])
 ;; in TYPE, defined right before statement ID
@@ -2112,8 +2153,7 @@
          ;; a call result: the assignment becomes the call (maybe_push_res_to_seq with LHS)
          [(and r (eq? (car r) 'cfn))
           (define-values (c st1) (build-cfn-call (unbox (simplify-state-box)) (cadr r) lhs (cddr r) (gassign-loc g1)))
-          (set-box! (simplify-state-box) st1)
-          (note! c)]
+          (cond [c (set-box! (simplify-state-box) st1) (note! c)] [else g1])]
          [(and r (let ([rt (if (eq? (gimple-rhs-class st (car r)) 'single) (tree-type (cadr r)) (tree-type lhs))])
                    (useless-type-conversion-p st (tree-type lhs) rt)))
           (note! (gassign (gassign-loc g1) (gassign-flags g1) lhs (car r) (cadr r) (caddr r) (cadddr r)))]

@@ -3,7 +3,7 @@
 
 int f1 (unsigned int x)
 {
-  int D.4503;
+  int D.4510;
   int _2;
 
   <bb 2> :
@@ -22,7 +22,7 @@ int f1 (unsigned int x)
 
 int f3 (unsigned int x)
 {
-  int D.4505;
+  int D.4512;
   _Bool _1;
   int _3;
 
@@ -43,7 +43,7 @@ int f3 (unsigned int x)
 
 int f4 (unsigned int x)
 {
-  int D.4507;
+  int D.4514;
   unsigned int _1;
   int _3;
 
@@ -64,7 +64,7 @@ int f4 (unsigned int x)
 
 unsigned int f5 (unsigned int x)
 {
-  unsigned int D.4509;
+  unsigned int D.4516;
   unsigned int _1;
   unsigned int _3;
 
@@ -85,7 +85,7 @@ unsigned int f5 (unsigned int x)
 
 int f6 (unsigned int x)
 {
-  int D.4511;
+  int D.4518;
   unsigned int _1;
   int _3;
 
@@ -106,7 +106,7 @@ int f6 (unsigned int x)
 
 int f7 (short unsigned int s)
 {
-  int D.4513;
+  int D.4520;
   unsigned int _1;
   int _3;
 
@@ -127,7 +127,7 @@ int f7 (short unsigned int s)
 
 int f8 (int x)
 {
-  int D.4515;
+  int D.4522;
   _Bool _1;
   int _3;
 
@@ -148,7 +148,7 @@ int f8 (int x)
 
 int f9 (long unsigned int x)
 {
-  int D.4517;
+  int D.4524;
   long unsigned int _1;
   int _3;
 
@@ -170,7 +170,7 @@ int f9 (long unsigned int x)
 int f12 (unsigned int x)
 {
   int t;
-  int D.4519;
+  int D.4526;
   int _3;
 
   <bb 2> :
@@ -192,7 +192,7 @@ int f13 (unsigned int x)
 {
   unsigned int y;
   int t;
-  int D.4521;
+  int D.4528;
   int _1;
   int _5;
 
@@ -216,7 +216,7 @@ int f13 (unsigned int x)
 int f14 (unsigned int x)
 {
   int c;
-  int D.4525;
+  int D.4532;
   unsigned int _1;
   int _2;
   int _5;
@@ -253,7 +253,7 @@ int f14 (unsigned int x)
 int f15 (short unsigned int s)
 {
   int c;
-  int D.4529;
+  int D.4536;
   unsigned int _1;
   int _2;
   int _5;
@@ -280,6 +280,66 @@ int f15 (short unsigned int s)
 <L2>:
   # VUSE <.MEM_7(D)>
   return _2;
+
+}
+
+
+
+;; Function f2 (f2, funcdef_no=12, decl_uid=4503, cgraph_uid=13, symbol_order=12)
+
+int f2 (unsigned char c)
+{
+  int D.4538;
+  unsigned int _1;
+  int _3;
+
+  <bb 2> :
+  _1 = (unsigned int) c_2(D);
+  _3 = __builtin_popcount (_1);
+
+  <bb 3> :
+<L0>:
+  # VUSE <.MEM_4(D)>
+  return _3;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=13, decl_uid=4506, cgraph_uid=14, symbol_order=13)
+
+int f16 (unsigned int x)
+{
+  int c;
+  int D.4542;
+  unsigned int _1;
+  int _2;
+  int _3;
+  int _6;
+  int _7;
+
+  <bb 2> :
+  _1 = x_4(D) | 1;
+  _2 = (int) _1;
+  c_5 = __builtin_ffs (_2);
+  if (c_5 == 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _7 = 5;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _6 = c_5;
+
+  <bb 5> :
+  # _3 = PHI <_7(3), _6(4)>
+<L2>:
+  # VUSE <.MEM_8(D)>
+  return _3;
 
 }
 

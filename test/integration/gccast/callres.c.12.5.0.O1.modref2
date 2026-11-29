@@ -361,3 +361,73 @@ int f15 (short unsigned int s)
 }
 
 
+
+;; Function f2 (f2, funcdef_no=12, decl_uid=3646, cgraph_uid=13, symbol_order=12)
+
+
+
+modref analyzing 'f2/12' (ipa=0) (const)
+Analyzing flags of ssa name: c_2(D)
+  Analyzing stmt: _1 = (unsigned int) c_2(D);
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: _3 = __builtin_popcount (_1);
+        Analyzing flags of ssa name: _3
+          Analyzing stmt: return _3;
+          current flags of _3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+    flags of ssa name _1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+  current flags of c_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+flags of ssa name c_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+ - modref done with result: tracked.
+int f2 (unsigned char c)
+{
+  unsigned int _1;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = (unsigned int) c_2(D);
+  _3 = __builtin_popcount (_1);
+  return _3;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=13, decl_uid=3649, cgraph_uid=14, symbol_order=13)
+
+
+
+modref analyzing 'f16/13' (ipa=0) (const)
+Analyzing flags of ssa name: x_3(D)
+  Analyzing stmt: _1 = x_3(D) | 1;
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: _6 = __builtin_ctz (_1);
+        Analyzing flags of ssa name: _6
+          Analyzing stmt: c_4 = _6 + 1;
+            Analyzing flags of ssa name: c_4
+              Analyzing stmt: return c_4;
+              current flags of c_4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+            flags of ssa name c_4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+          current flags of _6 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _6 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+    flags of ssa name _1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+  current flags of x_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+flags of ssa name x_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+ - modref done with result: tracked.
+int f16 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_3(D) | 1;
+  _6 = __builtin_ctz (_1);
+  c_4 = _6 + 1;
+  return c_4;
+
+}
+
+

@@ -128,3 +128,28 @@
   return c;
 }
 
+
+;; Function f2 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_popcount ((unsigned int) c);
+}
+
+
+;; Function f16 (null)
+;; enabled by -tree-original
+
+
+{
+  int c = __builtin_ffs ((int) (x | 1));
+
+    int c = __builtin_ffs ((int) (x | 1));
+  if (c == 0)
+    {
+      return 5;
+    }
+  return c;
+}
+

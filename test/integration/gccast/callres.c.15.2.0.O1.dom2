@@ -318,3 +318,58 @@ int f15 (short unsigned int s)
 }
 
 
+
+;; Function f2 (f2, funcdef_no=12, decl_uid=4503, cgraph_uid=13, symbol_order=12)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _2 = [irange] int [0, 8]
+========= Done =============
+int f2 (unsigned char c)
+{
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = .POPCOUNT (c_1(D));
+  return _2;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=13, decl_uid=4506, cgraph_uid=14, symbol_order=13)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: c_4 = [irange] int [1, 32] MASK 0x3f VALUE 0x0
+Global Exported: _6 = [irange] int [0, 31]
+========= Done =============
+int f16 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_3(D) | 1;
+  _6 = __builtin_ctz (_1);
+  c_4 = _6 + 1;
+  return c_4;
+
+}
+
+

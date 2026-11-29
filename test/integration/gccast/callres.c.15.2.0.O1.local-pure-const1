@@ -295,3 +295,53 @@ int f15 (short unsigned int s)
 }
 
 
+
+;; Function f2 (f2, funcdef_no=12, decl_uid=4503, cgraph_uid=13, symbol_order=12)
+
+
+
+ local analysis of f2/13
+   scanning: _3 = .POPCOUNT (c_2(D));
+  scanning: return _3;
+Function is locally const.
+Function found to be const: f2/13
+Declaration updated to be const: f2/13
+int f2 (unsigned char c)
+{
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = .POPCOUNT (c_2(D));
+  return _3;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=13, decl_uid=4506, cgraph_uid=14, symbol_order=13)
+
+
+
+ local analysis of f16/14
+   scanning: _1 = x_4(D) | 1;
+  scanning: _2 = (int) _1;
+  scanning: c_5 = __builtin_ffs (_2);
+  scanning: return c_5;
+Function is locally const.
+Function found to be const: f16/14
+Declaration updated to be const: f16/14
+int f16 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_4(D) | 1;
+  _2 = (int) _1;
+  c_5 = __builtin_ffs (_2);
+  return c_5;
+
+}
+
+

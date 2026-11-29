@@ -3,7 +3,7 @@
 
 int f1 (unsigned int x)
 {
-  int D.3646;
+  int D.3653;
   int _2;
 
   <bb 2> :
@@ -21,7 +21,7 @@ int f1 (unsigned int x)
 
 int f3 (unsigned int x)
 {
-  int D.3648;
+  int D.3655;
   _Bool _1;
   int _3;
 
@@ -41,7 +41,7 @@ int f3 (unsigned int x)
 
 int f4 (unsigned int x)
 {
-  int D.3650;
+  int D.3657;
   unsigned int _1;
   int _3;
 
@@ -61,7 +61,7 @@ int f4 (unsigned int x)
 
 unsigned int f5 (unsigned int x)
 {
-  unsigned int D.3652;
+  unsigned int D.3659;
   unsigned int _1;
   unsigned int _3;
 
@@ -81,7 +81,7 @@ unsigned int f5 (unsigned int x)
 
 int f6 (unsigned int x)
 {
-  int D.3654;
+  int D.3661;
   unsigned int _1;
   int _3;
 
@@ -101,7 +101,7 @@ int f6 (unsigned int x)
 
 int f7 (short unsigned int s)
 {
-  int D.3656;
+  int D.3663;
   unsigned int _1;
   int _3;
 
@@ -121,7 +121,7 @@ int f7 (short unsigned int s)
 
 int f8 (int x)
 {
-  int D.3658;
+  int D.3665;
   _Bool _1;
   int _3;
 
@@ -141,7 +141,7 @@ int f8 (int x)
 
 int f9 (long unsigned int x)
 {
-  int D.3660;
+  int D.3667;
   long unsigned int _1;
   int _3;
 
@@ -162,7 +162,7 @@ int f9 (long unsigned int x)
 int f12 (unsigned int x)
 {
   int t;
-  int D.3662;
+  int D.3669;
   int _3;
 
   <bb 2> :
@@ -183,7 +183,7 @@ int f13 (unsigned int x)
 {
   unsigned int y;
   int t;
-  int D.3664;
+  int D.3671;
   int _1;
   int _5;
 
@@ -206,7 +206,7 @@ int f13 (unsigned int x)
 int f14 (unsigned int x)
 {
   int c;
-  int D.3668;
+  int D.3675;
   unsigned int _1;
   int _2;
   int _5;
@@ -242,7 +242,7 @@ int f14 (unsigned int x)
 int f15 (short unsigned int s)
 {
   int c;
-  int D.3672;
+  int D.3679;
   unsigned int _1;
   int _2;
   int _5;
@@ -268,6 +268,64 @@ int f15 (short unsigned int s)
   # _2 = PHI <_6(3), _5(4)>
 <L2>:
   return _2;
+
+}
+
+
+
+;; Function f2 (f2, funcdef_no=12, decl_uid=3646, cgraph_uid=13, symbol_order=12)
+
+int f2 (unsigned char c)
+{
+  int D.3681;
+  unsigned int _1;
+  int _3;
+
+  <bb 2> :
+  _1 = (unsigned int) c_2(D);
+  _3 = __builtin_popcount (_1);
+
+  <bb 3> :
+<L0>:
+  return _3;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=13, decl_uid=3649, cgraph_uid=14, symbol_order=13)
+
+int f16 (unsigned int x)
+{
+  int c;
+  int D.3685;
+  unsigned int _1;
+  int _2;
+  int _3;
+  int _6;
+  int _7;
+
+  <bb 2> :
+  _1 = x_4(D) | 1;
+  _2 = (int) _1;
+  c_5 = __builtin_ffs (_2);
+  if (c_5 == 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _7 = 5;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _6 = c_5;
+
+  <bb 5> :
+  # _3 = PHI <_7(3), _6(4)>
+<L2>:
+  return _3;
 
 }
 

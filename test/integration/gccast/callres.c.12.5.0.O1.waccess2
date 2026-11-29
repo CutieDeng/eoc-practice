@@ -307,3 +307,55 @@ int f15 (short unsigned int s)
 }
 
 
+
+;; Function f2 (f2, funcdef_no=12, decl_uid=3646, cgraph_uid=13, symbol_order=12)
+
+pointer_query counters:
+  index cache size:   5
+  index entries:      1
+  access cache size:  2
+  access entries:     1
+  hits:               0
+  misses:             30
+  failures:           0
+  max_depth:          1
+int f2 (unsigned char c)
+{
+  unsigned int _1;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = (unsigned int) c_2(D);
+  _3 = __builtin_popcount (_1);
+  return _3;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=13, decl_uid=3649, cgraph_uid=14, symbol_order=13)
+
+pointer_query counters:
+  index cache size:   0
+  index entries:      0
+  access cache size:  0
+  access entries:     0
+  hits:               0
+  misses:             32
+  failures:           0
+  max_depth:          1
+int f16 (unsigned int x)
+{
+  int c;
+  unsigned int _1;
+  int _2;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_3(D) | 1;
+  _2 = (int) _1;
+  c_4 = __builtin_ffs (_2);
+  return c_4;
+
+}
+
+

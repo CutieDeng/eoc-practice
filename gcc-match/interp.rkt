@@ -338,12 +338,12 @@
 (define (leaf-missing mt s) (car (leaf-info mt s)))
 (define (leaf-translated? mt s) (null? (leaf-missing mt s)))
 ;; result operations this interpreter builds: tree codes only
-;; a function may be the outermost result operation; nested calls are not built
+;; result operations: tree codes, predicates and functions
 (define (result-supported? o [top? #t])
   (cond
     [(not o) #t]
     [(capture? o) (result-supported? (capture-what o) #f)]
-    [(expr? o) (and (let ([id (first-subst (expr-operation o))]) (or (operator-id? id) (predicate-id? id) (and top? (fn-id? id))))
+    [(expr? o) (and (let ([id (first-subst (expr-operation o))]) (or (operator-id? id) (predicate-id? id) (fn-id? id)))
                     (andmap (lambda (x) (result-supported? x #f)) (expr-ops o)))]
     [(if-expr? o) (and (result-supported? (if-expr-true o) top?) (result-supported? (if-expr-false o) top?))]
     [(with-expr? o) (result-supported? (with-expr-sub o) top?)]
@@ -507,7 +507,31 @@
     [(c-expr? o) (c-eval-fragment cenv o #f)]
     [(expr? o)
      (define opr (first-subst (expr-operation o)))
-     (unless (operator-id? opr) (raise (unknown "a function result")))
+     (cond
+       [(fn-id? opr) (transform-call mt host cenv indexes o in-type lseq? fail)]
+       [else (transform-op mt host cenv indexes o opr in-type lseq? fail)])]
+    [else (raise (unknown (format "result operand ~s" o)))]))
+
+;; a nested call (expr::gen_transform for a function): its value from the
+;; host, which builds the call into the sequence; #f (no sequence, or the
+;; call cannot be built) fails the pattern
+(define (transform-call mt host cenv indexes o in-type lseq? fail)
+  (define op (expr-operation o))
+  (define name (if (user-id? op)
+                   (let ([v (hash-ref (c-env-iters cenv) (user-id-id op) #f)]) (and (symbol? v) (symbol->string v)))
+                   (fn-id-id op)))
+  (unless name (raise (unknown "an unbound function operator")))
+  (when (expr-force-leaf? o) (raise (unknown "a forced-leaf call")))
+  (define opr (first-subst op))
+  (define ops (transform-operands mt host cenv indexes o opr in-type lseq? fail))
+  (define type (or (expr-type-of cenv o) (let ([v (car ops)]) (and (Tree? v) (tree-type v)))))
+  (unless type (raise (unknown "cannot determine the type of a call")))
+  (define v ((hash-ref host 'build) type name ops lseq?))
+  (when (eq? v 'unknown) (raise (unknown "a nested call the host cannot build")))
+  (or v (fail #f)))
+
+(define (transform-op mt host cenv indexes o opr in-type lseq? fail)
+  (let ()
      (define code (operator-id-code opr))
      (define comparison? (equal? (operator-id-tcc opr) "tcc_comparison"))
      (define ops (transform-operands mt host cenv indexes o opr (and (not comparison?) in-type) lseq? fail))
@@ -529,8 +553,7 @@
        [else
         (define v ((hash-ref host 'build) type (result-operation-code cenv o) ops (and lseq? (not (expr-force-leaf? o)))))
         (when (eq? v 'unknown) (raise (unknown "a nested result the host cannot build")))
-        (or v (fail #f))])]
-    [else (raise (unknown (format "result operand ~s" o)))]))
+        (or v (fail #f))])))
 
 ;; ---- the C evaluator --------------------------------------------------------------
 ;; scopes: list of mutable hashes name -> box (innermost first)
