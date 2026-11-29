@@ -764,7 +764,11 @@
                        [(list 'id n) (or (c-lookup-box env n) (raise (unknown (format "reference to ~a" n))))]
                        [_ (raise (unknown "a reference argument that is not a variable"))])
                      (c-eval env a))))]
-       [(procedure? fv) (apply fv (map (lambda (a) (c-eval env a)) args))]
+       [(procedure? fv)
+        (define vs (map (lambda (a) (c-eval env a)) args))
+        ;; an overload of F the table does not have
+        (unless (procedure-arity-includes? fv (length vs)) (raise (unknown (format "~a with ~a arguments" f (length vs)))))
+        (apply fv vs)]
        [else (raise (unknown (format "call of ~a" f)))])]
     [(list 'un "&" (list 'id n)) (or (c-lookup-box env n) (raise (unknown (format "address of ~a" n))))]
     [(list 'call (list (or 'dot 'arrow) obj m) args)
@@ -780,7 +784,7 @@
 ;; not fall below the counts of the commit that added the interpreter
 (module+ test
   (require rackunit)
-  (for ([v '("12.5.0" "15.2.0")] [floor '(562 747)])
+  (for ([v '("12.5.0" "15.2.0")] [floor '(565 752)])
     (define mt (load-matcher v))
     (define fr (genmatch-front (build-path vendor-dir v "match.pd") #:mode 'gimple))
     (define ss (append (front-simplifiers fr) (append-map predicate-id-matchers (front-predicates fr))))

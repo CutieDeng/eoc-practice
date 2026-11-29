@@ -1,0 +1,218 @@
+
+;; Function g1 (g1, funcdef_no=0, decl_uid=3605, cgraph_uid=1, symbol_order=0)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int g1 (int x)
+{
+  int y;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  y_2 = x_1(D) & 32767;
+  _3 = y_2 / 4;
+  return _3;
+
+}
+
+
+
+;; Function g2 (g2, funcdef_no=1, decl_uid=3609, cgraph_uid=2, symbol_order=1)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int g2 (int x)
+{
+  int y;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = x_1(D) & 7;
+  return _3;
+
+}
+
+
+
+;; Function g3 (g3, funcdef_no=2, decl_uid=3613, cgraph_uid=3, symbol_order=2)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int g3 (unsigned char c)
+{
+  int y;
+
+  <bb 2> [local count: 1073741824]:
+  y_2 = (int) c_1(D);
+  return y_2;
+
+}
+
+
+
+;; Function g4 (g4, funcdef_no=3, decl_uid=3617, cgraph_uid=4, symbol_order=3)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int g4 (int x)
+{
+  int y;
+
+  <bb 2> [local count: 1073741824]:
+  return 0;
+
+}
+
+
+
+;; Function g5 (g5, funcdef_no=4, decl_uid=3622, cgraph_uid=5, symbol_order=4)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int g5 (int a, int b)
+{
+  int y;
+  int _1;
+  int _2;
+  int _6;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = a_3(D) & 255;
+  _2 = b_4(D) & 255;
+  y_5 = _1 * _2;
+  _6 = y_5 / 2;
+  return _6;
+
+}
+
+
+
+;; Function g6 (g6, funcdef_no=5, decl_uid=3626, cgraph_uid=6, symbol_order=5)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int g6 (int x)
+{
+  int y;
+  unsigned int x.0_1;
+  int _4;
+
+  <bb 2> [local count: 1073741824]:
+  x.0_1 = (unsigned int) x_2(D);
+  y_3 = __builtin_popcount (x.0_1);
+  _4 = y_3 & 3;
+  return _4;
+
+}
+
+
+
+;; Function g7 (g7, funcdef_no=6, decl_uid=3631, cgraph_uid=7, symbol_order=6)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+Predictions for bb 2
+  no prediction heuristics: 50.00%
+  combined heuristics: 50.00%
+Predictions for bb 3
+1 edges in bb 3 predicted to even probabilities
+Predictions for bb 4
+1 edges in bb 4 predicted to even probabilities
+int g7 (int c, int a)
+{
+  int y;
+  int iftmp.1_1;
+  int iftmp.1_5;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_2(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870913]:
+  iftmp.1_5 = a_4(D) & 7;
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.1_1 = PHI <iftmp.1_5(3), 5(2)>
+  _7 = iftmp.1_1 / 2;
+  return _7;
+
+}
+
+
+
+;; Function g8 (g8, funcdef_no=7, decl_uid=3635, cgraph_uid=8, symbol_order=7)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Predictions for bb 2
+1 edges in bb 2 predicted to even probabilities
+int g8 (int x)
+{
+  int y;
+  int _3;
+
+  <bb 2> [local count: 1073741824]:
+  y_2 = x_1(D) >> 1;
+  _3 = y_2 / 4;
+  return _3;
+
+}
+
+

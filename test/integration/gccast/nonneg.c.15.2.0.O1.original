@@ -1,0 +1,96 @@
+
+;; Function g1 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = x & 32767;
+
+    int y = x & 32767;
+  return y / 4;
+}
+
+
+;; Function g2 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = x & 255;
+
+    int y = x & 255;
+  return y % 8;
+}
+
+
+;; Function g3 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = (int) c;
+
+    int y = (int) c;
+  return ABS_EXPR <y>;
+}
+
+
+;; Function g4 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = x & 65535;
+
+    int y = x & 65535;
+  return y < 0;
+}
+
+
+;; Function g5 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = (a & 255) * (b & 255);
+
+    int y = (a & 255) * (b & 255);
+  return y / 2;
+}
+
+
+;; Function g6 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = __builtin_popcount ((unsigned int) x);
+
+    int y = __builtin_popcount ((unsigned int) x);
+  return y % 4;
+}
+
+
+;; Function g7 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = c != 0 ? a & 7 : 5;
+
+    int y = c != 0 ? a & 7 : 5;
+  return y / 2;
+}
+
+
+;; Function g8 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = x >> 1;
+
+    int y = x >> 1;
+  return y / 4;
+}
+

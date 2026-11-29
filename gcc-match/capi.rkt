@@ -340,9 +340,11 @@
 (define (wi-signed w)
   (define p (wi-prec w)) (define v (wi-val w))
   (if (and p (bitwise-bit-set? v (sub1 p))) (- v (arithmetic-shift 1 p)) v))
-(define (to-wide t)
+;; wi::to_wide (t) and wi::to_wide (t, prec): the value at PREC, extended by
+;; the type's sign (wide_int::from)
+(define (to-wide t [p #f])
   (unless (icst? t) (c-unknown "wi::to_wide of ~a" (and (Tree? t) (tree-code t))))
-  (wi-of-int (int-value t) (type-precision* (st) (tree-type t))))
+  (wi-of-int (int-value t) (or p (type-precision* (st) (tree-type t)))))
 (define (to-widest t)
   (unless (icst? t) (c-unknown "wi::to_widest of ~a" (and (Tree? t) (tree-code t))))
   (wi (int-value t) #f))
@@ -637,6 +639,13 @@
             (k1 t))]
        [else (k1 t)]))
    "ptrs_compare_unequal" (lambda (a b) (ptrs-compare-unequal a b))
+   ;; fold-const.cc / gimple-fold.cc through opt/nonnegative.rkt
+   "tree_expr_nonnegative_p"
+   (lambda (t)
+     (unless (Tree? t) (c-unknown "tree_expr_nonnegative_p of ~s" t))
+     (define r ((hash-ref (current-host) 'nonnegative?) t))
+     (when (eq? r 'unknown) (c-unknown "tree_expr_nonnegative_p not decided"))
+     r)
    "tree_expr_nonzero_p"
    (lambda (t)
      (unless (and (Tree? t) (memq (tree-code t) '(integer_cst ssa_name addr_expr))) (c-unknown "tree_expr_nonzero_p of ~a" (and (Tree? t) (tree-code t))))

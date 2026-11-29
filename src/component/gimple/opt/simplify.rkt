@@ -65,6 +65,7 @@
          "ssa-ops.rkt"
          (only-in "fnspec.rkt" call-builtin-code)
          (only-in "optabs.rkt" ifn-supported? ifn-ecf)
+         (only-in "nonnegative.rkt" tree-expr-nonnegative)
          "fold.rkt"
          "irange.rkt"
          "range-info.rkt"
@@ -315,6 +316,16 @@
                    ;; SSA_NAME_RANGE_INFO and SSA_NAME_DEF_STMT (not through valueize)
                    'range-info (lambda (x) (range-info st (GS-fndecl st) x))
                    'nonzero? (lambda (x) (tree-expr-nonzero? st x))
+                   ;; tree_expr_nonnegative_p: definitions by SSA_NAME_DEF_STMT
+                   'nonnegative? (lambda (x)
+                                   (tree-expr-nonnegative
+                                    st x
+                                    (lambda (n)
+                                      (cond
+                                        [(ssa-default-def? n) #f]
+                                        [(and m (not (procedure? m))) (mfn-def-stmt m n)]
+                                        [(ssa-def-stmt-oracle) => (lambda (f) (f n))]
+                                        [else 'unknown]))))
                    ;; gimple_call_combined_fn: internal calls are not modelled
                    'combined-fn (lambda (g)
                                   (cond [(gcall-internal? g)

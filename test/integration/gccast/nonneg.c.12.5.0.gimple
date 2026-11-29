@@ -1,0 +1,100 @@
+int g1 (int x)
+{
+  int D.3639;
+  int y;
+
+  y = x & 32767;
+  D.3639 = y / 4;
+  return D.3639;
+}
+
+
+int g2 (int x)
+{
+  int D.3641;
+  int y;
+
+  y = x & 255;
+  D.3641 = y % 8;
+  return D.3641;
+}
+
+
+int g3 (unsigned char c)
+{
+  int D.3643;
+  int y;
+
+  y = (int) c;
+  D.3643 = ABS_EXPR <y>;
+  return D.3643;
+}
+
+
+int g4 (int x)
+{
+  int D.3645;
+  int y;
+
+  y = x & 65535;
+  _1 = y < 0;
+  D.3645 = (int) _1;
+  return D.3645;
+}
+
+
+int g5 (int a, int b)
+{
+  int D.3647;
+  int y;
+
+  _1 = a & 255;
+  _2 = b & 255;
+  y = _1 * _2;
+  D.3647 = y / 2;
+  return D.3647;
+}
+
+
+int g6 (int x)
+{
+  int D.3649;
+  int y;
+
+  x.0_1 = (unsigned int) x;
+  y = __builtin_popcount (x.0_1);
+  D.3649 = y % 4;
+  return D.3649;
+}
+
+
+int g7 (int c, int a)
+{
+  int iftmp.1;
+  int D.3655;
+  int y;
+
+  if (c != 0) goto <D.3652>; else goto <D.3653>;
+  <D.3652>:
+  iftmp.1 = a & 7;
+  goto <D.3654>;
+  <D.3653>:
+  iftmp.1 = 5;
+  <D.3654>:
+  y = iftmp.1;
+  D.3655 = y / 2;
+  return D.3655;
+}
+
+
+int g8 (int x)
+{
+  int D.3657;
+  int y;
+
+  y = x >> 1;
+  D.3657 = y / 4;
+  return D.3657;
+}
+
+
