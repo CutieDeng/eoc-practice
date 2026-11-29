@@ -15,7 +15,8 @@
 ;;   below param_max_ssa_name_query_depth (3); a PHI's arguments at
 ;;   depth + 1.  The strict-overflow flag only feeds warnings and is not
 ;;   kept.  Differences of the versions: GCC 15 also asks the global frange
-;;   of a floating-point statement and skips vector types in
+;;   of a floating-point statement first (modelled for a structural yes
+;;   only, which no sound frange contradicts) and skips vector types in
 ;;   tree_simple_; tree_call_ lists: GCC 12 CLZ only for the built-ins
 ;;   (internal CLZ by its value at zero), CTZ not at all; GCC 15 CLZ / CTZ
 ;;   true, or the value-at-zero argument's sign.  'unknown: a NaN or
@@ -169,9 +170,14 @@
          (if (float? u) (unknown) (simple 'call_expr u))]
         [else (unknown)]))
     ;; gimple_stmt_nonnegative_warnv_p
+    ;; GCC 15 first asks the global frange of a floating-point statement:
+    ;; a known sign bit decides.  A sound frange never contradicts a
+    ;; structural yes, so only a structural no stays undecided
     (define (stmt g depth)
       (define lhs (cond [(gassign? g) (gassign-lhs g)] [(gcall? g) (gcall-lhs g)] [(gphi? g) (gphi-result g)] [else #f]))
-      (when (and v15? lhs (float? (tree-type lhs))) (unknown))   ; the global frange signbit
+      (define r (stmt-structural g lhs depth))
+      (if (and v15? lhs (float? (tree-type lhs)) (not r)) (unknown) r))
+    (define (stmt-structural g lhs depth)
       (cond
         [(gassign? g)
          (define code (gassign-code g))

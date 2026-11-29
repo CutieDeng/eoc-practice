@@ -1,0 +1,120 @@
+
+;; Function k1 (null)
+;; enabled by -tree-original
+
+
+{
+  double m = -1.0e+0;
+
+    double m = -1.0e+0;
+  return x * m;
+}
+
+
+;; Function k2 (null)
+;; enabled by -tree-original
+
+
+{
+  double one = 1.0e+0;
+
+    double one = 1.0e+0;
+  return x / one;
+}
+
+
+;; Function k3 (null)
+;; enabled by -tree-original
+
+
+{
+  double z = 0.0;
+
+    double z = 0.0;
+  return x - z;
+}
+
+
+;; Function k4 (null)
+;; enabled by -tree-original
+
+
+{
+  double z = 0.0;
+
+    double z = 0.0;
+  return x + z;
+}
+
+
+;; Function k5 (null)
+;; enabled by -tree-original
+
+
+{
+  double d = (double) i;
+
+    double d = (double) i;
+  return d < 5.0e-1;
+}
+
+
+;; Function k6 (null)
+;; enabled by -tree-original
+
+
+{
+  double d = (double) c;
+
+    double d = (double) c;
+  return d > 3.0e+2;
+}
+
+
+;; Function k7 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+
+    double y = ABS_EXPR <x>;
+  return y < 0.0;
+}
+
+
+;; Function k9 (null)
+;; enabled by -tree-original
+
+
+{
+  float z = 0.0;
+
+    float z = 0.0;
+  return x - z;
+}
+
+
+;; Function k10 (null)
+;; enabled by -tree-original
+
+
+{
+  double two = 2.0e+0;
+
+    double two = 2.0e+0;
+  return x / two;
+}
+
+
+;; Function k11 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = -x;
+
+    double y = -x;
+  return -y;
+}
+

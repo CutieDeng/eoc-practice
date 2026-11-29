@@ -14,6 +14,7 @@
 ;; bits; widest_int: PREC #f, VAL signed).
 
 (require racket/list racket/match racket/math
+         "real.rkt"
          "../src/kernel/ir/gimple/types.rkt"
          "../src/component/gimple/state.rkt"
          "../src/component/gimple/tree.rkt"
@@ -107,7 +108,10 @@
 (struct vro ([r #:mutable]))
 (define range-classes '("int_range_max" "value_range" "int_range<1>" "int_range<2>" "irange"))
 ;; the value of a declaration without an initializer, or #f
-(define (capi-default-value t) (and (member t range-classes) (vro #f)))
+(define (capi-default-value t)
+  (cond [(member t range-classes) (vro #f)]
+        [(equal? t "REAL_VALUE_TYPE") rv-zero]
+        [else #f]))
 (define (vro-range v what)
   (unless (vro? v) (c-unknown "~a on ~s" what v))
   (define r (vro-r v))
@@ -272,11 +276,44 @@
   (define y (signed-of b sg))
   (when (zero? y) (c-unknown "wide int division by zero"))
   (wi-of-int (quotient (signed-of a sg) y) (wi-prec a)))
-(define (float-query t what f)
+;; HONOR_* false -> #f; a REAL_CST -> (F value); another tree -> DEFAULT
+(define (float-query t f default)
   (cond
     [(not (float-type? t)) #f]
-    [(and (Tree? t) (eq? (tree-code t) 'real_cst) (real? (tree-attr t 'real #f))) (f (tree-attr t 'real #f))]
-    [else (c-unknown "~a of a floating-point operand" what)]))
+    [(and (Tree? t) (eq? (tree-code t) 'real_cst)) (f (real-of t))]
+    [(and (Tree? t) (memq (tree-code t) '(complex_cst vector_cst))) (c-unknown "a ~a" (tree-code t))]
+    [else default]))
+
+;; ---- REAL_VALUE_TYPE (real.rkt) --------------------------------------------
+(define (real-of t)
+  (unless (and (Tree? t) (eq? (tree-code t) 'real_cst)) (c-unknown "TREE_REAL_CST of ~a" (and (Tree? t) (tree-code t))))
+  (with-rv (lambda () (rv-from-tree t (lambda (x k) (tree-attr x k #f))))))
+(define (with-rv thunk) (with-handlers ([rv-unknown? (lambda (e) (c-unknown "~a" (rv-unknown-why e)))]) (thunk)))
+;; a REAL_VALUE_TYPE argument: the value, or the variable a pointer names
+(define (rarg x) (cond [(rv? x) x] [(and (box? x) (rv? (unbox x))) (unbox x)] [else (c-unknown "not a REAL_VALUE_TYPE: ~s" x)]))
+(define (minus-zero? r) (and (eq? (rv-cl r) 'zero) (rv-sign r)))
+;; a format_helper: a format, a mode, or VOIDmode (no conversion)
+(define (fmt-of x)
+  (cond [(fmt? x) x] [(md? x) (if (equal? (md-name x) "VOID") #f (with-rv (lambda () (mode-format (md-name x)))))]
+        [(ty? x) (with-rv (lambda () (mode-format (md-name (type-mode (ty-uid x))))))]
+        [else (c-unknown "a format of ~s" x)]))
+(define (convert-to f r) (if f (rv-round r f) r))
+(define (set-out! b v) (unless (box? b) (c-unknown "an output that is not a variable")) (set-box! b v))
+;; build_real: a REAL_CST of TYPE holding R, which must be exact in its format
+(define (build-real-cst x r)
+  (define u (type-of x))
+  (unless (scalar-float-type-p (st) u) (c-unknown "build_real of a non-scalar-float type"))
+  (define f (fmt-of (ty u)))
+  (unless (rv-exact? r f) (c-unknown "build_real of a value inexact in ~a" (fmt-name f)))
+  (define fl (rv->flonum r))
+  (unless fl (c-unknown "build_real of a value the port prints only as a double"))
+  (build-real-cst-tree u fl))
+(define (build-real-cst-tree u fl) (make-tree 'real_cst #:type u #:attrs (list (cons 'real fl) (cons 'constant #t))))
+(define (exact-real-truncate f r)
+  ;; no conversion to denormals; the converted value identical
+  (and (or (not (eq? (rv-cl r) 'normal))
+           (let ([v (rv-val r)]) (> (let loop ([e 0] [v v]) (cond [(>= v 1) (loop (add1 e) (/ v 2))] [(< v 1/2) (loop (sub1 e) (* v 2))] [else e])) (sub1 (fmt-emin f)))))
+       (rv-identical? (rv-round r f) r)))
 
 ;; const_unop on an INTEGER_CST of an integral type (fold-const.cc): the
 ;; result through force_fit_type, TREE_OVERFLOW for a signed overflow
@@ -306,9 +343,8 @@
 (define (real-cst-is t v what)
   (cond
     [(and (Tree? t) (eq? (tree-code t) 'real_cst))
-     (define x (tree-attr t 'real #f))
-     (unless (real? x) (c-unknown "~a of an unmodelled REAL_CST" what))
-     (= x v)]
+     (define r (real-of t))
+     (and (eq? (rv-cl r) 'normal) (= (if (rv-sign r) (- (rv-val r)) (rv-val r)) v))]
     [(and (Tree? t) (memq (tree-code t) '(complex_cst vector_cst))) (c-unknown "~a of a ~a" what (tree-code t))]
     [else #f]))
 
@@ -549,10 +585,7 @@
            [else #f]))
    "real_zerop"
    (lambda (t)
-     (cond [(and (Tree? t) (eq? (tree-code t) 'real_cst))
-            (define v (tree-attr t 'real #f))
-            (unless (real? v) (c-unknown "real_zerop of an unmodelled REAL_CST"))
-            (= v 0)]
+     (cond [(and (Tree? t) (eq? (tree-code t) 'real_cst)) (eq? (rv-cl (real-of t)) 'zero)]
            [(and (Tree? t) (memq (tree-code t) '(complex_cst vector_cst))) (c-unknown "real_zerop of a ~a" (tree-code t))]
            [else #f]))
    "TREE_OVERFLOW" (lambda (t) (and (Tree? t) (constant-class-p (st) t) (tree-attr t 'overflow #f) #t))
@@ -688,9 +721,17 @@
           ((hash-ref (current-host) 'operand-equal?) (tree-operand c1 0) (tree-operand c2 0))
           ((hash-ref (current-host) 'operand-equal?) (tree-operand c1 1) (tree-operand c2 1))))
    ;; NaN / infinity queries: false when the type has none
-   "tree_expr_maybe_nan_p" (lambda (t) (float-query t "tree_expr_maybe_nan_p" (lambda (v) (nan? v))))
-   "tree_expr_nan_p" (lambda (t) (float-query t "tree_expr_nan_p" (lambda (v) (nan? v))))
-   "tree_expr_maybe_infinite_p" (lambda (t) (float-query t "tree_expr_maybe_infinite_p" (lambda (v) (infinite? v))))
+   ;; fold-const.cc on GIMPLE operands: a REAL_CST by its value, other
+   ;; trees the default case (maybe: true, definitely: false)
+   "tree_expr_maybe_nan_p" (lambda (t) (float-query t (lambda (r) (eq? (rv-cl r) 'nan)) #t))
+   "tree_expr_nan_p" (lambda (t) (float-query t (lambda (r) (eq? (rv-cl r) 'nan)) #f))
+   "tree_expr_maybe_infinite_p" (lambda (t) (float-query t (lambda (r) (eq? (rv-cl r) 'inf)) #t))
+   "tree_expr_maybe_real_minus_zero_p"
+   (lambda (t)
+     (cond [(not (float-type? t)) #f]
+           [(and (Tree? t) (eq? (tree-code t) 'real_cst)) (minus-zero? (real-of t))]
+           [(and (Tree? t) (eq? (tree-code t) 'integer_cst)) #f]
+           [else #t]))
    "tree_expr_maybe_signaling_nan_p" (lambda (t) #f)                ; HONOR_SNANS: flag_signaling_nans = 0
    ;; integer constants
    "tree_int_cst_sign_bit"
@@ -933,8 +974,115 @@
      (build-int u (if (type-unsigned?* (st) u) (mask p) (mask (sub1 p)))))
    "real_onep" (lambda (t) (real-cst-is t 1.0 "real_onep"))
    "real_minus_onep" (lambda (t) (real-cst-is t -1.0 "real_minus_onep"))
+   ;; REAL_VALUE_TYPE (real.cc / real.h) through real.rkt
+   "TREE_REAL_CST" real-of
+   "TREE_REAL_CST_PTR" real-of
+   "REAL_VALUE_NEGATIVE" (lambda (r) (rv-sign (rarg r)))
+   "REAL_VALUE_ISNAN" (lambda (r) (eq? (rv-cl (rarg r)) 'nan))
+   "REAL_VALUE_ISINF" (lambda (r) (eq? (rv-cl (rarg r)) 'inf))
+   "REAL_VALUE_MINUS_ZERO" (lambda (r) (minus-zero? (rarg r)))
+   "real_isnan" (lambda (r) (eq? (rv-cl (rarg r)) 'nan))
+   "real_isinf" (lambda (r) (eq? (rv-cl (rarg r)) 'inf))
+   "real_isfinite" (lambda (r) (and (memq (rv-cl (rarg r)) '(zero normal)) #t))
+   "real_isneg" (lambda (r) (rv-sign (rarg r)))
+   "real_iszero" (lambda (r) (eq? (rv-cl (rarg r)) 'zero))
+   "real_equal" (lambda (a b) (rv-compare 'eq_expr (rarg a) (rarg b)))
+   "real_less" (lambda (a b) (rv-compare 'lt_expr (rarg a) (rarg b)))
+   "real_compare" (lambda (code a b) (with-rv (lambda () (rv-compare code (rarg a) (rarg b)))))
+   "real_identical" (lambda (a b) (rv-identical? (rarg a) (rarg b)))
+   ;; real_isinteger (c, fmt) and real_isinteger (c, &int_out)
+   "real_isinteger"
+   (lambda (c x)
+     (define r (rarg c))
+     (cond
+       [(box? x)
+        (define n (with-rv (lambda () (rv-integer-value r))))
+        (cond [(and (<= (- (arithmetic-shift 1 63)) n (mask 63)) (rv-identical? r (rv-from-integer n))) (set-box! x n) #t]
+              [else #f])]
+       [else (rv-identical? r (convert-to (fmt-of x) (rv-trunc r)))]))
+   ;; real_to_integer (r) and real_to_integer (r, &fail, precision): the
+   ;; truncated magnitude at PRECISION, negated for a negative value;
+   ;; exponent above PRECISION, infinity or NaN: *FAIL and the extreme
+   "real_to_integer"
+   (case-lambda
+     [(r) (with-rv (lambda () (rv-integer-value (rarg r))))]
+     [(r fail p)
+      (define x (rarg r))
+      (define (extreme) (set-out! fail #t) (if (rv-sign x) (wi-of-int (arithmetic-shift 1 (sub1 p)) p) (wi-of-int (mask (sub1 p)) p)))
+      (case (rv-cl x)
+        [(zero) (wi-of-int 0 p)]
+        [(inf nan) (extreme)]
+        [else
+         (define m (floor (rv-val x)))
+         (cond
+           [(zero? m) (wi-of-int 0 p)]
+           [(> (integer-length m) p) (extreme)]
+           [else (wi-of-int (if (rv-sign x) (- m) m) p)])])])
+   "real_from_integer"
+   (lambda (out f n sg)
+     (define v (cond [(wi? n) (if (eq? sg 'unsigned) (wi-unsigned n) (wi-signed-any n))] [else n]))
+     (set-out! out (convert-to (fmt-of f) (rv-round-sig (rv-from-integer v)))))
+   "real_convert" (lambda (out f x) (set-out! out (convert-to (fmt-of f) (rarg x))))
+   "real_value_truncate" (lambda (f x) (convert-to (fmt-of f) (rarg x)))
+   "exact_real_truncate" (lambda (f x) (exact-real-truncate (or (fmt-of f) (c-unknown "exact_real_truncate to VOIDmode")) (rarg x)))
+   "real_arithmetic"
+   (lambda (out code a b)
+     (define x (rarg a)) (define y (rarg b))
+     (set-out! out (with-rv (lambda ()
+                              (case code
+                                [(plus_expr) (rv-plus x y)] [(minus_expr) (rv-minus x y)]
+                                [(mult_expr) (rv-mult x y)] [(rdiv_expr) (rv-div x y)]
+                                [else (c-unknown "real_arithmetic ~a" code)]))))
+     #f)
+   "real_trunc" (lambda (out f x) (set-out! out (convert-to (fmt-of f) (rv-trunc (rarg x)))))
+   "real_floor" (lambda (out f x) (set-out! out (convert-to (fmt-of f) (rv-floor (rarg x)))))
+   "real_ceil" (lambda (out f x) (set-out! out (convert-to (fmt-of f) (rv-ceil (rarg x)))))
+   "build_real" (lambda (x r) (build-real-cst x (rarg r)))
+   ;; fold-const.cc exact_inverse / real.cc exact_real_inverse: a power of two
+   ;; whose inverse, converted to TYPE's format, is a normal power of two
+   "exact_inverse"
+   (lambda (x c)
+     (cond
+       [(not (and (Tree? c) (eq? (tree-code c) 'real_cst))) (c-unknown "exact_inverse of a ~a" (and (Tree? c) (tree-code c)))]
+       [else
+        (define r (real-of c))
+        (define (pow2? v) (and (= (numerator v) 1) (= (denominator v) (arithmetic-shift 1 (sub1 (integer-length (denominator v))))))
+                          )
+        (define (power-of-two? v) (or (and (integer? v) (= v (arithmetic-shift 1 (sub1 (integer-length v))))) (pow2? v)))
+        (cond
+          [(not (and (eq? (rv-cl r) 'normal) (power-of-two? (rv-val r)))) #f]
+          [else
+           (define u (rv-round (rv 'normal (rv-sign r) (/ 1 (rv-val r)) #f) (fmt-of (ty (type-of x)))))
+           (and (eq? (rv-cl u) 'normal) (power-of-two? (rv-val u)) (build-real-cst x u))])]))
+   "build_real_truncate" (lambda (x r) (build-real-cst x (convert-to (fmt-of (ty (type-of x))) (rarg r))))
+   "REAL_MODE_FORMAT" (lambda (m) (fmt-of m))
+   "MODE_HAS_INFINITIES" (lambda (m) (and (member (md-name m) '("SF" "DF" "TF" "HF" "BF")) #t))
+   "MODE_HAS_NANS" (lambda (m) (and (member (md-name m) '("SF" "DF" "TF" "HF" "BF")) #t))
+   "MODE_HAS_SIGNED_ZEROS" (lambda (m) (and (member (md-name m) '("SF" "DF" "TF" "HF" "BF")) #t))
+   "dconst0" (box rv-zero)
+   "dconst1" (box rv-one)
+   "dconst2" (box (rv-of-rational 2))
+   "dconstm1" (box (rv-of-rational -1))
+   "dconsthalf" (box (rv-of-rational 1/2))
+   "dconstinf" (box (rv 'inf #f 0 #f))
+   "dconstninf" (box (rv 'inf #t 0 #f))
+   "dconst_quarter" (lambda () (rv-of-rational 1/4))
+   "dconst_third" (lambda () (rv-round-sig (rv-of-rational 1/3)))
+   "dconst_sixth" (lambda () (rv-round-sig (rv-of-rational 1/6)))
+   "dconst_ninth" (lambda () (rv-round-sig (rv-of-rational 1/9)))
+   ;; fold-const.cc fold_real_zero_addition_p (flag_signaling_nans and
+   ;; flag_rounding_math off)
+   "fold_real_zero_addition_p"
+   (lambda (x arg zero negate)
+     (cond
+       [(not (and (Tree? zero) (eq? (tree-code zero) 'real_cst) (eq? (rv-cl (real-of zero)) 'zero))) #f]
+       [(not (float-type? x)) #t]                             ; !HONOR_SIGNED_ZEROS
+       [else
+        (define neg (if (minus-zero? (real-of zero)) (not (c-true? negate)) (c-true? negate)))
+        (or neg (and arg (not ((hash-ref table "tree_expr_maybe_real_minus_zero_p") arg))))]))
    "gcc_unreachable" (lambda () (c-unknown "gcc_unreachable reached"))
    "gcc_assert" (lambda (v) (unless (c-true? v) (c-unknown "gcc_assert failed")) (void))
+   "gcc_checking_assert" (lambda (v) (unless (c-true? v) (c-unknown "gcc_checking_assert failed")) (void))
    ;; machine modes (the 'mode attribute of types: "QI" "SI" "DI" "SF" "BLK" ...)
    "TYPE_MODE" (lambda (x) (type-mode (type-of x)))
    "SCALAR_INT_TYPE_MODE"
@@ -1000,6 +1148,19 @@
 ;; methods: ".name" -> (lambda (object arg ...) ...)
 (define member-table
   (hash
+   ;; struct real_format fields (real.cc) of the IEEE formats
+   ".p" (lambda (f) (fmt-p (fmt-of f)))
+   ".emin" (lambda (f) (fmt-emin (fmt-of f)))
+   ".emax" (lambda (f) (fmt-emax (fmt-of f)))
+   ".ieee_bits" (lambda (f) (fmt-ieee-bits (fmt-of f)))
+   ".b" (lambda (f) 2)
+   ".has_nans" (lambda (f) #t) ".has_inf" (lambda (f) #t) ".has_denorm" (lambda (f) #t)
+   ".has_signed_zero" (lambda (f) #t) ".signbit_ro" (lambda (f) (sub1 (fmt-ieee-bits (fmt-of f))))
+   ".sign" (lambda (r) (if (rv-sign (rarg r)) 1 0))
+   ;; format_helper::can_represent_integral_type_p (real.h)
+   ".can_represent_integral_type_p"
+   (lambda (f x) (define u (type-of x))
+     (<= (- (type-precision* (st) u) (if (type-unsigned?* (st) u) 0 1)) (fmt-p (fmt-of f))))
    ".range_of_expr" range-of
    ".undefined_p" (lambda (v) (ir-undefined? (vro-range v "undefined_p")))
    ".varying_p" (lambda (v) (ir-varying? (vro-range v "varying_p")))

@@ -1,0 +1,113 @@
+double k1 (double x)
+{
+  double D.3645;
+  double m;
+
+  m = -1.0e+0;
+  D.3645 = x * m;
+  return D.3645;
+}
+
+
+double k2 (double x)
+{
+  double D.3647;
+  double one;
+
+  one = 1.0e+0;
+  D.3647 = x / one;
+  return D.3647;
+}
+
+
+double k3 (double x)
+{
+  double D.3649;
+  double z;
+
+  z = 0.0;
+  D.3649 = x - z;
+  return D.3649;
+}
+
+
+double k4 (double x)
+{
+  double D.3651;
+  double z;
+
+  z = 0.0;
+  D.3651 = x + z;
+  return D.3651;
+}
+
+
+int k5 (int i)
+{
+  int D.3653;
+  double d;
+
+  d = (double) i;
+  _1 = d < 5.0e-1;
+  D.3653 = (int) _1;
+  return D.3653;
+}
+
+
+int k6 (unsigned char c)
+{
+  int D.3655;
+  double d;
+
+  d = (double) c;
+  _1 = d > 3.0e+2;
+  D.3655 = (int) _1;
+  return D.3655;
+}
+
+
+int k7 (double x)
+{
+  int D.3657;
+  double y;
+
+  y = ABS_EXPR <x>;
+  _1 = y < 0.0;
+  D.3657 = (int) _1;
+  return D.3657;
+}
+
+
+float k9 (float x)
+{
+  float D.3659;
+  float z;
+
+  z = 0.0;
+  D.3659 = x - z;
+  return D.3659;
+}
+
+
+double k10 (double x)
+{
+  double D.3661;
+  double two;
+
+  two = 2.0e+0;
+  D.3661 = x / two;
+  return D.3661;
+}
+
+
+double k11 (double x)
+{
+  double D.3663;
+  double y;
+
+  y = -x;
+  D.3663 = -y;
+  return D.3663;
+}
+
+

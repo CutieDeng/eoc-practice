@@ -51,6 +51,7 @@
          "ssa-ops.rkt"
          "fold.rkt"
          "mfn.rkt"
+         (only-in "nonnegative.rkt" tree-expr-nonnegative)
          "simplify.rkt"
          (only-in "fnspec.rkt" builtin-code)
          (only-in "irange.rkt" tinfo ti-prec ir-set)
@@ -168,8 +169,26 @@
          [(and (eq? code 'ne_expr) (= v 0)) b]
          [(or (= v 0) (= v 1)) (build2 st code type b (build-int-cst st (tree-type b) v))]
          [else (build-int-cst st type (if (eq? code 'ne_expr) 1 0))])]
+      ;; fold_binary (fold-const.cc, 12.5 and 15.2 alike): ABS_EXPR<x> >= 0
+      ;; to true (a real zero only without NaNs), ABS_EXPR<x> < 0 to false,
+      ;; for any non-negative X (omit_one_operand: X has no side effects)
+      [(and (memq code '(lt_expr ge_expr))
+            (or (integer-zerop op1)
+                (and (Tree? op1) (eq? (tree-code op1) 'real_cst)
+                     (let ([v (real-cst-zero? op1)]) v)
+                     (or (eq? code 'lt_expr) (not (scalar-float-type-p st (tree-type op0))))))
+            (eq? #t (tree-expr-nonnegative st op0 (lambda (n) (if (ssa-default-def? n) #f (mfn-def-stmt (F-m f) n))))))
+       (build-int-cst st type (if (eq? code 'ge_expr) 1 0))]
       [else #f]))
   (and t (or (not invariant-only?) (is-gimple-min-invariant st t)) t))
+
+;; real_zerop of a REAL_CST: +0.0 or -0.0
+(define (real-cst-zero? t)
+  (define v (real-cst-value t))
+  (define h (real-cst-hex t))
+  (cond [(flonum? v) (zero? v)]
+        [(string? h) (and (regexp-match? #px"^-?0x0\\.0*p[-+]?[0-9]+$" h) #t)]
+        [else #f]))
 
 ;; forward_propagate_into_comparison_1: a replacement condition tree or #f
 (define (forward-propagate-into-comparison-1 f code type op0 op1)
