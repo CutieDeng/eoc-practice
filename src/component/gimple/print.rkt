@@ -12,6 +12,7 @@
 ;; ============================================================
 
 (require racket/port racket/string racket/list racket/match racket/math
+         (only-in "opt/real-value.rkt" rv->decimal real-cst-rv rv-cl rv-sign)
          "../../kernel/data/data.rkt"
          "../../kernel/ir/gimple/types.rkt"
          "state.rkt"
@@ -65,6 +66,8 @@
                       [nm nm]
                       [(eq? code 'enumeral_type) "<unnamed type>"]
                       [(eq? code 'integer_type) (nameless-integer-type-name (type-attr st ty 'unsigned) (type-attr st ty 'precision))]
+                      ;; dump_generic_node: a nameless COMPLEX_TYPE
+                      [(eq? code 'complex_type) (string-append "__complex__ " (print-type st (type-type st ty)))]
                       [else (format "<unnamed-~a:~a>" (if (type-attr st ty 'unsigned) "unsigned" "signed") (type-attr st ty 'precision))]))]
     ;; a nameless record without TDF_SLIM: print_struct_decl at the
     ;; current spc (the body; fields at spc + 2, skipping one of the type
@@ -217,39 +220,16 @@
 ;; Constants
 ;; ------------------------------------------------------------
 
-;; real_to_decimal (gcc/real.cc) style: exact decimal expansion, "d.ddde[+-]x",
-;; at least one fractional digit, at most 54 significant digits (double).
+;; dump_generic_node of a REAL_CST: " Inf" / " -Inf", " Nan", otherwise
+;; real_to_decimal (gcc/real.cc: 57 significant digits from the 192-bit
+;; significand, opt/real-value.rkt rv->decimal), "-0.0" for a negative zero
 (define (print-real r)
-  (define x
-    (cond
-      [(real-cst-value r) => values]
-      [(real-cst-hex r) => parse-hex-float]
-      [else 0.0]))
-  (define ex (inexact->exact x))
+  (define x (real-cst-rv r))
   (cond
-    [(zero? ex) "0.0"]
-    [else
-     (define neg (negative? ex))
-     (define a (abs ex))
-     (define e (let loop ([e (- (exact-floor (/ (log (exact->inexact a)) (log 10))) 1)])
-                 (cond [(>= (/ a (expt 10 e)) 10) (loop (add1 e))]
-                       [(< (/ a (expt 10 e)) 1) (loop (sub1 e))]
-                       [else e])))
-     (define m (/ a (expt 10 e)))
-     (define max-digits 54)
-     (define digits
-       (let loop ([m m] [n 0] [acc '()])
-         (cond
-           [(or (zero? m) (>= n max-digits)) (reverse acc)]
-           [else
-            (define d (exact-floor m))
-            (loop (* 10 (- m d)) (add1 n) (cons d acc))])))
-     (define int-digit (car digits))
-     (define frac (let ([f (cdr digits)])
-                    (define trimmed (let loop ([l (reverse f)]) (if (and (pair? l) (zero? (car l))) (loop (cdr l)) (reverse l))))
-                    (if (null? trimmed) '(0) trimmed)))
-     (format "~a~a.~ae~a~a" (if neg "-" "") int-digit (apply string-append (map number->string frac))
-             (if (negative? e) "-" "+") (abs e))]))
+    [(not x) "0.0"]
+    [(eq? (rv-cl x) 'inf) (if (rv-sign x) " -Inf" " Inf")]
+    [(eq? (rv-cl x) 'nan) " Nan"]
+    [else (rv->decimal x)]))
 
 (define (parse-hex-float s)
   (define m (regexp-match #px"^(-?)0x([0-9a-fA-F]+)(?:\\.([0-9a-fA-F]*))?p([+-]?[0-9]+)$" s))
@@ -290,6 +270,8 @@
         'rdiv_expr "/" 'exact_div_expr "/[ex]" 'floor_div_expr "/[fl]" 'ceil_div_expr "/[cl]" 'round_div_expr "/[rd]"
         'floor_mod_expr "%[fl]" 'ceil_mod_expr "%[cl]" 'round_mod_expr "%[rd]"
         'lt_expr "<" 'le_expr "<=" 'gt_expr ">" 'ge_expr ">=" 'eq_expr "==" 'ne_expr "!="
+        'ordered_expr "ord" 'unordered_expr "unord" 'uneq_expr "u==" 'unlt_expr "u<" 'unle_expr "u<="
+        'ungt_expr "u>" 'unge_expr "u>=" 'ltgt_expr "<>"
         'bit_and_expr "&" 'bit_ior_expr "|" 'bit_xor_expr "^" 'lshift_expr "<<" 'rshift_expr ">>"
         'truth_and_expr "&&" 'truth_or_expr "||" 'truth_xor_expr "^" 'truth_andif_expr "&&" 'truth_orif_expr "||"
         'lrotate_expr "r<<" 'rrotate_expr "r>>"))
@@ -415,6 +397,8 @@
            (if (zero? v) "0B" (format "~aB" (if (bitwise-bit-set? m 63) (- m (arithmetic-shift 1 64)) m)))]
           [else (number->string v)])]
        [(real_cst) (print-real e)]
+       ;; dump_generic_node: __complex__ (REAL, IMAG)
+       [(complex_cst) (format "__complex__ (~a, ~a)" (print-expr st (tree-attr e 'real)) (print-expr st (tree-attr e 'imag)))]
        [(string_cst) (print-string-cst (string-cst-bytes e))]
        [(addr_expr)
         (define op (tree-operand e 0))
@@ -459,6 +443,8 @@
            (string-append (pe (tree-operand base 0)) "->" (decl-print-name st field))]
           [else (string-append (pe base) "." (decl-print-name st field))])]
        [(array_ref) (format "~a[~a]" (pe (tree-operand e 0)) (pe (tree-operand e 1)))]
+       ;; dump_generic_node: REALPART_EXPR <op> / IMAGPART_EXPR <op>
+       [(realpart_expr imagpart_expr) (format "~a <~a>" (string-upcase (symbol->string code)) (pe (tree-operand e 0)))]
        ;; dump_generic_node: BIT_FIELD_REF <object, size, position>
        [(bit_field_ref) (format "BIT_FIELD_REF <~a, ~a, ~a>" (pe (tree-operand e 0)) (pe (tree-operand e 1)) (pe (tree-operand e 2)))]
        [(nop_expr convert_expr float_expr fix_trunc_expr)

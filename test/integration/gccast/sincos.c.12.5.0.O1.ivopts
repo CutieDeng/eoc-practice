@@ -1,0 +1,345 @@
+
+;; Function s14 (s14, funcdef_no=13, decl_uid=3660, cgraph_uid=14, symbol_order=14)
+
+double s14 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  complex double sincostmp_4;
+  double _5;
+  double _6;
+  unsigned int ivtmp_7;
+  double _11;
+  long unsigned int _23;
+  long unsigned int _24;
+  double * _25;
+  unsigned int ivtmp_28;
+
+  <bb 2> [local count: 357878154]:
+  t_22 = (double) f_10(D);
+  _23 = 0;
+  _24 = _23 * 8;
+  _25 = a_13(D) + _24;
+  *_25 = t_22;
+  n_27 = 1;
+  ivtmp_28 = 1;
+  t_12 = (double) f_10(D);
+  _1 = (long unsigned int) n_27;
+  _2 = _1 * 8;
+  _3 = a_13(D) + _2;
+  *_3 = t_12;
+  n_15 = n_27 + 1;
+  ivtmp_7 = ivtmp_28 + 4294967295;
+  sincostmp_4 = __builtin_cexpi (t_12);
+  _5 = IMAGPART_EXPR <sincostmp_4>;
+  _6 = REALPART_EXPR <sincostmp_4>;
+  _11 = _5 + _6;
+  return _11;
+
+}
+
+
+
+;; Function s15 (s15, funcdef_no=14, decl_uid=3670, cgraph_uid=15, symbol_order=15)
+
+double s15 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  unsigned int ivtmp_6;
+  double _9;
+  long unsigned int _20;
+  long unsigned int _21;
+  double * _22;
+  unsigned int ivtmp_25;
+
+  <bb 2> [local count: 357878154]:
+  t_19 = (double) f_8(D);
+  _20 = 0;
+  _21 = _20 * 8;
+  _22 = a_11(D) + _21;
+  *_22 = t_19;
+  n_24 = 1;
+  ivtmp_25 = 1;
+  t_10 = (double) f_8(D);
+  _1 = (long unsigned int) n_24;
+  _2 = _1 * 8;
+  _3 = a_11(D) + _2;
+  *_3 = t_10;
+  n_13 = n_24 + 1;
+  ivtmp_6 = ivtmp_25 + 4294967295;
+  _9 = __builtin_sin (t_10);
+  return _9;
+
+}
+
+
+
+;; Function s16 (s16, funcdef_no=15, decl_uid=3681, cgraph_uid=16, symbol_order=16)
+
+double s16 (float f, double * a, int c)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  double _7;
+  double _12;
+  double _13;
+  unsigned int ivtmp_22;
+  long unsigned int _23;
+  long unsigned int _24;
+  double * _25;
+  unsigned int ivtmp_28;
+
+  <bb 2> [local count: 357878154]:
+  t_18 = (double) f_11(D);
+  _23 = 0;
+  _24 = _23 * 8;
+  _25 = a_15(D) + _24;
+  *_25 = t_18;
+  n_27 = 1;
+  ivtmp_28 = 1;
+  t_14 = (double) f_11(D);
+  _1 = (long unsigned int) n_27;
+  _2 = _1 * 8;
+  _3 = a_15(D) + _2;
+  *_3 = t_14;
+  n_17 = n_27 + 1;
+  ivtmp_22 = ivtmp_28 + 4294967295;
+  if (c_10(D) != 0)
+    goto <bb 5>; [34.00%]
+  else
+    goto <bb 6>; [66.00%]
+
+  <bb 5> [local count: 121678573]:
+  _13 = __builtin_cos (t_14);
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 236199579]:
+  _12 = __builtin_sin (t_14);
+
+  <bb 7> [local count: 357878152]:
+  # _7 = PHI <_13(5), _12(6)>
+  return _7;
+
+}
+
+
+
+;; Function s17 (s17, funcdef_no=16, decl_uid=3692, cgraph_uid=17, symbol_order=17)
+
+double s17 (float f, double * a, int c)
+{
+  double t;
+  int n;
+  double s;
+  double _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  double * _4;
+  double _6;
+  unsigned int ivtmp_9;
+  double _14;
+  long unsigned int _25;
+  long unsigned int _26;
+  double * _27;
+  unsigned int ivtmp_30;
+
+  <bb 2> [local count: 357878152]:
+  if (c_10(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 178939076]:
+  _1 = (double) f_11(D);
+  s_12 = __builtin_sin (_1);
+
+  <bb 4> [local count: 357878154]:
+  # s_7 = PHI <0.0(2), s_12(3)>
+  t_24 = (double) f_11(D);
+  _25 = 0;
+  _26 = _25 * 8;
+  _27 = a_16(D) + _26;
+  *_27 = t_24;
+  n_29 = 1;
+  ivtmp_30 = 1;
+  t_15 = (double) f_11(D);
+  _2 = (long unsigned int) n_29;
+  _3 = _2 * 8;
+  _4 = a_16(D) + _3;
+  *_4 = t_15;
+  n_18 = n_29 + 1;
+  ivtmp_9 = ivtmp_30 + 4294967295;
+  _6 = __builtin_cos (t_15);
+  _14 = _6 + s_7;
+  return _14;
+
+}
+
+
+
+;; Function s18 (s18, funcdef_no=17, decl_uid=3703, cgraph_uid=18, symbol_order=18)
+
+double s18 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  double _4;
+  complex double sincostmp_5;
+  double _6;
+  double _7;
+  unsigned int ivtmp_8;
+  double _13;
+  long unsigned int _25;
+  long unsigned int _26;
+  double * _27;
+  double _28;
+  unsigned int ivtmp_32;
+
+  <bb 2> [local count: 357878154]:
+  t_24 = (double) f_12(D);
+  _25 = 0;
+  _26 = _25 * 8;
+  _27 = a_15(D) + _26;
+  _28 = *_27;
+  if (_28 < t_24)
+    goto <bb 11>; [50.00%]
+  else
+    goto <bb 12>; [50.00%]
+
+  <bb 11> [local count: 178939077]:
+  *_27 = t_24;
+
+  <bb 12> [local count: 357878154]:
+  n_31 = 1;
+  ivtmp_32 = 1;
+  t_14 = (double) f_12(D);
+  _1 = (long unsigned int) n_31;
+  _2 = _1 * 8;
+  _3 = a_15(D) + _2;
+  _4 = *_3;
+  if (_4 < t_14)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 4> [local count: 178939077]:
+  *_3 = t_14;
+
+  <bb 5> [local count: 357878154]:
+  n_17 = n_31 + 1;
+  ivtmp_8 = ivtmp_32 + 4294967295;
+  sincostmp_5 = __builtin_cexpi (t_14);
+  _6 = IMAGPART_EXPR <sincostmp_5>;
+  _7 = REALPART_EXPR <sincostmp_5>;
+  _13 = _6 * _7;
+  return _13;
+
+}
+
+
+
+;; Function s19 (s19, funcdef_no=18, decl_uid=3713, cgraph_uid=19, symbol_order=19)
+
+double s19 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  unsigned int ivtmp_6;
+  double _9;
+  long unsigned int _20;
+  long unsigned int _21;
+  double * _22;
+  unsigned int ivtmp_25;
+  long unsigned int _30;
+  long unsigned int _31;
+  double * _32;
+  unsigned int ivtmp_35;
+
+  <bb 2> [local count: 268435458]:
+  t_19 = (double) f_8(D);
+  _20 = 0;
+  _21 = _20 * 8;
+  _22 = a_11(D) + _21;
+  *_22 = t_19;
+  n_24 = 1;
+  ivtmp_25 = 2;
+  t_29 = (double) f_8(D);
+  _30 = (long unsigned int) n_24;
+  _31 = _30 * 8;
+  _32 = a_11(D) + _31;
+  *_32 = t_29;
+  n_34 = n_24 + 1;
+  ivtmp_35 = ivtmp_25 + 4294967295;
+  t_10 = (double) f_8(D);
+  _1 = (long unsigned int) n_34;
+  _2 = _1 * 8;
+  _3 = a_11(D) + _2;
+  *_3 = t_10;
+  n_13 = n_34 + 1;
+  ivtmp_6 = ivtmp_35 + 4294967295;
+  _9 = __builtin_cos (t_10);
+  return _9;
+
+}
+
+
+
+;; Function s20 (s20, funcdef_no=19, decl_uid=3723, cgraph_uid=20, symbol_order=20)
+
+double s20 (int i, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  complex double sincostmp_4;
+  double _5;
+  double _6;
+  unsigned int ivtmp_7;
+  double _11;
+  long unsigned int _23;
+  long unsigned int _24;
+  double * _25;
+  unsigned int ivtmp_28;
+
+  <bb 2> [local count: 357878154]:
+  t_22 = (double) i_10(D);
+  _23 = 0;
+  _24 = _23 * 8;
+  _25 = a_13(D) + _24;
+  *_25 = t_22;
+  n_27 = 1;
+  ivtmp_28 = 1;
+  t_12 = (double) i_10(D);
+  _1 = (long unsigned int) n_27;
+  _2 = _1 * 8;
+  _3 = a_13(D) + _2;
+  *_3 = t_12;
+  n_15 = n_27 + 1;
+  ivtmp_7 = ivtmp_28 + 4294967295;
+  sincostmp_4 = __builtin_cexpi (t_12);
+  _5 = IMAGPART_EXPR <sincostmp_4>;
+  _6 = REALPART_EXPR <sincostmp_4>;
+  _11 = _5 + _6;
+  return _11;
+
+}
+
+

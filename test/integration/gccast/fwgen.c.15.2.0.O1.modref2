@@ -1,0 +1,1663 @@
+
+;; Function f1 (f1, funcdef_no=0, decl_uid=4468, cgraph_uid=1, symbol_order=0)
+
+
+
+modref analyzing 'f1/1' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: _1 = x_2(D) * x_2(D);
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: t_3 = _1 + 1;
+        Analyzing flags of ssa name: t_3
+          Analyzing stmt: h (t_3);
+          current flags of t_3
+        flags of ssa name t_3
+      current flags of _1
+    flags of ssa name _1
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (t_3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f1 (int x)
+{
+  int t;
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = x_2(D) * x_2(D);
+  t_3 = _1 + 1;
+  h (t_3);
+  return;
+
+}
+
+
+
+;; Function f2 (f2, funcdef_no=1, decl_uid=4472, cgraph_uid=2, symbol_order=1)
+
+
+
+modref analyzing 'f2/2' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: t_3 = x_2(D) + 5;
+    Analyzing flags of ssa name: t_3
+      Analyzing stmt: if (t_3 == 3)
+      current flags of t_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: h (t_3);
+      current flags of t_3
+    flags of ssa name t_3
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (t_3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f2 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_3 = x_2(D) + 5;
+  h (t_3);
+  if (t_3 == 3)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 5>; [79.76%]
+
+  <bb 5> [local count: 856416480]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 217325344]:
+  g1 ();
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function f3 (f3, funcdef_no=2, decl_uid=4476, cgraph_uid=3, symbol_order=2)
+
+
+
+modref analyzing 'f3/3' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_1(D)
+  Analyzing stmt: t_2 = x_1(D) & 240;
+    Analyzing flags of ssa name: t_2
+      Analyzing stmt: h (t_2);
+      current flags of t_2
+    flags of ssa name t_2
+  current flags of x_1(D)
+flags of ssa name x_1(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (t_2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f3 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_2 = x_1(D) & 240;
+  h (t_2);
+  return;
+
+}
+
+
+
+;; Function f4 (f4, funcdef_no=3, decl_uid=4480, cgraph_uid=4, symbol_order=3)
+
+
+
+modref analyzing 'f4/4' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_1(D)
+  Analyzing stmt: t_2 = x_1(D) | 1;
+    Analyzing flags of ssa name: t_2
+      Analyzing stmt: h (t_2);
+      current flags of t_2
+    flags of ssa name t_2
+  current flags of x_1(D)
+flags of ssa name x_1(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (t_2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f4 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_2 = x_1(D) | 1;
+  h (t_2);
+  return;
+
+}
+
+
+
+;; Function f5 (f5, funcdef_no=4, decl_uid=4484, cgraph_uid=5, symbol_order=4)
+
+
+
+modref analyzing 'f5/5' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: c_1(D)
+  Analyzing stmt: t_2 = (int) c_1(D);
+    Analyzing flags of ssa name: t_2
+      Analyzing stmt: h (t_2);
+      current flags of t_2
+    flags of ssa name t_2
+  current flags of c_1(D)
+flags of ssa name c_1(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (t_2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f5 (unsigned char c)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_2 = (int) c_1(D);
+  h (t_2);
+  return;
+
+}
+
+
+
+;; Function f6 (f6, funcdef_no=5, decl_uid=4488, cgraph_uid=6, symbol_order=5)
+
+
+
+modref analyzing 'f6/6' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) == -5)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: t_3 = -x_2(D);
+    Analyzing flags of ssa name: t_3
+      Analyzing stmt: h (t_3);
+      current flags of t_3
+    flags of ssa name t_3
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (t_3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f6 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_3 = -x_2(D);
+  h (t_3);
+  if (x_2(D) == -5)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 5>; [79.76%]
+
+  <bb 5> [local count: 856416480]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 217325344]:
+  g1 ();
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function f7 (f7, funcdef_no=6, decl_uid=4492, cgraph_uid=7, symbol_order=6)
+
+
+
+modref analyzing 'f7/7' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: t_3 = ~x_2(D);
+    Analyzing flags of ssa name: t_3
+      Analyzing stmt: if (t_3 == 5)
+      current flags of t_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: h (t_3);
+      current flags of t_3
+    flags of ssa name t_3
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (t_3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f7 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_3 = ~x_2(D);
+  h (t_3);
+  if (t_3 == 5)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 5>; [79.76%]
+
+  <bb 5> [local count: 856416480]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 217325344]:
+  g1 ();
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function f8 (f8, funcdef_no=7, decl_uid=4497, cgraph_uid=8, symbol_order=7)
+
+
+
+modref analyzing 'f8/8' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: t_4 = x_2(D) - y_3(D);
+    Analyzing flags of ssa name: t_4
+      Analyzing stmt: if (t_4 == 0)
+      current flags of t_4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: h (t_4);
+      current flags of t_4
+    flags of ssa name t_4
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Analyzing flags of ssa name: y_3(D)
+  Analyzing stmt: t_4 = x_2(D) - y_3(D);
+  current flags of y_3(D)
+flags of ssa name y_3(D)
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (t_4);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f8 (int x, int y)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_4 = x_2(D) - y_3(D);
+  h (t_4);
+  if (t_4 == 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  g1 ();
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function f9 (f9, funcdef_no=8, decl_uid=4501, cgraph_uid=9, symbol_order=8)
+
+
+
+modref analyzing 'f9/9' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: t_3 = x_2(D) >> 31;
+    Analyzing flags of ssa name: t_3
+      Analyzing stmt: h (t_3);
+      current flags of t_3
+    flags of ssa name t_3
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (t_3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f9 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_3 = x_2(D) >> 31;
+  h (t_3);
+  return;
+
+}
+
+
+
+;; Function f10 (f10, funcdef_no=9, decl_uid=4505, cgraph_uid=10, symbol_order=9)
+
+
+
+modref analyzing 'f10/10' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_1(D)
+  Analyzing stmt: t_2 = x_1(D) * 4;
+    Analyzing flags of ssa name: t_2
+      Analyzing stmt: h (t_2);
+      current flags of t_2
+    flags of ssa name t_2
+  current flags of x_1(D)
+flags of ssa name x_1(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (t_2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f10 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_2 = x_1(D) * 4;
+  h (t_2);
+  return;
+
+}
+
+
+
+;; Function f11 (f11, funcdef_no=10, decl_uid=4509, cgraph_uid=11, symbol_order=10)
+
+
+
+modref analyzing 'f11/11' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: t_3 = x_2(D) % 4;
+    Analyzing flags of ssa name: t_3
+      Analyzing stmt: h (t_3);
+      current flags of t_3
+    flags of ssa name t_3
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (t_3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f11 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_3 = x_2(D) % 4;
+  h (t_3);
+  return;
+
+}
+
+
+
+;; Function f12 (f12, funcdef_no=11, decl_uid=4513, cgraph_uid=12, symbol_order=11)
+
+
+
+modref analyzing 'f12/12' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_1(D)
+  Analyzing stmt: t_2 = x_1(D) >> 4;
+    Analyzing flags of ssa name: t_2
+      Analyzing stmt: hu (t_2);
+      current flags of t_2
+    flags of ssa name t_2
+  current flags of x_1(D)
+flags of ssa name x_1(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:hu (t_2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f12 (unsigned int x)
+{
+  unsigned int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_2 = x_1(D) >> 4;
+  hu (t_2);
+  return;
+
+}
+
+
+
+;; Function f13 (f13, funcdef_no=12, decl_uid=4517, cgraph_uid=13, symbol_order=12)
+
+
+
+modref analyzing 'f13/13' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: s_3 = (short int) x_2(D);
+    Analyzing flags of ssa name: s_3
+      Analyzing stmt: _1 = (int) s_3;
+        Analyzing flags of ssa name: _1
+          Analyzing stmt: h (_1);
+          current flags of _1
+        flags of ssa name _1
+      current flags of s_3
+    flags of ssa name s_3
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (_1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f13 (int x)
+{
+  short int s;
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  s_3 = (short int) x_2(D);
+  _1 = (int) s_3;
+  h (_1);
+  return;
+
+}
+
+
+
+;; Function f14 (f14, funcdef_no=13, decl_uid=4521, cgraph_uid=14, symbol_order=13)
+
+
+
+modref analyzing 'f14/14' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_1(D)
+  Analyzing stmt: t_2 = x_1(D) + 1;
+    Analyzing flags of ssa name: t_2
+      Analyzing stmt: h (t_2);
+      current flags of t_2
+    flags of ssa name t_2
+  current flags of x_1(D)
+flags of ssa name x_1(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (t_2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f14 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_2 = x_1(D) + 1;
+  h (t_2);
+  h (3);
+  return;
+
+}
+
+
+
+;; Function f15 (f15, funcdef_no=14, decl_uid=4525, cgraph_uid=15, symbol_order=14)
+
+
+
+modref analyzing 'f15/15' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) == 0)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: t_3 = x_2(D) ^ 5;
+    Analyzing flags of ssa name: t_3
+      Analyzing stmt: h (t_3);
+      current flags of t_3
+    flags of ssa name t_3
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (t_3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f15 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_3 = x_2(D) ^ 5;
+  h (t_3);
+  if (x_2(D) == 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  g1 ();
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=15, decl_uid=4529, cgraph_uid=16, symbol_order=15)
+
+
+
+modref analyzing 'f16/16' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_1(D)
+  Analyzing stmt: t_2 = MAX_EXPR <x_1(D), 10>;
+    Analyzing flags of ssa name: t_2
+      Analyzing stmt: h (t_2);
+      current flags of t_2
+    flags of ssa name t_2
+  current flags of x_1(D)
+flags of ssa name x_1(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (t_2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f16 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_2 = MAX_EXPR <x_1(D), 10>;
+  h (t_2);
+  return;
+
+}
+
+
+
+;; Function f17 (f17, funcdef_no=16, decl_uid=4533, cgraph_uid=17, symbol_order=16)
+
+
+
+modref analyzing 'f17/17' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: t_3 = ABS_EXPR <x_2(D)>;
+    Analyzing flags of ssa name: t_3
+      Analyzing stmt: h (t_3);
+      current flags of t_3
+    flags of ssa name t_3
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (t_3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+void f17 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_3 = ABS_EXPR <x_2(D)>;
+  h (t_3);
+  return;
+
+}
+
+
+
+;; Function k1 (k1, funcdef_no=17, decl_uid=4537, cgraph_uid=18, symbol_order=17)
+
+
+
+modref analyzing 'k1/18' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) > 5)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (1);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k1 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) > 5)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  h (1);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k2 (k2, funcdef_no=18, decl_uid=4542, cgraph_uid=19, symbol_order=18)
+
+
+
+modref analyzing 'k2/19' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: a_2(D)
+  Analyzing stmt: if (a_2(D) != b_3(D))
+  current flags of a_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name a_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: b_3(D)
+  Analyzing stmt: if (a_2(D) != b_3(D))
+  current flags of b_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name b_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (2);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k2 (int a, int b)
+{
+  <bb 2> [local count: 1073741824]:
+  if (a_2(D) != b_3(D))
+    goto <bb 3>; [48.88%]
+  else
+    goto <bb 5>; [51.12%]
+
+  <bb 5> [local count: 548896824]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 524845000]:
+  h (2);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k3 (k3, funcdef_no=19, decl_uid=4546, cgraph_uid=20, symbol_order=19)
+
+
+
+modref analyzing 'k3/20' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) == 3)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (3);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k3 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) == 3)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 5>; [79.76%]
+
+  <bb 5> [local count: 856416480]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 217325344]:
+  h (3);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k4 (k4, funcdef_no=20, decl_uid=4550, cgraph_uid=21, symbol_order=20)
+
+
+
+modref analyzing 'k4/21' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) >= -5)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (4);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k4 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) >= -5)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  h (4);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k5 (k5, funcdef_no=21, decl_uid=4554, cgraph_uid=22, symbol_order=21)
+
+
+
+modref analyzing 'k5/22' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) < -3)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (5);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k5 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) < -3)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  h (5);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k6 (k6, funcdef_no=22, decl_uid=4558, cgraph_uid=23, symbol_order=22)
+
+
+
+modref analyzing 'k6/23' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) > 5)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (6);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k6 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) > 5)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  h (6);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k7 (k7, funcdef_no=23, decl_uid=4562, cgraph_uid=24, symbol_order=23)
+
+
+
+modref analyzing 'k7/24' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: t_3 = x_2(D) >> 2;
+    Analyzing flags of ssa name: t_3
+      Analyzing stmt: if (t_3 == 0)
+      current flags of t_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name t_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (7);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k7 (unsigned int x)
+{
+  unsigned int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_3 = x_2(D) >> 2;
+  if (t_3 == 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  h (7);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k8 (k8, funcdef_no=24, decl_uid=4567, cgraph_uid=25, symbol_order=24)
+
+
+
+modref analyzing 'k8/25' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) == y_3(D))
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: y_3(D)
+  Analyzing stmt: if (x_2(D) == y_3(D))
+  current flags of y_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name y_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (8);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k8 (int x, int y)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) == y_3(D))
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 5>; [79.76%]
+
+  <bb 5> [local count: 856416480]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 217325344]:
+  h (8);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k9 (k9, funcdef_no=25, decl_uid=4571, cgraph_uid=26, symbol_order=25)
+
+
+
+modref analyzing 'k9/26' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: unused
+Analyzing flags of ssa name: c_1(D)
+flags of ssa name c_1(D) unused no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2
+ - Analyzing call:h (9);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: unused
+void k9 (unsigned char c)
+{
+  <bb 2> [local count: 1073741824]:
+  h (9);
+  return;
+
+}
+
+
+
+;; Function k10 (k10, funcdef_no=26, decl_uid=4575, cgraph_uid=27, symbol_order=26)
+
+
+
+modref analyzing 'k10/27' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: t_3 = x_2(D) & 8;
+    Analyzing flags of ssa name: t_3
+      Analyzing stmt: if (t_3 != 0)
+      current flags of t_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name t_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (10);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k10 (int x)
+{
+  int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_3 = x_2(D) & 8;
+  if (t_3 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  h (10);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k11 (k11, funcdef_no=27, decl_uid=4579, cgraph_uid=28, symbol_order=27)
+
+
+
+modref analyzing 'k11/28' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: t_3 = x_2(D) + 4294967295;
+    Analyzing flags of ssa name: t_3
+      Analyzing stmt: if (t_3 <= 8)
+      current flags of t_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name t_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (11);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k11 (unsigned int x)
+{
+  unsigned int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_3 = x_2(D) + 4294967295;
+  if (t_3 <= 8)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  h (11);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k12 (k12, funcdef_no=28, decl_uid=4583, cgraph_uid=29, symbol_order=28)
+
+
+
+modref analyzing 'k12/29' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) > 6)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (12);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k12 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) > 6)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  h (12);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k13 (k13, funcdef_no=29, decl_uid=4587, cgraph_uid=30, symbol_order=29)
+
+
+
+modref analyzing 'k13/30' (ipa=0) (const)
+Past summary:
+  loads:
+  stores:
+  Try dse
+  parm 0 flags: unused
+Analyzing flags of ssa name: s_1(D)
+flags of ssa name s_1(D) unused no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Try dse
+  parm 0 flags: unused
+void k13 (short int s)
+{
+  <bb 2> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k14 (k14, funcdef_no=30, decl_uid=4591, cgraph_uid=31, symbol_order=30)
+
+
+
+modref analyzing 'k14/31' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) > 3)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (14);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k14 (int x)
+{
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) > 3)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  h (14);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k15 (k15, funcdef_no=31, decl_uid=4597, cgraph_uid=32, symbol_order=31)
+
+
+
+modref analyzing 'k15/32' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: unused
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+flags of ssa name x_2(D) unused no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: y_3(D)
+  Analyzing stmt: if (y_3(D) == 0)
+  current flags of y_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name y_3(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (15);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: unused
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k15 (int x, int y)
+{
+  <bb 2> [local count: 1073741824]:
+  if (y_3(D) == 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 719407024]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 354334800]:
+  h (15);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function k16 (k16, funcdef_no=32, decl_uid=4601, cgraph_uid=33, symbol_order=32)
+
+
+
+modref analyzing 'k16/33' (ipa=0)
+Past summary:
+  loads:
+    Every base
+  stores:
+    Every base
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: t_3 = x_2(D) * 4;
+    Analyzing flags of ssa name: t_3
+      Analyzing stmt: if (t_3 == 8)
+      current flags of t_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name t_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Always executed bbbs (assuming return or EH): 2, 4
+ - Analyzing call:h (16);
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Base in global memory
+  Side effects
+  Nondeterministic
+  Global memory read
+  Global memory written
+  parm 0 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_direct_read no_indirect_read
+void k16 (unsigned int x)
+{
+  unsigned int t;
+
+  <bb 2> [local count: 1073741824]:
+  t_3 = x_2(D) * 4;
+  if (t_3 == 8)
+    goto <bb 3>; [20.24%]
+  else
+    goto <bb 5>; [79.76%]
+
+  <bb 5> [local count: 856416480]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 217325344]:
+  h (16);
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+

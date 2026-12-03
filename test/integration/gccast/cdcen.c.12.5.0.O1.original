@@ -1,0 +1,83 @@
+
+;; Function e1 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_sqrtf16 (x);
+}
+
+
+;; Function e2 (null)
+;; enabled by -tree-original
+
+
+{
+  _Float16 r = __builtin_sqrtf16 (x);
+
+    _Float16 r = __builtin_sqrtf16 (x);
+  if (c != 0)
+    {
+      r = r + x;
+    }
+  return r;
+}
+
+
+;; Function e3 (null)
+;; enabled by -tree-original
+
+
+{
+  __builtin_sqrtf16 (x);
+}
+
+
+;; Function e4 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_sqrtf32 (x);
+}
+
+
+;; Function e5 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_sqrtf64 (x);
+}
+
+
+;; Function e6 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_sqrtf32x (x);
+}
+
+
+;; Function e7 (null)
+;; enabled by -tree-original
+
+
+{
+  __builtin_sqrtf32 (x);
+}
+
+
+;; Function e8 (null)
+;; enabled by -tree-original
+
+
+{
+  _Float16 r = __builtin_sqrtf16 (x);
+
+    _Float16 r = __builtin_sqrtf16 (x);
+  *p = x;
+  return r * r;
+}
+

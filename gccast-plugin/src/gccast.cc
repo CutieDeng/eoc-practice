@@ -48,6 +48,7 @@
 #include "stringpool.h"
 #include "attribs.h"
 #include "tree-pretty-print.h"
+#include "internal-fn.h"
 
 #include <cstdio>
 #include <cstring>
@@ -235,7 +236,11 @@ struct Serializer {
     if (TREE_READONLY(t)) field_bool(o, "readonly", true);
     if (TREE_CONSTANT(t)) field_bool(o, "constant", true);
     if (code == CALL_EXPR) {
-      if (CALL_EXPR_FN(t) == NULL_TREE) field_bool(o, "internal", true);
+      if (CALL_EXPR_FN(t) == NULL_TREE) {
+        field_bool(o, "internal", true);
+        // the internal function (.ADD_OVERFLOW of __builtin_add_overflow ...)
+        field_str(o, "ifn", internal_fn_name(CALL_EXPR_IFN(t)));
+      }
       field_int(o, "flags", call_expr_flags(t));
     }
     // Decl chains are not emitted on the decls themselves (a namespace-

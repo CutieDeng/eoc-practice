@@ -1,0 +1,208 @@
+
+;; Function e2 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+  int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>;
+
+    int r;
+    int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>;
+  h (o);
+  if (o != 0)
+    {
+      g1 ();
+    }
+  h (r);
+}
+
+
+;; Function e3 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>, (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>;
+  h (r);
+  if (r > 510)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e11 (null)
+;; enabled by -tree-original
+
+
+{
+  if (((a > 0 && a <= 99) && b > 0) && b <= 99)
+    {
+      {
+        int r;
+        int o = r = REALPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (a, b)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (a, b)>>;
+
+                int r;
+                int o = r = REALPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (a, b)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (a, b)>>;
+        h (o);
+        if (o != 0)
+          {
+            g1 ();
+          }
+        h (r);
+      }
+    }
+}
+
+
+;; Function e12 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  r = REALPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW ((int) a, (int) b)>>, (_Bool) IMAGPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW ((int) a, (int) b)>>;
+  h (r);
+  if (r < 0)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e13 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int r;
+  int o = r = REALPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (a, b)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (a, b)>>;
+
+    unsigned int r;
+    int o = r = REALPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (a, b)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (a, b)>>;
+  h (o);
+  if (o != 0)
+    {
+      g1 ();
+    }
+  h ((int) r);
+}
+
+
+;; Function e14 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a > 200 && b > 200)
+    {
+      {
+        unsigned char r;
+        int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>;
+
+                unsigned char r;
+                int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>;
+        h (o);
+        if (o == 0)
+          {
+            g1 ();
+          }
+        h ((int) r);
+      }
+    }
+}
+
+
+;; Function e15 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  if (a > 0 && a <= 999)
+    {
+      {
+        int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (a, 5)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (a, 5)>>;
+
+                int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (a, 5)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (a, 5)>>;
+        h (o);
+        if (o != 0)
+          {
+            g1 ();
+          }
+        h (r);
+        if (r > 1004)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function e16 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+  int o = r = REALPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW ((int) a, (int) b)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW ((int) a, (int) b)>>;
+
+    int r;
+    int o = r = REALPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW ((int) a, (int) b)>>, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW ((int) a, (int) b)>>;
+  h (o);
+  if (o != 0)
+    {
+      g1 ();
+    }
+  if (r > 16384)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e17 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x > 4294967290)
+    {
+      {
+        unsigned int r;
+
+                unsigned int r;
+        r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (x, 1)>>, (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (x, 1)>>;
+        h ((int) r);
+        if (r > 5 && r <= 4294967290)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function e18 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  if (r = REALPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (a, b)>>, (_Bool) IMAGPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (a, b)>> != 0)
+    {
+      g1 ();
+    }
+}
+

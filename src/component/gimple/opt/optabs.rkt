@@ -32,6 +32,10 @@
     [("POPCOUNT") (and (member mode (if v15? '("QI" "HI" "SI" "DI") '("SI" "DI"))) #t)]
     [("COPYSIGN") (and (member mode '("SF" "DF")) #t)]
     [("TRUNC") (and (member mode '("HF" "SF" "DF")) #t)]
+    ;; sqrt<mode>2 (GPF_F16: HF only with TARGET_FP_F16INST).  The 12.5
+    ;; compiler defaults to -mcpu=apple-m1 with armv8.4-a and FP16
+    ;; (__ARM_FEATURE_FP16_SCALAR_ARITHMETIC); 15.2's default has no FP16
+    [("SQRT") (and (member mode (if v15? '("SF" "DF") '("HF" "SF" "DF"))) #t)]
     [("PARITY") #f]
     [else 'unknown]))
 

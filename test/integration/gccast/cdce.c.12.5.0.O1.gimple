@@ -1,0 +1,85 @@
+double d1 (double x)
+{
+  double D.3644;
+
+  D.3644 = __builtin_sqrt (x);
+  return D.3644;
+}
+
+
+void d2 (double x)
+{
+  __builtin_log (x);
+}
+
+
+void d3 (double x)
+{
+  __builtin_acos (x);
+}
+
+
+double d4 (double x, double y)
+{
+  double D.3646;
+  double r;
+
+  r = __builtin_sqrt (x);
+  D.3646 = r + y;
+  return D.3646;
+}
+
+
+double d5 (double x)
+{
+  double D.3648;
+  double r;
+
+  r = __builtin_sqrt (x);
+  g = r;
+  D.3648 = r;
+  return D.3648;
+}
+
+
+void d6 (double y)
+{
+  __builtin_pow (2.0e+0, y);
+}
+
+
+void d7 (int i, double y)
+{
+  _1 = (double) i;
+  __builtin_pow (_1, y);
+}
+
+
+float d8 (float x)
+{
+  float D.3650;
+
+  D.3650 = __builtin_sqrtf (x);
+  return D.3650;
+}
+
+
+void d9 (float x)
+{
+  __builtin_expf (x);
+}
+
+
+void d10 (double x)
+{
+  __builtin_cosh (x);
+}
+
+
+void d11 (unsigned char c, double y)
+{
+  _1 = (double) c;
+  __builtin_pow (_1, y);
+}
+
+

@@ -25,6 +25,7 @@
 ;; ============================================================
 
 (require racket/list
+         (only-in "real-value.rkt" real-cst-rv rv-sign rv-cl rv-val)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
@@ -32,7 +33,27 @@
          "ssa-ops.rkt"
          (only-in "fold.rkt" type-precision* type-unsigned?*)
          (only-in "fnspec.rkt" call-builtin-code))
-(provide tree-expr-nonnegative)
+(provide tree-expr-nonnegative nonneg-compare-fold real-cst-zero?)
+
+;; fold_binary (fold-const.cc, 12.5 and 15.2 alike): ABS_EXPR<x> >= 0 to
+;; true (a real zero only without NaNs), ABS_EXPR<x> < 0 to false, for any
+;; non-negative X (omit_one_operand: X has no side effects); #f, 0 or 1
+(define (nonneg-compare-fold st code op0 op1 def-of)
+  (and (memq code '(lt_expr ge_expr))
+       (Tree? op0) (Tree? op1)
+       (or (integer-zerop op1)
+           (and (eq? (tree-code op1) 'real_cst) (real-cst-zero? op1)
+                (or (eq? code 'lt_expr) (not (scalar-float-type-p st (tree-type op0))))))
+       (eq? #t (tree-expr-nonnegative st op0 def-of))
+       (if (eq? code 'ge_expr) 1 0)))
+
+;; real_zerop of a REAL_CST: +0.0 or -0.0
+(define (real-cst-zero? t)
+  (define v (real-cst-value t))
+  (define h (real-cst-hex t))
+  (cond [(flonum? v) (zero? v)]
+        [(string? h) (and (regexp-match? #px"^-?0x0\\.0*p[-+]?[0-9]+$" h) #t)]
+        [else #f]))
 
 (define MAX-SSA-NAME-QUERY-DEPTH 3)
 
@@ -87,7 +108,12 @@
           (and (icst? a) (icst? b) (= (integer-cst-value a) (integer-cst-value b))
                (eqv? (type-precision* st (tree-type a)) (type-precision* st (tree-type b)))
                (eq? (unsigned? (tree-type a)) (unsigned? (tree-type b))))))
-    (define (maybe-nan? x) (if (float? (tree-type x)) (unknown) #f))
+;; tree_expr_maybe_nan_p of a GIMPLE operand: a REAL_CST's NaN-ness, an
+    ;; SSA name or decl of a float type HONOR_NANS (the default case)
+    (define (maybe-nan? t)
+      (cond [(eq? (tree-code t) 'real_cst) (let ([x (real-cst-rv t)]) (unless x (unknown)) (eq? (rv-cl x) 'nan))]
+            [(not (float? (tree-type t))) #f]
+            [else #t]))
     ;; tree_binary_nonnegative_warnv_p (GIMPLE operands are never NOP_EXPRs)
     (define (binary code u op0 op1 depth)
       (cond
@@ -127,9 +153,10 @@
          (case (tree-code x)
            [(integer_cst) (>= (integer-cst-value x) 0)]
            [(real_cst)
-            (define v (tree-attr x 'real #f))
-            (unless (real? v) (unknown))
-            (not (or (< v 0) (eqv? v -0.0)))]
+            ;; ! REAL_VALUE_NEGATIVE (a -0.0 or a negative NaN is negative)
+            (define v (real-cst-rv x))
+            (unless v (unknown))
+            (not (rv-sign v))]
            [(fixed_cst cond_expr) (unknown)]
            [(ssa_name)
             (and (< depth MAX-SSA-NAME-QUERY-DEPTH)
@@ -168,9 +195,44 @@
          ;; GCC 12: built-in CLZ; internal CLZ by CLZ_DEFINED_VALUE_AT_ZERO (unknown)
          (if (equal? cfn "CFN_CLZ") (unknown) #t)]
         [(int-fn? cfn "CTZ") (simple 'call_expr u)]
-        [(regexp-match? #rx"^CFN_BUILT_IN_" cfn)
-         (if (float? u) (unknown) (simple 'call_expr u))]
+        ;; sqrt (-0.0) is -0.0 (HONOR_SIGNED_ZEROS)
+        [(cfn-is? cfn "SQRT") (if arg0 (recurse arg0 depth) (unknown))]
+        ;; true if the first argument is nonnegative
+        [(cfn-is? cfn (string-append "ASINH|ATAN|ATANH|CBRT|CEIL|ERF|EXPM1|FLOOR|FMOD|FREXP|ICEIL|IFLOOR|IRINT|IROUND"
+                                     "|LCEIL|LDEXP|LFLOOR|LLCEIL|LLFLOOR|LLRINT|LLROUND|LRINT|LROUND|MODF|NEARBYINT"
+                                     "|RINT|ROUND|ROUNDEVEN|SCALB|SCALBLN|SCALBN|SIGNBIT|SIGNIFICAND|SINH|TANH|TRUNC"))
+         (if arg0 (recurse arg0 depth) (unknown))]
+        ;; fmax: either operand nonnegative and not a qNaN, or both
+        ;; (-fsignaling-nans is off)
+        [(cfn-is? cfn "FMAX")
+         (unless (and arg0 arg1) (unknown))
+         (if (recurse arg0 depth)
+             (or (not (maybe-nan? arg0)) (recurse arg1 depth))
+             (and (recurse arg1 depth) (not (maybe-nan? arg1))))]
+        [(cfn-is? cfn "FMIN") (unless (and arg0 arg1) (unknown)) (and (recurse arg0 depth) (recurse arg1 depth))]
+        ;; powi: an even INTEGER_CST exponent
+        [(cfn-is? cfn "POWI")
+         (unless (and arg0 arg1) (unknown))
+         (or (and (eq? (tree-code arg1) 'integer_cst) (even? (integer-cst-value arg1))) (recurse arg0 depth))]
+        ;; pow: an even integer valued REAL_CST exponent
+        [(cfn-is? cfn "POW")
+         (unless (and arg0 arg1) (unknown))
+         (or (and (eq? (tree-code arg1) 'real_cst) (even-integer-real? arg1)) (recurse arg0 depth))]
+        ;; tree_simple_nonnegative_warnv_p (CALL_EXPR, type): false
+        [(regexp-match? #rx"^CFN_BUILT_IN_" cfn) (simple 'call_expr u)]
         [else (unknown)]))
+    ;; real_to_integer (saturated to HOST_WIDE_INT) even, and C identical to
+    ;; real_from_integer of it
+    (define (even-integer-real? t)
+      (define x (real-cst-rv t))
+      (unless x (unknown))
+      (case (rv-cl x)
+        [(zero) (not (rv-sign x))]
+        [(normal)
+         (define v (if (rv-sign x) (- (rv-val x)) (rv-val x)))
+         (define n (max (- (expt 2 63)) (min (sub1 (expt 2 63)) (truncate v))))
+         (and (even? n) (= n v))]
+        [else #f]))
     ;; gimple_stmt_nonnegative_warnv_p
     ;; GCC 15 first asks the global frange of a floating-point statement:
     ;; a known sign bit decides.  A sound frange never contradicts a

@@ -1,0 +1,420 @@
+void f1 (int x)
+{
+  int t;
+
+  _1 = x * x;
+  t = _1 + 1;
+  h (t);
+  if (t <= 0) goto <D.3748>; else goto <D.3749>;
+  <D.3748>:
+  g1 ();
+  <D.3749>:
+}
+
+
+void f2 (int x)
+{
+  int t;
+
+  t = x + 5;
+  h (t);
+  if (t == 3) goto <D.3750>; else goto <D.3751>;
+  <D.3750>:
+  g1 ();
+  <D.3751>:
+}
+
+
+void f3 (int x)
+{
+  int t;
+
+  t = x & 240;
+  h (t);
+  if (t == 15) goto <D.3752>; else goto <D.3753>;
+  <D.3752>:
+  g1 ();
+  <D.3753>:
+}
+
+
+void f4 (int x)
+{
+  int t;
+
+  t = x | 1;
+  h (t);
+  if (t == 0) goto <D.3754>; else goto <D.3755>;
+  <D.3754>:
+  g1 ();
+  <D.3755>:
+}
+
+
+void f5 (unsigned char c)
+{
+  int t;
+
+  t = (int) c;
+  h (t);
+  if (t > 300) goto <D.3756>; else goto <D.3757>;
+  <D.3756>:
+  g1 ();
+  <D.3757>:
+}
+
+
+void f6 (int x)
+{
+  int t;
+
+  t = -x;
+  h (t);
+  if (t == 5) goto <D.3758>; else goto <D.3759>;
+  <D.3758>:
+  g1 ();
+  <D.3759>:
+}
+
+
+void f7 (int x)
+{
+  int t;
+
+  t = ~x;
+  h (t);
+  if (t == 5) goto <D.3760>; else goto <D.3761>;
+  <D.3760>:
+  g1 ();
+  <D.3761>:
+}
+
+
+void f8 (int x, int y)
+{
+  int t;
+
+  t = x - y;
+  h (t);
+  if (t == 0) goto <D.3762>; else goto <D.3763>;
+  <D.3762>:
+  g1 ();
+  <D.3763>:
+}
+
+
+void f9 (int x)
+{
+  int t;
+
+  t = x >> 31;
+  h (t);
+  if (t > 1) goto <D.3764>; else goto <D.3765>;
+  <D.3764>:
+  g1 ();
+  <D.3765>:
+}
+
+
+void f10 (int x)
+{
+  int t;
+
+  t = x * 4;
+  h (t);
+  if (t == 3) goto <D.3766>; else goto <D.3767>;
+  <D.3766>:
+  g1 ();
+  <D.3767>:
+}
+
+
+void f11 (int x)
+{
+  int t;
+
+  t = x % 4;
+  h (t);
+  if (t > 3) goto <D.3768>; else goto <D.3769>;
+  <D.3768>:
+  g1 ();
+  <D.3769>:
+}
+
+
+void f12 (unsigned int x)
+{
+  unsigned int t;
+
+  t = x / 16;
+  hu (t);
+  if (t > 268435456) goto <D.3770>; else goto <D.3771>;
+  <D.3770>:
+  g1 ();
+  <D.3771>:
+}
+
+
+void f13 (int x)
+{
+  short int s;
+
+  s = (short int) x;
+  _1 = (int) s;
+  h (_1);
+  if (0 != 0) goto <D.3772>; else goto <D.3773>;
+  <D.3772>:
+  g1 ();
+  <D.3773>:
+}
+
+
+void f14 (int x)
+{
+  int t;
+
+  t = x + 1;
+  h (t);
+  if (t > x) goto <D.3774>; else goto <D.3775>;
+  <D.3774>:
+  h (3);
+  goto <D.3776>;
+  <D.3775>:
+  g1 ();
+  <D.3776>:
+}
+
+
+void f15 (int x)
+{
+  int t;
+
+  t = x ^ 5;
+  h (t);
+  if (t == 5) goto <D.3777>; else goto <D.3778>;
+  <D.3777>:
+  g1 ();
+  <D.3778>:
+}
+
+
+void f16 (int x)
+{
+  int t;
+
+  t = MAX_EXPR <x, 10>;
+  h (t);
+  if (t <= 4) goto <D.3779>; else goto <D.3780>;
+  <D.3779>:
+  g1 ();
+  <D.3780>:
+}
+
+
+void f17 (int x)
+{
+  int t;
+
+  t = ABS_EXPR <x>;
+  h (t);
+  if (t == -1) goto <D.3781>; else goto <D.3782>;
+  <D.3781>:
+  g1 ();
+  <D.3782>:
+}
+
+
+void k1 (int x)
+{
+  int t;
+
+  t = x + 5;
+  if (t > 10) goto <D.3783>; else goto <D.3784>;
+  <D.3783>:
+  h (1);
+  <D.3784>:
+}
+
+
+void k2 (int a, int b)
+{
+  int t;
+
+  t = a - b;
+  if (t != 0) goto <D.3785>; else goto <D.3786>;
+  <D.3785>:
+  h (2);
+  <D.3786>:
+}
+
+
+void k3 (int x)
+{
+  int t;
+
+  t = x * 2;
+  if (t == 6) goto <D.3787>; else goto <D.3788>;
+  <D.3787>:
+  h (3);
+  <D.3788>:
+}
+
+
+void k4 (int x)
+{
+  int t;
+
+  t = ~x;
+  if (t <= 4) goto <D.3789>; else goto <D.3790>;
+  <D.3789>:
+  h (4);
+  <D.3790>:
+}
+
+
+void k5 (int x)
+{
+  int t;
+
+  t = -x;
+  if (t > 3) goto <D.3791>; else goto <D.3792>;
+  <D.3791>:
+  h (5);
+  <D.3792>:
+}
+
+
+void k6 (int x)
+{
+  long int t;
+
+  t = (long int) x;
+  if (t > 5) goto <D.3793>; else goto <D.3794>;
+  <D.3793>:
+  h (6);
+  <D.3794>:
+}
+
+
+void k7 (unsigned int x)
+{
+  unsigned int t;
+
+  t = x >> 2;
+  if (t == 0) goto <D.3795>; else goto <D.3796>;
+  <D.3795>:
+  h (7);
+  <D.3796>:
+}
+
+
+void k8 (int x, int y)
+{
+  int t;
+
+  t = x ^ y;
+  if (t == 0) goto <D.3797>; else goto <D.3798>;
+  <D.3797>:
+  h (8);
+  <D.3798>:
+}
+
+
+void k9 (unsigned char c)
+{
+  int t;
+
+  t = (int) c;
+  if (t <= 299) goto <D.3799>; else goto <D.3800>;
+  <D.3799>:
+  h (9);
+  <D.3800>:
+}
+
+
+void k10 (int x)
+{
+  int t;
+
+  t = x & 8;
+  if (t != 0) goto <D.3801>; else goto <D.3802>;
+  <D.3801>:
+  h (10);
+  <D.3802>:
+}
+
+
+void k11 (unsigned int x)
+{
+  unsigned int t;
+
+  t = x + 4294967295;
+  if (t <= 8) goto <D.3803>; else goto <D.3804>;
+  <D.3803>:
+  h (11);
+  <D.3804>:
+}
+
+
+void k12 (int x)
+{
+  int t;
+
+  t = x + -7;
+  if (t >= 0) goto <D.3805>; else goto <D.3806>;
+  <D.3805>:
+  h (12);
+  <D.3806>:
+}
+
+
+void k13 (short int s)
+{
+  int t;
+
+  t = (int) s;
+  if (t == 70000) goto <D.3807>; else goto <D.3808>;
+  <D.3807>:
+  h (13);
+  <D.3808>:
+}
+
+
+void k14 (int x)
+{
+  _Bool b;
+  int t;
+
+  b = x > 3;
+  t = (int) b;
+  if (t != 0) goto <D.3809>; else goto <D.3810>;
+  <D.3809>:
+  h (14);
+  <D.3810>:
+}
+
+
+void k15 (int x, int y)
+{
+  int t;
+
+  t = x + y;
+  if (t == x) goto <D.3811>; else goto <D.3812>;
+  <D.3811>:
+  h (15);
+  <D.3812>:
+}
+
+
+void k16 (unsigned int x)
+{
+  unsigned int t;
+
+  t = x * 4;
+  if (t == 8) goto <D.3813>; else goto <D.3814>;
+  <D.3813>:
+  h (16);
+  <D.3814>:
+}
+
+

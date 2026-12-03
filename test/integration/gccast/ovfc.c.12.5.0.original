@@ -1,0 +1,152 @@
+
+;; Function c1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char a = 100;
+  unsigned char b = 200;
+  unsigned char r;
+  int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>;;
+
+    unsigned char a = 100;
+    unsigned char b = 200;
+    unsigned char r;
+    int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW ((int) a, (int) b)>>;;
+  h (o);
+  h ((int) r);
+}
+
+
+;; Function c2 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+  int o = r = -727379968;, 1;
+
+    int r;
+    int o = r = -727379968;, 1;
+  h (o);
+  h (r);
+}
+
+
+;; Function c3 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+  int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (x, 0)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (x, 0)>>;;
+
+    int r;
+    int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (x, 0)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (x, 0)>>;;
+  h (o);
+  h (r);
+}
+
+
+;; Function c4 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+  int o = r = REALPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (x, x)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (x, x)>>;;
+
+    int r;
+    int o = r = REALPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (x, x)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.SUB_OVERFLOW (x, x)>>;;
+  h (o);
+  h (r);
+}
+
+
+;; Function c5 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+  int o = r = REALPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (x, 1)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (x, 1)>>;;
+
+    int r;
+    int o = r = REALPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (x, 1)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (x, 1)>>;;
+  h (o);
+  h (r);
+}
+
+
+;; Function c6 (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+  int o = r = REALPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (x, 0)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (x, 0)>>;;
+
+    int r;
+    int o = r = REALPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (x, 0)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (x, 0)>>;;
+  h (o);
+  h (r);
+}
+
+
+;; Function c7 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char r;
+  int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (x, 0)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (x, 0)>>;;
+
+    unsigned char r;
+    int o = r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (x, 0)>>;, (int) (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (x, 0)>>;;
+  h (o);
+  h ((int) r);
+}
+
+
+;; Function k (null)
+;; enabled by -tree-original
+
+
+{
+  int r;
+
+    int r;
+  if (r = REALPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (a, 2147483647)>>;, (_Bool) IMAGPART_EXPR <SAVE_EXPR <.ADD_OVERFLOW (a, 2147483647)>> != 0;)
+    {
+      return -1;
+    }
+  return r;
+}
+
+
+;; Function c8 (null)
+;; enabled by -tree-original
+
+
+{
+  h (k (1));
+  h (k (0));
+}
+
+
+;; Function c9 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = 7;
+  int b = 6;
+  int r;
+
+    int a = 7;
+    int b = 6;
+    int r;
+  r = REALPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (a, b)>>;, (_Bool) IMAGPART_EXPR <SAVE_EXPR <.MUL_OVERFLOW (a, b)>>;;
+  h (r);
+}
+

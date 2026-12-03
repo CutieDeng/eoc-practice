@@ -27,7 +27,10 @@
 ;;
 ;; estimate_numbers_of_iterations (niter-bounds.rkt) runs at entry and
 ;; again at the start of every iteration, as tree_unroll_loops_completely
-;; frees and re-estimates.
+;; frees and re-estimates.  One iteration unrolls every loop
+;; tree_unroll_loops_completely_1 accepts (sibling loops together), then
+;; unloop_loops unloops them last-first, removes the copies' exits in
+;; recorded order, and a single update_ssa and cleanup_tree_cfg follow.
 ;;
 ;; Not ported: peeling (UL_ALL is never used at -O1), loop
 ;; nests (the father's do_rpo_vn), LCSSA PHIs on the exit (exit blocks
@@ -42,7 +45,7 @@
          "../tree.rkt"
          "../gimple.rkt"
          "../cfg.rkt"
-         (only-in "loops.rkt" loops-innermost-first loops-preorder)
+         (only-in "loops.rkt" loops-preorder Loop-parent Loop-rank Loop-num)
          (only-in "../ssa.rkt" stmt-vuse stmt-vdef)
          (only-in "../print.rkt" print-cond-rhs)
          (only-in "../gimplify.rkt" is-gimple-min-invariant)
@@ -96,20 +99,34 @@
   (define cfg (cfg-clear-messages cfg0))
   (let iterate ([iteration 0])
     (set! st (estimate-all-loops st fndecl cfg))
-    (define-values (plan st1) (with-loops st fndecl cfg (lambda () (unroll-plan))))
+    (define-values (plans st1) (with-loops st fndecl cfg (lambda () (unroll-plans))))
     (set! st st1)
-    (when (and plan (<= iteration param-max-unroll-iterations))
-      (define-values (c s) (unroll! st fndecl cfg plan))
+    (when (and (pair? plans) (<= iteration param-max-unroll-iterations))
+      (define-values (c s) (unroll! st fndecl cfg plans))
       (set! cfg c) (set! st s)
       (iterate (add1 iteration))))
   (values cfg st))
 
-;; tree_unroll_loops_completely_1 for the innermost loops: the first loop
-;; that canonicalize_loop_induction_variables (create_iv = false,
-;; UL_NO_GROWTH, no brute-force evaluation) decides to unroll, as a plan
-(define (unroll-plan)
-  (for/or ([l (in-list (loops-innermost-first (ctx-loops)))])
-    (try-plan l)))
+;; tree_unroll_loops_completely_1 from the root: the sons of a loop in
+;; its inner-list order (descending number), each after its own sons; a
+;; loop is tried only when none of its descendants was unrolled in this
+;; iteration.  Every loop canonicalize_loop_induction_variables
+;; (create_iv = false, UL_NO_GROWTH, no brute-force evaluation) decides to
+;; unroll gives a plan, in the order tried (siblings are disjoint, so the
+;; plans are made on the IL before any of them is applied, as GCC's
+;; decisions do not see the unrenamed copies)
+(define (unroll-plans)
+  (define loops (ctx-loops))
+  (define (sons p) (sort (for/list ([l (in-list loops)] #:when (eqv? (Loop-parent l) p)) l) > #:key Loop-rank))
+  (define plans '())
+  (let walk ([p #f])
+    (for/fold ([changed #f]) ([l (in-list (sons p))])
+      (define c
+        (or (walk (Loop-num l))
+            (let ([plan (try-plan l)])
+              (and plan (set! plans (cons plan plans)) #t))))
+      (or c changed)))
+  (reverse plans))
 
 (define (try-plan l)
   (define exit0 (single-exit l))
@@ -292,18 +309,12 @@
 ;; the transformation
 ;; ------------------------------------------------------------
 
-(define (unroll! st0 fndecl cfg0 plan)
+(define (unroll! st0 fndecl cfg0 plans)
   (define major (gcc-major-version st0))
   (define st st0)
   (define cfg cfg0)
   (define stamp (cfg-next-stamp cfg0))
   (define (fresh-stamp!) (begin0 stamp (set! stamp (add1 stamp))))
-  (define h (hash-ref plan 'header)) (define latch (hash-ref plan 'latch))
-  (define body-set (hash-ref plan 'body))
-  (define (in-loop? bb) (intbits-ref body-set bb))
-  (define exit (hash-ref plan 'exit)) (define edge-to-cancel (hash-ref plan 'edge-to-cancel))
-  (define n (hash-ref plan 'n-unroll)) (define niter (hash-ref plan 'niter))
-  (define bbs (hash-ref plan 'bbs))
   ;; ---- CFG / profile helpers ----------------------------------------
   (define (block bb) (cfg-block cfg bb))
   (define (phis bb) (GBlock-phis (block bb)))
@@ -386,153 +397,170 @@
         [else g1]))
     (stmt-set-flag g2 'stamp (fresh-stamp!)))
 
-  ;; ---- scale_loop_profile (loop, always, N) (GCC >= 13) ----------------
-  (define (loop-count-in)
-    (for/sum ([p (in-pvector (cfg-preds cfg h))] #:unless (= p latch)) (edge-count p h)))
-  (when (>= major 13)
-    (define hc (count h))
-    (define cin (loop-count-in))
-    (when (and (> hc 0) (> cin 0)
-               (not (sreal<= (sreal/ (make-sreal (- hc cin)) (make-sreal cin)) (make-sreal n))))
-      (define scale-prob (count-probability-in (* cin (add1 n)) hc))
-      (define unadjusted (edge-count (car exit) (cdr exit)))
-      ;; scale_loop_frequencies
-      (for ([bb (in-list bbs)]) (set-count! bb (count-apply-prob (count bb) scale-prob)))
-      ;; update_loop_exit_probability_scale_dom_bbs (exit, unadjusted)
-      (define src (car exit))
-      (define old-exit-count (edge-count src (cdr exit)))
-      (unless (or (= unadjusted old-exit-count)
-                  (and (> unadjusted (count src)) (count-differs? (count src) unadjusted))
-                  (zero? (count src)))
-        (set-edge-probability-and-rescale-others! src (cdr exit) (count-probability-in unadjusted (count src)))
-        (define others (for/list ([d (in-list (succ-dests src))] #:when (in-loop? d)) d))
-        (cond
-          [(and (= 1 (length others)) (= (car others) latch))
-           (when (= 1 (pvector-length (cfg-preds cfg latch)))
-             (set-count! latch (- (+ (count latch) old-exit-count) (edge-count src (cdr exit)))))]
-          [else (void)]))))                                     ; scale_dominated_blocks_in_loop: not ported
+  ;; ---- try_unroll_loop_completely for one plan: the profile, the copies
+  ;; and the cancelled latch edge; -> (values unloop-step exits-of-copies)
+  (define (dup-plan! plan)
+    (define h (hash-ref plan 'header)) (define latch (hash-ref plan 'latch))
+    (define body-set (hash-ref plan 'body))
+    (define (in-loop? bb) (intbits-ref body-set bb))
+    (define exit (hash-ref plan 'exit)) (define edge-to-cancel (hash-ref plan 'edge-to-cancel))
+    (define n (hash-ref plan 'n-unroll)) (define niter (hash-ref plan 'niter))
+    (define bbs (hash-ref plan 'bbs))
+    ;; ---- scale_loop_profile (loop, always, N) (GCC >= 13) ----------------
+    (define (loop-count-in)
+      (for/sum ([p (in-pvector (cfg-preds cfg h))] #:unless (= p latch)) (edge-count p h)))
+    (when (>= major 13)
+      (define hc (count h))
+      (define cin (loop-count-in))
+      (when (and (> hc 0) (> cin 0)
+                 (not (sreal<= (sreal/ (make-sreal (- hc cin)) (make-sreal cin)) (make-sreal n))))
+        (define scale-prob (count-probability-in (* cin (add1 n)) hc))
+        (define unadjusted (edge-count (car exit) (cdr exit)))
+        ;; scale_loop_frequencies
+        (for ([bb (in-list bbs)]) (set-count! bb (count-apply-prob (count bb) scale-prob)))
+        ;; update_loop_exit_probability_scale_dom_bbs (exit, unadjusted)
+        (define src (car exit))
+        (define old-exit-count (edge-count src (cdr exit)))
+        (unless (or (= unadjusted old-exit-count)
+                    (and (> unadjusted (count src)) (count-differs? (count src) unadjusted))
+                    (zero? (count src)))
+          (set-edge-probability-and-rescale-others! src (cdr exit) (count-probability-in unadjusted (count src)))
+          (define others (for/list ([d (in-list (succ-dests src))] #:when (in-loop? d)) d))
+          (cond
+            [(and (= 1 (length others)) (= (car others) latch))
+             (when (= 1 (pvector-length (cfg-preds cfg latch)))
+               (set-count! latch (- (+ (count latch) old-exit-count) (edge-count src (cdr exit)))))]
+            [else (void)]))))                                     ; scale_dominated_blocks_in_loop: not ported
 
-  ;; ---- duplicate_loop_body_to_header_edge -----------------------------
-  (define pre (for/first ([p (in-pvector (cfg-preds cfg h))] #:unless (in-loop? p)) p))
-  (define first-new-block (last-basic-block cfg))
-  (define count-in (count h))
-  (define count-le (edge-count latch h))
-  (define count-out-orig (edge-count (car exit) (cdr exit)))
-  (define prob-pass-thru (count-probability-in count-le count-in))
-  (define new-count-le (+ count-le count-out-orig))
-  (define exit-prob (prob (car exit) (cdr exit)))
-  (define-values (after-exit-num after-exit-den bbs-to-scale)
-    (cond
-      [(not (= exit-prob prob-always))
-       (define dom (cfg-dom cfg))
-       (define num (count (car exit)))
-       (values num (- num count-out-orig)
-               (for/list ([bb (in-list bbs)] [i (in-naturals)]
-                          #:when (and (not (= bb (car exit))) (dom-dominates? dom (dom-index dom (car exit)) (dom-index dom bb))))
-                 i))]
-      [else (values #f #f '())]))
-  (define prob-pass-wont-exit (count-probability-in new-count-le count-in))
-  (define scale-step (for/list ([i (in-range n)]) prob-pass-wont-exit))
-  (define-values (scale-act0 scale-main)
-    (let* ([wanted0 (edge-count pre h)]
-           [act (count-probability-in wanted0 count-in)]
-           [wanted (for/fold ([w wanted0]) ([s (in-list scale-step)]) (count-apply-prob w s))])
-      (values act (count-probability-in wanted count-in))))
-  (define latch-pos (sub1 (length bbs)))
-  (define orig-of (make-hasheqv))         ; copy -> original
-  (define to-remove '())
-  (define pending #f)                     ; ssa_redirect_edge of the preheader edge
-  (define e-src pre)                      ; the edge entering the next copy: E-SRC -> (h or the previous copy header)
-  (define e-dest h)
-  (define place-after pre)
-  (define scale-act scale-act0)
-  (for ([j (in-range n)])
-    ;; copy_bbs
-    (define new-bbs
-      (for/list ([bb (in-list bbs)])
-        (define-values (nb c) (create-bb cfg (pvector-empty) place-after))
-        (set! cfg c)
-        (set! place-after nb)
-        (hash-set! orig-of nb bb)
-        (set-phis! nb (for/pvector ([ph (in-pvector (phis bb))])
-                        (gphi (gphi-loc ph) (hasheq 'arg-stamps (pvector-empty)) (gphi-var ph) (new-def-for! (gphi-result ph)) (pvector-empty))))
-        (set! cfg (set-block cfg (block-set-stmts (cfg-block cfg nb)
-                                                  (for/pvector ([g (in-pvector (GBlock-stmts (block bb)))] #:unless (glabel? g)) (copy-stmt g)))))
-        (set-count! nb (count bb))
-        (for ([e (in-list (pvector->list (cfg-succs cfg bb)))])
-          (make-edge! nb (GEdge-dest e) (GEdge-flags e) (prob bb (GEdge-dest e))))
-        nb))
-    (define copy (for/hasheqv ([bb (in-list bbs)] [nb (in-list new-bbs)]) (values bb nb)))
-    (for ([nb (in-list new-bbs)])
-      (for ([d (in-list (succ-dests nb))] #:when (hash-ref copy d #f))
-        (redirect! nb d (hash-ref copy d))))
-    (define new-h (hash-ref copy h)) (define new-latch (hash-ref copy latch))
-    ;; redirect the special edges (GCC 12 redirects the latch copy first)
-    (define (redirect-entry!)
-      (define saved (redirect! e-src e-dest new-h))
-      (unless pending (set! pending saved)))
-    (define (redirect-latch!) (redirect! new-latch new-h h))
-    (if (>= major 13) (begin (redirect-entry!) (redirect-latch!)) (begin (redirect-latch!) (redirect-entry!)))
-    ;; the exit of this copy is removed later
-    (define new-exit-src (hash-ref copy (car exit)))
-    (set! to-remove (cons (cons new-exit-src (cdr exit)) to-remove))
-    (force-edge-impossible! new-exit-src (cdr exit))
-    (when after-exit-num
-      (for ([i (in-list bbs-to-scale)])
-        (define nb (list-ref new-bbs i))
-        (set-count! nb (count-apply-scale (count nb) after-exit-num after-exit-den))))
-    (for ([nb (in-list new-bbs)]) (set-count! nb (count-apply-prob (count nb) scale-act)))
-    (set! scale-act (prob* scale-act (list-ref scale-step j)))
-    (set! e-src new-latch) (set! e-dest h))
-  (for ([bb (in-list bbs)]) (set-count! bb (count-apply-prob (count bb) scale-main)))
-  ;; flush_pending_stmts: the preheader arguments go to the first copy's header
-  (define first-h (for/first ([(c o) (in-hash orig-of)] #:when (and (= o h) (memv pre (pvector->list (cfg-preds cfg c))))) c))
-  (when (and first-h pending)
-    (set-phis! first-h (for/pvector ([ph (in-pvector (phis first-h))] [v (in-list pending)])
-                         (define k (for/first ([a (in-pvector (gphi-args ph))] [i (in-naturals)] #:when (= (car a) pre)) i))
-                         (define stamps (or (phi-arg-stamps ph) (for/pvector ([a (in-pvector (gphi-args ph))]) #f)))
-                         (gphi (gphi-loc ph) (hash-set (gphi-flags ph) 'arg-stamps (pvector-set stamps k (and (ssa-name? v) (fresh-stamp!))))
-                               (gphi-var ph) (gphi-result ph) (pvector-set (gphi-args ph) k (cons pre v))))))
-  ;; copy_phi_node_args: the arguments of edges out of the new blocks
-  (for ([nb (in-range first-new-block (last-basic-block cfg))] #:when (cfg-block cfg nb))
-    (for ([d (in-list (succ-dests nb))] #:unless (pvector-empty? (phis d)))
-      (define bb (hash-ref orig-of nb nb))
-      (define dest (hash-ref orig-of d d))
-      (define e-dest (if (find-edge cfg bb dest) dest
-                         (for/first ([x (in-list (succ-dests bb))] #:when (= (hash-ref orig-of x x) dest)) x)))
-      (define orig-phis (phis e-dest))
-      (set-phis! d (for/pvector ([ph (in-pvector (phis d))] [o (in-pvector orig-phis)])
-                     (define k (for/first ([a (in-pvector (gphi-args ph))] [i (in-naturals)] #:when (= (car a) nb)) i))
-                     (define v (phi-arg o bb))
-                     (define stamps (or (phi-arg-stamps ph) (for/pvector ([a (in-pvector (gphi-args ph))]) #f)))
-                     (gphi (gphi-loc ph) (hash-set (gphi-flags ph) 'arg-stamps (pvector-set stamps k (and (ssa-name? v) (fresh-stamp!))))
-                           (gphi-var ph) (gphi-result ph) (pvector-set (gphi-args ph) k (cons nb v)))))))
+    ;; ---- duplicate_loop_body_to_header_edge -----------------------------
+    (define pre (for/first ([p (in-pvector (cfg-preds cfg h))] #:unless (in-loop? p)) p))
+    (define first-new-block (last-basic-block cfg))
+    (define count-in (count h))
+    (define count-le (edge-count latch h))
+    (define count-out-orig (edge-count (car exit) (cdr exit)))
+    (define prob-pass-thru (count-probability-in count-le count-in))
+    (define new-count-le (+ count-le count-out-orig))
+    (define exit-prob (prob (car exit) (cdr exit)))
+    (define-values (after-exit-num after-exit-den bbs-to-scale)
+      (cond
+        [(not (= exit-prob prob-always))
+         (define dom (cfg-dom cfg))
+         (define num (count (car exit)))
+         (values num (- num count-out-orig)
+                 (for/list ([bb (in-list bbs)] [i (in-naturals)]
+                            #:when (and (not (= bb (car exit))) (dom-dominates? dom (dom-index dom (car exit)) (dom-index dom bb))))
+                   i))]
+        [else (values #f #f '())]))
+    (define prob-pass-wont-exit (count-probability-in new-count-le count-in))
+    (define scale-step (for/list ([i (in-range n)]) prob-pass-wont-exit))
+    (define-values (scale-act0 scale-main)
+      (let* ([wanted0 (edge-count pre h)]
+             [act (count-probability-in wanted0 count-in)]
+             [wanted (for/fold ([w wanted0]) ([s (in-list scale-step)]) (count-apply-prob w s))])
+        (values act (count-probability-in wanted count-in))))
+    (define latch-pos (sub1 (length bbs)))
+    (define orig-of (make-hasheqv))         ; copy -> original
+    (define to-remove '())
+    (define pending #f)                     ; ssa_redirect_edge of the preheader edge
+    (define e-src pre)                      ; the edge entering the next copy: E-SRC -> (h or the previous copy header)
+    (define e-dest h)
+    (define place-after pre)
+    (define scale-act scale-act0)
+    (for ([j (in-range n)])
+      ;; copy_bbs
+      (define new-bbs
+        (for/list ([bb (in-list bbs)])
+          (define-values (nb c) (create-bb cfg (pvector-empty) place-after))
+          (set! cfg c)
+          (set! place-after nb)
+          (hash-set! orig-of nb bb)
+          (set-phis! nb (for/pvector ([ph (in-pvector (phis bb))])
+                          (gphi (gphi-loc ph) (hasheq 'arg-stamps (pvector-empty)) (gphi-var ph) (new-def-for! (gphi-result ph)) (pvector-empty))))
+          (set! cfg (set-block cfg (block-set-stmts (cfg-block cfg nb)
+                                                    (for/pvector ([g (in-pvector (GBlock-stmts (block bb)))] #:unless (glabel? g)) (copy-stmt g)))))
+          (set-count! nb (count bb))
+          (for ([e (in-list (pvector->list (cfg-succs cfg bb)))])
+            (make-edge! nb (GEdge-dest e) (GEdge-flags e) (prob bb (GEdge-dest e))))
+          nb))
+      (define copy (for/hasheqv ([bb (in-list bbs)] [nb (in-list new-bbs)]) (values bb nb)))
+      (for ([nb (in-list new-bbs)])
+        (for ([d (in-list (succ-dests nb))] #:when (hash-ref copy d #f))
+          (redirect! nb d (hash-ref copy d))))
+      (define new-h (hash-ref copy h)) (define new-latch (hash-ref copy latch))
+      ;; redirect the special edges (GCC 12 redirects the latch copy first)
+      (define (redirect-entry!)
+        (define saved (redirect! e-src e-dest new-h))
+        (unless pending (set! pending saved)))
+      (define (redirect-latch!) (redirect! new-latch new-h h))
+      (if (>= major 13) (begin (redirect-entry!) (redirect-latch!)) (begin (redirect-latch!) (redirect-entry!)))
+      ;; the exit of this copy is removed later
+      (define new-exit-src (hash-ref copy (car exit)))
+      (set! to-remove (cons (cons new-exit-src (cdr exit)) to-remove))
+      (force-edge-impossible! new-exit-src (cdr exit))
+      (when after-exit-num
+        (for ([i (in-list bbs-to-scale)])
+          (define nb (list-ref new-bbs i))
+          (set-count! nb (count-apply-scale (count nb) after-exit-num after-exit-den))))
+      (for ([nb (in-list new-bbs)]) (set-count! nb (count-apply-prob (count nb) scale-act)))
+      (set! scale-act (prob* scale-act (list-ref scale-step j)))
+      (set! e-src new-latch) (set! e-dest h))
+    (for ([bb (in-list bbs)]) (set-count! bb (count-apply-prob (count bb) scale-main)))
+    ;; flush_pending_stmts: the preheader arguments go to the first copy's header
+    (define first-h (for/first ([(c o) (in-hash orig-of)] #:when (and (= o h) (memv pre (pvector->list (cfg-preds cfg c))))) c))
+    (when (and first-h pending)
+      (set-phis! first-h (for/pvector ([ph (in-pvector (phis first-h))] [v (in-list pending)])
+                           (define k (for/first ([a (in-pvector (gphi-args ph))] [i (in-naturals)] #:when (= (car a) pre)) i))
+                           (define stamps (or (phi-arg-stamps ph) (for/pvector ([a (in-pvector (gphi-args ph))]) #f)))
+                           (gphi (gphi-loc ph) (hash-set (gphi-flags ph) 'arg-stamps (pvector-set stamps k (and (ssa-name? v) (fresh-stamp!))))
+                                 (gphi-var ph) (gphi-result ph) (pvector-set (gphi-args ph) k (cons pre v))))))
+    ;; copy_phi_node_args: the arguments of edges out of the new blocks
+    (for ([nb (in-range first-new-block (last-basic-block cfg))] #:when (cfg-block cfg nb))
+      (for ([d (in-list (succ-dests nb))] #:unless (pvector-empty? (phis d)))
+        (define bb (hash-ref orig-of nb nb))
+        (define dest (hash-ref orig-of d d))
+        (define e-dest (if (find-edge cfg bb dest) dest
+                           (for/first ([x (in-list (succ-dests bb))] #:when (= (hash-ref orig-of x x) dest)) x)))
+        (define orig-phis (phis e-dest))
+        (set-phis! d (for/pvector ([ph (in-pvector (phis d))] [o (in-pvector orig-phis)])
+                       (define k (for/first ([a (in-pvector (gphi-args ph))] [i (in-naturals)] #:when (= (car a) nb)) i))
+                       (define v (phi-arg o bb))
+                       (define stamps (or (phi-arg-stamps ph) (for/pvector ([a (in-pvector (gphi-args ph))]) #f)))
+                       (gphi (gphi-loc ph) (hash-set (gphi-flags ph) 'arg-stamps (pvector-set stamps k (and (ssa-name? v) (fresh-stamp!))))
+                             (gphi-var ph) (gphi-result ph) (pvector-set (gphi-args ph) k (cons nb v)))))))
 
-  ;; ---- the last iteration: cancel the latch edge ------------------------
-  (when edge-to-cancel
-    (force-edge-impossible! (car edge-to-cancel) (cdr edge-to-cancel))
-    (define src (car edge-to-cancel))
-    (define g (bb-last-stmt cfg src))
-    (define true? (edge-flag? (find-edge cfg src (cdr edge-to-cancel)) EDGE-TRUE-VALUE))
-    (set! cfg (bb-set-last-stmt cfg src (cond-make st g (not true?) (fresh-stamp!)))))
+    ;; ---- the last iteration: cancel the latch edge ------------------------
+    (when edge-to-cancel
+      (force-edge-impossible! (car edge-to-cancel) (cdr edge-to-cancel))
+      (define src (car edge-to-cancel))
+      (define g (bb-last-stmt cfg src))
+      (define true? (edge-flag? (find-edge cfg src (cdr edge-to-cancel)) EDGE-TRUE-VALUE))
+      (set! cfg (bb-set-last-stmt cfg src (cond-make st g (not true?) (fresh-stamp!)))))
 
-  ;; ---- unloop_loops ------------------------------------------------------
-  ;; remove_exits_and_undefined_stmts: the exit bound N <= N peeled
-  (when (and niter (<= niter n))
-    (define src (car exit))
-    (define g (bb-last-stmt cfg src))
-    (set-prob! src (cdr exit) prob-always)
-    (define exit-true? (edge-flag? (find-edge cfg src (cdr exit)) EDGE-TRUE-VALUE))
-    (set! cfg (bb-set-last-stmt cfg src (cond-make st g exit-true? (fresh-stamp!)))))
-  ;; unloop: the latch edge goes away; a new block for its destination
-  (define latch-flags (GEdge-flags (find-edge cfg latch h)))
-  (set! cfg (remove-edge cfg latch h))
-  (define-values (ub c-ub) (create-bb cfg (pvector-empty) latch))
-  (set! cfg c-ub)
-  (make-edge! latch ub latch-flags prob-never)
-  (set-count! ub 0)
+    ;; ---- unloop_loops, for this loop ------------------------------------
+    (values
+     (lambda ()
+       ;; remove_exits_and_undefined_stmts: the exit bound N <= N peeled
+       (when (and niter (<= niter n))
+         (define src (car exit))
+         (define g (bb-last-stmt cfg src))
+         (set-prob! src (cdr exit) prob-always)
+         (define exit-true? (edge-flag? (find-edge cfg src (cdr exit)) EDGE-TRUE-VALUE))
+         (set! cfg (bb-set-last-stmt cfg src (cond-make st g exit-true? (fresh-stamp!)))))
+       ;; unloop: the latch edge goes away; a new block for its destination
+       (define latch-flags (GEdge-flags (find-edge cfg latch h)))
+       (set! cfg (remove-edge cfg latch h))
+       (define-values (ub c-ub) (create-bb cfg (pvector-empty) latch))
+       (set! cfg c-ub)
+       (make-edge! latch ub latch-flags prob-never)
+       (set-count! ub 0))
+     (reverse to-remove)))
+
+  ;; the loops in the order they were tried; unloop_loops pops them (the
+  ;; last one first), then removes the copies' exits in recorded order
+  (define steps (for/list ([plan (in-list plans)]) (call-with-values (lambda () (dup-plan! plan)) cons)))
+  (for ([step (in-list (reverse steps))]) ((car step)))
   ;; remove_path for each removed exit, in the order they were recorded
-  (for ([e (in-list (reverse to-remove))] #:when (cfg-block cfg (car e)))
+  (for ([e (in-list (append-map cdr steps))] #:when (cfg-block cfg (car e)))
     (define src (car e)) (define dest (cdr e))
     (define-values (src2 dest2)
       (if (> (pvector-length (cfg-preds cfg dest)) 1)

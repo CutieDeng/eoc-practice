@@ -1,0 +1,358 @@
+
+;; Function s14 (s14, funcdef_no=13, decl_uid=3660, cgraph_uid=14, symbol_order=14)
+
+double s14 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  complex double sincostmp_4;
+  double _5;
+  double _6;
+  unsigned int ivtmp_7;
+  unsigned int ivtmp_8;
+  double _11;
+
+  <bb 2> [local count: 357878152]:
+
+  <bb 3> [local count: 715863673]:
+  # n_18 = PHI <n_15(5), 0(2)>
+  # ivtmp_8 = PHI <ivtmp_7(5), 2(2)>
+  t_12 = (double) f_10(D);
+  _1 = (long unsigned int) n_18;
+  _2 = _1 * 8;
+  _3 = a_13(D) + _2;
+  *_3 = t_12;
+  n_15 = n_18 + 1;
+  ivtmp_7 = ivtmp_8 - 1;
+  if (ivtmp_7 != 0)
+    goto <bb 5>; [66.67%]
+  else
+    goto <bb 4>; [33.33%]
+
+  <bb 5> [local count: 477266309]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 357878152]:
+  # t_20 = PHI <t_12(3)>
+  sincostmp_4 = __builtin_cexpi (t_20);
+  _5 = IMAGPART_EXPR <sincostmp_4>;
+  _6 = REALPART_EXPR <sincostmp_4>;
+  _11 = _5 + _6;
+  return _11;
+
+}
+
+
+
+;; Function s15 (s15, funcdef_no=14, decl_uid=3670, cgraph_uid=15, symbol_order=15)
+
+double s15 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  unsigned int ivtmp_6;
+  double _9;
+  unsigned int ivtmp_18;
+
+  <bb 2> [local count: 357878152]:
+
+  <bb 3> [local count: 715863673]:
+  # n_16 = PHI <n_13(5), 0(2)>
+  # ivtmp_18 = PHI <ivtmp_6(5), 2(2)>
+  t_10 = (double) f_8(D);
+  _1 = (long unsigned int) n_16;
+  _2 = _1 * 8;
+  _3 = a_11(D) + _2;
+  *_3 = t_10;
+  n_13 = n_16 + 1;
+  ivtmp_6 = ivtmp_18 - 1;
+  if (ivtmp_6 != 0)
+    goto <bb 5>; [66.67%]
+  else
+    goto <bb 4>; [33.33%]
+
+  <bb 5> [local count: 477266309]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 357878152]:
+  # t_4 = PHI <t_10(3)>
+  _9 = __builtin_sin (t_4);
+  return _9;
+
+}
+
+
+
+;; Function s16 (s16, funcdef_no=15, decl_uid=3681, cgraph_uid=16, symbol_order=16)
+
+double s16 (float f, double * a, int c)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  unsigned int ivtmp_4;
+  double _7;
+  double _12;
+  double _13;
+  unsigned int ivtmp_22;
+
+  <bb 2> [local count: 357878152]:
+
+  <bb 3> [local count: 715863673]:
+  # n_20 = PHI <n_17(8), 0(2)>
+  # ivtmp_4 = PHI <ivtmp_22(8), 2(2)>
+  t_14 = (double) f_11(D);
+  _1 = (long unsigned int) n_20;
+  _2 = _1 * 8;
+  _3 = a_15(D) + _2;
+  *_3 = t_14;
+  n_17 = n_20 + 1;
+  ivtmp_22 = ivtmp_4 - 1;
+  if (ivtmp_22 != 0)
+    goto <bb 8>; [66.67%]
+  else
+    goto <bb 4>; [33.33%]
+
+  <bb 8> [local count: 477266309]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 357878152]:
+  # t_5 = PHI <t_14(3)>
+  if (c_10(D) != 0)
+    goto <bb 5>; [34.00%]
+  else
+    goto <bb 6>; [66.00%]
+
+  <bb 5> [local count: 121678573]:
+  _13 = __builtin_cos (t_5);
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 236199579]:
+  _12 = __builtin_sin (t_5);
+
+  <bb 7> [local count: 357878152]:
+  # _7 = PHI <_13(5), _12(6)>
+  return _7;
+
+}
+
+
+
+;; Function s17 (s17, funcdef_no=16, decl_uid=3692, cgraph_uid=17, symbol_order=17)
+
+double s17 (float f, double * a, int c)
+{
+  double t;
+  int n;
+  double s;
+  double _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  double * _4;
+  double _6;
+  unsigned int ivtmp_9;
+  double _14;
+  unsigned int ivtmp_23;
+
+  <bb 2> [local count: 357878152]:
+  if (c_10(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 8> [local count: 178939076]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 178939076]:
+  _1 = (double) f_11(D);
+  s_12 = __builtin_sin (_1);
+
+  <bb 4> [local count: 357878152]:
+  # s_7 = PHI <0.0(8), s_12(3)>
+
+  <bb 5> [local count: 715863673]:
+  # n_21 = PHI <n_18(7), 0(4)>
+  # ivtmp_23 = PHI <ivtmp_9(7), 2(4)>
+  t_15 = (double) f_11(D);
+  _2 = (long unsigned int) n_21;
+  _3 = _2 * 8;
+  _4 = a_16(D) + _3;
+  *_4 = t_15;
+  n_18 = n_21 + 1;
+  ivtmp_9 = ivtmp_23 - 1;
+  if (ivtmp_9 != 0)
+    goto <bb 7>; [66.67%]
+  else
+    goto <bb 6>; [33.33%]
+
+  <bb 7> [local count: 477266309]:
+  goto <bb 5>; [100.00%]
+
+  <bb 6> [local count: 357878152]:
+  # t_5 = PHI <t_15(5)>
+  _6 = __builtin_cos (t_5);
+  _14 = _6 + s_7;
+  return _14;
+
+}
+
+
+
+;; Function s18 (s18, funcdef_no=17, decl_uid=3703, cgraph_uid=18, symbol_order=18)
+
+double s18 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  double _4;
+  complex double sincostmp_5;
+  double _6;
+  double _7;
+  unsigned int ivtmp_8;
+  unsigned int ivtmp_10;
+  double _13;
+
+  <bb 2> [local count: 357878152]:
+
+  <bb 3> [local count: 715863673]:
+  # n_20 = PHI <n_17(7), 0(2)>
+  # ivtmp_10 = PHI <ivtmp_8(7), 2(2)>
+  t_14 = (double) f_12(D);
+  _1 = (long unsigned int) n_20;
+  _2 = _1 * 8;
+  _3 = a_15(D) + _2;
+  _4 = *_3;
+  if (_4 < t_14)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 8> [local count: 357931837]:
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 357931836]:
+  *_3 = t_14;
+
+  <bb 5> [local count: 715863673]:
+  n_17 = n_20 + 1;
+  ivtmp_8 = ivtmp_10 - 1;
+  if (ivtmp_8 != 0)
+    goto <bb 7>; [66.67%]
+  else
+    goto <bb 6>; [33.33%]
+
+  <bb 7> [local count: 477266309]:
+  goto <bb 3>; [100.00%]
+
+  <bb 6> [local count: 357878152]:
+  # t_22 = PHI <t_14(5)>
+  sincostmp_5 = __builtin_cexpi (t_22);
+  _6 = IMAGPART_EXPR <sincostmp_5>;
+  _7 = REALPART_EXPR <sincostmp_5>;
+  _13 = _6 * _7;
+  return _13;
+
+}
+
+
+
+;; Function s19 (s19, funcdef_no=18, decl_uid=3713, cgraph_uid=19, symbol_order=19)
+
+double s19 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  unsigned int ivtmp_6;
+  double _9;
+  unsigned int ivtmp_18;
+
+  <bb 2> [local count: 268435456]:
+
+  <bb 3> [local count: 805306369]:
+  # n_16 = PHI <n_13(5), 0(2)>
+  # ivtmp_18 = PHI <ivtmp_6(5), 3(2)>
+  t_10 = (double) f_8(D);
+  _1 = (long unsigned int) n_16;
+  _2 = _1 * 8;
+  _3 = a_11(D) + _2;
+  *_3 = t_10;
+  n_13 = n_16 + 1;
+  ivtmp_6 = ivtmp_18 - 1;
+  if (ivtmp_6 != 0)
+    goto <bb 5>; [75.00%]
+  else
+    goto <bb 4>; [25.00%]
+
+  <bb 5> [local count: 603979777]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 268435456]:
+  # t_4 = PHI <t_10(3)>
+  _9 = __builtin_cos (t_4);
+  return _9;
+
+}
+
+
+
+;; Function s20 (s20, funcdef_no=19, decl_uid=3723, cgraph_uid=20, symbol_order=20)
+
+double s20 (int i, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  complex double sincostmp_4;
+  double _5;
+  double _6;
+  unsigned int ivtmp_7;
+  unsigned int ivtmp_8;
+  double _11;
+
+  <bb 2> [local count: 357878152]:
+
+  <bb 3> [local count: 715863673]:
+  # n_18 = PHI <n_15(5), 0(2)>
+  # ivtmp_8 = PHI <ivtmp_7(5), 2(2)>
+  t_12 = (double) i_10(D);
+  _1 = (long unsigned int) n_18;
+  _2 = _1 * 8;
+  _3 = a_13(D) + _2;
+  *_3 = t_12;
+  n_15 = n_18 + 1;
+  ivtmp_7 = ivtmp_8 - 1;
+  if (ivtmp_7 != 0)
+    goto <bb 5>; [66.67%]
+  else
+    goto <bb 4>; [33.33%]
+
+  <bb 5> [local count: 477266309]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 357878152]:
+  # t_20 = PHI <t_12(3)>
+  sincostmp_4 = __builtin_cexpi (t_20);
+  _5 = IMAGPART_EXPR <sincostmp_4>;
+  _6 = REALPART_EXPR <sincostmp_4>;
+  _11 = _5 + _6;
+  return _11;
+
+}
+
+

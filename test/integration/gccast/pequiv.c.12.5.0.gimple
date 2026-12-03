@@ -1,0 +1,156 @@
+void y1 (unsigned int x)
+{
+  unsigned char c;
+  short unsigned int s;
+
+  c = (unsigned char) x;
+  s = (short unsigned int) x;
+  _1 = (long int) c;
+  h (_1);
+  _2 = (long int) s;
+  h (_2);
+  if (s <= 9) goto <D.3644>; else goto <D.3645>;
+  <D.3644>:
+  h (1);
+  if (c > 20) goto <D.3646>; else goto <D.3647>;
+  <D.3646>:
+  g1 ();
+  <D.3647>:
+  <D.3645>:
+}
+
+
+void y2 (unsigned int x)
+{
+  unsigned char c;
+  unsigned int m;
+
+  c = (unsigned char) x;
+  m = x & 255;
+  _1 = (long int) c;
+  h (_1);
+  _2 = (long int) m;
+  h (_2);
+  if (m <= 9) goto <D.3648>; else goto <D.3649>;
+  <D.3648>:
+  h (1);
+  if (c > 20) goto <D.3650>; else goto <D.3651>;
+  <D.3650>:
+  g1 ();
+  <D.3651>:
+  <D.3649>:
+}
+
+
+void y3 (unsigned int x, int k)
+{
+  unsigned char c;
+  short unsigned int s;
+
+  c = (unsigned char) x;
+  s = (short unsigned int) x;
+  _1 = (long int) c;
+  h (_1);
+  _2 = (long int) s;
+  h (_2);
+  if (s <= 9) goto <D.3652>; else goto <D.3653>;
+  <D.3652>:
+  if (k != 0) goto <D.3654>; else goto <D.3655>;
+  <D.3654>:
+  h (1);
+  goto <D.3656>;
+  <D.3655>:
+  h (2);
+  <D.3656>:
+  if (c > 20) goto <D.3657>; else goto <D.3658>;
+  <D.3657>:
+  g1 ();
+  <D.3658>:
+  <D.3653>:
+}
+
+
+void z1 (unsigned int x)
+{
+  unsigned char c;
+  unsigned int m;
+
+  c = (unsigned char) x;
+  m = x & 65535;
+  _1 = (long int) c;
+  h (_1);
+  _2 = (long int) m;
+  h (_2);
+  if (m <= 9) goto <D.3659>; else goto <D.3660>;
+  <D.3659>:
+  h (1);
+  if (c > 20) goto <D.3661>; else goto <D.3662>;
+  <D.3661>:
+  g1 ();
+  <D.3662>:
+  <D.3660>:
+}
+
+
+void z2 (long unsigned int x)
+{
+  unsigned char c;
+  unsigned int u;
+
+  c = (unsigned char) x;
+  u = (unsigned int) x;
+  _1 = (long int) c;
+  h (_1);
+  _2 = (long int) u;
+  h (_2);
+  if (u <= 9) goto <D.3663>; else goto <D.3664>;
+  <D.3663>:
+  h (1);
+  if (c > 20) goto <D.3665>; else goto <D.3666>;
+  <D.3665>:
+  g1 ();
+  <D.3666>:
+  <D.3664>:
+}
+
+
+void z4 (unsigned int x)
+{
+  unsigned char c;
+
+  c = (unsigned char) x;
+  _1 = (long int) c;
+  h (_1);
+  if (c <= 9) goto <D.3667>; else goto <D.3668>;
+  <D.3667>:
+  h (1);
+  if (x > 300) goto <D.3669>; else goto <D.3670>;
+  <D.3669>:
+  g1 ();
+  <D.3670>:
+  <D.3668>:
+}
+
+
+void z5 (unsigned int x)
+{
+  unsigned char c;
+  unsigned int m;
+
+  c = (unsigned char) x;
+  m = x & 127;
+  _1 = (long int) c;
+  h (_1);
+  _2 = (long int) m;
+  h (_2);
+  if (m <= 9) goto <D.3671>; else goto <D.3672>;
+  <D.3671>:
+  h (1);
+  if (c > 200) goto <D.3673>; else goto <D.3674>;
+  <D.3673>:
+  g1 ();
+  <D.3674>:
+  <D.3672>:
+}
+
+

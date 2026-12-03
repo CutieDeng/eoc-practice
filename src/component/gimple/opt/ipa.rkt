@@ -703,7 +703,14 @@
   ;; discovered earlier, by pass_ipa_whole_program_visibility): an inline
   ;; clone, a function left with no offline copy, keeps its declaration
   (define offline (for/hasheqv ([f (in-list remaining)]) (values (decl-uid (vector-ref f 0)) #t)))
-  (define st1 (ipa-pure-const-propagate st0 fns pc-sums (lambda (d) (hash-ref offline (decl-uid d) #f))))
+  (define st1*
+    (ipa-pure-const-propagate st0 fns pc-sums (lambda (d) (hash-ref offline (decl-uid d) #f))))
+  ;; the flags pass_ipa_modref (next after pass_ipa_pure_const) sees:
+  ;; ignore_nondeterminism_p and remove_useless_summaries take them, not
+  ;; the ones a late local-pure-const sets
+  (define st1 (for/fold ([st st1*]) ([f (in-list fns)])
+                (define d (vector-ref f 0))
+                (set-decl-flag st d 'ipa-ecf (decl-ecf-flags st d))))
   ;; the inline transform expands the copied calls too (the copied blocks
   ;; follow the call and their edges are the callee's inline edges): a
   ;; caller's plan includes, transitively, the plans of the functions it

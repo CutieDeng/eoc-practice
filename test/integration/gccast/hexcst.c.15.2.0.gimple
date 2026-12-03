@@ -1,0 +1,143 @@
+int h1 ()
+{
+  int D.4512;
+  double d;
+
+  d = 2.75e+0;
+  D.4512 = (int) d;
+  return D.4512;
+}
+
+
+int h2 ()
+{
+  int D.4514;
+  double d;
+
+  d = -1.000000000000000019884624838656e+30;
+  D.4514 = (int) d;
+  return D.4514;
+}
+
+
+double h3 ()
+{
+  double D.4516;
+  int i;
+
+  i = 7;
+  D.4516 = (double) i;
+  return D.4516;
+}
+
+
+float h4 ()
+{
+  float D.4518;
+  int i;
+
+  i = 16777217;
+  D.4518 = (float) i;
+  return D.4518;
+}
+
+
+float h5 ()
+{
+  float D.4520;
+  double d;
+
+  d = 1.000000000000000055511151231257827021181583404541015625e-1;
+  D.4520 = (float) d;
+  return D.4520;
+}
+
+
+double h6 ()
+{
+  double D.4522;
+  float f;
+
+  f = 1.00000001490116119384765625e-1;
+  D.4522 = (double) f;
+  return D.4522;
+}
+
+
+double h7 (double x)
+{
+  double D.4524;
+  double c;
+
+  c = 2.0e+0;
+  D.4524 = __builtin_copysign (x, c);
+  return D.4524;
+}
+
+
+double h8 (double x)
+{
+  double D.4526;
+  double c;
+
+  c = -0.0;
+  D.4526 = __builtin_copysign (x, c);
+  return D.4526;
+}
+
+
+void h9 (struct S * p)
+{
+  struct S s;
+
+  try
+    {
+      s.a = 0.0;
+      s.b = 0.0;
+      *p = s;
+    }
+  finally
+    {
+      s = {CLOBBER(eos)};
+    }
+}
+
+
+void h10 (struct S * p)
+{
+  struct S s;
+
+  try
+    {
+      s.a = -0.0;
+      s.b = 0.0;
+      *p = s;
+    }
+  finally
+    {
+      s = {CLOBBER(eos)};
+    }
+}
+
+
+int h11 (double x)
+{
+  int D.4528;
+
+  _1 = x > -2.0e+0;
+  D.4528 = (int) _1;
+  return D.4528;
+}
+
+
+unsigned int h12 ()
+{
+  unsigned int D.4530;
+  double d;
+
+  d = 3.0e+9;
+  D.4530 = (unsigned int) d;
+  return D.4530;
+}
+
+

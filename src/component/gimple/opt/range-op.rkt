@@ -46,7 +46,8 @@
          "../state.rkt"
          "../tree.rkt"
          "irange.rkt"
-         "bit-value.rkt")
+         "bit-value.rkt"
+         (only-in "relation.rkt" rel-union rel-intersect))
 
 (provide ro-supported? ro-fold ro-op1 ro-op2 range-true range-false range-true-and-false
          wi-add wi-sub value-range-with-overflow)
@@ -487,13 +488,27 @@
      (ir-update-bitmask r (cons mask value))]))
 
 ;; range_operator::fold_range for the wi_fold based operators
-(define (base-fold code t lh rh)
+(define (base-fold code t lh rh [rel 'varying])
   (cond
     [(or (ir-undefined? lh) (ir-undefined? rh)) (ir-varying t)]
     [else
      (define nl (ir-num-pairs lh)) (define nr (ir-num-pairs rh))
-     (define r
+     (define r0
        (cond
+         ;; equivalent operands with the same range: pairs of matching
+         ;; elements (wi_fold_in_parts_equiv)
+         [(and (memq rel '(eq pe8 pe16 pe32 pe64)) (ir-equal? lh rh))
+          (let/ec return
+            (for/fold ([r (ir-undefined t)]) ([p (in-list (irange-pairs lh))])
+              (define limit (if (> (ir-num-pairs/u r) 32) 0 8))
+              (define lb (car p)) (define ub (cdr p))
+              (define tmp
+                (if (and (>= (- ub lb) 0) (< (- ub lb) limit))
+                    (for/fold ([acc (ir-undefined t)]) ([v (in-range lb (add1 ub))])
+                      (let-values ([(u _c) (ir-union acc (wi-fold code t v v v v))]) u))
+                    (wi-fold code t lb ub lb ub)))
+              (define-values (r1 _c) (ir-union r tmp))
+              (if (ir-varying? r1) (return r1) r1)))]
          [(or (and (= nl 1) (= nr 1)) (> (* nl nr) 12))
           (fold-in-parts code t (ir-lower lh) (ir-upper lh) (ir-lower rh) (ir-upper rh))]
          [else
@@ -501,7 +516,30 @@
             (for*/fold ([r (ir-undefined t)]) ([p (in-list (irange-pairs lh))] [q (in-list (irange-pairs rh))])
               (define-values (r1 _c) (ir-union r (fold-in-parts code t (car p) (cdr p) (car q) (cdr q))))
               (if (ir-varying? r1) (return r1) r1)))]))
+     (define r (relation-effect code t r0 rel))
      (update-known-bitmask r code lh rh)]))
+
+;; op1_op2_relation_effect: MINUS_EXPR (minus_op1_op2_relation_effect)
+;; and BIT_XOR_EXPR narrow the result by the operands' relation
+(define (relation-effect code t r rel)
+  (define (isect x) (let-values ([(y _c) (ir-intersect r x)]) y))
+  (define zero (ir-set t 0 0))
+  (case code
+    [(minus_expr)
+     (case rel
+       [(eq) (isect zero)]
+       [(ne) (isect (ir-invert zero))]
+       [(gt lt) (if (ti-wraps t) (isect (ir-invert zero)) (isect (if (eq? rel 'gt) (ir-set t 1 (ti-max t)) (ir-set t (ti-min t) -1))))]
+       [(ge) (if (ti-wraps t) r (isect (ir-set t 0 (ti-max t))))]
+       [(le) (if (ti-wraps t) r (isect (ir-set t (ti-min t) 0)))]
+       [else r])]
+    [(bit_xor_expr)
+     (case rel
+       [(eq) (isect zero)]
+       [(ne) (isect (ir-nonzero t))]
+       [else r])]
+    [else r]))
+(define (ir-num-pairs/u r) (if (ir-undefined? r) 0 (ir-num-pairs r)))
 
 ;; ------------------------------------------------------------
 ;; casts
@@ -728,14 +766,39 @@
 ;; entry points
 ;; ------------------------------------------------------------
 
-(define (ro-fold st code type lh rh)
-  (parameterize ([current-ro-major (gcc-major-version st)]) (ro-fold* st code type lh rh)))
-(define (ro-op1 st code type lhs op2)
-  (parameterize ([current-ro-major (gcc-major-version st)]) (ro-op1* st code type lhs op2)))
-(define (ro-op2 st code type lhs op1)
-  (parameterize ([current-ro-major (gcc-major-version st)]) (ro-op2* st code type lhs op1)))
+;; REL: the relation between the operands (relation_trio::op1_op2),
+;; 'varying when none is known
+(define (ro-fold st code type lh rh [rel 'varying])
+  (parameterize ([current-ro-major (gcc-major-version st)]) (ro-fold* st code type lh rh rel)))
+;; REL: the relation between the result and the solved operand
+;; (relation_trio::lhs_op1 / lhs_op2), 'varying when none is known
+(define (ro-op1 st code type lhs op2 [rel 'varying])
+  (parameterize ([current-ro-major (gcc-major-version st)]) (ro-op1* st code type lhs op2 rel)))
+(define (ro-op2 st code type lhs op1 [rel 'varying])
+  (parameterize ([current-ro-major (gcc-major-version st)]) (ro-op2* st code type lhs op1 rel)))
 
-(define (ro-fold* st code type lh rh)
+;; adjust_op1_for_overflow: OP1 of an unsigned wrapping PLUS / MINUS by a
+;; nonzero constant, given REL between the result and OP1 (LT / LE / GT /
+;; GE): the operand range of the normal (non-wrapping) case when REL
+;; agrees with it, else of the wrapping one (plus_minus_ranges)
+(define (adjust-op1-for-overflow t r op2 rel add?)
+  (define off0 (and (not (ir-undefined? op2)) (ir-singleton op2)))
+  (cond
+    [(or (ir-undefined? r) (not (ti-wraps t)) (not (ti-uns t))) r]
+    [(not (memq rel '(lt le gt ge))) r]
+    [(or (not off0) (= off0 0)) r]
+    [else
+     (define prec (ti-prec t))
+     ;; the offset as a signed value: a + -2 is a - 2
+     (define sv (if (>= off0 (arithmetic-shift 1 (sub1 prec))) (- off0 (arithmetic-shift 1 prec)) off0))
+     (define-values (add2 off) (if (< sv 0) (values (not add?) (- sv)) (values add? sv)))
+     (define-values (lb ub kind) (if add2 (values 0 (- (ti-max t) off) 'gt) (values off (ti-max t) 'lt)))
+     (define normal (ir-set t lb ub))
+     (define overflow (ir-set-anti t lb ub))
+     (define-values (x _c) (ir-intersect r (if (eq? (rel-intersect kind rel) kind) normal overflow)))
+     x]))
+
+(define (ro-fold* st code type lh rh [rel 'varying])
   (define t (tinfo st type))
   (case code
     [(ssa_name integer_cst) (if (ir-undefined? lh) lh (ir-cast-type lh t))]
@@ -753,7 +816,14 @@
        [(or (ir-undefined? lh) (ir-undefined? rh)) (ir-varying t)]
        [(boolean-type-p st type) (if (ir-varying? lh) lh (ir-invert lh))]
        [else (base-fold 'minus_expr t (ir-const t -1) lh)])]
-    [(lt_expr le_expr gt_expr ge_expr eq_expr ne_expr) (compare-fold t code lh rh)]
+    [(lt_expr le_expr gt_expr ge_expr eq_expr ne_expr)
+     ;; relop_early_resolve: a known relation inside this one is true,
+     ;; one disjoint from it false
+     (define my (case code [(lt_expr) 'lt] [(le_expr) 'le] [(gt_expr) 'gt] [(ge_expr) 'ge] [(eq_expr) 'eq] [else 'ne]))
+     (cond
+       [(eq? (rel-union rel my) my) (range-true t)]
+       [(eq? (rel-intersect rel my) 'undefined) (range-false t)]
+       [else (compare-fold t code lh rh)])]
     [(lshift_expr) (lshift-fold t lh rh)]
     [(rshift_expr) (rshift-fold t lh rh)]
     [(pointer_plus_expr)
@@ -766,14 +836,14 @@
              (not (ti-wraps t)))
         (ir-nonzero t)]
        [else (ir-varying t)])]
-    [else (base-fold code t lh rh)]))
+    [else (base-fold code t lh rh rel)]))
 
-(define (ro-op1* st code type lhs op2)
+(define (ro-op1* st code type lhs op2 [rel 'varying])
   (define t (tinfo st type))
   (case code
     [(ssa_name) lhs]
-    [(plus_expr) (if (ir-undefined? lhs) #f (ro-fold st 'minus_expr type lhs op2))]
-    [(minus_expr) (if (ir-undefined? lhs) #f (ro-fold st 'plus_expr type lhs op2))]
+    [(plus_expr) (if (ir-undefined? lhs) #f (adjust-op1-for-overflow t (ro-fold st 'minus_expr type lhs op2) op2 rel #t))]
+    [(minus_expr) (if (ir-undefined? lhs) #f (adjust-op1-for-overflow t (ro-fold st 'plus_expr type lhs op2) op2 rel #f))]
     [(pointer_plus_expr) #f]
     [(negate_expr) (ro-fold st 'negate_expr type lhs op2)]
     [(bit_not_expr) (if (ir-undefined? lhs) #f (ro-fold st 'bit_not_expr type lhs op2))]
@@ -797,17 +867,47 @@
        [(< (ir-upper lhs) 0) (ir-set t (ti-min t) (ir-upper lhs))]
        [else #f])]
     [(mult_expr)
+     ;; operator_mult::op1_range: LHS / a nonzero singleton OP2 in a type
+     ;; whose overflow does not wrap; GCC >= 13 also makes OP1 nonzero
+     ;; when LHS excludes zero
      (cond
        [(or (ir-undefined? lhs) (ti-wraps t)) #f]
-       [(and (ir-singleton op2) (not (= 0 (ir-singleton op2)))) #f]       ; trunc_div not ported
-       [(not (ir-contains? lhs 0)) (ir-nonzero t)]
+       [(and (ir-singleton op2) (not (= 0 (ir-singleton op2)))) (ro-fold* st 'trunc_div_expr type lhs op2)]
+       [(and (>= (current-ro-major) 13) (not (ir-contains? lhs 0))) (ir-nonzero t)]
        [else #f])]
+    [(rshift_expr) (rshift-op1 st type t lhs op2)]
     [else #f]))
 
-(define (ro-op2* st code type lhs op1)
+;; operator_rshift::op1_range: for a singleton count K below the
+;; precision, LHS refined by the fold of VARYING >> K, shifted back left
+;; (LB), unioned with LB plus [0, 2^K - 1]; without zero in the refined
+;; LHS the values below 2^K are excluded (GCC >= 13: an undefined LHS
+;; gives no range)
+(define (rshift-op1 st type t lhs op2)
+  (define k (and (not (ir-undefined? op2)) (ir-singleton op2)))
+  (cond
+    [(and (>= (current-ro-major) 13) (ir-undefined? lhs)) #f]
+    [(not k) #f]
+    [(or (< k 0) (>= k (ti-prec t))) #f]
+    [(= k 0) lhs]
+    [else
+     (define-values (refined _c) (ir-intersect (rshift-fold t (ir-varying t) op2) lhs))
+     (cond
+       [(ir-undefined? refined) (ir-undefined t)]
+       [else
+        (define lb (lshift-fold t refined op2))
+        (define mask-range (ir-set t 0 (sub1 (arithmetic-shift 1 k))))
+        (define ub (ro-fold* st 'plus_expr type lb mask-range))
+        (define-values (r _c2) (ir-union lb ub))
+        (if (ir-contains? refined 0)
+            r
+            (let-values ([(x _c3) (ir-intersect r (ir-invert mask-range))]) x))])]))
+
+(define (ro-op2* st code type lhs op1 [rel 'varying])
   (define t (tinfo st type))
   (case code
-    [(plus_expr) (ro-op1 st 'plus_expr type lhs op1)]
+    ;; operator_plus::op2_range: op1_range with the trio swapped
+    [(plus_expr) (ro-op1 st 'plus_expr type lhs op1 rel)]
     [(minus_expr) (if (ir-undefined? lhs) #f (ro-fold st 'minus_expr type op1 lhs))]
     [(lt_expr le_expr gt_expr ge_expr eq_expr ne_expr) (compare-op1 t (swap-cmp code) lhs op1)]
     [(bit_and_expr) (and-op1 st t lhs op1)]

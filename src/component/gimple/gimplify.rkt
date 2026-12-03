@@ -26,6 +26,7 @@
 ;; ============================================================
 
 (require racket/list racket/match
+         (only-in "opt/real-value.rkt" real-cst-rv rv-cl rv-sign)
          "../../kernel/data/data.rkt"
          "../../kernel/ir/gimple/types.rkt"
          "state.rkt"
@@ -38,7 +39,8 @@
          (struct-out gctx)
          is-gimple-reg is-gimple-val is-gimple-lvalue is-gimple-reg-type
          is-gimple-constant is-gimple-min-invariant get-symbol-constant-value tree-swap-operands-p
-         is-gimple-condexpr-for-cond decl-address-invariant-p unsigned-type-for signed-type-for)
+         is-gimple-condexpr-for-cond decl-address-invariant-p unsigned-type-for signed-type-for
+         fold-arith-overflow-call)
 
 ;; ------------------------------------------------------------
 ;; Status codes (enum gimplify_status) and fallback_t
@@ -1307,7 +1309,8 @@
     (cond
       [(not v) #f]
       [(eq? (tree-code v) 'integer_cst) (zero? (integer-cst-value v))]
-      [(eq? (tree-code v) 'real_cst) (let ([r (tree-attr v 'real #f)]) (and (real? r) (zero? r) (not (eqv? r -0.0))))]
+      ;; real_zerop && !REAL_VALUE_MINUS_ZERO
+      [(eq? (tree-code v) 'real_cst) (let ([r (real-cst-rv v)]) (and r (eq? (rv-cl r) 'zero) (not (rv-sign r))))]
       [(eq? (tree-code v) 'constructor) (for/and ([p (in-pvector (constructor-elts v))]) (zerop (cdr p)))]
       [else #f]))
   ;; (values init nonzero unique complete) with COMPLETE 1, 0 or -1
@@ -1560,6 +1563,76 @@
      (define tab (if (< (gcc-major-version st) 13) br-predictors-12 br-predictors-15))
      (values (vector-ref tab v) (if (tree-attr e 'addressable #f) 'TAKEN 'NOT_TAKEN))]))
 
+;; gimple_fold_call for .ADD / SUB / MUL_OVERFLOW (GCC 12; GCC 15 leaves
+;; the two-constant case to fold_const_call, reached through gimple_simplify,
+;; with the same result): x + 0, 0 + x, x - 0, x - x, x * 0, 0 * x, x * 1,
+;; 1 * x and two INTEGER_CSTs give the result part, converted to the
+;; element type when its type differs (a constant that does not fit sets the
+;; overflow part; a sign or precision loss gives up), and the overflow part
+;; (1 when the exact result does not fit, else 0).  The call becomes
+;; LHS = __complex__ (R, O) or LHS = COMPLEX_EXPR <R, O>
+;; (gimplify_and_update_call_from_tree).  Not ported: parts that are not
+;; GIMPLE values (a conversion needs a temporary).
+;; -> (values gassign st) or (values #f st)
+(define (fold-arith-overflow-call st g)
+  (define fn (gcall-fn g))
+  (define name (and (gcall-internal? g) fn (Tree? fn) (tree-attr fn 'internal-fn #f)))
+  (define sub (and name (cond [(equal? name "ADD_OVERFLOW") 'plus_expr] [(equal? name "SUB_OVERFLOW") 'minus_expr]
+                              [(equal? name "MUL_OVERFLOW") 'mult_expr] [else #f])))
+  (define lhs (gcall-lhs g))
+  (cond
+    [(not (and sub lhs (= 2 (pvector-length (gcall-args g))))) (values #f st)]
+    [else
+     (define a0 (pvector-ref (gcall-args g) 0)) (define a1 (pvector-ref (gcall-args g) 1))
+     (define type (type-type st (tree-type lhs)))
+     (define prec (type-attr st type 'precision 32))
+     (define (uns? t) (and (type-attr st t 'unsigned #f) #t))
+     (define lo (if (uns? type) 0 (- (arithmetic-shift 1 (sub1 prec)))))
+     (define hi (if (uns? type) (sub1 (arithmetic-shift 1 prec)) (sub1 (arithmetic-shift 1 (sub1 prec)))))
+     (define (fits? v) (<= lo v hi))
+     (define (wrap v) (let ([m (bitwise-and v (sub1 (arithmetic-shift 1 prec)))]) (if (> m hi) (- m (arithmetic-shift 1 prec)) m)))
+     (define (icst? x) (and (Tree? x) (eq? (tree-code x) 'integer_cst)))
+     (define (same? x y) (or (equal? x y) (and (Tree? x) (Tree? y) (eq? (tree-code x) 'ssa_name) (eq? (tree-code y) 'ssa_name)
+                                                (eqv? (tree-attr x 'version) (tree-attr y 'version)))))
+     (define mult? (eq? sub 'mult_expr)) (define minus? (eq? sub 'minus_expr))
+     (define ovf 0)
+     (define result
+       (cond
+         [(integer-zerop a1) (if mult? 'zero a0)]
+         [(and (not minus?) (integer-zerop a0)) (if mult? 'zero a1)]
+         [(and minus? (same? a0 a1)) 'zero]
+         [(and mult? (integer-onep a1)) a0]
+         [(and mult? (integer-onep a0)) a1]
+         [(and (icst? a0) (icst? a1))
+          (define v ((case sub [(plus_expr) +] [(minus_expr) -] [else *]) (integer-cst-value a0) (integer-cst-value a1)))
+          (unless (fits? v) (set! ovf 1))
+          (build-int-cst st type (wrap v))]
+         [else #f]))
+     (define r
+       (cond
+         [(not result) #f]
+         [(eq? result 'zero) (build-int-cst st type 0)]
+         [(eqv? (tree-type result) type) result]
+         [(icst? result)
+          (unless (fits? (integer-cst-value result)) (set! ovf 1))
+          (build-int-cst st type (wrap (integer-cst-value result)))]
+         [(let ([rt (tree-type result)])
+            (or (and (not (uns? rt)) (uns? type))
+                (< prec (+ (type-attr st rt 'precision 32) (if (and (uns? rt) (not (uns? type))) 1 0)))))
+          #f]
+         [else (fold-convert st type result)]))
+     (cond
+       [(not (and r (or (icst? r) (is-gimple-val st r)))) (values #f st)]
+       [else
+        (define o (build-int-cst st (tree-type r) ovf))
+        (let/st st ([ctype (complex-type-of st (tree-type r))])
+          (values
+           (if (icst? r)
+               (gassign (gcall-loc g) (hasheq) lhs 'complex_cst
+                        (make-tree 'complex_cst #:type ctype #:attrs (list (cons 'real r) (cons 'imag o))) #f #f)
+               (gassign (gcall-loc g) (hasheq) lhs 'complex_expr r o #f))
+           st))])]))
+
 ;; maybe_fold_stmt -> fold_stmt_1 on the last statement of SEQ: the parts
 ;; observable at -O0 on plain C: canonical operand order of commutative
 ;; assigns and of conditions, loads from readonly symbols with constant
@@ -1600,6 +1673,11 @@
                (define-values (c a b d) (extract-ops-from-tree st x))
                (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) c a b d))]
          [else g])]
+      ;; gimple_fold_call: an internal arithmetic-overflow call (internal
+      ;; calls are not delayed, only built-ins are)
+      [(and (gcall? g)
+            (let-values ([(a st1) (fold-arith-overflow-call st g)]) (and a (eq? st1 st) a)))
+       => values]
       [(gcond? g)
        (if (tree-swap-operands-p st (gcond-lhs g) (gcond-rhs g))
            (gcond (gcond-loc g) (gcond-flags g) (swap-tree-comparison (gcond-code g)) (gcond-rhs g) (gcond-lhs g)

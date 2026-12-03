@@ -1,0 +1,274 @@
+
+;; Function w1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char c = (unsigned char) x;
+
+    unsigned char c = (unsigned char) x;
+  h ((int) c);
+  if ((unsigned int) x <= 9)
+    {
+      h (1);
+      if (c > 20)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function w2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int m = x & 255;
+  unsigned char c = (unsigned char) x;
+
+    unsigned int m = x & 255;
+    unsigned char c = (unsigned char) x;
+  h ((int) m);
+  h ((int) c);
+  if (x <= 9)
+    {
+      h (1);
+      if (m > 20 || c > 20)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function w4 (null)
+;; enabled by -tree-original
+
+
+{
+  short unsigned int s = (short unsigned int) x;
+
+    short unsigned int s = (short unsigned int) x;
+  h ((int) s);
+  if (k != 0)
+    {
+      h (2);
+    }
+  if (x <= 99)
+    {
+      h (3);
+      if (s > 199)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function w6 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int m = x & 65535;
+
+    unsigned int m = x & 65535;
+  h ((int) m);
+  if (k != 0)
+    {
+      h (1);
+    }
+  if (x <= 299)
+    {
+      h (2);
+      if (m > 400)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function z3 (null)
+;; enabled by -tree-original
+
+
+{
+  long int l = (long int) i;
+  signed char c = (signed char) i;
+
+    long int l = (long int) i;
+    signed char c = (signed char) i;
+  h ((int) l);
+  h ((int) c);
+  if ((unsigned long) l <= 9)
+    {
+      h (1);
+      if (c > 20)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function a1 (null)
+;; enabled by -tree-original
+
+
+{
+  if ((unsigned int) x + 4294967292 <= 5)
+    {
+      h (1);
+      if (x > 12)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function a2 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = x + 3;
+
+    int y = x + 3;
+  h (y);
+  if (x == 7)
+    {
+      h (1);
+      if (y != 10)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function a3 (null)
+;; enabled by -tree-original
+
+
+{
+  int y = x + -2;
+
+    int y = x + -2;
+  h (y);
+  if (y == 5)
+    {
+      h (1);
+      if (x != 7)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function a4 (null)
+;; enabled by -tree-original
+
+
+{
+  int i = (int) u;
+
+    int i = (int) u;
+  h (i);
+  if (i < 0)
+    {
+      h (1);
+      if (u <= 99)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function a5 (null)
+;; enabled by -tree-original
+
+
+{
+  int i = (int) c;
+
+    int i = (int) c;
+  h (i);
+  if (i <= 9)
+    {
+      h (1);
+      if (c > 30)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function a6 (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool p = x > 5;
+  _Bool q = y <= 2;
+
+    _Bool p = x > 5;
+    _Bool q = y <= 2;
+  h ((int) p);
+  if (((int) p & (int) q) != 0)
+    {
+      h (1);
+      if (x <= 1 || y > 7)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function a7 (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool p = x > 5;
+  _Bool q = y <= 2;
+
+    _Bool p = x > 5;
+    _Bool q = y <= 2;
+  h ((int) q);
+  if ((int) !(p | q))
+    {
+      h (1);
+      if (x > 10)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function a8 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int b = a + 1;
+
+    unsigned int b = a + 1;
+  h ((int) b);
+  if (b < a)
+    {
+      h (1);
+      if (a != 4294967295)
+        {
+          g1 ();
+        }
+    }
+}
+

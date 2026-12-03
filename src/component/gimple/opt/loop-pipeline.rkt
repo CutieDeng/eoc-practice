@@ -51,7 +51,7 @@
          (only-in "../print.rkt" print-cond-rhs))
 
 (provide function-has-loops? in-loop-pipeline? not-in-loop-pipeline? no-loop-pass loop-opts-done? loop-pass loop-init-pass loop-done-pass
-         rewrite-into-loop-closed-ssa loops-state set-loops-state)
+         rewrite-into-loop-closed-ssa loops-state set-loops-state set-use-everywhere)
 
 (define (loops-state st decl) (decl-flag st decl 'loops-state '()))
 (define (set-loops-state st decl flags) (set-decl-flag st decl 'loops-state flags))

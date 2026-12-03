@@ -1,0 +1,263 @@
+void w1 (int x)
+{
+  unsigned char c;
+
+  c = (unsigned char) x;
+  _1 = (int) c;
+  h (_1);
+  if (x >= 0) goto <D.3671>; else goto <D.3672>;
+  <D.3671>:
+  if (x <= 9) goto <D.3673>; else goto <D.3674>;
+  <D.3673>:
+  h (1);
+  if (c > 20) goto <D.3675>; else goto <D.3676>;
+  <D.3675>:
+  g1 ();
+  <D.3676>:
+  <D.3674>:
+  <D.3672>:
+}
+
+
+void w2 (unsigned int x)
+{
+  unsigned int m;
+  unsigned char c;
+
+  m = x & 255;
+  c = (unsigned char) x;
+  m.0_1 = (int) m;
+  h (m.0_1);
+  _2 = (int) c;
+  h (_2);
+  if (x <= 9) goto <D.3677>; else goto <D.3678>;
+  <D.3677>:
+  h (1);
+  if (m > 20) goto <D.3679>; else goto <D.3681>;
+  <D.3681>:
+  if (c > 20) goto <D.3679>; else goto <D.3680>;
+  <D.3679>:
+  g1 ();
+  <D.3680>:
+  <D.3678>:
+}
+
+
+void w4 (unsigned int x, int k)
+{
+  short unsigned int s;
+
+  s = (short unsigned int) x;
+  _1 = (int) s;
+  h (_1);
+  if (k != 0) goto <D.3682>; else goto <D.3683>;
+  <D.3682>:
+  h (2);
+  <D.3683>:
+  if (x <= 99) goto <D.3684>; else goto <D.3685>;
+  <D.3684>:
+  h (3);
+  if (s > 199) goto <D.3686>; else goto <D.3687>;
+  <D.3686>:
+  g1 ();
+  <D.3687>:
+  <D.3685>:
+}
+
+
+void w6 (unsigned int x, int k)
+{
+  unsigned int m;
+
+  m = x & 65535;
+  m.1_1 = (int) m;
+  h (m.1_1);
+  if (k != 0) goto <D.3688>; else goto <D.3689>;
+  <D.3688>:
+  h (1);
+  <D.3689>:
+  if (x <= 299) goto <D.3690>; else goto <D.3691>;
+  <D.3690>:
+  h (2);
+  if (m > 400) goto <D.3692>; else goto <D.3693>;
+  <D.3692>:
+  g1 ();
+  <D.3693>:
+  <D.3691>:
+}
+
+
+void z3 (int i)
+{
+  long int l;
+  signed char c;
+
+  l = (long int) i;
+  c = (signed char) i;
+  _1 = (int) l;
+  h (_1);
+  _2 = (int) c;
+  h (_2);
+  if (l >= 0) goto <D.3694>; else goto <D.3695>;
+  <D.3694>:
+  if (l <= 9) goto <D.3696>; else goto <D.3697>;
+  <D.3696>:
+  h (1);
+  if (c > 20) goto <D.3698>; else goto <D.3699>;
+  <D.3698>:
+  g1 ();
+  <D.3699>:
+  <D.3697>:
+  <D.3695>:
+}
+
+
+void a1 (int x)
+{
+  if (x > 3) goto <D.3700>; else goto <D.3701>;
+  <D.3700>:
+  if (x <= 9) goto <D.3702>; else goto <D.3703>;
+  <D.3702>:
+  h (1);
+  if (x > 12) goto <D.3704>; else goto <D.3705>;
+  <D.3704>:
+  g1 ();
+  <D.3705>:
+  <D.3703>:
+  <D.3701>:
+}
+
+
+void a2 (int x)
+{
+  int y;
+
+  y = x + 3;
+  h (y);
+  if (x == 7) goto <D.3706>; else goto <D.3707>;
+  <D.3706>:
+  h (1);
+  if (y != 10) goto <D.3708>; else goto <D.3709>;
+  <D.3708>:
+  g1 ();
+  <D.3709>:
+  <D.3707>:
+}
+
+
+void a3 (int x)
+{
+  int y;
+
+  y = x + -2;
+  h (y);
+  if (y == 5) goto <D.3710>; else goto <D.3711>;
+  <D.3710>:
+  h (1);
+  if (x != 7) goto <D.3712>; else goto <D.3713>;
+  <D.3712>:
+  g1 ();
+  <D.3713>:
+  <D.3711>:
+}
+
+
+void a4 (unsigned int u)
+{
+  int i;
+
+  i = (int) u;
+  h (i);
+  if (i < 0) goto <D.3714>; else goto <D.3715>;
+  <D.3714>:
+  h (1);
+  if (u <= 99) goto <D.3716>; else goto <D.3717>;
+  <D.3716>:
+  g1 ();
+  <D.3717>:
+  <D.3715>:
+}
+
+
+void a5 (unsigned char c)
+{
+  int i;
+
+  i = (int) c;
+  h (i);
+  if (i <= 9) goto <D.3718>; else goto <D.3719>;
+  <D.3718>:
+  h (1);
+  if (c > 30) goto <D.3720>; else goto <D.3721>;
+  <D.3720>:
+  g1 ();
+  <D.3721>:
+  <D.3719>:
+}
+
+
+void a6 (int x, int y)
+{
+  _Bool p;
+  _Bool q;
+
+  p = x > 5;
+  q = y <= 2;
+  _1 = (int) p;
+  h (_1);
+  _2 = (int) p;
+  _3 = (int) q;
+  _4 = _2 & _3;
+  if (_4 != 0) goto <D.3722>; else goto <D.3723>;
+  <D.3722>:
+  h (1);
+  if (x <= 1) goto <D.3724>; else goto <D.3726>;
+  <D.3726>:
+  if (y > 7) goto <D.3724>; else goto <D.3725>;
+  <D.3724>:
+  g1 ();
+  <D.3725>:
+  <D.3723>:
+}
+
+
+void a7 (int x, int y)
+{
+  _Bool p;
+  _Bool q;
+
+  p = x > 5;
+  q = y <= 2;
+  _1 = (int) q;
+  h (_1);
+  _2 = p | q;
+  _3 = ~_2;
+  if (_3 != 0) goto <D.3727>; else goto <D.3728>;
+  <D.3727>:
+  h (1);
+  if (x > 10) goto <D.3729>; else goto <D.3730>;
+  <D.3729>:
+  g1 ();
+  <D.3730>:
+  <D.3728>:
+}
+
+
+void a8 (unsigned int a, int k)
+{
+  unsigned int b;
+
+  b = a + 1;
+  b.2_1 = (int) b;
+  h (b.2_1);
+  if (b < a) goto <D.3731>; else goto <D.3732>;
+  <D.3731>:
+  h (1);
+  if (a != 4294967295) goto <D.3733>; else goto <D.3734>;
+  <D.3733>:
+  g1 ();
+  <D.3734>:
+  <D.3732>:
+}
+
+

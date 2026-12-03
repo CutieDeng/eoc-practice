@@ -1,0 +1,431 @@
+double s1 (double x)
+{
+  double D.3732;
+
+  _1 = __builtin_sin (x);
+  _2 = __builtin_cos (x);
+  D.3732 = _1 + _2;
+  return D.3732;
+}
+
+
+float s2 (float x)
+{
+  float D.3734;
+
+  _1 = __builtin_sinf (x);
+  _2 = __builtin_cosf (x);
+  D.3734 = _1 * _2;
+  return D.3734;
+}
+
+
+double s3 (double x, int c)
+{
+  double D.3738;
+  double a;
+
+  a = __builtin_sin (x);
+  if (c != 0) goto <D.3736>; else goto <D.3737>;
+  <D.3736>:
+  _1 = __builtin_cos (x);
+  a = a + _1;
+  <D.3737>:
+  D.3738 = a;
+  return D.3738;
+}
+
+
+double s4 (double x, int c)
+{
+  double D.3743;
+  double a;
+
+  a = 0.0;
+  if (c != 0) goto <D.3740>; else goto <D.3741>;
+  <D.3740>:
+  a = __builtin_sin (x);
+  goto <D.3742>;
+  <D.3741>:
+  a = __builtin_cos (x);
+  <D.3742>:
+  D.3743 = a;
+  return D.3743;
+}
+
+
+double s5 (double x)
+{
+  double D.3745;
+
+  _1 = __builtin_sin (x);
+  _2 = _1 * 2.0e+0;
+  _3 = __builtin_cos (x);
+  D.3745 = _2 + _3;
+  return D.3745;
+}
+
+
+double s6 (double y)
+{
+  double D.3747;
+  double x;
+
+  x = y * 2.0e+0;
+  _1 = __builtin_cos (x);
+  _2 = __builtin_sin (x);
+  D.3747 = _1 - _2;
+  return D.3747;
+}
+
+
+double s7 (double x)
+{
+  double D.3749;
+  double a;
+
+  a = __builtin_sin (x);
+  g = a;
+  _1 = __builtin_cos (x);
+  D.3749 = a + _1;
+  return D.3749;
+}
+
+
+long double s8 (long double x)
+{
+  long double D.3751;
+
+  _1 = __builtin_sinl (x);
+  _2 = __builtin_cosl (x);
+  D.3751 = _1 / _2;
+  return D.3751;
+}
+
+
+double s9 (double x, int c)
+{
+  double D.3755;
+
+  if (c != 0) goto <D.3753>; else goto <D.3754>;
+  <D.3753>:
+  _1 = __builtin_sin (x);
+  _2 = __builtin_cos (x);
+  D.3755 = _1 * _2;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3755;
+  <D.3754>:
+  D.3755 = 0.0;
+  return D.3755;
+}
+
+
+double s10 (double a, double b, int c)
+{
+  double iftmp.0;
+  double D.3761;
+  double x;
+
+  if (c != 0) goto <D.3758>; else goto <D.3759>;
+  <D.3758>:
+  iftmp.0 = a;
+  goto <D.3760>;
+  <D.3759>:
+  iftmp.0 = b;
+  <D.3760>:
+  x = iftmp.0;
+  _1 = __builtin_sin (x);
+  _2 = __builtin_cos (x);
+  D.3761 = _1 - _2;
+  return D.3761;
+}
+
+
+double s11 (double x)
+{
+  double D.3763;
+
+  _1 = __builtin_sin (x);
+  _2 = __builtin_sin (x);
+  D.3763 = _1 * _2;
+  return D.3763;
+}
+
+
+double s12 (double x, int c)
+{
+  double D.3768;
+  double r;
+
+  r = __builtin_cos (x);
+  if (c != 0) goto <D.3765>; else goto <D.3766>;
+  <D.3765>:
+  _1 = __builtin_sin (x);
+  r = r * _1;
+  goto <D.3767>;
+  <D.3766>:
+  _2 = __builtin_sin (x);
+  r = r - _2;
+  <D.3767>:
+  D.3768 = r;
+  return D.3768;
+}
+
+
+double s13 (double x, int c)
+{
+  double D.3772;
+  double r;
+
+  r = 1.0e+0;
+  if (c != 0) goto <D.3770>; else goto <D.3771>;
+  <D.3770>:
+  r = __builtin_sin (x);
+  <D.3771>:
+  _1 = __builtin_cos (x);
+  D.3772 = r + _1;
+  return D.3772;
+}
+
+
+double s14 (float f, double * a)
+{
+  double D.3774;
+
+  {
+    int n;
+
+    n = 0;
+    goto <D.3667>;
+    <D.3666>:
+    {
+      double t;
+
+      t = (double) f;
+      _1 = (long unsigned int) n;
+      _2 = _1 * 8;
+      _3 = a + _2;
+      *_3 = t;
+    }
+    n = n + 1;
+    <D.3667>:
+    if (n <= 1) goto <D.3666>; else goto <D.3664>;
+    <D.3664>:
+  }
+  _4 = (double) f;
+  _5 = __builtin_sin (_4);
+  _6 = (double) f;
+  _7 = __builtin_cos (_6);
+  D.3774 = _5 + _7;
+  return D.3774;
+}
+
+
+double s15 (float f, double * a)
+{
+  double D.3776;
+
+  {
+    int n;
+
+    n = 0;
+    goto <D.3677>;
+    <D.3676>:
+    {
+      double t;
+
+      t = (double) f;
+      _1 = (long unsigned int) n;
+      _2 = _1 * 8;
+      _3 = a + _2;
+      *_3 = t;
+    }
+    n = n + 1;
+    <D.3677>:
+    if (n <= 1) goto <D.3676>; else goto <D.3674>;
+    <D.3674>:
+  }
+  _4 = (double) f;
+  D.3776 = __builtin_sin (_4);
+  return D.3776;
+}
+
+
+double s16 (float f, double * a, int c)
+{
+  double D.3780;
+
+  {
+    int n;
+
+    n = 0;
+    goto <D.3688>;
+    <D.3687>:
+    {
+      double t;
+
+      t = (double) f;
+      _1 = (long unsigned int) n;
+      _2 = _1 * 8;
+      _3 = a + _2;
+      *_3 = t;
+    }
+    n = n + 1;
+    <D.3688>:
+    if (n <= 1) goto <D.3687>; else goto <D.3685>;
+    <D.3685>:
+  }
+  if (c != 0) goto <D.3778>; else goto <D.3779>;
+  <D.3778>:
+  _4 = (double) f;
+  D.3780 = __builtin_cos (_4);
+  // predicted unlikely by early return (on trees) predictor.
+  return D.3780;
+  <D.3779>:
+  _5 = (double) f;
+  D.3780 = __builtin_sin (_5);
+  return D.3780;
+}
+
+
+double s17 (float f, double * a, int c)
+{
+  double D.3784;
+  double s;
+
+  s = 0.0;
+  if (c != 0) goto <D.3782>; else goto <D.3783>;
+  <D.3782>:
+  _1 = (double) f;
+  s = __builtin_sin (_1);
+  <D.3783>:
+  {
+    int n;
+
+    n = 0;
+    goto <D.3700>;
+    <D.3699>:
+    {
+      double t;
+
+      t = (double) f;
+      _2 = (long unsigned int) n;
+      _3 = _2 * 8;
+      _4 = a + _3;
+      *_4 = t;
+    }
+    n = n + 1;
+    <D.3700>:
+    if (n <= 1) goto <D.3699>; else goto <D.3697>;
+    <D.3697>:
+  }
+  _5 = (double) f;
+  _6 = __builtin_cos (_5);
+  D.3784 = s + _6;
+  return D.3784;
+}
+
+
+double s18 (float f, double * a)
+{
+  double D.3788;
+
+  {
+    int n;
+
+    n = 0;
+    goto <D.3710>;
+    <D.3709>:
+    {
+      double t;
+
+      t = (double) f;
+      _1 = (long unsigned int) n;
+      _2 = _1 * 8;
+      _3 = a + _2;
+      _4 = *_3;
+      if (t > _4) goto <D.3786>; else goto <D.3787>;
+      <D.3786>:
+      _5 = (long unsigned int) n;
+      _6 = _5 * 8;
+      _7 = a + _6;
+      *_7 = t;
+      <D.3787>:
+    }
+    n = n + 1;
+    <D.3710>:
+    if (n <= 1) goto <D.3709>; else goto <D.3707>;
+    <D.3707>:
+  }
+  _8 = (double) f;
+  _9 = __builtin_sin (_8);
+  _10 = (double) f;
+  _11 = __builtin_cos (_10);
+  D.3788 = _9 * _11;
+  return D.3788;
+}
+
+
+double s19 (float f, double * a)
+{
+  double D.3790;
+
+  {
+    int n;
+
+    n = 0;
+    goto <D.3720>;
+    <D.3719>:
+    {
+      double t;
+
+      t = (double) f;
+      _1 = (long unsigned int) n;
+      _2 = _1 * 8;
+      _3 = a + _2;
+      *_3 = t;
+    }
+    n = n + 1;
+    <D.3720>:
+    if (n <= 2) goto <D.3719>; else goto <D.3717>;
+    <D.3717>:
+  }
+  _4 = (double) f;
+  D.3790 = __builtin_cos (_4);
+  return D.3790;
+}
+
+
+double s20 (int i, double * a)
+{
+  double D.3792;
+
+  {
+    int n;
+
+    n = 0;
+    goto <D.3730>;
+    <D.3729>:
+    {
+      double t;
+
+      t = (double) i;
+      _1 = (long unsigned int) n;
+      _2 = _1 * 8;
+      _3 = a + _2;
+      *_3 = t;
+    }
+    n = n + 1;
+    <D.3730>:
+    if (n <= 1) goto <D.3729>; else goto <D.3727>;
+    <D.3727>:
+  }
+  _4 = (double) i;
+  _5 = __builtin_sin (_4);
+  _6 = (double) i;
+  _7 = __builtin_cos (_6);
+  D.3792 = _5 + _7;
+  return D.3792;
+}
+
+

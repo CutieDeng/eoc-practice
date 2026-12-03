@@ -462,7 +462,12 @@
     (when (ssa-name? lhs)
       (define T (build-int-cst st bool 1)) (define F (build-int-cst st bool 0))
       (define ops (list lhs rhs))
-      (define icode (invert-tree-comparison code))
+      ;; invert_tree_comparison (code, HONOR_NANS (lhs)): with NaNs and
+      ;; -ftrapping-math only EQ / NE / ORDERED / UNORDERED invert
+      (define icode
+        (if (scalar-float-type-p st (tree-type lhs))
+            (case code [(eq_expr) 'ne_expr] [(ne_expr) 'eq_expr] [(ordered_expr) 'unordered_expr] [(unordered_expr) 'ordered_expr] [else #f])
+            (invert-tree-comparison code)))
       (when true-dest (nary-insert-predicated! v code bool ops T true-dest))
       (when false-dest (nary-insert-predicated! v code bool ops F false-dest))
       (when icode

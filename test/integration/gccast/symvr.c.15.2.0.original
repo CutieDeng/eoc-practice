@@ -1,0 +1,199 @@
+
+;; Function s1 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a <= 99)
+    {
+      {
+        unsigned int b = a + 1;
+
+                unsigned int b = a + 1;
+        h ((int) b);
+        if (b <= a)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function s2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int b = a + 1;
+
+    unsigned int b = a + 1;
+  h ((int) b);
+  if (a > 50)
+    {
+      if (a > b)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function s3 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a <= 9)
+    {
+      {
+        unsigned int b = a + 5;
+
+                unsigned int b = a + 5;
+        h ((int) b);
+        if (b < a)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function s4 (null)
+;; enabled by -tree-original
+
+
+{
+  if (b >= 0 && b <= 10)
+    {
+      h (0);
+      if (a < b)
+        {
+          h (1);
+          if (a > 20)
+            {
+              g1 ();
+            }
+        }
+    }
+}
+
+
+;; Function s5 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a == b)
+    {
+      h (0);
+      if (c == a)
+        {
+          h (1);
+          if (b != c)
+            {
+              g1 ();
+            }
+        }
+    }
+}
+
+
+;; Function s6 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a <= b)
+    {
+      h (0);
+      if (b < a)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function s7 (null)
+;; enabled by -tree-original
+
+
+{
+  if (b > a)
+    {
+      {
+        int d = b - a;
+
+                int d = b - a;
+        h (d);
+        if (d <= 0)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function s8 (null)
+;; enabled by -tree-original
+
+
+{
+  if (p == q)
+    {
+      h (0);
+      if (p != q)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function s9 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a < b)
+    {
+      h (0);
+      if (b < c)
+        {
+          h (1);
+          if (a < c)
+            {
+              g1 ();
+            }
+          else
+            {
+              g2 ();
+            }
+        }
+    }
+}
+
+
+;; Function s10 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a < b)
+    {
+      {
+        int d = b + 3;
+
+                int d = b + 3;
+        h (d);
+        if (d <= a)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+

@@ -479,7 +479,12 @@
              (when (hash-ref copied-blocks dest #f)
                (define stmts*
                  (for/pvector ([g (in-pvector (GBlock-stmts b))])
-                   (define g1 (fold-object-size st (fold-stmt-no-follow st g)))
+                   (define g0 (fold-object-size st (fold-stmt-no-follow st g)))
+                   ;; gimple_fold_call: an arithmetic-overflow call whose
+                   ;; arguments became known
+                   (define g1 (if (gcall? g0)
+                                  (let-values ([(a st1) (fold-arith-overflow-call st g0)]) (if (and a (eq? st1 st)) a g0))
+                                  g0))
                    (if (equal? g1 g) g (stamped g1))))
                (set! cfg (set-block cfg (block-set-stmts b stmts*)))))
            (loop (append (reverse (for/list ([e (in-pvector (cfg-succs cfg dest))]) (GEdge-dest e))) (cdr stack)))]))))

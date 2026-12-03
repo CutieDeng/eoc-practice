@@ -30,6 +30,7 @@
          "tree.rkt"
          "gimple.rkt"
          "builtin-fold.rkt"
+         (only-in "opt/simplify.rkt" simplify-builtin-call-lower)
          (only-in "opt/irange.rkt" tinfo ir-set)
          (only-in "opt/range-info.rkt" set-range-info))
 
@@ -160,12 +161,21 @@
        (cond
          [(gimple-call-noreturn-p g) (values (pvector-cons-right out g) (ld-set-cannot d #t) st)]
          [else
-          ;; "We delay folding of built calls from gimplification to here"
-          (define-values (r st0) (if (gcall-fndecl g) (fold-builtin-call st fndecl g) (values #f st)))
+          ;; "We delay folding of built calls from gimplification to here":
+          ;; fold_stmt, its gimple_simplify (match.pd) first, then
+          ;; gimple_fold_call's gimple_fold_builtin
+          (define-values (rs sts tmps) (if (gcall-fndecl g)
+                                                    (simplify-builtin-call-lower st g (lambda (n) (hash-ref ssa-defs (ssa-name-version n) #f)))
+                                                    (values #f st '())))
+          (define-values (r st0) (cond [rs (values rs sts)]
+                                       [(gcall-fndecl g) (fold-builtin-call st fndecl g)]
+                                       [else (values #f st)]))
           (define st1 (if r st0 (strlen-range st0 g)))
-          (note-def! g)
+          (for-each note-def! (or r (list g)))
+          ;; create_tmp_reg: gimple_add_tmp_var records the temporaries
+          (define d1 (ld-set-decls d (for/fold ([acc (ld-local-decls d)]) ([v (in-list tmps)]) (pvector-cons-right acc v))))
           (values (if r (for/fold ([o out]) ([x (in-list r)]) (pvector-cons-right o x)) (pvector-cons-right out g))
-                  (ld-set-cannot d #f) st1)])]
+                  (ld-set-cannot d1 #f) st1)])]
       [else (note-def! g) (values (pvector-cons-right out g) (ld-set-cannot d #f) st)]))   ; nop/assign/predict/label
 
   ;; lower_function_body

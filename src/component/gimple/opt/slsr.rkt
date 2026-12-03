@@ -333,7 +333,15 @@
     (define ref (if (stmt-vdef g) (gassign-lhs g) (gassign-rhs1 g)))
     (unless (or (not (handled-component-p ref))
                 (eq? (tree-code ref) 'bit_field_ref)
-                (and (eq? (tree-code ref) 'component_ref) (tree-attr (tree-operand ref 1) 'bit-field #f)))
+                (and (eq? (tree-code ref) 'component_ref) (tree-attr (tree-operand ref 1) 'bit-field #f))
+                ;; REALPART / IMAGPART over components only: get_inner_reference
+                ;; has no variable offset, restructure_reference fails
+                (let loop ([e ref] [part? #f])
+                  (cond
+                    [(memq (tree-code e) '(realpart_expr imagpart_expr)) (loop (tree-operand e 0) #t)]
+                    [(eq? (tree-code e) 'component_ref) (loop (tree-operand e 0) part?)]
+                    [(handled-component-p e) #f]
+                    [else part?])))
       (let loop ([e ref])
         (when (handled-component-p e)
           (unless (memq (tree-code e) '(component_ref array_ref))

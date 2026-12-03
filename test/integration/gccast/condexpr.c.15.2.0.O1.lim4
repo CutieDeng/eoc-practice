@@ -1,0 +1,963 @@
+
+;; Function c1 (c1, funcdef_no=0, decl_uid=4465, cgraph_uid=1, symbol_order=0)
+
+void c1 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  unsigned int prev;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  long unsigned int _4;
+  long unsigned int _5;
+  unsigned int * _6;
+  long unsigned int _7;
+  long unsigned int _8;
+  _Bool _10;
+  unsigned int * _21;
+  unsigned int ivtmp_28;
+  _Bool _33;
+  _Bool _34;
+  _Bool _35;
+  long unsigned int _36;
+  long unsigned int _37;
+  unsigned int * _38;
+  unsigned int ivtmp_41;
+
+  <bb 2> [local count: 357878154]:
+  t_14 = a_13(D) + 4294967292;
+  _10 = t_14 <= 9;
+  v_9 = _10 ? a_13(D) : 0;
+  _33 = 0;
+  _34 = 1;
+  _35 = _33 & _34;
+  if (_35 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 10>; [67.00%]
+
+  <bb 10> [local count: 239778364]:
+  _36 = 0;
+  _37 = _36 * 4;
+  _38 = p_16(D) + _37;
+  *_38 = v_9;
+  k_40 = 1;
+  ivtmp_41 = 1;
+  _1 = k_40 == 1;
+  _2 = v_9 == 2;
+  _3 = _1 & _2;
+  if (_3 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 4> [local count: 236235011]:
+  # k_11 = PHI <k_40(10), 0(2)>
+  g (0);
+  _8 = (long unsigned int) k_11;
+  _7 = _8 * 4;
+  _21 = p_16(D) + _7;
+  *_21 = v_9;
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 160651504]:
+  _4 = (long unsigned int) k_40;
+  _5 = _4 * 4;
+  _6 = p_16(D) + _5;
+  *_6 = v_9;
+  k_18 = k_40 + 1;
+  ivtmp_28 = ivtmp_41 + 4294967295;
+
+  <bb 6> [local count: 357878152]:
+  return;
+
+}
+
+
+
+;; Function c2 (c2, funcdef_no=1, decl_uid=4477, cgraph_uid=2, symbol_order=1)
+
+void c2 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  unsigned int prev;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  long unsigned int _4;
+  long unsigned int _5;
+  unsigned int * _6;
+  long unsigned int _7;
+  long unsigned int _8;
+  _Bool _10;
+  unsigned int * _21;
+  unsigned int ivtmp_28;
+  _Bool _33;
+  _Bool _34;
+  _Bool _35;
+  long unsigned int _36;
+  long unsigned int _37;
+  unsigned int * _38;
+  unsigned int ivtmp_41;
+
+  <bb 2> [local count: 357878154]:
+  t_14 = a_13(D) + 4294967292;
+  _10 = t_14 <= 9;
+  v_9 = _10 ? 0 : a_13(D);
+  _33 = 0;
+  _34 = 1;
+  _35 = _33 & _34;
+  if (_35 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 10>; [67.00%]
+
+  <bb 10> [local count: 239778364]:
+  _36 = 0;
+  _37 = _36 * 4;
+  _38 = p_16(D) + _37;
+  *_38 = v_9;
+  k_40 = 1;
+  ivtmp_41 = 1;
+  _1 = k_40 == 1;
+  _2 = v_9 == 7;
+  _3 = _1 & _2;
+  if (_3 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 4> [local count: 236235011]:
+  # k_11 = PHI <k_40(10), 0(2)>
+  g (0);
+  _8 = (long unsigned int) k_11;
+  _7 = _8 * 4;
+  _21 = p_16(D) + _7;
+  *_21 = v_9;
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 160651504]:
+  _4 = (long unsigned int) k_40;
+  _5 = _4 * 4;
+  _6 = p_16(D) + _5;
+  *_6 = v_9;
+  k_18 = k_40 + 1;
+  ivtmp_28 = ivtmp_41 + 4294967295;
+
+  <bb 6> [local count: 357878152]:
+  return;
+
+}
+
+
+
+;; Function d1 (d1, funcdef_no=2, decl_uid=4489, cgraph_uid=3, symbol_order=2)
+
+void d1 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  _Bool _1;
+  sizetype _2;
+  sizetype _3;
+  unsigned int * _4;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+  unsigned int * _14;
+  long unsigned int _15;
+  int _18;
+  long unsigned int _19;
+  unsigned int ivtmp_34;
+  unsigned int ivtmp_35;
+  unsigned int _37;
+  _Bool _47;
+  _Bool _48;
+  _Bool _49;
+  long unsigned int _50;
+  long unsigned int _51;
+  unsigned int * _52;
+  unsigned int ivtmp_55;
+  int _61;
+  sizetype _62;
+  sizetype _63;
+  unsigned int * _64;
+  unsigned int ivtmp_67;
+  int _73;
+  sizetype _74;
+  sizetype _75;
+  unsigned int * _76;
+  unsigned int ivtmp_79;
+  int _85;
+  sizetype _86;
+  sizetype _87;
+  unsigned int * _88;
+  unsigned int ivtmp_91;
+
+  <bb 2> [local count: 214748371]:
+  x_60 = 1;
+  _61 = 8;
+  _62 = (sizetype) _61;
+  _63 = _62 * 4;
+  _64 = p_24(D) + _63;
+  *_64 = x_60;
+  j_66 = 1;
+  ivtmp_67 = 3;
+  x_72 = x_60 + 1;
+  _73 = j_66 + 8;
+  _74 = (sizetype) _73;
+  _75 = _74 * 4;
+  _76 = p_24(D) + _75;
+  *_76 = x_72;
+  j_78 = j_66 + 1;
+  ivtmp_79 = ivtmp_67 + 4294967295;
+  x_84 = x_72 + 1;
+  _85 = j_78 + 8;
+  _86 = (sizetype) _85;
+  _87 = _86 * 4;
+  _88 = p_24(D) + _87;
+  *_88 = x_84;
+  j_90 = j_78 + 1;
+  ivtmp_91 = ivtmp_79 + 4294967295;
+  x_27 = x_84 + 1;
+  _18 = j_90 + 8;
+  _2 = (sizetype) _18;
+  _3 = _2 * 4;
+  _4 = p_24(D) + _3;
+  *_4 = x_27;
+  j_29 = j_90 + 1;
+  ivtmp_34 = ivtmp_91 + 4294967295;
+  _37 = a_21(D) + 4294967288;
+  t_22 = _37 + 4;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? a_21(D) : 0;
+  _47 = 0;
+  _48 = 1;
+  _49 = _47 & _48;
+  if (_49 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 13>; [67.00%]
+
+  <bb 13> [local count: 143881409]:
+  _50 = 0;
+  _51 = _50 * 4;
+  _52 = p_24(D) + _51;
+  *_52 = v_16;
+  k_54 = 1;
+  ivtmp_55 = 1;
+  _6 = k_54 == 1;
+  _7 = v_16 == 11;
+  _8 = _6 & _7;
+  if (_8 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 6> [local count: 141755183]:
+  # k_44 = PHI <k_54(13), 0(2)>
+  g (0);
+  _19 = (long unsigned int) k_44;
+  _15 = _19 * 4;
+  _14 = p_24(D) + _15;
+  *_14 = v_16;
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 96400544]:
+  _9 = (long unsigned int) k_54;
+  _10 = _9 * 4;
+  _11 = p_24(D) + _10;
+  *_11 = v_16;
+  k_26 = k_54 + 1;
+  ivtmp_35 = ivtmp_55 + 4294967295;
+
+  <bb 8> [local count: 214748368]:
+  return;
+
+}
+
+
+
+;; Function d2 (d2, funcdef_no=3, decl_uid=4507, cgraph_uid=4, symbol_order=3)
+
+void d2 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  _Bool _1;
+  sizetype _2;
+  sizetype _3;
+  unsigned int * _4;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+  unsigned int * _14;
+  long unsigned int _15;
+  int _18;
+  long unsigned int _19;
+  unsigned int ivtmp_34;
+  unsigned int ivtmp_35;
+  unsigned int _37;
+  _Bool _47;
+  _Bool _48;
+  _Bool _49;
+  long unsigned int _50;
+  long unsigned int _51;
+  unsigned int * _52;
+  unsigned int ivtmp_55;
+  int _61;
+  sizetype _62;
+  sizetype _63;
+  unsigned int * _64;
+  unsigned int ivtmp_67;
+  int _73;
+  sizetype _74;
+  sizetype _75;
+  unsigned int * _76;
+  unsigned int ivtmp_79;
+  int _85;
+  sizetype _86;
+  sizetype _87;
+  unsigned int * _88;
+  unsigned int ivtmp_91;
+
+  <bb 2> [local count: 214748371]:
+  x_60 = 1;
+  _61 = 8;
+  _62 = (sizetype) _61;
+  _63 = _62 * 4;
+  _64 = p_24(D) + _63;
+  *_64 = x_60;
+  j_66 = 1;
+  ivtmp_67 = 3;
+  x_72 = x_60 + 1;
+  _73 = j_66 + 8;
+  _74 = (sizetype) _73;
+  _75 = _74 * 4;
+  _76 = p_24(D) + _75;
+  *_76 = x_72;
+  j_78 = j_66 + 1;
+  ivtmp_79 = ivtmp_67 + 4294967295;
+  x_84 = x_72 + 1;
+  _85 = j_78 + 8;
+  _86 = (sizetype) _85;
+  _87 = _86 * 4;
+  _88 = p_24(D) + _87;
+  *_88 = x_84;
+  j_90 = j_78 + 1;
+  ivtmp_91 = ivtmp_79 + 4294967295;
+  x_27 = x_84 + 1;
+  _18 = j_90 + 8;
+  _2 = (sizetype) _18;
+  _3 = _2 * 4;
+  _4 = p_24(D) + _3;
+  *_4 = x_27;
+  j_29 = j_90 + 1;
+  ivtmp_34 = ivtmp_91 + 4294967295;
+  _37 = a_21(D) + 4294967288;
+  t_22 = _37 + 4;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? 0 : a_21(D);
+  _47 = 0;
+  _48 = 1;
+  _49 = _47 & _48;
+  if (_49 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 13>; [67.00%]
+
+  <bb 13> [local count: 143881409]:
+  _50 = 0;
+  _51 = _50 * 4;
+  _52 = p_24(D) + _51;
+  *_52 = v_16;
+  k_54 = 1;
+  ivtmp_55 = 1;
+  _6 = k_54 == 1;
+  _7 = v_16 == 7;
+  _8 = _6 & _7;
+  if (_8 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 6> [local count: 141755183]:
+  # k_44 = PHI <k_54(13), 0(2)>
+  g (0);
+  _19 = (long unsigned int) k_44;
+  _15 = _19 * 4;
+  _14 = p_24(D) + _15;
+  *_14 = v_16;
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 96400544]:
+  _9 = (long unsigned int) k_54;
+  _10 = _9 * 4;
+  _11 = p_24(D) + _10;
+  *_11 = v_16;
+  k_26 = k_54 + 1;
+  ivtmp_35 = ivtmp_55 + 4294967295;
+
+  <bb 8> [local count: 214748368]:
+  return;
+
+}
+
+
+
+;; Function d3 (d3, funcdef_no=4, decl_uid=4525, cgraph_uid=5, symbol_order=4)
+
+void d3 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  _Bool _1;
+  sizetype _2;
+  sizetype _3;
+  unsigned int * _4;
+  unsigned int _5;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+  unsigned int * _14;
+  long unsigned int _15;
+  int _18;
+  long unsigned int _19;
+  unsigned int ivtmp_34;
+  unsigned int ivtmp_35;
+  _Bool _47;
+  _Bool _48;
+  _Bool _49;
+  long unsigned int _50;
+  long unsigned int _51;
+  unsigned int * _52;
+  unsigned int ivtmp_55;
+  int _61;
+  sizetype _62;
+  sizetype _63;
+  unsigned int * _64;
+  unsigned int ivtmp_67;
+  int _73;
+  sizetype _74;
+  sizetype _75;
+  unsigned int * _76;
+  unsigned int ivtmp_79;
+  int _85;
+  sizetype _86;
+  sizetype _87;
+  unsigned int * _88;
+  unsigned int ivtmp_91;
+
+  <bb 2> [local count: 214748371]:
+  x_60 = 1;
+  _61 = 8;
+  _62 = (sizetype) _61;
+  _63 = _62 * 4;
+  _64 = p_24(D) + _63;
+  *_64 = x_60;
+  j_66 = 1;
+  ivtmp_67 = 3;
+  x_72 = x_60 + 1;
+  _73 = j_66 + 8;
+  _74 = (sizetype) _73;
+  _75 = _74 * 4;
+  _76 = p_24(D) + _75;
+  *_76 = x_72;
+  j_78 = j_66 + 1;
+  ivtmp_79 = ivtmp_67 + 4294967295;
+  x_84 = x_72 + 1;
+  _85 = j_78 + 8;
+  _86 = (sizetype) _85;
+  _87 = _86 * 4;
+  _88 = p_24(D) + _87;
+  *_88 = x_84;
+  j_90 = j_78 + 1;
+  ivtmp_91 = ivtmp_79 + 4294967295;
+  x_27 = x_84 + 1;
+  _18 = j_90 + 8;
+  _2 = (sizetype) _18;
+  _3 = _2 * 4;
+  _4 = p_24(D) + _3;
+  *_4 = x_27;
+  j_29 = j_90 + 1;
+  ivtmp_34 = ivtmp_91 + 4294967295;
+  _5 = a_21(D) >> 4;
+  t_22 = _5 + 4;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? a_21(D) : 0;
+  _47 = 0;
+  _48 = 1;
+  _49 = _47 & _48;
+  if (_49 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 13>; [67.00%]
+
+  <bb 13> [local count: 143881409]:
+  _50 = 0;
+  _51 = _50 * 4;
+  _52 = p_24(D) + _51;
+  *_52 = v_16;
+  k_54 = 1;
+  ivtmp_55 = 1;
+  _6 = k_54 == 1;
+  _7 = v_16 == 40;
+  _8 = _6 & _7;
+  if (_8 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 6> [local count: 141755183]:
+  # k_44 = PHI <k_54(13), 0(2)>
+  g (0);
+  _19 = (long unsigned int) k_44;
+  _15 = _19 * 4;
+  _14 = p_24(D) + _15;
+  *_14 = v_16;
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 96400544]:
+  _9 = (long unsigned int) k_54;
+  _10 = _9 * 4;
+  _11 = p_24(D) + _10;
+  *_11 = v_16;
+  k_26 = k_54 + 1;
+  ivtmp_35 = ivtmp_55 + 4294967295;
+
+  <bb 8> [local count: 214748368]:
+  return;
+
+}
+
+
+
+;; Function d5 (d5, funcdef_no=5, decl_uid=4544, cgraph_uid=6, symbol_order=5)
+
+void d5 (unsigned int a, unsigned int b, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  _Bool _1;
+  sizetype _2;
+  sizetype _3;
+  unsigned int * _4;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+  unsigned int * _14;
+  long unsigned int _15;
+  int _18;
+  long unsigned int _19;
+  unsigned int ivtmp_35;
+  unsigned int ivtmp_36;
+  unsigned int _38;
+  _Bool _48;
+  _Bool _49;
+  _Bool _50;
+  long unsigned int _51;
+  long unsigned int _52;
+  unsigned int * _53;
+  unsigned int ivtmp_56;
+  int _62;
+  sizetype _63;
+  sizetype _64;
+  unsigned int * _65;
+  unsigned int ivtmp_68;
+  int _74;
+  sizetype _75;
+  sizetype _76;
+  unsigned int * _77;
+  unsigned int ivtmp_80;
+  int _86;
+  sizetype _87;
+  sizetype _88;
+  unsigned int * _89;
+  unsigned int ivtmp_92;
+
+  <bb 2> [local count: 214748371]:
+  x_61 = 1;
+  _62 = 8;
+  _63 = (sizetype) _62;
+  _64 = _63 * 4;
+  _65 = p_25(D) + _64;
+  *_65 = x_61;
+  j_67 = 1;
+  ivtmp_68 = 3;
+  x_73 = x_61 + 1;
+  _74 = j_67 + 8;
+  _75 = (sizetype) _74;
+  _76 = _75 * 4;
+  _77 = p_25(D) + _76;
+  *_77 = x_73;
+  j_79 = j_67 + 1;
+  ivtmp_80 = ivtmp_68 + 4294967295;
+  x_85 = x_73 + 1;
+  _86 = j_79 + 8;
+  _87 = (sizetype) _86;
+  _88 = _87 * 4;
+  _89 = p_25(D) + _88;
+  *_89 = x_85;
+  j_91 = j_79 + 1;
+  ivtmp_92 = ivtmp_80 + 4294967295;
+  x_28 = x_85 + 1;
+  _18 = j_91 + 8;
+  _2 = (sizetype) _18;
+  _3 = _2 * 4;
+  _4 = p_25(D) + _3;
+  *_4 = x_28;
+  j_30 = j_91 + 1;
+  ivtmp_35 = ivtmp_92 + 4294967295;
+  _38 = a_21(D) + 4294967288;
+  t_22 = _38 + 4;
+  _1 = t_22 < b_23(D);
+  v_16 = _1 ? a_21(D) : 0;
+  _48 = 0;
+  _49 = 1;
+  _50 = _48 & _49;
+  if (_50 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 13>; [67.00%]
+
+  <bb 13> [local count: 143881409]:
+  _51 = 0;
+  _52 = _51 * 4;
+  _53 = p_25(D) + _52;
+  *_53 = v_16;
+  k_55 = 1;
+  ivtmp_56 = 1;
+  _6 = k_55 == 1;
+  _7 = v_16 == 11;
+  _8 = _6 & _7;
+  if (_8 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 6> [local count: 141755183]:
+  # k_45 = PHI <k_55(13), 0(2)>
+  g (0);
+  _19 = (long unsigned int) k_45;
+  _15 = _19 * 4;
+  _14 = p_25(D) + _15;
+  *_14 = v_16;
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 96400544]:
+  _9 = (long unsigned int) k_55;
+  _10 = _9 * 4;
+  _11 = p_25(D) + _10;
+  *_11 = v_16;
+  k_27 = k_55 + 1;
+  ivtmp_36 = ivtmp_56 + 4294967295;
+
+  <bb 8> [local count: 214748368]:
+  return;
+
+}
+
+
+
+;; Function d6 (d6, funcdef_no=6, decl_uid=4562, cgraph_uid=7, symbol_order=6)
+
+void d6 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  _Bool _1;
+  sizetype _2;
+  sizetype _3;
+  unsigned int * _4;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+  unsigned int * _14;
+  long unsigned int _15;
+  int _18;
+  long unsigned int _19;
+  unsigned int ivtmp_35;
+  unsigned int ivtmp_36;
+  unsigned int _38;
+  _Bool _48;
+  _Bool _49;
+  _Bool _50;
+  long unsigned int _51;
+  long unsigned int _52;
+  unsigned int * _53;
+  unsigned int ivtmp_56;
+  int _62;
+  sizetype _63;
+  sizetype _64;
+  unsigned int * _65;
+  unsigned int ivtmp_68;
+  int _74;
+  sizetype _75;
+  sizetype _76;
+  unsigned int * _77;
+  unsigned int ivtmp_80;
+  int _86;
+  sizetype _87;
+  sizetype _88;
+  unsigned int * _89;
+  unsigned int ivtmp_92;
+
+  <bb 2> [local count: 214748371]:
+  x_61 = 1;
+  _62 = 8;
+  _63 = (sizetype) _62;
+  _64 = _63 * 4;
+  _65 = p_25(D) + _64;
+  *_65 = x_61;
+  j_67 = 1;
+  ivtmp_68 = 3;
+  x_73 = x_61 + 1;
+  _74 = j_67 + 8;
+  _75 = (sizetype) _74;
+  _76 = _75 * 4;
+  _77 = p_25(D) + _76;
+  *_77 = x_73;
+  j_79 = j_67 + 1;
+  ivtmp_80 = ivtmp_68 + 4294967295;
+  x_85 = x_73 + 1;
+  _86 = j_79 + 8;
+  _87 = (sizetype) _86;
+  _88 = _87 * 4;
+  _89 = p_25(D) + _88;
+  *_89 = x_85;
+  j_91 = j_79 + 1;
+  ivtmp_92 = ivtmp_80 + 4294967295;
+  x_28 = x_85 + 1;
+  _18 = j_91 + 8;
+  _2 = (sizetype) _18;
+  _3 = _2 * 4;
+  _4 = p_25(D) + _3;
+  *_4 = x_28;
+  j_30 = j_91 + 1;
+  ivtmp_35 = ivtmp_92 + 4294967295;
+  _38 = a_21(D) + 4294967288;
+  t_22 = _38 + 4;
+  v_23 = a_21(D) + 20;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? a_21(D) : v_23;
+  _48 = 0;
+  _49 = 1;
+  _50 = _48 & _49;
+  if (_50 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 13>; [67.00%]
+
+  <bb 13> [local count: 143881409]:
+  _51 = 0;
+  _52 = _51 * 4;
+  _53 = p_25(D) + _52;
+  *_53 = v_16;
+  k_55 = 1;
+  ivtmp_56 = 1;
+  _6 = k_55 == 1;
+  _7 = v_16 == 11;
+  _8 = _6 & _7;
+  if (_8 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 6> [local count: 141755183]:
+  # k_45 = PHI <k_55(13), 0(2)>
+  g (0);
+  _19 = (long unsigned int) k_45;
+  _15 = _19 * 4;
+  _14 = p_25(D) + _15;
+  *_14 = v_16;
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 96400544]:
+  _9 = (long unsigned int) k_55;
+  _10 = _9 * 4;
+  _11 = p_25(D) + _10;
+  *_11 = v_16;
+  k_27 = k_55 + 1;
+  ivtmp_36 = ivtmp_56 + 4294967295;
+
+  <bb 8> [local count: 214748368]:
+  return;
+
+}
+
+
+
+;; Function d7 (d7, funcdef_no=7, decl_uid=4580, cgraph_uid=8, symbol_order=7)
+
+void d7 (int a, int * p)
+{
+  int v;
+  int t;
+  int k;
+  int j;
+  int prev;
+  int x;
+  _Bool _1;
+  sizetype _2;
+  sizetype _3;
+  int * _4;
+  unsigned int t.0_5;
+  unsigned int _6;
+  _Bool _7;
+  _Bool _8;
+  _Bool _9;
+  long unsigned int _10;
+  long unsigned int _11;
+  int * _12;
+  int * _15;
+  long unsigned int _16;
+  int _19;
+  long unsigned int _20;
+  unsigned int ivtmp_35;
+  unsigned int ivtmp_36;
+  _Bool _48;
+  _Bool _49;
+  _Bool _50;
+  long unsigned int _51;
+  long unsigned int _52;
+  int * _53;
+  unsigned int ivtmp_56;
+  int _62;
+  sizetype _63;
+  sizetype _64;
+  int * _65;
+  unsigned int ivtmp_68;
+  int _74;
+  sizetype _75;
+  sizetype _76;
+  int * _77;
+  unsigned int ivtmp_80;
+  int _86;
+  sizetype _87;
+  sizetype _88;
+  int * _89;
+  unsigned int ivtmp_92;
+
+  <bb 2> [local count: 214748371]:
+  x_61 = 1;
+  _62 = 8;
+  _63 = (sizetype) _62;
+  _64 = _63 * 4;
+  _65 = p_25(D) + _64;
+  *_65 = x_61;
+  j_67 = 1;
+  ivtmp_68 = 3;
+  x_73 = x_61 + 1;
+  _74 = j_67 + 8;
+  _75 = (sizetype) _74;
+  _76 = _75 * 4;
+  _77 = p_25(D) + _76;
+  *_77 = x_73;
+  j_79 = j_67 + 1;
+  ivtmp_80 = ivtmp_68 + 4294967295;
+  x_85 = x_73 + 1;
+  _86 = j_79 + 8;
+  _87 = (sizetype) _86;
+  _88 = _87 * 4;
+  _89 = p_25(D) + _88;
+  *_89 = x_85;
+  j_91 = j_79 + 1;
+  ivtmp_92 = ivtmp_80 + 4294967295;
+  x_28 = x_85 + 1;
+  _19 = j_91 + 8;
+  _2 = (sizetype) _19;
+  _3 = _2 * 4;
+  _4 = p_25(D) + _3;
+  *_4 = x_28;
+  j_30 = j_91 + 1;
+  ivtmp_35 = ivtmp_92 + 4294967295;
+  t_23 = a_22(D) * 4;
+  t.0_5 = (unsigned int) t_23;
+  _6 = t.0_5 + 4294967295;
+  _1 = _6 <= 35;
+  v_17 = _1 ? a_22(D) : 0;
+  _48 = 0;
+  _49 = 1;
+  _50 = _48 & _49;
+  if (_50 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 13>; [67.00%]
+
+  <bb 13> [local count: 143881409]:
+  _51 = 0;
+  _52 = _51 * 4;
+  _53 = p_25(D) + _52;
+  *_53 = v_17;
+  k_55 = 1;
+  ivtmp_56 = 1;
+  _7 = k_55 == 1;
+  _8 = v_17 == 11;
+  _9 = _7 & _8;
+  if (_9 != 0)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 6> [local count: 141755183]:
+  # k_45 = PHI <k_55(13), 0(2)>
+  g (0);
+  _20 = (long unsigned int) k_45;
+  _16 = _20 * 4;
+  _15 = p_25(D) + _16;
+  *_15 = v_17;
+  goto <bb 8>; [100.00%]
+
+  <bb 7> [local count: 96400544]:
+  _10 = (long unsigned int) k_55;
+  _11 = _10 * 4;
+  _12 = p_25(D) + _11;
+  *_12 = v_17;
+  k_27 = k_55 + 1;
+  ivtmp_36 = ivtmp_56 + 4294967295;
+
+  <bb 8> [local count: 214748368]:
+  return;
+
+}
+
+

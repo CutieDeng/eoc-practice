@@ -1,0 +1,110 @@
+double e1 (double x)
+{
+  double D.4499;
+
+  D.4499 = __builtin_pow (x, 2.0e+0);
+  return D.4499;
+}
+
+
+double e2 (double x)
+{
+  double D.4501;
+
+  D.4501 = __builtin_pow (x, -1.0e+0);
+  return D.4501;
+}
+
+
+double e3 (double x)
+{
+  double D.4503;
+
+  D.4503 = __builtin_pow (x, 3.0e+0);
+  return D.4503;
+}
+
+
+double e4 (double x)
+{
+  double D.4505;
+
+  D.4505 = __builtin_powi (x, 5);
+  return D.4505;
+}
+
+
+double e5 (double x)
+{
+  double D.4507;
+
+  D.4507 = __builtin_powi (x, -3);
+  return D.4507;
+}
+
+
+double e6 (double x)
+{
+  double D.4509;
+
+  D.4509 = __builtin_powi (x, 13);
+  return D.4509;
+}
+
+
+double e7 (int n)
+{
+  double D.4511;
+
+  D.4511 = __builtin_powi (-1.0e+0, n);
+  return D.4511;
+}
+
+
+float e8 (float x)
+{
+  float D.4513;
+
+  D.4513 = __builtin_powif (x, 6);
+  return D.4513;
+}
+
+
+double e9 (double x)
+{
+  double D.4515;
+
+  D.4515 = __builtin_powi (x, 0);
+  return D.4515;
+}
+
+
+double e10 (double x, double y)
+{
+  double D.4517;
+
+  _1 = __builtin_pow (x, 2.0e+0);
+  _2 = __builtin_pow (y, 2.0e+0);
+  D.4517 = _1 + _2;
+  return D.4517;
+}
+
+
+double e11 (double x)
+{
+  double D.4519;
+
+  D.4519 = __builtin_powi (x, 300);
+  return D.4519;
+}
+
+
+float e12 (float x)
+{
+  float D.4521;
+
+  D.4521 = __builtin_powf (x, 2.0e+0);
+  return D.4521;
+}
+
+

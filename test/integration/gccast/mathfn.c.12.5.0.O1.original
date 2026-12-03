@@ -1,0 +1,112 @@
+
+;; Function m1 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_pow (ABS_EXPR <x>, e);
+}
+
+
+;; Function m2 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_tan (x);
+}
+
+
+;; Function m3 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_exp (x) + __builtin_log (x);
+}
+
+
+;; Function m4 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = __builtin_cbrt (x);
+
+  g = 1.0e+0;
+    double y = __builtin_cbrt (x);
+  return y + g;
+}
+
+
+;; Function m5 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = __builtin_sin (x);
+
+  *p = 2.0e+0;
+    double y = __builtin_sin (x);
+  return *p + y;
+}
+
+
+;; Function m6 (null)
+;; enabled by -tree-original
+
+
+{
+  gi = 3;
+  (void) __builtin_cos (x);
+  return gi;
+}
+
+
+;; Function m7 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = __builtin_atan2 (x, 1.0e+0);
+
+    double y = __builtin_atan2 (x, 1.0e+0);
+  g = y;
+  return __builtin_atan2 (x, 1.0e+0);
+}
+
+
+;; Function m8 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_expf (x) * __builtin_logf (x);
+}
+
+
+;; Function m9 (null)
+;; enabled by -tree-original
+
+
+{
+  double a = __builtin_fmod (x, 3.0e+0);
+  double b = __builtin_fmod (x, 3.0e+0);
+
+    double a = __builtin_fmod (x, 3.0e+0);
+    double b = __builtin_fmod (x, 3.0e+0);
+  return a - b;
+}
+
+
+;; Function m10 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = c != 0 ? ABS_EXPR <x> : 2.0e+0;
+
+    double y = c != 0 ? ABS_EXPR <x> : 2.0e+0;
+  return __builtin_fmax (y, 1.0e+0) + __builtin_cbrt (y);
+}
+

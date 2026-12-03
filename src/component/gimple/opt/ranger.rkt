@@ -42,20 +42,43 @@
 ;; block by block: PHIs from the incoming path edge, other definitions
 ;; folded with the path's ranges, names exported on each path edge
 ;; through GORI; names defined outside the path take the ranger's range
-;; on entry to the path.  The path relation oracle is not ported.
+;; on entry to the path.  In resolve mode (GCC >= 13) a path_oracle
+;; (relation.rkt) on top of the dom_oracle collects the PHI equivalences,
+;; the statements' and the outgoing edges' relations at the path's entry
+;; (jt_fur_source); the exit condition folds with its relation.  The
+;; non-resolve query (ethread) still sees only same-name relations.
 ;;
 ;; Inferred ranges: nonzero names after a dereference (GCC >= 13: the
 ;; infer oracle; GCC 12: non_null_ref, see the section below).
 ;;
 ;; Floating point ranges (GCC >= 13, frange.rkt): constants, copies,
-;; NEGATE_EXPR, ABS_EXPR, PHIs, the ordered and equality comparisons
-;; (fold_range), cfn_copysign of a built-in copysign, a call's
-;; nonnegative result; any other float operator is VARYING and GORI does
-;; not refine float operands (range-op-float's op1_range / op2_range are
-;; not ported).  The franges stay inside the ranger and go to
+;; NEGATE_EXPR, ABS_EXPR, PLUS / MINUS / MULT / RDIV_EXPR, PHIs, the
+;; ordered and equality comparisons (fold_range), cfn_copysign of a
+;; built-in copysign, a call's nonnegative result; any other float
+;; operator is VARYING (a known NaN operand gives NaN).  GORI refines
+;; float operands through range-op-float's op1_range / op2_range
+;; (frange.rkt fr-op-range: the ordered and equality comparisons,
+;; identity, NEGATE, ABS, PLUS / MINUS / MULT / RDIV, the unordered
+;; comparisons); conversions give nothing.  The franges stay inside the ranger and go to
 ;; set_range_info at the export; the passes' queries see #f for them.
 ;;
-;; Not ported: the relation oracle (every relation is VARYING), IFN_ASSUME, the range-op
+;; Relations (GCC >= 13, relation.rkt): the ranger cache's dom_oracle.
+;; fur_stmt / fur_depend query it in the statement's block and pass the
+;; relation to range-op's fold (relop_early_resolve, the equivalence fold,
+;; the MINUS / XOR relation effects; frelop_early_resolve for floats);
+;; fur_depend registers lhs_op1_relation / lhs_op2_relation (copies, PLUS,
+;; MINUS, RSHIFT), the relations of a folded GIMPLE_COND on its outgoing
+;; edges (register_outgoing_edges) and a PHI's single SSA argument;
+;; relation_fold_and_or; fill_block_cache refines with equivalences.
+;; GCC 12 has no oracle here (its DOM ranges are modelled separately).
+;;
+;; GORI (GCC >= 13) solves a statement's operands with the relation its
+;; LHS implies between them (a comparison's op1_op2_relation, passed down
+;; the def chain): create_trio, refine_using_relation through the
+;; definition of one operand from the other, and operator_plus /
+;; operator_minus op1_range's adjust_op1_for_overflow.
+;;
+;; Not ported: IFN_ASSUME, the range-op
 ;; inferences (use_rangeops), SCEV and PHI analysis (not initialized by the
 ;; passes that use the ranger so far), prange (pointers are unsigned
 ;; bit-ranges, see range-op.rkt).
@@ -77,6 +100,7 @@
          (prefix-in i: (only-in "irange.rkt" tinfo ti-type irange-ti ir-varying ir-undefined ir-undefined? ir-varying?
                                 ir-singleton ir-equal? ir-union ir-intersect ir-nonzero ir-nonnegative ir-cast-type))
          "frange.rkt"
+         (only-in "real-value.rkt" rv rv-compare)
          (only-in "nonnegative.rkt" tree-expr-nonnegative)
          "range-op.rkt"
          (except-in "range-info.rkt" gimple-range-global set-range-info)
@@ -84,6 +108,7 @@
          (only-in "fold.rkt" type-precision* type-unsigned?*)
          (only-in "fnspec.rkt" call-fnspec fnspec-known? fnspec-returns-arg call-builtin-code)
          "addr-nonzero.rkt"
+         "relation.rkt"
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent))
 
 (provide ranger-evrp-phis? ranger-loop-info make-ranger
@@ -115,7 +140,8 @@
            switch-edges          ; (src . dest) -> irange
            [stack #:mutable]     ; m_stmt_list
            [update #:mutable]    ; LIFO update list of blocks
-           infer))               ; version -> hasheqv bb -> #t (inferred nonzero)
+           infer                 ; version -> hasheqv bb -> #t (inferred nonzero)
+           orc))                 ; box: the relation oracle (GCC >= 13) or #f
 
 (define (st-of r) (R-st r))
 
@@ -201,17 +227,24 @@
     [else (let ([l (stmt-lhs g)]) (and l (tree-type l)))]))
 
 ;; gimple_range_op_handler: (values code op1 op2) or (values #f #f #f)
+;; the range-op table: the integer operators, and for float operands also
+;; the float table (RDIV_EXPR, the unordered comparisons) and REAL_CST /
+;; PAREN_EXPR
+(define float-ro-codes '(rdiv_expr real_cst paren_expr unlt_expr unle_expr ungt_expr unge_expr uneq_expr
+                         ltgt_expr ordered_expr unordered_expr))
+(define (ro-supported/type? st code ty)
+  (or (ro-supported? code) (and (float-ti? st ty) (memq code float-ro-codes) #t)))
 (define (handler st g)
   (cond
     [(gcond? g)
-     (if (and (ro-supported? (gcond-code g)) (supported-type? st (tree-type (gcond-lhs g))))
+     (if (and (ro-supported/type? st (gcond-code g) (tree-type (gcond-lhs g))) (supported-type? st (tree-type (gcond-lhs g))))
          (values (gcond-code g) (gcond-lhs g) (gcond-rhs g))
          (values #f #f #f))]
     [(gassign? g)
      (define code (gassign-code g))
      (define op1 (gassign-rhs1 g))
      (cond
-       [(and (ro-supported? code) op1 (supported-type? st (tree-type op1)))
+       [(and op1 (ro-supported/type? st code (tree-type op1)) (supported-type? st (tree-type op1)))
         (values code op1 (gassign-rhs2 g))]
        [else (values #f #f #f)])]
     [else (values #f #f #f)]))
@@ -256,7 +289,18 @@
       (for-each note! (stmt-def-names g))
       (for-each note! (stmt-use-names g))))
   (define r (R st fndecl m dom names (make-hasheqv) (make-hasheqv) 0 (make-hash) (make-hasheqv)
-               (make-hasheqv) (make-hasheqv) (make-hasheqv) (make-hash) '() '() (make-hasheqv)))
+               (make-hasheqv) (make-hasheqv) (make-hasheqv) (make-hash) '() '() (make-hasheqv) (box #f)))
+  ;; ranger_cache: create_relation_oracle (a dom_oracle with transitives)
+  (when (>= (gcc-major-version st) 13)
+    (set-box! (R-orc r)
+              (make-relation-oracle (lambda (bb) (idom r bb))
+                                    (lambda (v) (let ([n (hash-ref (R-names r) v #f)])
+                                                  (and n (not (ssa-default-def? n)) (def-bb r n))))
+                                    (lambda (v) #t)
+                                    #:zero-uses? (lambda (v) (let ([n (hash-ref (R-names r) v #f)])
+                                                               (or (not n) (null? (mfn-imm-uses m n)))))
+                                    #:prec-of (lambda (v) (let ([n (hash-ref (R-names r) v #f)])
+                                                            (if n (type-precision* st (tree-type n)) 0))))))
   ;; ranger_cache: the exports of every block, in index order
   (for ([bb (in-range 0 (add1 (for/fold ([mx 1]) ([b (in-pvector (cfg-bbs c))]) (max mx b))))])
     (when (or (= bb ENTRY-BB) (= bb 1) (cfg-block c bb)) (exports r bb)))
@@ -296,7 +340,7 @@
     [(gcall-internal? g)
      (define fn (gcall-fn g))
      (define name (and fn (tree-attr fn 'internal-fn #f)))
-     (and name (member name '("POPCOUNT" "CLZ" "CTZ" "FFS" "PARITY" "CLRSB"))
+     (and name (member name '("POPCOUNT" "CLZ" "CTZ" "FFS" "PARITY" "CLRSB" "SQRT"))
           (string-append "BUILT_IN_" name))]
     [else (call-builtin-code st g)]))
 
@@ -478,8 +522,16 @@
 ;; GORI: operand ranges from an outgoing edge
 ;; ------------------------------------------------------------
 
-;; a range source: get-operand (expr) and get-phi-operand (expr src dest)
-(struct src-q (operand phi-operand dep))
+;; a range source: get-operand (expr) and get-phi-operand (expr src dest);
+;; DEP registers a dependency (fur_depend); GORI? is fur_source::gori ()
+;; being set (fur_depend, and the path query's jt_fur_source)
+;; REL answers query_relation (OP1, OP2); BB is the statement's block
+;; (fur_stmt) or #f; REG? registers relations (fur_depend); ORC is the
+;; query's relation oracle (range_of_phi's src.query ()->relation ())
+;; PREC: jt_fur_source::register_relation into the path oracle, or #f
+(struct src-q (operand phi-operand dep gori? rel bb reg? orc [prec #:auto]) #:auto-value #f)
+;; the path query's jt_fur_source (resolve mode)
+(struct jt-src src-q (rec))
 
 (define (logical-stmt? st g)
   (and (gassign? g)
@@ -489,7 +541,10 @@
 
 (define (op-type x) (tree-type x))
 
-(define (compute-operand-range r sid lhs name src)
+;; REL: a value_relation (list KIND OP1 OP2) from the statement that led
+;; here (GCC >= 13: GORI solves with the relation of a comparison's
+;; operands), or #f
+(define (compute-operand-range r sid lhs name src [rel #f])
   (define st (st-of r))
   (define g (stmt r sid))
   (cond
@@ -498,7 +553,7 @@
      (define op1 (gswitch-index g))
      (cond
        [(ssa-name=? op1 name) lhs]
-       [(and (range-ssa? st op1) (in-chain? r name op1)) (compute-operand-range r (def-id r op1) lhs name src)]
+       [(and (range-ssa? st op1) (in-chain? r name op1)) (compute-operand-range r (def-id r op1) lhs name src rel)]
        [else #f])]
     [else
      (define-values (code a b) (handler st g))
@@ -506,9 +561,14 @@
        [(not code) #f]
        [else
         (define op1 (and (range-ssa? st a) a)) (define op2 (and b (range-ssa? st b) b))
+        ;; the relation the LHS implies between the two operands
+        (define vrel
+          (or (and (>= (major r) 13) op1 op2
+                   (let ([k (op1-op2-relation code lhs)]) (and (not (eq? k 'varying)) (list k op1 op2))))
+              rel))
         (cond
-          [(and op1 (ssa-name=? op1 name)) (compute-operand1-range r g code a b lhs src)]
-          [(and op2 (ssa-name=? op2 name)) (compute-operand2-range r g code a b lhs src)]
+          [(and op1 (ssa-name=? op1 name)) (compute-operand1-range r g code a b lhs src vrel)]
+          [(and op2 (ssa-name=? op2 name)) (compute-operand2-range r g code a b lhs src vrel)]
           [else
            (define in1 (and op1 (in-chain? r name op1)))
            (define in2 (and op2 (in-chain? r name op2)))
@@ -519,25 +579,94 @@
                       [(in-chain? r op2 op1) (values #t #f)]
                       [else (values #t #t)])]
                [else (values in1 in2)]))
+           (define (vin? x y) (and (ssa-name? x) (ssa-name? y) (in-chain? r x y)))
            (cond
              [(and (not c1) (not c2)) #f]
-             [(ir-varying? lhs) #f]                      ; no relation to use
+             ;; a VARYING LHS: only a relation whose names are in the
+             ;; operands' def chains, or relate the statement's LHS to one
+             ;; of them, can help
+             [(and (ir-varying? lhs)
+                   (not (and vrel
+                             (let ([v1 (cadr vrel)] [v2 (caddr vrel)] [l (stmt-lhs g)])
+                               (or (and c1 (vin? v1 op1) (vin? v2 op1))
+                                   (and c2 (or (vin? v1 op2) (vin? v2 op2)))
+                                   (and l (ssa-name? l) (ssa-name=? v1 l) (or (and op1 (ssa-name=? v2 op1)) (and op2 (ssa-name=? v2 op2))))
+                                   (and l (ssa-name? l) (ssa-name=? v2 l) (or (and op1 (ssa-name=? v1 op1)) (and op2 (ssa-name=? v1 op2)))))))))
+              #f]
+             [(and (logical-stmt? st g) (ir-varying? lhs)) #f]
              [(logical-stmt? st g)
               (define-values (t1 f1) (logical-operands r g code lhs name src op1 c1))
               (define-values (t2 f2) (logical-operands r g code lhs name src op2 c2))
               (logical-combine r code lhs t1 f1 t2 f2)]
              [(and c1 c2)
-              (define vr (compute-operand2-range r g code a b lhs src))
-              (define x (and vr (compute-operand-range r (def-id r op2) vr name src)))
-              (define vr1 (and x (compute-operand1-range r g code a b lhs src)))
-              (define y (and vr1 (compute-operand-range r (def-id r op1) vr1 name src)))
+              (define vr (compute-operand2-range r g code a b lhs src vrel))
+              (define x (and vr (compute-operand-range r (def-id r op2) vr name src vrel)))
+              (define vr1 (and x (compute-operand1-range r g code a b lhs src vrel)))
+              (define y (and vr1 (compute-operand-range r (def-id r op1) vr1 name src vrel)))
               (and y (let-values ([(z _c) (ir-intersect x y)]) z))]
              [c1
-              (define vr (compute-operand1-range r g code a b lhs src))
-              (and vr (compute-operand-range r (def-id r op1) vr name src))]
+              (define vr (compute-operand1-range r g code a b lhs src vrel))
+              (and vr (compute-operand-range r (def-id r op1) vr name src vrel))]
              [else
-              (define vr (compute-operand2-range r g code a b lhs src))
-              (and vr (compute-operand-range r (def-id r op2) vr name src))])])])]))
+              (define vr (compute-operand2-range r g code a b lhs src vrel))
+              (and vr (compute-operand-range r (def-id r op2) vr name src vrel))])])])]))
+
+;; value_relation::create_trio (LHS OP1 OP2) of VREL -> (values lhs-op1 lhs-op2 op1-op2)
+(define (create-trio vrel lhs op1 op2)
+  (define k (car vrel)) (define n1 (cadr vrel)) (define n2 (caddr vrel))
+  (define (is? x y) (and x y (ssa-name? x) (ssa-name? y) (ssa-name=? x y)))
+  (values (cond [(and (is? lhs n1) (is? op1 n2)) k] [(and (is? lhs n2) (is? op1 n1)) (rel-swap k)] [else 'varying])
+          (cond [(and (is? lhs n1) (is? op2 n2)) k] [(and (is? lhs n2) (is? op2 n1)) (rel-swap k)] [else 'varying])
+          (cond [(and (is? op1 n1) (is? op2 n2)) k] [(and (is? op1 n2) (is? op2 n1)) (rel-swap k)] [(is? op1 op2) 'eq] [else 'varying])))
+
+;; gori_compute::refine_using_relation: with K between OP1 and OP2, one
+;; defined from the other by a binary statement, solve the use through the
+;; definition (op1_range / op2_range with K as lhs_op1 / lhs_op2) and fold
+;; the definition again -> (values op1-range op2-range)
+(define (refine-using-relation r op1 r1 op2 r2 src k0)
+  (define st (st-of r))
+  (define (isect a b) (let-values ([(x _c) (ir-intersect a b)]) x))
+  (cond
+    [(memq k0 '(varying eq undefined)) (values r1 r2)]
+    [(or (frange? r1) (frange? r2)) (values r1 r2)]
+    [else
+     (define op1-def? (in-chain? r op2 op1))
+     (cond
+       [(not (or op1-def? (in-chain? r op1 op2))) (values r1 r2)]
+       [else
+        (define def-op (if op1-def? op1 op2)) (define use-op (if op1-def? op2 op1))
+        (define k (if op1-def? k0 (rel-swap k0)))
+        (define did (def-id r def-op))
+        (define dg (and did (not (mfn-phi? (R-m r) did)) (stmt r did)))
+        (define-values (dcode d1 d2) (if dg (handler st dg) (values #f #f #f)))
+        (define def-r (if op1-def? r1 r2))
+        (cond
+          [(not (and dcode d2)) (values r1 r2)]
+          [(and (ssa-name? d1) (ssa-name=? d1 use-op))
+           (define other ((src-q-operand src) d2))
+           (define type (tree-type d1))
+           (define new (and other (not (frange? other)) (ro-op1 st dcode type def-r other k)))
+           (cond
+             [(not new) (values r1 r2)]
+             [op1-def?
+              (define r2* (isect r2 new))
+              (values (isect r1 (ro-fold st dcode type r2* other)) r2*)]
+             [else
+              (define r1* (isect r1 new))
+              (values r1* (isect r2 (ro-fold st dcode type r1* other)))])]
+          [(and (ssa-name? d2) (ssa-name=? d2 use-op))
+           (define other ((src-q-operand src) d1))
+           (define type (tree-type d2))
+           (define new (and other (not (frange? other)) (ro-op2 st dcode type def-r other k)))
+           (cond
+             [(not new) (values r1 r2)]
+             [op1-def?
+              (define r2* (isect r2 new))
+              (values (isect r1 (ro-fold st dcode type other r2*)) r2*)]
+             [else
+              (define r1* (isect r1 new))
+              (values r1* (isect r2 (ro-fold st dcode type other r1*)))])]
+          [else (values r1 r2)])])]))
 
 (define (range-is-either-true-or-false? x)
   (and (not (ir-undefined? x)) (or (ir-singleton x) (not (ir-contains? x 0)))))
@@ -578,33 +707,244 @@
          (isect f1 f2)
          (unite (unite (isect t1 t2) (isect t1 f2)) (isect f1 t2)))]))
 
-(define (compute-operand1-range r g code a b lhs src)
+(define (compute-operand1-range r g code a b lhs src [vrel #f])
   (define st (st-of r))
-  (define op1-range ((src-q-operand src) a))
+  (define-values (lhs-op1 _lo2 op-op) (if vrel (create-trio vrel (stmt-lhs g) a b) (values 'varying 'varying 'varying)))
+  (define op1-range0 ((src-q-operand src) a))
+  (define op2-range0 (and b ((src-q-operand src) b)))
+  ;; refine_using_relation with the operands' relation
+  (define-values (op1-range op2-range*)
+    (if (and b (not (eq? op-op 'varying)) (ssa-name? a) (ssa-name? b) op1-range0 op2-range0)
+        (refine-using-relation r a op1-range0 b op2-range0 src op-op)
+        (values op1-range0 op2-range0)))
   (define res
     (cond
-      ;; range-op-float's op1_range is not ported
-      [(or (frange? op1-range) (and b (float-ti? st (op-type b)))) #f]
-      [b (define op2-range ((src-q-operand src) b))
+      ;; range-op-float's op1_range (calc_op1: an undefined op2 solves as VARYING)
+      [(frange? op1-range)
+       (cond
+         [b (define op2-range ((src-q-operand src) b))
+            (cond
+              [(not (frange? op2-range)) #f]
+              [(fr-undefined? op2-range)
+               (and (not (gassign-unary? g)) (fr-op-range st code (op-type a) lhs (fr-varying (op-type b)) (same-names a b)))]
+              [else (fr-op-range st code (op-type a) lhs op2-range (same-names a b))])]
+         [(fr-undefined? op1-range) #f]
+         [else (fr-op-range st code (op-type a) lhs op1-range)])]
+      [(and b (float-ti? st (op-type b))) #f]
+      [b (define op2-range op2-range*)
          (if (ir-undefined? op2-range)
-             (and (not (gassign-unary? g)) (ro-op1 st code (op-type a) lhs (ir-varying (tinfo st (op-type b)))))
-             (ro-op1 st code (op-type a) lhs op2-range))]
+             (and (not (gassign-unary? g)) (ro-op1 st code (op-type a) lhs (ir-varying (tinfo st (op-type b))) lhs-op1))
+             (ro-op1 st code (op-type a) lhs op2-range lhs-op1))]
       [else (if (ir-undefined? op1-range) #f (ro-op1 st code (op-type a) lhs op1-range))]))
   (and res (let-values ([(x _c) (ir-intersect res op1-range)]) x)))
 
-(define (compute-operand2-range r g code a b lhs src)
+(define (compute-operand2-range r g code a b lhs src [vrel #f])
   (define st (st-of r))
-  (define op1-range ((src-q-operand src) a))
-  (define op2-range ((src-q-operand src) b))
+  (define-values (_lo1 lhs-op2 op-op) (if vrel (create-trio vrel (stmt-lhs g) a b) (values 'varying 'varying 'varying)))
+  (define-values (op1-range op2-range)
+    (let ([x1 ((src-q-operand src) a)] [x2 ((src-q-operand src) b)])
+      (if (and (not (eq? op-op 'varying)) (ssa-name? a) (ssa-name? b) x1 x2)
+          (refine-using-relation r a x1 b x2 src op-op)
+          (values x1 x2))))
   (define res
     (cond
+      ;; range-op-float's op2_range (calc_op2)
+      [(and (frange? op2-range) (frange? op1-range))
+       (fr-op-range st code (op-type b) lhs (if (fr-undefined? op1-range) (fr-varying (op-type a)) op1-range)
+                    (same-names a b) #t)]
       [(or (frange? op2-range) (frange? op1-range)) #f]
       [(ir-undefined? op1-range)
-        (ro-op2 st code (op-type b) lhs (ir-varying (tinfo st (op-type a))))]
-      [else (ro-op2 st code (op-type b) lhs op1-range)]))
+        (ro-op2 st code (op-type b) lhs (ir-varying (tinfo st (op-type a))) lhs-op2)]
+      [else (ro-op2 st code (op-type b) lhs op1-range lhs-op2)]))
   (and res (let-values ([(x _c) (ir-intersect res op2-range)]) x)))
 
 (define (gassign-unary? g) (and (gassign? g) (not (gassign-rhs2 g))))
+;; the relation oracle's answer for two operands: a name equals itself
+(define (same-names a b) (if (and (ssa-name? a) (ssa-name? b) (ssa-name=? a b)) 'eq 'varying))
+
+;; ------------------------------------------------------------
+;; relations (value-relation.cc through relation.rkt, GCC >= 13)
+;; ------------------------------------------------------------
+
+(define (oracle r) (unbox (R-orc r)))
+(define (note-name! r x) (hash-set! (R-names r) (ver x) x))
+;; relation_oracle::query (stmt in BB, SSA1, SSA2)
+(define (rel-at r bb a b)
+  (cond
+    [(not (and (ssa-name? a) (ssa-name? b))) 'varying]
+    [(not (oracle r)) (same-names a b)]
+    [else (rel-query (oracle r) bb (ver a) (ver b))]))
+;; relation_oracle::query (edge): the destination when it has a single
+;; predecessor, else the source
+(define (rel-on-edge r s d a b) (rel-at r (if (single-pred? r d) d s) a b))
+;; relation_oracle::record (gimple *): an equivalence of a PHI result
+;; with an argument defined in the PHI's block is not registered
+(define (record-stmt! r bb g k a b)
+  (define o (oracle r))
+  (when (and o (not (memq k '(varying #f))))
+    (note-name! r a) (note-name! r b)
+    (unless (and (eq? k 'eq) (gphi? g)
+                 (let* ([def (gphi-result g)] [arg (if (ssa-name=? def a) b a)])
+                   (eqv? (def-bb r arg) bb)))
+      (rel-record! o bb k (ver a) (ver b)))))
+;; relation_oracle::record (edge): only into a single-predecessor destination
+(define (record-edge! r s d k a b)
+  (define o (oracle r))
+  (when (and o (not (memq k '(varying #f))) (single-pred? r d))
+    (note-name! r a) (note-name! r b)
+    (rel-record! o d k (ver a) (ver b))))
+
+;; op1_op2_relation of a comparison whose result is LHS (irange, prange
+;; and frange operands alike); VARYING for other codes
+(define (op1-op2-relation code lhs)
+  (define rels (case code [(eq_expr) '(ne . eq)] [(ne_expr) '(eq . ne)] [(lt_expr) '(ge . lt)] [(le_expr) '(gt . le)]
+                 [(gt_expr) '(le . gt)] [(ge_expr) '(lt . ge)] [else #f]))
+  (cond
+    [(not rels) 'varying]
+    [(ir-undefined? lhs) 'undefined]
+    [(ir-zero? lhs) (car rels)]
+    [(not (ir-contains? lhs 0)) (cdr rels)]
+    [else 'varying]))
+
+;; lhs_op1_relation / lhs_op2_relation (WHICH 1 or 2) for the integer and
+;; pointer operators: the identity (EQ), PLUS (by the other operand's sign
+;; and the overflow), MINUS (unsigned: op1 >= op2 makes lhs <= op1),
+;; RSHIFT (nonnegative operands: lhs <= op1); casts and masks by 2^n - 1
+;; give partial equivalences; floats none
+(define (lhs-op-relation st code which lhs r1 r2 rel)
+  (cond
+    [(or (frange? lhs) (frange? r1) (and r2 (frange? r2))) 'varying]
+    [else
+     (case code
+       [(ssa_name) (if (and (= which 1) (not (ir-undefined? lhs))) 'eq 'varying)]
+       [(plus_expr) (if (= which 1) (plus-lhs-relation lhs r1 r2) (plus-lhs-relation lhs r2 r1))]
+       [(minus_expr)
+        (if (and (= which 1) (not (ir-undefined? r1)) (ti-uns (irange-ti r1)) (memq rel '(gt ge))) 'le 'varying)]
+       [(rshift_expr)
+        (if (and (= which 1) (not (ir-undefined? r1)) (not (ir-undefined? r2))
+                 (>= (ir-lower r1) 0) (>= (ir-lower r2) 0))
+            'le 'varying)]
+       ;; operator_cast: a partial equivalence of the smaller precision,
+       ;; unless a sign extension of a possibly negative operand
+       [(nop_expr convert_expr)
+        (cond
+          [(or (not (= which 1)) (ir-undefined? lhs) (ir-undefined? r1)) 'varying]
+          [else
+           (define lt (irange-ti lhs)) (define ot (irange-ti r1))
+           (if (and (not (ti-uns ot)) (> (ti-prec lt) (ti-prec ot)) (< (ir-lower r1) 0))
+               'varying
+               (bits->pe (min (ti-prec lt) (ti-prec ot))))])]
+       ;; operator_bitwise_and: X & 0xff / 0xffff / 0xffffffff / 2^64-1
+       [(bit_and_expr)
+        (cond
+          [(or (not (= which 1)) (ir-undefined? lhs) (ir-undefined? r1) (ir-undefined? r2)) 'varying]
+          [(not (ir-singleton r2)) 'varying]
+          [else
+           (define t2 (irange-ti r2))
+           (define mask (bitwise-and (ir-singleton r2) (sub1 (arithmetic-shift 1 (ti-prec t2)))))
+           (define mask-prec (for/first ([b '(8 16 32 64)] #:when (= mask (sub1 (arithmetic-shift 1 b)))) b))
+           (bits->pe (min (ti-prec (irange-ti r1)) (or mask-prec 0)))])]
+       [else 'varying])]))
+(define (plus-lhs-relation lhs op1 op2)
+  (cond
+    [(or (ir-undefined? lhs) (ir-undefined? op1) (ir-undefined? op2)) 'varying]
+    [(ir-zero? op2) 'eq]
+    [else
+     (define t (irange-ti lhs))
+     (define-values (ovf1 ovf2)
+       (if (ti-wraps t)
+           (let-values ([(_a o1) (wi-add (ir-lower op1) (ir-lower op2) t)]
+                        [(_b o2) (wi-add (ir-upper op1) (ir-upper op2) t)])
+             (values o1 o2))
+           (values 'none 'none)))
+     (define lo (ir-lower op2)) (define hi (ir-upper op2))
+     (cond
+       [(and (eq? ovf1 'none) (eq? ovf2 'none) (> lo 0)) 'gt]
+       [(and (eq? ovf1 'none) (eq? ovf2 'none) (>= lo 0)) 'ge]
+       [(and (eq? ovf1 'none) (eq? ovf2 'none) (< hi 0)) 'lt]
+       [(and (eq? ovf1 'none) (eq? ovf2 'none) (<= hi 0)) 'le]
+       [(and (not (eq? ovf1 'none)) (eq? ovf1 ovf2) (> lo 0)) 'lt]
+       [(and (not (eq? ovf1 'none)) (eq? ovf1 ovf2) (>= lo 0)) 'le]
+       [(and (not (eq? ovf1 'none)) (eq? ovf1 ovf2) (< hi 0)) 'gt]
+       [(and (not (eq? ovf1 'none)) (eq? ovf1 ovf2) (<= hi 0)) 'ge]
+       [(not (ir-contains? op2 0)) 'ne]
+       [else 'varying])]))
+
+;; fur_source::register_outgoing_edges for the GIMPLE_COND G of BB whose
+;; range is LHS: the condition's own relation on each executable edge into
+;; a single-predecessor block, then the relations of the boolean GORI
+;; exports of BB whose range on the edge is a singleton
+(define (register-outgoing-edges! r bb g lhs)
+  (define st (st-of r))
+  (define bt (tinfo st (boolean-type st)))
+  (define ss (succs r bb))
+  (define (live d)
+    (and (single-pred? r d)
+         (let* ([e (find-edge (cfg r) bb d)]
+                [er (if (edge-flag? e EDGE-TRUE-VALUE) (range-true bt) (range-false bt))]
+                [x (ir-intersect* er lhs)])
+           (and (not (ir-undefined? x)) (cons d x)))))
+  (define edges (filter values (map live (if (= 2 (length ss)) ss '()))))
+  (unless (null? edges)
+    (define-values (code a b) (handler st g))
+    (when (and code (range-ssa? st a) (range-ssa? st b))
+      (for ([e (in-list edges)])
+        (record-edge! r bb (car e) (op1-op2-relation code (cdr e)) a b)))
+    (for ([v (in-list (sort (hash-keys (exports r bb)) <))])
+      (define name (name-of r v))
+      (when (eq? (type-code st (tree-type name)) 'boolean_type)
+        (define did (def-id r name))
+        (define dg (and did (not (mfn-phi? (R-m r) did)) (stmt r did)))
+        (define-values (dcode d1 d2) (if dg (handler st dg) (values #f #f #f)))
+        (when (and dcode (range-ssa? st d1) d2 (range-ssa? st d2))
+          (for ([e (in-list edges)])
+            (define x (gori-edge-range r bb (car e) name (ranger-q r)))
+            (when (and x (not (ir-undefined? x)) (ir-singleton x))
+              (record-edge! r bb (car e) (op1-op2-relation dcode x) d1 d2))))))))
+
+;; fold_using_range::relation_fold_and_or: X = C1 & C2 (or |) of two
+;; comparisons of the same two names folds by their relations
+(define (relation-fold-and-or r g src x)
+  (define st (st-of r))
+  (define code (and (gassign? g) (gassign-code g)))
+  (define is-and (memq code '(bit_and_expr truth_and_expr)))
+  (define (bool? t) (eq? (type-code st (tree-type t)) 'boolean_type))
+  (define (deps n)
+    (define did (def-id r n))
+    (define dg (and did (not (mfn-phi? (R-m r) did)) (stmt r did)))
+    (define-values (c a b) (if dg (handler st dg) (values #f #f #f)))
+    (and c (range-ssa? st a) b (range-ssa? st b) (list c a b)))
+  (cond
+    [(not (and (oracle r) (src-q-gori? src))) x]
+    [(or (ir-undefined? x) (ir-singleton x)) x]
+    [(not (or is-and (memq code '(bit_ior_expr truth_or_expr)))) x]
+    [else
+     (define lhs (gassign-lhs g)) (define s1 (gassign-rhs1 g)) (define s2 (gassign-rhs2 g))
+     (define h1 (and (range-ssa? st s1) s2 (range-ssa? st s2) lhs (bool? lhs) (bool? s1) (bool? s2) (deps s1)))
+     (define h2 (and h1 (deps s2)))
+     (cond
+       [(not (and h1 h2)) x]
+       ;; HONOR_NANS
+       [(frange-type? st (tree-type (cadr h1))) x]
+       [else
+        (define reverse
+          (cond
+            [(and (ssa-name=? (cadr h1) (cadr h2)) (ssa-name=? (caddr h1) (caddr h2))) #f]
+            [(and (ssa-name=? (cadr h1) (caddr h2)) (ssa-name=? (caddr h1) (cadr h2))) #t]
+            [else 'none]))
+        (define bt (tinfo st (boolean-type st)))
+        (define rel1 (op1-op2-relation (car h1) (range-true bt)))
+        (define rel2* (op1-op2-relation (car h2) (range-true bt)))
+        (cond
+          [(eq? reverse 'none) x]
+          [(or (eq? rel1 'varying) (eq? rel2* 'varying)) x]
+          [else
+           (define rel2 (if reverse (rel-negate rel2*) rel2*))
+           (define t (tinfo st (tree-type lhs)))
+           (cond
+             [(and is-and (eq? (rel-intersect rel1 rel2) 'undefined)) (ir-set t 0 0)]
+             [(and (not is-and) (eq? (rel-union rel1 rel2) 'varying)) (ir-set t 1 1)]
+             [else x])])])]))
 
 ;; gori_compute::edge_range_p with the range query Q -> irange or #f
 (define (gori-edge-range r src dest name q)
@@ -625,19 +965,39 @@
 (define (q-expr q) (vector-ref q 0))
 (define (q-edge q) (vector-ref q 1))
 
-;; fur_stmt: operands at statement SID through Q
-(define (stmt-src r sid q)
+;; fur_stmt: operands at statement SID through Q (GORI?: the path
+;; query's jt_fur_source)
+(define (stmt-src r sid q [gori? #f])
+  (define bb (and sid (bb-of r sid)))
+  (define kind (q-kind q))
   (src-q (lambda (x) ((q-expr q) x sid))
          (lambda (x s d) ((q-edge q) s d x))
-         #f))
+         #f gori?
+         (cond
+           ;; the ranger and its cache share the dom_oracle
+           [(and (eq? kind 'oracle) (oracle r)) (lambda (a b) (rel-at r bb a b))]
+           ;; the global query: the default oracle
+           [(and (eq? kind 'global) (oracle r)) (lambda (a b) 'varying)]
+           [else same-names])
+         bb #f
+         (and (eq? kind 'oracle) (oracle r))))
 ;; fur_edge: operands on an edge
 (define (edge-src r s d q)
   (src-q (lambda (x) ((q-edge q) s d x))
          (lambda (x s2 d2) ((q-edge q) s2 d2 x))
-         #f))
+         #f #f
+         ;; fur_edge: fur_source's query_relation, no relation
+         (if (oracle r) (lambda (a b) 'varying) same-names)
+         #f #f
+         (and (eq? (q-kind q) 'oracle) (oracle r))))
+;; a query vector's relation oracle: 'oracle (the ranger, its cache),
+;; 'global (the global query) or 'none (the path query: its path oracle
+;; is not ported)
+(define (q-kind q) (if (> (vector-length q) 2) (vector-ref q 2) 'none))
 (define (global-q r)
   (vector (lambda (x sid) (global-range-of r x))
-          (lambda (s d x) (global-range-of r x))))
+          (lambda (s d x) (global-range-of r x))
+          'global))
 (define (global-range-of r x)
   (define st (st-of r))
   (cond
@@ -656,8 +1016,12 @@
   (define res
     (cond
       [(and (gassign? g) (eq? (gassign-code g) 'addr_expr)) (range-of-address r g src)]
+      [(and (gassign? g) (memq (gassign-code g) '(realpart_expr imagpart_expr))
+            (integral-type-p st (tree-type (gassign-lhs g))))
+       (range-of-part r g)]
       [(handler? st g) (range-of-range-op r g src)]
       [(gphi? g) (range-of-phi r sid g src)]
+      [(and (gassign? g) (eq? (gassign-code g) 'cond_expr)) (range-of-cond-expr r g src)]
       ;; gimple_range_op_handler::maybe_builtin_call (GCC >= 13): a call
       ;; whose fnspec returns its first argument folds to that argument's
       ;; range (cfn_pass_through_arg1)
@@ -673,7 +1037,9 @@
     [else
      (define t (irange-ti res))
      (define res1
-       (if (and (ir-varying? res) (integral-type-p st (ti-type t)) (stmt-nonnegative? r g 0))
+       ;; fold_stmt: a VARYING integral result of a non-negative statement
+       ;; (GCC >= 13; GCC 12 has it only for calls, range_of_call)
+       (if (and (>= (major r) 13) (ir-varying? res) (integral-type-p st (ti-type t)) (stmt-nonnegative? r g 0))
            (ir-nonnegative t)
            res))
      (cond
@@ -684,26 +1050,144 @@
             res1)]
        [else res1])]))
 
+;; fold_using_range::range_of_cond_expr: the arms narrowed by
+;; condexpr-adjust, then the chosen arm when the condition's range is a
+;; singleton, else the union of the arms
+(define (range-of-cond-expr r g src)
+  (define st (st-of r))
+  (define type (tree-type (gassign-lhs g)))
+  (cond
+    [(not (supported-type? st type)) #f]
+    [else
+     (define cnd (gassign-rhs1 g))
+     (define cr (and (or (ssa-name? cnd) (eq? (tree-code cnd) 'integer_cst)) ((src-q-operand src) cnd)))
+     (define r10 ((src-q-operand src) (gassign-rhs2 g)))
+     (define r20 ((src-q-operand src) (gassign-rhs3 g)))
+     (define-values (r1 r2) (if (and r10 r20) (condexpr-adjust r g src r10 r20) (values r10 r20)))
+     (cond
+       [(not (and r1 r2)) #f]
+       [(and cr (not (frange? cr)) (not (ir-undefined? cr)) (ir-singleton cr))
+        => (lambda (v) (if (zero? v) r2 r1))]
+       [else (let-values ([(u _c) (ir-union r1 r2)]) u)])]))
+
+;; condexpr_adjust (GCC 12 gori_compute, GCC >= 13 fold_using_range):
+;; for COND ? OP1 : OP2 where COND compares one SSA name C with a value
+;; (GCC 12: the comparison is COND itself; GCC >= 13: COND's defining
+;; statement), solve C on the true and false outcomes (op1_range /
+;; op2_range of the comparison, intersected with C's range) and, when an
+;; arm is an SSA name in C's def chain, intersect its range with
+;; compute_operand_range of C's definition for that outcome.  Only a
+;; source with a GORI (fur_depend, the path query) adjusts.  C itself is
+;; not in its own chain, so an arm equal to C is not narrowed.
+(define (condexpr-adjust r g src r1 r2)
+  (define st (st-of r))
+  (define op1 (gassign-rhs2 g)) (define op2 (gassign-rhs3 g))
+  (define ssa1 (and (range-ssa? st op1) op1))
+  (define ssa2 (and (range-ssa? st op2) op2))
+  (define cnd (gassign-rhs1 g))
+  ;; the comparison: (values code operand0 operand1) or #f
+  (define-values (code ca cb)
+    (cond
+      [(not (src-q-gori? src)) (values #f #f #f)]
+      [(not (or ssa1 ssa2)) (values #f #f #f)]
+      [(< (major r) 13)
+       (if (eq? (tree-code-class st (tree-code cnd)) 'tcc_comparison)
+           (values (tree-code cnd) (tree-operand cnd 0) (tree-operand cnd 1))
+           (values #f #f #f))]
+      [(ssa-name? cnd)
+       (define d (def-id r cnd))
+       (define dg (and d (not (mfn-phi? (R-m r) d)) (stmt r d)))
+       (if (and dg (gassign? dg) (eq? (tree-code-class st (gassign-code dg)) 'tcc_comparison))
+           (values (gassign-code dg) (gassign-rhs1 dg) (gassign-rhs2 dg))
+           (values #f #f #f))]
+      [else (values #f #f #f)]))
+  (define type (and code (tree-type ca)))
+  (define float? (and type (float-ti? st type)))
+  (define c1 (and code (range-ssa? st ca) ca))
+  (define c2 (and code (range-ssa? st cb) cb))
+  (cond
+    [(not code) (values r1 r2)]
+    ;; value_range::supports_type_p (GCC 12: range_op_handler for an
+    ;; integral or pointer type) and range_compatible_p
+    [(not (if (< (major r) 13)
+              (or (integral-type-p st type) (pointer-type-p st type))
+              (supported-type? st type)))
+     (values r1 r2)]
+    [(not (and (= (type-precision* st type) (type-precision* st (tree-type cb)))
+               (eq? (type-unsigned?* st type) (type-unsigned?* st (tree-type cb)))))
+     (values r1 r2)]
+    ;; exactly one SSA name in the condition
+    [(eq? (and c1 #t) (and c2 #t)) (values r1 r2)]
+    [else
+     (define cl ((src-q-operand src) ca))
+     (define cr ((src-q-operand src) cb))
+     (define cond-name (or c1 c2))
+     (define def (def-id r cond-name))
+     (define bt (tinfo st (boolean-type st)))
+     (define (solve lhs)
+       (cond
+         [(not (and cl cr)) #f]
+         [float? (and (frange? cl) (frange? cr) (fr-op-range st code type lhs (if c1 cr cl) 'varying (not c1)))]
+         [(or (frange? cl) (frange? cr)) #f]
+         [c1 (ro-op1 st code type lhs cr)]
+         [else (ro-op2 st code type lhs cl)]))
+     (define f0 (solve (range-false bt)))
+     (define t0 (and f0 (solve (range-true bt))))
+     (cond
+       [(not (and f0 t0)) (values r1 r2)]
+       [else
+        (define own (if c1 cl cr))
+        (define cond-false (ir-intersect* f0 own))
+        (define cond-true (ir-intersect* t0 own))
+        (define (narrow x ssa lhs)
+          (define tmp (and ssa def (in-chain? r ssa cond-name) (compute-operand-range r def lhs ssa src)))
+          (if tmp (ir-intersect* x tmp) x))
+        (define r1* (narrow r1 ssa1 cond-true))
+        (define r2* (narrow r2 ssa2 cond-false))
+        (values r1* r2*)])]))
+(define (ir-intersect* a b) (let-values ([(x _c) (ir-intersect a b)]) x))
+
 (define (range-of-range-op r g src)
   (define st (st-of r))
   (define-values (code a b) (handler st g))
   (define type (stmt-range-type st g))
   (define lhs (stmt-lhs g))
   (define range1 ((src-q-operand src) a))
+  (define bb (src-q-bb src))
+  ;; fur_depend::register_relation of LHS with an operand
+  (define (register-lhs! which x r1 r2 rel)
+    (define op (if (= which 1) a b))
+    (cond
+      [(and lhs (jt-src? src) (range-ssa? st op))
+       ((jt-src-rec src) (lhs-op-relation st code which x r1 r2 rel) lhs op)]
+      [(and lhs (src-q-reg? src) bb (range-ssa? st op))
+       (record-stmt! r bb g (lhs-op-relation st code which x r1 r2 rel) lhs op)]))
+  ;; a GIMPLE_COND: register_outgoing_edges
+  (define (register-cond! x)
+    (when (and (not lhs) (gcond? g) (src-q-reg? src) bb (not (frange? x)))
+      (register-outgoing-edges! r bb g x)))
   (cond
     [(frange? range1)
      ;; range-op-float: the unary identity, negate and abs, the ordered
      ;; comparisons; VARYING for the operators not ported
      (define range2 (and b ((src-q-operand src) b)))
+     (define rel (if (and b range2) ((src-q-rel src) a b) 'varying))
      (define x
        (or (cond
-             [(and b (frange? range2)) (fr-fold-compare st code type range1 range2)]
+             [(and b (frange? range2) (eq? (tree-code-class st code) 'tcc_comparison))
+              (fr-fold-compare st code type range1 range2 rel)]
+             [(and b (frange? range2) (float-ti? st type))
+              (fr-fold-binary st code type range1 range2 rel)]
              [b #f]
-             [else (fr-fold-unary st code type range1)])
+             [(fr-fold-unary st code type range1) => values]
+             ;; range_operator::fold_range's default with a VARYING op2
+             [(float-ti? st type) (fr-fold-binary st code type range1 (fr-varying type))]
+             [else #f])
            (ir-varying (tinfo st type))))
      (when (and lhs (src-q-dep src))
        (when (range-ssa? st a) ((src-q-dep src) lhs a))
        (when (and b (range-ssa? st b)) ((src-q-dep src) lhs b)))
+     (when b (register-cond! x))
      x]
     [(and (not b) (float-ti? st type))
      ;; an integer operand converted to a float type (not ported)
@@ -712,11 +1196,17 @@
     [(not b)
      (define x (ro-fold st code type range1 (ir-varying (tinfo st type))))
      (when (and lhs (src-q-dep src) (range-ssa? st a)) ((src-q-dep src) lhs a))
+     (register-lhs! 1 x range1 range1 'varying)
      x]
     [else
      (define range2 ((src-q-operand src) b))
-     (define x (ro-fold st code type range1 range2))
+     (define rel ((src-q-rel src) a b))
+     (define x0 (ro-fold st code type range1 range2 rel))
+     (define x (if (frange? x0) x0 (relation-fold-and-or r g src x0)))
      (when (and lhs (src-q-dep src)) ((src-q-dep src) lhs a) ((src-q-dep src) lhs b))
+     (register-lhs! 1 x range1 range2 rel)
+     (register-lhs! 2 x range1 range2 rel)
+     (register-cond! x)
      x]))
 
 ;; GCC 12 DOM: evrp_range_analyzer::record_ranges_from_phis.  A PHI with
@@ -834,24 +1324,38 @@
     [else
      (define t (tinfo st type))
      (define bb (bb-of r sid))
+     (define orc (src-q-orc src))
      (let/ec return
-       (define-values (acc single seen?)
-         (for/fold ([acc (ir-undefined t)] [single #f] [seen? #f]) ([a (in-pvector (gphi-args g))])
+       ;; an argument equivalent to the PHI result on its edge adds to
+       ;; EQV instead (used when every argument is one)
+       (define-values (acc eqv single seen?)
+         (for/fold ([acc (ir-undefined t)] [eqv (ir-undefined t)] [single #f] [seen? #f]) ([a (in-pvector (gphi-args g))])
            (define arg (cdr a))
            (cond
-             [(and (ssa-name? arg) (ssa-name=? arg def)) (values acc single seen?)]
+             [(and (ssa-name? arg) (ssa-name=? arg def)) (values acc eqv single seen?)]
              [else
               (define ar ((src-q-phi-operand src) arg (car a) bb))
-              (define acc1 (if (ir-undefined? ar) acc (let-values ([(u _c) (ir-union acc ar)]) u)))
+              (define equiv? (and orc (not (ir-undefined? ar)) (eq? (rel-on-edge r (car a) bb arg def) 'eq)))
+              (define acc1 (if (or (ir-undefined? ar) equiv?) acc (let-values ([(u _c) (ir-union acc ar)]) u)))
+              (define eqv1 (if equiv? (let-values ([(u _c) (ir-union eqv ar)]) u) eqv))
               (when (and (not (ir-undefined? ar)) (src-q-dep src) (range-ssa? st arg)) ((src-q-dep src) def arg))
               (define single1 (cond [(not seen?) arg] [(and single (equal? single arg)) single] [else #f]))
               (when (and (ir-varying? acc1) (not single1)) (return acc1))
-              (values acc1 single1 #t)])))
+              (values acc1 eqv1 single1 #t)])))
+       (define acc* (if (and (ir-undefined? acc) (not (ir-undefined? eqv))) eqv acc))
        (cond
+         [(and single (range-ssa? st single))
+          ;; the PHI result equals SINGLE unless the PHI's block dominates
+          ;; an incoming edge of it (PR 108139, 109462)
+          (when (and (src-q-reg? src)
+                     (not (for/or ([a (in-pvector (gphi-args g))])
+                            (and (equal? (cdr a) single) (dominated-by? r (car a) bb)))))
+            (record-stmt! r bb g 'eq def single))
+          acc*]
          [(and single (not (ssa-name? single)))
           (define ar ((src-q-operand src) single))
-          (if (ir-singleton ar) ar acc)]
-         [else acc]))]))
+          (if (ir-singleton ar) ar acc*)]
+         [else acc*]))]))
 
 ;; the first argument of a call cfn_pass_through_arg1 applies to, or #f
 ;; (the lhs and the argument of a supported type; GORI's op1_range through
@@ -893,6 +1397,20 @@
           [(neg) n]
           [(pos) a]
           [else (let-values ([(u _c) (fr-union a n)]) u)])])]
+    ;; cfn_sqrt with darwin's libm_function_max_error (~0U: no bound on
+    ;; the error): a known NaN or a negative argument gives a NaN, else
+    ;; VARYING, without NaN for an argument that is not a NaN nor below 0
+    ;; (CASE_CFN_SQRT and CASE_CFN_SQRT_FN: the _FloatN forms too)
+    [(regexp-match? #px"^BUILT_IN_SQRT(F|L|F16|F32|F64|F128|F32X|F64X|F128X)?$" (or (call-range-code st g) ""))
+     (define lh ((src-q-operand src) (car ops)))
+     (for-each dep! ops)
+     (cond
+       [(not (frange? lh)) (fr-varying ty)]
+       [(fr-undefined? lh) (fr-varying ty)]
+       [(or (fr-known-nan? lh) (rv-compare 'lt_expr (frange-max lh) (rv 'zero #t 0 #f))) (fr-set-nan ty)]
+       [(and (not (fr-maybe-nan? lh)) (not (rv-compare 'lt_expr (frange-min lh) (rv 'zero #f 0 #f))))
+        (fr-clear-nan (fr-varying ty))]
+       [else (fr-varying ty)])]
     [else (for-each dep! ops) (fr-varying ty)]))
 
 ;; the ranges of the bit-counting built-ins: GCC 15's gimple-range-op.cc
@@ -1012,6 +1530,33 @@
        [else (ir-varying t)])]
     ;; "= &a": tree_single_nonzero_warnv_p
     [(address-nonzero? st e) (ir-nonzero t)]
+    [else (ir-varying t)]))
+
+;; REALPART_EXPR / IMAGPART_EXPR: range-op's op_unknown (VARYING), then
+;; gimple_range_adjustment: the IMAGPART of an .ADD / SUB / MUL_OVERFLOW
+;; (GCC 15 also .UADDC / .USUBC) or .ATOMIC_COMPARE_EXCHANGE result is a
+;; boolean VARYING cast to the lhs type (range_cast)
+(define (range-of-part r g)
+  (define st (st-of r))
+  (define t (tinfo st (tree-type (gassign-lhs g))))
+  (define x (tree-operand (gassign-rhs1 g) 0))
+  (define d (and (ssa-name? x) (let ([id (def-id r x)]) (and id (stmt r id)))))
+  (define ifn (and d (gcall? d) (gcall-internal? d) (gcall-fn d) (tree-attr (gcall-fn d) 'internal-fn #f)))
+  (cond
+    [(and (eq? (gassign-code g) 'imagpart_expr) ifn
+          (member ifn (append '("ADD_OVERFLOW" "SUB_OVERFLOW" "MUL_OVERFLOW" "ATOMIC_COMPARE_EXCHANGE")
+                              (if (>= (major r) 13) '("UADDC" "USUBC") '()))))
+     ;; range_cast of [0, 1] (a 1-bit signed type: [-1, 0])
+     (ro-fold st 'nop_expr (ti-type t) (ir-varying (tinfo st (boolean-type st))) (ir-varying t))]
+    ;; a COMPLEX_CST definition: the part's value (GCC 15: the IMAGPART only
+    ;; of an INTEGER_TYPE element)
+    [(and d (gassign? d) (eq? (gassign-code d) 'complex_cst) (eq? (tree-code (gassign-rhs1 d)) 'complex_cst)
+          (or (eq? (gassign-code g) 'realpart_expr) (< (major r) 13)
+              (eq? (type-code st (type-type st (tree-type (gassign-rhs1 d)))) 'integer_type)))
+     (define part (tree-attr (gassign-rhs1 d) (if (eq? (gassign-code g) 'realpart_expr) 'real 'imag)))
+     (if (and part (eq? (tree-code part) 'integer_cst))
+         (let ([v (integer-cst-value part)]) (ir-set t v v))
+         (ir-varying t))]
     [else (ir-varying t)]))
 
 ;; gimple_stmt_nonnegative_warnv_p (the syntactic subset)
@@ -1268,7 +1813,8 @@
 
 (define (cache-q r)
   (vector (lambda (x sid) (cache-range-of-expr r x sid))
-          (lambda (s d x) (cache-range-on-edge r s d x))))
+          (lambda (s d x) (cache-range-on-edge r s d x))
+          'oracle))
 
 (define (edge-range r src dest name mode)
   ;; the inferred ranges on exit from SRC, unless the edge is EH or abnormal
@@ -1302,8 +1848,47 @@
 
 (define (fill-block-cache! r name bb)
   (unless (on-entry r name bb)
-    (define x (range-from-dom r name bb 'fill))
+    (define x (equiv-refine r name bb (range-from-dom r name bb 'fill)))
     (set-on-entry! r name bb x)))
+
+;; fill_block_cache: the full equivalences of NAME at BB whose definition
+;; strictly dominates BB and that have edge ranges refine the range
+;; (their range_from_dom, read only); not above
+;; param_vrp_sparse_threshold (3000) blocks
+(define (equiv-refine r name bb x)
+  (define o (oracle r))
+  (cond
+    [(or (not o) (> (last-basic-block (cfg r)) 3000)) x]
+    [else
+     (define prec (type-precision* (st-of r) (tree-type name)))
+     ;; FOR_EACH_PARTIAL_AND_FULL_EQUIV: the full equivalences, then the
+     ;; partial ones (a partial equivalence narrower than NAME is skipped;
+     ;; its range is cast to NAME's type)
+     (for/fold ([acc x]) ([e (in-list (append (for/list ([v (in-list (rel-full-equivs o bb (ver name)))]) (cons v 'eq))
+                                              (rel-partial-equivs o (ver name))))])
+       (define v (car e)) (define rel (cdr e))
+       (define en (hash-ref (R-names r) v #f))
+       (define ebb (and en (def-bb r en)))
+       (cond
+         [(not en) acc]
+         [(and (not (eq? rel 'eq)) (> prec (pe->bits rel))) acc]
+         [(not (has-edge-range? r en)) acc]
+         [(or (eqv? ebb bb) (and ebb (not (dominated-by? r bb ebb)))) acc]
+         [else
+          (define er0 (range-from-dom r en bb 'read))
+          (define er (cond
+                       [(not er0) #f]
+                       [(eq? rel 'eq) (adjust-equivalence-range er0)]
+                       [(frange? er0) #f]
+                       [else (ro-fold (st-of r) 'nop_expr (tree-type name) er0 (ir-varying (tinfo (st-of r) (tree-type name))))]))
+          (if er (ir-intersect* acc er) acc)]))]))
+;; adjust_equivalence_range: a float range with a zero gets both zeros
+(define (adjust-equivalence-range x)
+  (cond
+    [(and (frange? x) (not (fr-undefined? x))
+          (or (fr-contains? x (rv 'zero #f 0 #f)) (fr-contains? x (rv 'zero #t 0 #f))))
+     (let-values ([(u _c) (fr-union x (fr-set (frange-type x) (rv 'zero #t 0 #f) (rv 'zero #f 0 #f)))]) u)]
+    [else x]))
 
 ;; range_from_dom -> irange or #f
 (define (range-from-dom r name start mode)
@@ -1406,13 +1991,20 @@
 
 (define (ranger-q r)
   (vector (lambda (x sid) (rg-range-of-expr r x sid))
-          (lambda (s d x) (rg-range-on-edge r s d x))))
+          (lambda (s d x) (rg-range-on-edge r s d x))
+          'oracle))
 
-;; fur_depend: operands through the ranger, dependencies registered
+;; fur_depend: operands through the ranger, dependencies registered.
+;; In the GCC 12 DOM mode the ranger stands for evrp_range_analyzer,
+;; whose extract_range_from_cond_expr has no condexpr_adjust
 (define (depend-src r sid)
+  (define bb (bb-of r sid))
   (src-q (lambda (x) (rg-range-of-expr r x sid))
          (lambda (x s d) (rg-range-on-edge r s d x))
-         (lambda (lhs op) (register-dependency! r lhs op))))
+         (lambda (lhs op) (register-dependency! r lhs op))
+         (not (ranger-evrp-phis?))
+         (if (oracle r) (lambda (a b) (rel-at r bb a b)) same-names)
+         bb (and (oracle r) #t) (oracle r)))
 
 (define (fold-internal r sid name) (fold-stmt r sid (depend-src r sid) name))
 
@@ -1619,12 +2211,33 @@
 ;;   statement); an UNDEFINED answer marks the path unreachable
 ;;   ((unreachable?) = unreachable_path_p).
 (define (rg-path-query r path deps resolve?)
+  (define-values (expr undef _po) (rg-path-query* r path deps resolve?))
+  (values expr undef))
+;; -> (values range-of undefined-path? path-oracle-or-#f)
+(define (rg-path-query* r path deps resolve?)
   (define st (st-of r))
   (define m (R-m r))
   (define blocks (list->vector path))
   (define n (vector-length blocks))
   (define on-path (for/hasheqv ([bb (in-list path)]) (values bb #t)))
   (define entry (vector-ref blocks 0))
+  ;; the path relation oracle (GCC >= 13, resolve mode): reset_path with
+  ;; the ranger's dom_oracle as its root
+  (define po (and resolve? (oracle r) (make-path-oracle (oracle r) (lambda (v) #t))))
+  (define (po-record! k a b)
+    (when (and po (not (memq k '(varying #f))) (ssa-name? a) (ssa-name? b))
+      (note-name! r a) (note-name! r b)
+      (path-record! po entry k (ver a) (ver b))))
+  ;; jt_fur_source: relations queried and registered at the path's entry
+  (define (jt-src-at did)
+    (jt-src (lambda (x) ((q-expr q) x did))
+            (lambda (x s d) ((q-edge q) s d x))
+            #f #t
+            (lambda (a b) (if (and (ssa-name? a) (ssa-name? b)) (path-query po entry (ver a) (ver b)) 'varying))
+            (bb-of r did) #f #f
+            po-record!))
+  ;; EDGE_DFS_BACK: the destination dominates the source
+  (define (back-edge? s d) (dominated-by? r s d))
   (define cache (make-hasheqv))
   (define undefined-path #f)
   (define pos 0)
@@ -1659,9 +2272,11 @@
       [(not (and did (eqv? (bb-of r did) bb))) #f]
       [(hash-ref cache (ver x) #f) => values]
       [else
-       (define y (if (mfn-phi? m did)
-                     (range-in-phi x did)
-                     (or (fold-stmt r did (stmt-src r did q) x) (ir-varying (tinfo st (tree-type x))))))
+       (define y (cond
+                   [(mfn-phi? m did) (range-in-phi x did)]
+                   [else
+                    (when po (path-killing-def! po (ver x)))
+                    (or (fold-stmt r did (if po (jt-src-at did) (stmt-src r did q #t)) x) (ir-varying (tinfo st (tree-type x))))]))
        ;; the inferred ranges in BB (GCC >= 13 for pointers only)
        (if (or (< (major r) 13) (ptr-name? r x)) (infer-adjust* r y x bb) y)]))
   ;; ssa_range_in_phi
@@ -1699,6 +2314,19 @@
   (for ([i (in-range n)])
     (set! pos i)
     (define bb (vector-ref blocks i))
+    ;; compute_phi_relations: a PHI result in the dependencies equals its
+    ;; argument from the previous block (not across a back edge, not an
+    ;; argument defined in BB)
+    (when (and po (> i 0))
+      (define prev (vector-ref blocks (sub1 i)))
+      (for ([pid (in-list (mfn-phis m bb))])
+        (define g (stmt r pid))
+        (define res (gphi-result g))
+        (when (dep? res)
+          (define arg (for/first ([pa (in-pvector (gphi-args g))] #:when (= (car pa) prev)) (cdr pa)))
+          (when (and arg (range-ssa? st arg) (not (back-edge? prev bb)) (not (eqv? (def-bb r arg) bb)))
+            (path-killing-def! po (ver res))
+            (po-record! 'eq arg res)))))
     ;; compute_ranges_in_block
     (for ([x (in-list dep-names)] #:when (eqv? (def-bb r x) bb)) (hash-remove! cache (ver x)))
     ;; the PHIs first, simultaneously (an argument defined in BB is not
@@ -1719,10 +2347,33 @@
     ;; the dependencies exported to the next block
     (unless (= i (sub1 n))
       (define next (vector-ref blocks (add1 i)))
+      ;; relations may be invalidated across a back edge: no root
+      (when (and po (back-edge? bb next)) (path-reset! po #f))
       (define ex (exports r bb))
       (for ([x (in-list dep-names)] #:when (hash-ref ex (ver x) #f))
         (define y (gori-edge-range r bb next x q))
-        (when y (hash-set! cache (ver x) (meet y (get-cache x))))))
+        (when y (hash-set! cache (ver x) (meet y (get-cache x)))))
+      ;; compute_outgoing_relations: register_outgoing_edges for the edge
+      ;; to NEXT through jt_fur_source
+      (when po
+        (define g (let ([id (mfn-last m bb)]) (and id (stmt r id))))
+        (when (and g (gcond? g))
+          (define bt (tinfo st (boolean-type st)))
+          (define e (find-edge (cfg r) bb next))
+          (define lhs-r (if (edge-flag? e EDGE-TRUE-VALUE) (range-true bt) (range-false bt)))
+          (define-values (code a b) (handler st g))
+          (when (and code (range-ssa? st a) (range-ssa? st b))
+            (po-record! (op1-op2-relation code lhs-r) a b))
+          (for ([v (in-list (sort (hash-keys ex) <))])
+            (define name (name-of r v))
+            (when (eq? (type-code st (tree-type name)) 'boolean_type)
+              (define did (def-id r name))
+              (define dg (and did (not (mfn-phi? m did)) (stmt r did)))
+              (define-values (dcode d1 d2) (if dg (handler st dg) (values #f #f #f)))
+              (when (and dcode (range-ssa? st d1) d2 (range-ssa? st d2))
+                (define x (gori-edge-range r bb next name q))
+                (when (and x (not (ir-undefined? x)) (ir-singleton x))
+                  (po-record! (op1-op2-relation dcode x) d1 d2))))))))
     ;; adjust_for_non_null_uses: the pointer dependencies with an
     ;; inferred range in BB
     (for ([x (in-list dep-names)] #:when (ptr-name? r x))
@@ -1730,7 +2381,7 @@
       (unless (and c (ir-nonzero? c))
         (define-values (y changed) (infer-adjust r (or c (ir-varying (tinfo st (tree-type x)))) x bb))
         (when changed (hash-set! cache (ver x) y)))))
-  (values expr (lambda () undefined-path)))
+  (values expr (lambda () undefined-path) po))
 
 ;; gimple_ranger::range_of_expr without a statement: the cached global
 ;; range, else the range of the definition
@@ -1752,12 +2403,14 @@
            (append (hash-keys (rg-gori-imports r exit-bb))
                    (for/list ([x (list a b)] #:when (and (ssa-name? x) (supported-type? st (tree-type x)))) (ver x))))
           <))
-  (define-values (range-of _unreachable?) (rg-path-query r path (for/list ([v (in-list deps)]) (name-of r v)) #t))
+  (define-values (range-of _unreachable? po) (rg-path-query* r path (for/list ([v (in-list deps)]) (name-of r v)) #t))
   (define ra (range-of a #f))
   (define rb (range-of b #f))
-  (and ra rb (ro-supported? code)
+  ;; jt_fur_source::query_relation at the path's entry
+  (define rel (if (and po (ssa-name? a) (ssa-name? b)) (path-query po (car path) (ver a) (ver b)) 'varying))
+  (and ra rb (or (ro-supported? code) (and (frange? ra) (memq code float-ro-codes) #t))
        (let ([res (cond
-                    [(and (frange? ra) (frange? rb)) (fr-fold-compare st code (boolean-type st) ra rb)]
+                    [(and (frange? ra) (frange? rb)) (fr-fold-compare st code (boolean-type st) ra rb rel)]
                     [(or (frange? ra) (frange? rb)) #f]
-                    [else (ro-fold st code (boolean-type st) ra rb)])])
+                    [else (ro-fold st code (boolean-type st) ra rb rel)])])
          (and res (not (ir-undefined? res)) (ir-singleton res)))))

@@ -8,8 +8,10 @@
 ;;
 ;; (call-fnspec st g) -> string, "" when unknown.  gimple_call_fnspec: an
 ;; internal call's internal_fn_fnspec (the port has none), the "fn spec"
-;; attribute of the call's function type (the import has attribute
-;; names only and C declarations do not carry one), then builtin_fnspec
+;; attribute of the call's function type (the math built-ins' ".C" /
+;; ".P" under -fmath-errno, from builtin-attrs.def ATTR_ERRNOCONST /
+;; ATTR_ERRNOPURE; the import gives attribute names and printed values),
+;; then builtin_fnspec
 ;; for a BUILT_IN_NORMAL callee (gimple_call_builtin_p; the argument
 ;; types are taken as compatible).  The C++ operator new / delete cases
 ;; are not reachable from C.
@@ -118,8 +120,23 @@
 
 ;; gimple_call_fnspec
 (define (call-fnspec st g)
-  (define code (call-builtin-code st g))
-  (if code (builtin-fnspec st code) ""))
+  (cond
+    [(gcall-internal? g) ""]
+    [(type-fnspec st (gcall-fntype g)) => values]
+    [else
+     (define code (call-builtin-code st g))
+     (if code (builtin-fnspec st code) "")]))
+;; the "fn spec" attribute of a function type: its string argument (the
+;; import gives the printed value, "\".C\"")
+(define (type-fnspec st ft)
+  (define names (let ([a (and ft (type-attr st ft 'attributes #f))]) (if (list? a) a '())))
+  (define vals (let ([v (and ft (type-attr st ft 'attribute-values #f))]) (if (list? v) v '())))
+  (for/or ([n (in-list names)] [i (in-naturals)])
+    (and (equal? n "fn spec") (< i (length vals)) (string? (list-ref vals i))
+         (let ([v (list-ref vals i)])
+           (if (and (>= (string-length v) 2) (char=? (string-ref v 0) #\") (char=? (string-ref v (sub1 (string-length v))) #\"))
+               (substring v 1 (sub1 (string-length v)))
+               v)))))
 
 ;; ---- attr_fnspec
 (define (ch s i) (if (< i (string-length s)) (string-ref s i) #\nul))

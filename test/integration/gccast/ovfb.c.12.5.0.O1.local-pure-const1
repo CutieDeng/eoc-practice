@@ -1,0 +1,554 @@
+
+;; Function e2 (e2, funcdef_no=0, decl_uid=3610, cgraph_uid=1, symbol_order=0)
+
+
+
+ local analysis of e2/0
+   scanning: _10 = .ADD_OVERFLOW (a_8(D), b_9(D));
+  scanning: _3 = REALPART_EXPR <_10>;
+  scanning: _4 = IMAGPART_EXPR <_10>;
+  scanning: _11 = _4 & 1;
+  scanning: h (_11);
+  scanning: if (_11 != 0)
+  scanning: g1 ();
+  scanning: h (_3);
+  scanning: return;
+Function is locally looping.
+void e2 (unsigned char a, unsigned char b)
+{
+  int o;
+  int r;
+  int _3;
+  int _4;
+  complex int _10;
+  int _11;
+
+  <bb 2> [local count: 1073741824]:
+  _10 = .ADD_OVERFLOW (a_8(D), b_9(D));
+  _3 = REALPART_EXPR <_10>;
+  _4 = IMAGPART_EXPR <_10>;
+  _11 = _4 & 1;
+  h (_11);
+  if (_11 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  g1 ();
+
+  <bb 4> [local count: 1073741824]:
+  h (_3);
+  return;
+
+}
+
+
+
+;; Function e3 (e3, funcdef_no=1, decl_uid=3616, cgraph_uid=2, symbol_order=1)
+
+
+
+ local analysis of e3/1
+   scanning: _1 = (unsigned int) a_7(D);
+  scanning: _2 = (unsigned int) b_8(D);
+  scanning: _10 = _1 + _2;
+  scanning: _4 = (int) _10;
+  scanning: _9 = COMPLEX_EXPR <_4, 0>;
+  scanning: _3 = REALPART_EXPR <_9>;
+  scanning: h (_3);
+  scanning: if (_3 > 510)
+  scanning: g1 ();
+  scanning: return;
+Function is locally looping.
+void e3 (unsigned char a, unsigned char b)
+{
+  int r;
+  unsigned int _1;
+  unsigned int _2;
+  int _3;
+  int _4;
+  complex int _9;
+  unsigned int _10;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = (unsigned int) a_7(D);
+  _2 = (unsigned int) b_8(D);
+  _10 = _1 + _2;
+  _4 = (int) _10;
+  _9 = COMPLEX_EXPR <_4, 0>;
+  _3 = REALPART_EXPR <_9>;
+  h (_3);
+  if (_3 > 510)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  g1 ();
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function e11 (e11, funcdef_no=2, decl_uid=3621, cgraph_uid=3, symbol_order=2)
+
+
+
+ local analysis of e11/2
+   scanning: a.3_1 = (unsigned int) a_11(D);
+  scanning: _2 = a.3_1 + 4294967295;
+  scanning: if (_2 <= 98)
+  scanning: b.4_3 = (unsigned int) b_13(D);
+  scanning: _4 = b.4_3 + 4294967295;
+  scanning: if (_4 <= 98)
+  scanning: _14 = .SUB_OVERFLOW (a_11(D), b_13(D));
+  scanning: _5 = REALPART_EXPR <_14>;
+  scanning: _6 = IMAGPART_EXPR <_14>;
+  scanning: _15 = _6 & 1;
+  scanning: h (_15);
+  scanning: if (_15 != 0)
+  scanning: g1 ();
+  scanning: h (_5);
+  scanning: return;
+Function is locally looping.
+void e11 (int a, int b)
+{
+  int o;
+  int r;
+  unsigned int a.3_1;
+  unsigned int _2;
+  unsigned int b.4_3;
+  unsigned int _4;
+  int _5;
+  int _6;
+  complex int _14;
+  int _15;
+
+  <bb 2> [local count: 1073741824]:
+  a.3_1 = (unsigned int) a_11(D);
+  _2 = a.3_1 + 4294967295;
+  if (_2 <= 98)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 3> [local count: 536870913]:
+  b.4_3 = (unsigned int) b_13(D);
+  _4 = b.4_3 + 4294967295;
+  if (_4 <= 98)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 4> [local count: 177167400]:
+  _14 = .SUB_OVERFLOW (a_11(D), b_13(D));
+  _5 = REALPART_EXPR <_14>;
+  _6 = IMAGPART_EXPR <_14>;
+  _15 = _6 & 1;
+  h (_15);
+  if (_15 != 0)
+    goto <bb 5>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 5> [local count: 58465242]:
+  g1 ();
+
+  <bb 6> [local count: 177167400]:
+  h (_5);
+
+  <bb 7> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function e12 (e12, funcdef_no=3, decl_uid=3627, cgraph_uid=4, symbol_order=3)
+
+
+
+ local analysis of e12/3
+   scanning: _1 = (unsigned int) a_7(D);
+  scanning: _2 = (unsigned int) b_8(D);
+  scanning: _10 = _1 * _2;
+  scanning: _4 = (int) _10;
+  scanning: _9 = COMPLEX_EXPR <_4, 0>;
+  scanning: _3 = REALPART_EXPR <_9>;
+  scanning: h (_3);
+  scanning: if (_3 < 0)
+  scanning: g1 ();
+  scanning: return;
+Function is locally looping.
+void e12 (unsigned char a, unsigned char b)
+{
+  int r;
+  unsigned int _1;
+  unsigned int _2;
+  int _3;
+  int _4;
+  complex int _9;
+  unsigned int _10;
+
+  <bb 2> [local count: 1073741824]:
+  _1 = (unsigned int) a_7(D);
+  _2 = (unsigned int) b_8(D);
+  _10 = _1 * _2;
+  _4 = (int) _10;
+  _9 = COMPLEX_EXPR <_4, 0>;
+  _3 = REALPART_EXPR <_9>;
+  h (_3);
+  if (_3 < 0)
+    goto <bb 3>; [25.50%]
+  else
+    goto <bb 4>; [74.50%]
+
+  <bb 3> [local count: 273804168]:
+  g1 ();
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function e13 (e13, funcdef_no=4, decl_uid=3632, cgraph_uid=5, symbol_order=4)
+
+
+
+ local analysis of e13/4
+   scanning: _9 = .SUB_OVERFLOW (a_7(D), b_8(D));
+  scanning: _1 = REALPART_EXPR <_9>;
+  scanning: _2 = IMAGPART_EXPR <_9>;
+  scanning: _10 = _2 & 1;
+  scanning: o_11 = (int) _10;
+  scanning: h (o_11);
+  scanning: if (o_11 != 0)
+  scanning: g1 ();
+  scanning: r.9_5 = (int) _1;
+  scanning: h (r.9_5);
+  scanning: return;
+Function is locally looping.
+void e13 (unsigned int a, unsigned int b)
+{
+  int o;
+  unsigned int r;
+  unsigned int _1;
+  unsigned int _2;
+  int r.9_5;
+  __complex__ unsigned int _9;
+  unsigned int _10;
+
+  <bb 2> [local count: 1073741824]:
+  _9 = .SUB_OVERFLOW (a_7(D), b_8(D));
+  _1 = REALPART_EXPR <_9>;
+  _2 = IMAGPART_EXPR <_9>;
+  _10 = _2 & 1;
+  o_11 = (int) _10;
+  h (o_11);
+  if (o_11 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  g1 ();
+
+  <bb 4> [local count: 1073741824]:
+  r.9_5 = (int) _1;
+  h (r.9_5);
+  return;
+
+}
+
+
+
+;; Function e14 (e14, funcdef_no=5, decl_uid=3638, cgraph_uid=6, symbol_order=5)
+
+
+
+ local analysis of e14/5
+   scanning: _1 = a_13(D) > 200;
+  scanning: _2 = b_14(D) > 200;
+  scanning: _3 = _1 & _2;
+  scanning: if (_3 != 0)
+  scanning: _16 = .ADD_OVERFLOW (a_13(D), b_14(D));
+  scanning: _6 = REALPART_EXPR <_16>;
+  scanning: _7 = IMAGPART_EXPR <_16>;
+  scanning: _8 = (_Bool) _7;
+  scanning: o_18 = (int) _8;
+  scanning: h (o_18);
+  scanning: if (_8 != 0)
+  scanning: g1 ();
+  scanning: _10 = (int) _6;
+  scanning: h (_10);
+  scanning: return;
+Function is locally looping.
+void e14 (unsigned char a, unsigned char b)
+{
+  int o;
+  unsigned char r;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  unsigned char _6;
+  unsigned char _7;
+  _Bool _8;
+  int _10;
+  __complex__ unsigned char _16;
+
+  <bb 2> [local count: 1073741823]:
+  _1 = a_13(D) > 200;
+  _2 = b_14(D) > 200;
+  _3 = _1 & _2;
+  if (_3 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  _16 = .ADD_OVERFLOW (a_13(D), b_14(D));
+  _6 = REALPART_EXPR <_16>;
+  _7 = IMAGPART_EXPR <_16>;
+  _8 = (_Bool) _7;
+  o_18 = (int) _8;
+  h (o_18);
+  if (_8 != 0)
+    goto <bb 5>; [67.00%]
+  else
+    goto <bb 4>; [33.00%]
+
+  <bb 4> [local count: 116930483]:
+  g1 ();
+
+  <bb 5> [local count: 354334800]:
+  _10 = (int) _6;
+  h (_10);
+
+  <bb 6> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function e15 (e15, funcdef_no=6, decl_uid=3643, cgraph_uid=7, symbol_order=6)
+
+
+
+ local analysis of e15/6
+   scanning: a.11_1 = (unsigned int) a_10(D);
+  scanning: _2 = a.11_1 + 4294967295;
+  scanning: if (_2 <= 998)
+  scanning: _12 = .ADD_OVERFLOW (a_10(D), 5);
+  scanning: _3 = REALPART_EXPR <_12>;
+  scanning: _4 = IMAGPART_EXPR <_12>;
+  scanning: _13 = _4 & 1;
+  scanning: h (_13);
+  scanning: if (_13 != 0)
+  scanning: g1 ();
+  scanning: h (_3);
+  scanning: if (_3 > 1004)
+  scanning: g1 ();
+  scanning: return;
+Function is locally looping.
+void e15 (int a)
+{
+  int o;
+  int r;
+  unsigned int a.11_1;
+  unsigned int _2;
+  int _3;
+  int _4;
+  complex int _12;
+  int _13;
+
+  <bb 2> [local count: 1073741823]:
+  a.11_1 = (unsigned int) a_10(D);
+  _2 = a.11_1 + 4294967295;
+  if (_2 <= 998)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  _12 = .ADD_OVERFLOW (a_10(D), 5);
+  _3 = REALPART_EXPR <_12>;
+  _4 = IMAGPART_EXPR <_12>;
+  _13 = _4 & 1;
+  h (_13);
+  if (_13 != 0)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 4> [local count: 116930483]:
+  g1 ();
+
+  <bb 5> [local count: 354334800]:
+  h (_3);
+  if (_3 > 1004)
+    goto <bb 6>; [33.00%]
+  else
+    goto <bb 7>; [67.00%]
+
+  <bb 6> [local count: 116930483]:
+  g1 ();
+
+  <bb 7> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function e16 (e16, funcdef_no=7, decl_uid=3649, cgraph_uid=8, symbol_order=7)
+
+
+
+ local analysis of e16/7
+   scanning: _11 = .MUL_OVERFLOW (a_9(D), b_10(D));
+  scanning: _3 = REALPART_EXPR <_11>;
+  scanning: _4 = IMAGPART_EXPR <_11>;
+  scanning: _12 = _4 & 1;
+  scanning: h (_12);
+  scanning: if (_12 != 0)
+  scanning: g1 ();
+  scanning: if (_3 > 16384)
+  scanning: g1 ();
+  scanning: return;
+Function is locally looping.
+void e16 (signed char a, signed char b)
+{
+  int o;
+  int r;
+  int _3;
+  int _4;
+  complex int _11;
+  int _12;
+
+  <bb 2> [local count: 1073741824]:
+  _11 = .MUL_OVERFLOW (a_9(D), b_10(D));
+  _3 = REALPART_EXPR <_11>;
+  _4 = IMAGPART_EXPR <_11>;
+  _12 = _4 & 1;
+  h (_12);
+  if (_12 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  g1 ();
+
+  <bb 4> [local count: 1073741824]:
+  if (_3 > 16384)
+    goto <bb 5>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 5> [local count: 354334800]:
+  g1 ();
+
+  <bb 6> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function e17 (e17, funcdef_no=8, decl_uid=3654, cgraph_uid=9, symbol_order=8)
+
+
+
+ local analysis of e17/8
+   scanning: if (x_8(D) > 4294967290)
+  scanning: _6 = x_8(D) + 1;
+  scanning: _10 = COMPLEX_EXPR <_6, 0>;
+  scanning: _1 = REALPART_EXPR <_10>;
+  scanning: r.16_3 = (int) _1;
+  scanning: h (r.16_3);
+  scanning: _5 = _1 + 4294967290;
+  scanning: if (_5 <= 4294967284)
+  scanning: g1 ();
+  scanning: return;
+Function is locally looping.
+void e17 (unsigned int x)
+{
+  unsigned int r;
+  unsigned int _1;
+  int r.16_3;
+  unsigned int _5;
+  unsigned int _6;
+  __complex__ unsigned int _10;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_8(D) > 4294967290)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  _6 = x_8(D) + 1;
+  _10 = COMPLEX_EXPR <_6, 0>;
+  _1 = REALPART_EXPR <_10>;
+  r.16_3 = (int) _1;
+  h (r.16_3);
+  _5 = _1 + 4294967290;
+  if (_5 <= 4294967284)
+    goto <bb 4>; [33.00%]
+  else
+    goto <bb 6>; [67.00%]
+
+  <bb 4> [local count: 116930483]:
+  g1 ();
+
+  <bb 6> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function e18 (e18, funcdef_no=9, decl_uid=3659, cgraph_uid=10, symbol_order=9)
+
+
+
+ local analysis of e18/9
+   scanning: _7 = .MUL_OVERFLOW (a_5(D), b_6(D));
+  scanning: _2 = IMAGPART_EXPR <_7>;
+  scanning: _3 = (_Bool) _2;
+  scanning: if (_3 != 0)
+  scanning: g1 ();
+  scanning: return;
+Function is locally looping.
+void e18 (int a, int b)
+{
+  int r;
+  int _2;
+  _Bool _3;
+  complex int _7;
+
+  <bb 2> [local count: 1073741824]:
+  _7 = .MUL_OVERFLOW (a_5(D), b_6(D));
+  _2 = IMAGPART_EXPR <_7>;
+  _3 = (_Bool) _2;
+  if (_3 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 354334800]:
+  g1 ();
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+

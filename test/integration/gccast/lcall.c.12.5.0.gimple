@@ -1,0 +1,104 @@
+double c1 (double x)
+{
+  double D.3639;
+
+  D.3639 = __builtin_copysign (x, 1.0e+0);
+  return D.3639;
+}
+
+
+double c2 (double x)
+{
+  double D.3641;
+
+  D.3641 = __builtin_copysign (x, -2.0e+0);
+  return D.3641;
+}
+
+
+double c4 (double x)
+{
+  double D.3644;
+
+  D.3644 = __builtin_pow (x, 1.0e+0);
+  return D.3644;
+}
+
+
+double c5 (double x)
+{
+  double D.3646;
+
+  D.3646 = __builtin_fmax (x, x);
+  return D.3646;
+}
+
+
+double c6 (double x, double y)
+{
+  double D.3648;
+
+  _1 = ABS_EXPR <x>;
+  D.3648 = __builtin_copysign (_1, y);
+  return D.3648;
+}
+
+
+int c7 (unsigned int x)
+{
+  int D.3650;
+
+  _1 = x & 1;
+  D.3650 = __builtin_popcount (_1);
+  return D.3650;
+}
+
+
+double c8 (double x)
+{
+  double D.3652;
+
+  D.3652 = ABS_EXPR <x>;
+  return D.3652;
+}
+
+
+float c9 (float x)
+{
+  float D.3654;
+
+  D.3654 = __builtin_copysignf (x, 3.0e+0);
+  return D.3654;
+}
+
+
+double c10 (double x)
+{
+  double D.3656;
+
+  _1 = __builtin_trunc (x);
+  D.3656 = __builtin_trunc (_1);
+  return D.3656;
+}
+
+
+int c11 (double x)
+{
+  int D.3658;
+
+  _1 = x unord x;
+  D.3658 = (int) _1;
+  return D.3658;
+}
+
+
+double c12 (double x)
+{
+  double D.3660;
+
+  _1 = -x;
+  D.3660 = __builtin_copysign (_1, x);
+  return D.3660;
+}
+
+

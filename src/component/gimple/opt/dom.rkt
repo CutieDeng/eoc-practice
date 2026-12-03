@@ -51,7 +51,15 @@
 ;; Ranges: GCC >= 13 DOM queries the ranger (ranger.rkt); GCC 12 DOM
 ;; uses evrp_range_analyzer (vr_values), which the ranger stands in for,
 ;; with GCC 12's non-null rules (a dereference in a dominating block or
-;; earlier in the same block); the rest of vr_values is not ported.
+;; earlier in the same block) for pointers and PHIs.  An integral
+;; condition, an integral operand's singleton and the exported integral
+;; ranges come from vr_values on legacy ranges (legacy-vr.rkt): the
+;; statements' ranges from their operands' legacy ranges
+;; (extract_range_from_assignment), the asserts register_edge_assert_for
+;; derives along the dominator chain, vrp_visit_cond_stmt's evaluation;
+;; a pointer operand there excludes zero after a dereference.  Not
+;; ported: RSHIFT and mask range-test asserts, is_masked_range_test,
+;; extract_range_basic.
 ;;
 ;; lookup_avail_expr's alias walk (12.5 and 15.2): an entry found with
 ;; another VUSE is reused for a single-rhs assignment to an SSA name when
@@ -89,9 +97,11 @@
          (only-in "fold.rkt" fold-const-compare fold-const-binop type-precision* type-unsigned?*)
          (only-in "ipa.rkt" estimate-num-insns)
          "irange.rkt"
+         "legacy-vr.rkt"
          "range-info.rkt"
          "ranger.rkt"
          (only-in "range-op.rkt" ro-fold ro-supported?)
+         (only-in "nonnegative.rkt" tree-expr-nonnegative)
          "threadupdate.rkt"
          "thread-killed.rkt"
          (only-in "update-ssa.rkt" update-ssa)
@@ -336,16 +346,33 @@
   (define (push-simple! x lhs rhs) (set-ei-simple! x (append (ei-simple x) (list (cons lhs rhs)))))
   (define (push-cond! x k v) (set-ei-conds! x (append (ei-conds x) (list (cons k v)))))
   (define (bool-cst v) (build-int-cst st bool v))
-  ;; record_conditions: (code a b) holds, the inverse does not
-  (define (record-conditions! x code a b)
-    (define inv (invert-tree-comparison code))
-    (define (new! c v) (push-cond! x (cond-expr c a b) (bool-cst v)))
-    (case code
-      [(lt_expr gt_expr) (new! (if (eq? code 'lt_expr) 'le_expr 'ge_expr) 1) (new! 'ne_expr 1) (new! 'eq_expr 0)]
-      [(eq_expr) (new! 'le_expr 1) (new! 'ge_expr 1)]
-      [else (void)])
-    (push-cond! x (cond-expr code a b) (bool-cst 1))
-    (when inv (push-cond! x (cond-expr inv a b) (bool-cst 0))))
+  ;; invert_truthvalue of (CODE A B): a float comparison other than EQ /
+  ;; NE / ORDERED / UNORDERED inverts (-ftrapping-math) to a TRUTH_NOT_EXPR
+  ;; that is not a comparison (#f)
+  (define (invert-cond code a)
+    (if (scalar-float-type-p st (tree-type a))
+        (case code [(eq_expr) 'ne_expr] [(ne_expr) 'eq_expr] [(ordered_expr) 'unordered_expr] [(unordered_expr) 'ordered_expr] [else #f])
+        (invert-tree-comparison code)))
+  ;; record_conditions (COND, INVERTED): (CODE A B) holds and INV (#f: not
+  ;; a comparison) does not; a non-comparison COND records nothing
+  (define (record-conditions! x code a b [inv (and code (invert-cond code a))])
+    (when code
+      (define float? (scalar-float-type-p st (tree-type a)))
+      (define (new! c v) (push-cond! x (cond-expr c a b) (bool-cst v)))
+      (case code
+        [(lt_expr gt_expr)
+         (when float? (new! 'ordered_expr 1) (new! 'ltgt_expr 1))
+         (new! (if (eq? code 'lt_expr) 'le_expr 'ge_expr) 1) (new! 'ne_expr 1) (new! 'eq_expr 0)]
+        [(ge_expr le_expr) (when float? (new! 'ordered_expr 1))]
+        [(eq_expr) (when float? (new! 'ordered_expr 1)) (new! 'le_expr 1) (new! 'ge_expr 1)]
+        [(unordered_expr)
+         (for ([c '(ne_expr unle_expr unge_expr uneq_expr unlt_expr ungt_expr)]) (new! c 1))]
+        [(unlt_expr ungt_expr) (new! (if (eq? code 'unlt_expr) 'unle_expr 'unge_expr) 1) (new! 'ne_expr 1)]
+        [(uneq_expr) (new! 'unle_expr 1) (new! 'unge_expr 1)]
+        [(ltgt_expr) (new! 'ne_expr 1) (new! 'ordered_expr 1)]
+        [else (void)])
+      (push-cond! x (cond-expr code a b) (bool-cst 1))
+      (when inv (push-cond! x (cond-expr inv a b) (bool-cst 0)))))
   (define (has-boolean-range? op)
     (define ty (tree-type op))
     (and (integral-type-p st ty)
@@ -389,7 +416,7 @@
                [(or (and (eq? code 'eq_expr) (integer-onep value)) (and (eq? code 'ne_expr) (integer-zerop value)))
                 (cond [(icst? a) (rec b a)] [(icst? b) (rec a b)])]
                [else (if (integer-zerop value)
-                         (record-conditions! x (invert-tree-comparison code) a b)
+                         (record-conditions! x (invert-cond code a) a b code)
                          (record-conditions! x code a b))])]
             [(bit_not_expr negate_expr)
              (define res
@@ -399,7 +426,7 @@
              (when res (rec a res))]
             [(lt_expr le_expr gt_expr ge_expr)
              (if (integer-zerop value)
-                 (record-conditions! x (invert-tree-comparison code) a b)
+                 (record-conditions! x (invert-cond code a) a b code)
                  (record-conditions! x code a b))]
             [else (void)])))))
   (define (fits? v ty)
@@ -442,13 +469,13 @@
           (record-simple-equiv! (new-edge-info! bb fe) op0 eq-false)]
          [(or (and (invariant? op0) (ssa-name? op1))
               (and (ssa-name? op0) (or (ssa-name? op1) (invariant? op1))))
-          (define inv (invert-tree-comparison code))
+          (define inv (invert-cond code op0))
           (define-values (nm val) (if (ssa-name? op0) (values op0 op1) (values op1 op0)))
           (define xt (new-edge-info! bb te))
-          (record-conditions! xt code op0 op1)
+          (record-conditions! xt code op0 op1 inv)
           (when (eq? code 'eq_expr) (record-simple-equiv! xt nm val))
           (define xf (new-edge-info! bb fe))
-          (when inv (record-conditions! xf inv op0 op1))
+          (when inv (record-conditions! xf inv op0 op1 code))
           (when (eq? inv 'eq_expr) (record-simple-equiv! xf nm val))])
        ;; single block loop with a loop-invariant exit test
        (when (single-block-loop? bb)
@@ -664,6 +691,675 @@
                          (let ([x-true? (eq? on-true? (eq? (eq? (gcond-code g) 'ne_expr) (zero? (integer-cst-value (gcond-rhs g)))))])
                            (if (eq? (gassign-code d) 'bit_ior_expr) x-true? (not x-true?)))))
                   (or (reads? (gassign-rhs1 d) 0) (reads? (gassign-rhs2 d) 0)))))))
+  ;; ---- GCC 12: symbolic legacy ranges (legacy-vr.rkt) ---------------
+  ;; The range of NAME on entry to BB as evrp_range_analyzer has it: the
+  ;; definition's range (a PLUS / MINUS whose operand's range is symbolic,
+  ;; extract_range_from_binary_expr; else the legacy form of the ranger's
+  ;; range), then along the dominator chain each single incoming edge
+  ;; (back edges ignored) leaving a GIMPLE_COND on NAME, against a
+  ;; constant or another SSA name (register_edge_assert_for for either
+  ;; operand, extract_range_for_var_from_comparison_expr, try_find_new_range
+  ;; and the push test of record_ranges_from_incoming_edge).
+  (define sym-memo (make-hash))
+  (define (sym-ok-type? x) (let ([ty (tree-type x)]) (or (integral-type-p st ty) (pointer-type-p st ty))))
+  (define ver->name (make-hasheqv))
+  (define (ssa-name-of v) (hash-ref ver->name v #f))
+  (define (lsym-of x) (hash-set! ver->name (ssa-name-version x) x) (lsym (ssa-name-version x) #f #f))
+  (define (lr->lvr lr t)
+    (cond [(eq? lr 'varying) (lvr-varying)] [(eq? lr 'undefined) (lvr-undefined)]
+          [else (lvr-set t (second lr) (third lr) (first lr))]))
+  ;; while threading: (cons START BLOCKS), the threaded block and the
+  ;; path's other blocks, whose statements' ranges GCC 12 records
+  ;; temporarily with START's ranges (record_ranges_from_stmt)
+  (define sym-path #f)
+  (define (in-path-def? name)
+    (and sym-path
+         (let ([did (mfn-def m name)])
+           (and did (memv (mfn-bb m did) (cdr sym-path)) #t))))
+  (define (sym-vr-at name bb)
+    (hash-set! ver->name (ssa-name-version name) name)
+    (define path-def? (in-path-def? name))
+    (define key (if path-def? (list (ssa-name-version name) 'path (car sym-path)) (cons (ssa-name-version name) bb)))
+    (cond
+      [(hash-ref sym-memo key #f) => values]
+      [else
+       (hash-set! sym-memo key (lvr-varying))           ; a cycle sees VARYING
+       (define v (if path-def? (sym-base name) (sym-vr-at* name bb)))
+       (hash-set! sym-memo key v)
+       v]))
+  (define (operand-vr x bb t)
+    (cond [(ssa-name? x) (sym-vr-at x bb)]
+          [(icst? x) (lvr-set t (integer-cst-value x) (integer-cst-value x))]
+          [else (lvr-varying)]))
+  (define (lvr->ir lv t)
+    (define (ints?) (and (exact-integer? (lvr-min lv)) (exact-integer? (lvr-max lv))))
+    (case (lvr-kind lv)
+      [(undefined) (ir-undefined t)]
+      [(range) (if (ints?) (ir-set t (lvr-min lv) (lvr-max lv)) (ir-varying t))]
+      [(anti) (if (ints?) (ir-set-anti t (lvr-min lv) (lvr-max lv)) (ir-varying t))]
+      [else (ir-varying t)]))
+  ;; the starting range of NAME at its definition, as GCC 12's vr_values
+  ;; computes it (extract_range_from_assignment with the operands' legacy
+  ;; ranges, then update_value_range's intersection with the SSA range
+  ;; info); a PHI or a call keeps the ranger stand-in's range
+  (define (sym-base name)
+    (define t (tinfo st (tree-type name)))
+    (define did (mfn-def m name))
+    (define g (and did (not (mfn-phi? m did)) (mfn-stmt m did)))
+    (cond
+      [(and g (gassign? g))
+       (define dbb (if (in-path-def? name) (car sym-path) (mfn-bb m did)))
+       (define r (legacy-assign-range name g dbb t))
+       (lvr-intersect r (lr->lvr (legacy-of (gimple-range-global st fndecl name) t) t) t)]
+      [else
+       (define r0 (and did (rg-range-of-stmt R did name)))
+       (lr->lvr (legacy-of r0 t) t)]))
+  ;; extract_range_from_assignment, then extract_range_basic when VARYING:
+  ;; an integral statement gimple_stmt_nonnegative_warnv_p proves gives
+  ;; [0, +INF] (set_value_range_to_nonnegative).  Not ported: the nonzero
+  ;; range of vrp_stmt_computes_nonzero (pointer conditions keep the
+  ;; ranger stand-in) and the REALPART / IMAGPART of an IFN_*_OVERFLOW (the
+  ;; plugin does not import internal calls)
+  (define (legacy-assign-range name g dbb t)
+    (define r (legacy-assign-range0 name g dbb t))
+    (cond
+      [(not (eq? (lvr-kind r) 'varying)) r]
+      [(and (integral-type-p st (tree-type name)) (legacy-ovf-part name g dbb t)) => values]
+      [(and (integral-type-p st (tree-type name))
+            (eq? #t (tree-expr-nonnegative st name (lambda (n) (let ([id (mfn-def m n)]) (and id (mfn-stmt m id)))))))
+       (lvr-set t 0 (ti-max t))]
+      [else r]))
+  ;; extract_range_basic: REALPART / IMAGPART of an .ADD / SUB / MUL_OVERFLOW
+  ;; (or the IMAGPART of .ATOMIC_COMPARE_EXCHANGE, [0, 1]); #f otherwise.
+  ;; IMAGPART: check_for_binary_op_overflow on the operands' legacy ranges
+  ;; (not an integer range: the operand type's bounds) gives [OVF, OVF], else
+  ;; [0, 1] (VARYING for a signed 1-bit type).  REALPART: the arithmetic
+  ;; with -fwrapv on the operands' ranges (converted to the type when the
+  ;; types differ), value_range_with_overflow for PLUS / MINUS, VARYING for
+  ;; a MULT that may overflow
+  (define (legacy-ovf-part name g dbb t)
+    (define code (gassign-code g))
+    (define x (and (memq code '(realpart_expr imagpart_expr)) (tree-operand (gassign-rhs1 g) 0)))
+    (define d (and x (ssa-name? x) (let ([id (mfn-def m x)]) (and id (not (mfn-phi? m id)) (mfn-stmt m id)))))
+    (define ifn (and d (gcall? d) (gcall-internal? d) (gcall-fn d) (tree-attr (gcall-fn d) 'internal-fn #f)))
+    (define sub (and ifn (let ([p (assoc ifn '(("ADD_OVERFLOW" . plus_expr) ("SUB_OVERFLOW" . minus_expr) ("MUL_OVERFLOW" . mult_expr)))]) (and p (cdr p)))))
+    (define lo (ti-min t)) (define hi (ti-max t))
+    (define (fits? v) (<= lo v hi))
+    (define (arith a b) (case sub [(plus_expr) (+ a b)] [(minus_expr) (- a b)] [else (* a b)]))
+    (define (op-range a)
+      (cond [(icst? a) (let ([v (integer-cst-value a)]) (lvr-set (tinfo st (tree-type a)) v v))]
+            [(and (ssa-name? a) (sym-ok-type? a)) (sym-vr-at a dbb)]
+            [else (lvr-varying)]))
+    (define (int-range lv)
+      (and (eq? (lvr-kind lv) 'range) (exact-integer? (lvr-min lv)) (exact-integer? (lvr-max lv))
+           (cons (lvr-min lv) (lvr-max lv))))
+    (cond
+      [(and (equal? ifn "ATOMIC_COMPARE_EXCHANGE") (eq? code 'imagpart_expr)) (lvr-set t 0 1)]
+      [(not sub) #f]
+      [(eq? code 'imagpart_expr)
+       (define (bounds a) (or (int-range (op-range a)) (let ([ta (tinfo st (tree-type a))]) (cons (ti-min ta) (ti-max ta)))))
+       (define r0 (bounds (pvector-ref (gcall-args d) 0))) (define r1 (bounds (pvector-ref (gcall-args d) 1)))
+       (define minus? (eq? sub 'minus_expr))
+       (define (ov? a b) (not (fits? (arith a b))))
+       (define ovf (ov? (car r0) (if minus? (cdr r1) (car r1))))
+       (define known
+         (cond
+           [(not (eq? ovf (ov? (cdr r0) (if minus? (car r1) (cdr r1))))) 'unknown]
+           [(and (eq? sub 'mult_expr) (or (not (eq? ovf (ov? (car r0) (cdr r1)))) (not (eq? ovf (ov? (cdr r0) (car r1)))))) 'unknown]
+           [ovf (let ([ws (list (arith (car r0) (car r1)) (arith (cdr r0) (car r1)) (arith (car r0) (cdr r1)) (arith (cdr r0) (cdr r1)))])
+                  (if (or (< (apply max ws) lo) (> (apply min ws) hi)) #t 'unknown))]
+           [else #f]))
+       (cond
+         [(boolean? known) (let ([v (if known 1 0)]) (lvr-set t v v))]
+         [(and (= (ti-prec t) 1) (not (ti-uns t))) (lvr-varying)]
+         [else (lvr-set t 0 1)])]
+      [else
+       (define (conv a)
+         (define compat? (and (useless-type-conversion-p st (tree-type name) (tree-type a))
+                              (useless-type-conversion-p st (tree-type a) (tree-type name))))
+         (define r (int-range (op-range a)))
+         (cond
+           [compat? r]
+           ;; extract_range_from_unary_expr (NOP_EXPR): VARYING is the
+           ;; operand type's range; a range that does not fit is VARYING
+           [else
+            (define ta (tinfo st (tree-type a)))
+            (define r* (or r (cons (ti-min ta) (ti-max ta))))
+            (and (fits? (car r*)) (fits? (cdr r*)) r*)]))
+       (define r0 (conv (pvector-ref (gcall-args d) 0))) (define r1 (conv (pvector-ref (gcall-args d) 1)))
+       (define (wrap v) (from-pattern (bitwise-and v (sub1 (arithmetic-shift 1 (ti-prec t)))) t))
+       (cond
+         [(not (and r0 r1)) (lvr-varying)]
+         [(eq? sub 'mult_expr)
+          (define ws (list (arith (car r0) (car r1)) (arith (cdr r0) (car r1)) (arith (car r0) (cdr r1)) (arith (cdr r0) (cdr r1))))
+          (if (andmap fits? ws) (lvr-set t (apply min ws) (apply max ws)) (lvr-varying))]
+         [else
+          (define wmin (if (eq? sub 'plus_expr) (+ (car r0) (car r1)) (- (car r0) (cdr r1))))
+          (define wmax (if (eq? sub 'plus_expr) (+ (cdr r0) (cdr r1)) (- (cdr r0) (car r1))))
+          (define (ovk v) (cond [(< v lo) 'under] [(> v hi) 'over] [else 'none]))
+          (define omin (ovk wmin)) (define omax (ovk wmax))
+          (define tmin (wrap wmin)) (define tmax (wrap wmax))
+          (cond
+            [(eq? (eq? omin 'none) (eq? omax 'none))
+             (if (> tmin tmax) (lvr-varying) (lvr-set t tmin tmax))]
+            [(or (and (eq? omin 'under) (eq? omax 'none)) (and (eq? omax 'over) (eq? omin 'none)))
+             ;; the overflow kinds differ: the anti-range of [TMAX + 1, TMIN - 1]
+             (define a (add1 tmax)) (define b (sub1 tmin))
+             (if (> a b) (lvr-varying) (lvr-set t a b 'anti))]
+            [else (lvr-varying)])])]))
+  (define (legacy-assign-range0 name g dbb t)
+    (define code (gassign-code g))
+    (define a (gassign-rhs1 g)) (define b (gassign-rhs2 g))
+    (define class (tree-code-class st code))
+    (define (opnd x) (cond [(and (ssa-name? x) (sym-ok-type? x)) (sym-vr-at x dbb)]
+                           [(icst? x) (let ([tx (tinfo st (tree-type x))]) (lvr-set tx (integer-cst-value x) (integer-cst-value x)))]
+                           [else (lvr-varying)]))
+    (define (tinfo-of x) (tinfo st (tree-type x)))
+    (cond
+      [(eq? code 'ssa_name)
+       (cond
+         [(and (ssa-name? a) (sym-ok-type? a))
+          (define v (sym-vr-at a dbb))
+          (lvr-equiv-add (if (eq? (lvr-kind v) 'varying) (lvr-varying) v) (ssa-name-version a) (lvr-equiv v))]
+         [else (lvr-varying)])]
+      [(eq? class 'tcc_comparison)
+       (define v (and (sym-ok-type? a) (not sym-path) (legacy-eval-cond code a b dbb #f (mfn-def m name))))
+       (define v* (or v (and (sym-ok-type? a) sym-path (legacy-eval-cond* code a b dbb #f))))
+       (if v* (lvr-set t v* v*) (lvr-set t 0 1))]
+      [(and (eq? class 'tcc_binary) (ro-supported? code) b)
+       (define vr0 (opnd a)) (define vr1 (opnd b))
+       (define minus? (eq? code 'minus_expr))
+       (cond
+         [(and (eq? (lvr-kind vr0) 'undefined) (eq? (lvr-kind vr1) 'undefined)) (lvr-undefined)]
+         [(and (memq code '(plus_expr minus_expr)) (integral-type-p st (tree-type name)))
+          (define r1
+            (if (or (lvr-symbolic? vr0) (lvr-symbolic? vr1))
+                (plus-minus-fold code t vr0 vr1)
+                (lr->lvr (legacy-of (ro-fold st code (tree-type name) (lvr->ir vr0 (tinfo-of a)) (lvr->ir vr1 (tinfo-of b))) t) t)))
+          ;; extract_range_from_binary_expr's retries with a range symbolic
+          ;; in the other operand, then OP0 - OP1 with ~[OP1, OP1]
+          (define r2
+            (if (and (eq? (lvr-kind r1) 'varying) (ssa-name? b) (eq? (lvr-kind vr0) 'range) (symbolic-based-on? vr0 (ssa-name-version b)))
+                (plus-minus-fold code t vr0
+                                 (cond [(exact-integer? (if minus? (lvr-max vr0) (lvr-min vr0))) (lvr-set t (ti-min t) (lsym-of b))]
+                                       [(exact-integer? (if minus? (lvr-min vr0) (lvr-max vr0))) (lvr-set t (lsym-of b) (ti-max t))]
+                                       [else (lvr-set t (lsym-of b) (lsym-of b))]))
+                r1))
+          (define r3
+            (if (and (eq? (lvr-kind r2) 'varying) (ssa-name? a) (eq? (lvr-kind vr1) 'range) (symbolic-based-on? vr1 (ssa-name-version a)))
+                (plus-minus-fold code t
+                                 (cond [(exact-integer? (if minus? (lvr-max vr1) (lvr-min vr1))) (lvr-set t (ti-min t) (lsym-of a))]
+                                       [(exact-integer? (if minus? (lvr-min vr1) (lvr-max vr1))) (lvr-set t (lsym-of a) (ti-max t))]
+                                       [else (lvr-set t (lsym-of a) (lsym-of a))])
+                                 vr1)
+                r2))
+          (define (anti-of? r x)
+            (and (ssa-name? x) (eq? (lvr-kind r) 'anti) (lsym? (lvr-min r)) (equal? (lvr-min r) (lvr-max r))
+                 (equal? (lvr-min r) (lsym (ssa-name-version x) #f #f))))
+          (if (and (eq? (lvr-kind r3) 'varying) minus? (ssa-name? a) (or (anti-of? vr0 b) (anti-of? vr1 a)))
+              (lvr-set t 0 0 'anti)
+              r3)]
+         [(or (lvr-symbolic? vr0) (lvr-symbolic? vr1)) (lvr-varying)]
+         [else
+          (define x0 (if (eq? (lvr-kind vr0) 'undefined) (lvr-varying) vr0))
+          (define x1 (if (eq? (lvr-kind vr1) 'undefined) (lvr-varying) vr1))
+          (lr->lvr (legacy-of (ro-fold st code (tree-type name) (lvr->ir x0 (tinfo-of a)) (lvr->ir x1 (tinfo-of b))) t) t)])]
+      [(and (eq? class 'tcc_unary) (ro-supported? code) (sym-ok-type? a))
+       (define vr0 (opnd a))
+       (cond
+         [(eq? (lvr-kind vr0) 'undefined) (lvr-undefined)]
+         [(lvr-symbolic? vr0) (lvr-varying)]
+         [else (lr->lvr (legacy-of (ro-fold st code (tree-type name) (lvr->ir vr0 (tinfo-of a)) (ir-varying t)) t) t)])]
+      [(icst? a) (lvr-set t (integer-cst-value a) (integer-cst-value a))]
+      [else (lvr-varying)]))
+  ;; ---- GCC 12: register_edge_assert_for -------------------------------
+  ;; The asserts of the edge P -> B leaving the GIMPLE_COND G, in GCC's
+  ;; order: (vector NAME SHIFT ET CODE VAL) is NAME CODE VAL, or with SHIFT
+  ;; an integer the range test (ET) NAME + SHIFT CODE VAL (CODE LE / GT);
+  ;; VAL an integer or an SSA name.  Ported: the comparison itself, the
+  ;; overflow test, the unsigned range tests through a PLUS and a
+  ;; same-precision cast, the EQ / NE asserts of uses and of a PLUS / MINUS
+  ;; definition, a signed test of an unsigned value, a test through a
+  ;; conversion, and register_edge_assert_for_1's splits of BIT_AND /
+  ;; BIT_IOR / comparisons / BIT_NOT / copies / widening conversions,
+  ;; the RSHIFT and mask range tests, is_masked_range_test.
+  (define (wrap-to v ty) (let ([t (tinfo st ty)]) (from-pattern (bitwise-and v (sub1 (arithmetic-shift 1 (ti-prec t)))) t)))
+  (define (int-ty? x) (integral-type-p st (tree-type x)))
+  (define (convert-code? c) (memq c '(nop_expr convert_expr)))
+  (define (def-assign x) (let* ([id (and (ssa-name? x) (mfn-def m x))] [d (and id (not (mfn-phi? m id)) (mfn-stmt m id))]) (and d (gassign? d) d)))
+  (define (ovf-cst code a b reversed)
+    (and (memq code '(lt_expr le_expr ge_expr gt_expr)) (ssa-name? a) (ssa-name? b)
+         (int-ty? a) (type-unsigned?* st (tree-type a)) (ti-wraps (tinfo st (tree-type a)))
+         (let ([d (def-assign b)])
+           (and d (eq? (gassign-code d) 'plus_expr) (icst? (gassign-rhs2 d)) (not (integer-zerop (gassign-rhs2 d)))
+                (ssa-name? (gassign-rhs1 d)) (ssa-name=? (gassign-rhs1 d) a)
+                (let* ([t (tinfo st (tree-type a))] [inc (integer-cst-value (gassign-rhs2 d))] [mx (ti-max t)])
+                  (bitwise-and (if reversed (+ mx inc) (- mx inc)) mx))))))
+  (define (edge-asserts p g b)
+    (define-values (te fe) (true-false-edges p))
+    (define else? (and (= b fe) (not (= b te))))
+    (define out '())
+    (define (add! name shift et code val) (set! out (cons (vector name shift et code val) out)))
+    ;; extract_code_and_val_from_cond_with_ops -> (values code val) or #f
+    (define (code-val name code c0 c1 invert)
+      (define-values (comp val)
+        (cond [(and (ssa-name? c1) (ssa-name=? name c1)) (values (swap-tree-comparison code) c0)]
+              [else (values code c1)]))
+      (define comp2 (if invert (invert-code comp) comp))
+      (cond
+        [(not comp2) (values #f #f)]
+        [(not (let ([ty (tree-type val)]) (or (integral-type-p st ty) (pointer-type-p st ty)))) (values #f #f)]
+        [(and (icst? val) (integral-type-p st (tree-type val))
+              (let ([t (tinfo st (tree-type val))] [v (integer-cst-value val)])
+                (or (and (eq? comp2 'gt_expr) (= v (ti-max t))) (and (eq? comp2 'lt_expr) (= v (ti-min t))))))
+         (values #f #f)]
+        [else (values comp2 val)]))
+    (define (reg2 name code c0 c1 invert)
+      (define-values (comp val) (code-val name code c0 c1 invert))
+      (when comp
+        (define ety (tree-type name))
+        (define x (and (ssa-name? val) (or (ovf-cst comp name val #f) (ovf-cst (swap-tree-comparison comp) val name #t))))
+        (when x (add! name #f #f (if (memq comp '(gt_expr ge_expr)) 'gt_expr 'le_expr) x))
+        (add! name #f #f comp val)
+        (define d (def-assign name))
+        (define rhs-code (and d (gassign-code d)))
+        (define vty (tree-type val))
+        ;; (unsigned) NAME3 [+ CST2] LE / GT VAL
+        (when (and (memq comp '(le_expr gt_expr)) (icst? val) (type-unsigned?* st vty))
+          (define-values (name2 cst2 d2)
+            (if (and d (eq? rhs-code 'plus_expr))
+                (let ([n2 (gassign-rhs1 d)] [c2 (gassign-rhs2 d)])
+                  (values n2 c2 (if (and (ssa-name? n2) (icst? c2)) (def-assign n2) d)))
+                (values #f #f d)))
+          (define name3 (and d2 (convert-code? (gassign-code d2))
+                             (not (type-unsigned?* st (tree-type (gassign-rhs1 d2))))
+                             (= (type-precision* st (tree-type (gassign-lhs d2))) (type-precision* st (tree-type (gassign-rhs1 d2))))
+                             (gassign-rhs1 d2)))
+          (when (and name3 (ssa-name? name3) (or (not cst2) (icst? cst2)) (int-ty? name3))
+            (add! name3 (if cst2 (integer-cst-value cst2) 0) ety comp (integer-cst-value val)))
+          (when (and name2 (ssa-name? name2) (icst? cst2) (int-ty? name2))
+            (add! name2 (integer-cst-value cst2) ety comp (integer-cst-value val))))
+        ;; EQ / NE: uses of NAME in dominating PLUS / MINUS / conversions
+        (when (and (memq comp '(eq_expr ne_expr)) (icst? val))
+          (for ([uid (in-list (mfn-imm-uses m name))])
+            (define u (mfn-stmt m uid))
+            (when (and (gassign? u) (dominated-by? p (mfn-bb m uid)) (ssa-name? (gassign-lhs u)))
+              (define n2 (gassign-lhs u)) (define uc (gassign-code u))
+              (cond
+                [(and (memq uc '(plus_expr minus_expr)) (icst? (gassign-rhs2 u)))
+                 (define c (integer-cst-value (gassign-rhs2 u)))
+                 (add! n2 #f #f comp (wrap-to (if (eq? uc 'plus_expr) (+ (integer-cst-value val) c) (- (integer-cst-value val) c)) vty))]
+                [(convert-code? uc)
+                 (unless (and (eq? comp 'ne_expr) (< (type-precision* st (tree-type n2)) (type-precision* st (tree-type name))))
+                   (add! n2 #f #f comp (wrap-to (integer-cst-value val) (tree-type n2))))]
+                [else (void)]))))
+        (when (and (eq? (tree-code-class st comp) 'tcc_comparison) (icst? val))
+          (define v (integer-cst-value val))
+          ;; A +- CST EQ / NE VAL
+          (when (and (memq comp '(eq_expr ne_expr)) (memq rhs-code '(plus_expr minus_expr))
+                     (ssa-name? (gassign-rhs1 d)) (icst? (gassign-rhs2 d)))
+            (define c (integer-cst-value (gassign-rhs2 d)))
+            (add! (gassign-rhs1 d) #f #f comp (wrap-to (if (eq? rhs-code 'plus_expr) (- v c) (+ v c)) vty)))
+          ;; a signed test of (int) NAME2, NAME2 unsigned of the same precision
+          (when (and (not (type-unsigned?* st vty)) (memq comp '(le_expr lt_expr gt_expr ge_expr))
+                     d (convert-code? rhs-code))
+            (define n2 (gassign-rhs1 d))
+            (define vt (tinfo st vty))
+            (when (and (ssa-name? n2) (int-ty? n2) (type-unsigned?* st (tree-type n2))
+                       (= (ti-prec vt) (type-precision* st (tree-type n2)))
+                       (or (memq comp '(le_expr gt_expr)) (not (= v (ti-min vt)))))
+              (define ty2 (tree-type n2))
+              (define mn (wrap-to (ti-min vt) ty2))
+              (define cst0 (wrap-to (+ mn (wrap-to v ty2)) ty2))
+              (define-values (nc cst)
+                (if (memq comp '(lt_expr ge_expr))
+                    (values (if (eq? comp 'lt_expr) 'le_expr 'gt_expr) (wrap-to (sub1 cst0) ty2))
+                    (values comp cst0)))
+              (add! n2 mn ty2 nc cst)))
+          ;; NAME = NAME2 >> CST2: the test on NAME2 (EQ / NE as an unsigned
+          ;; range test of NAME2 - (VAL << CST2), LT / GE against VAL << CST2,
+          ;; LE / GT against (VAL << CST2) | the shifted-out bits)
+          (when (eq? rhs-code 'rshift_expr)
+            (define n2 (gassign-rhs1 d)) (define c2 (gassign-rhs2 d))
+            (define prec (type-precision* st vty))
+            (when (and (ssa-name? n2) (icst? c2) (>= (integer-cst-value c2) 0) (int-ty? n2)
+                       (<= 1 (integer-cst-value c2) (sub1 prec)) (memv prec '(8 16 32 64)))
+              (define k (integer-cst-value c2))
+              (define vt (tinfo st vty))
+              (define pmask (sub1 (arithmetic-shift 1 prec)))
+              (define mask (sub1 (arithmetic-shift 1 k)))
+              (define val2 (wrap-to (arithmetic-shift v k) vty))
+              ;; fold (VAL2 >> CST2) == VAL
+              (when (= (arithmetic-shift val2 (- k)) v)
+                (case comp
+                  [(eq_expr ne_expr)
+                   (define v2u (bitwise-and val2 pmask))
+                   (add! n2 (bitwise-and (- v2u) pmask) (tree-type n2) (if (eq? comp 'eq_expr) 'le_expr 'gt_expr) mask)]
+                  [(lt_expr ge_expr)
+                   (unless (= val2 (ti-min vt)) (add! n2 #f #f comp val2))]
+                  [else
+                   (define m2 (bitwise-ior mask (bitwise-and val2 pmask)))
+                   (unless (= m2 (bitwise-and (ti-max vt) pmask))
+                     (add! n2 #f #f comp (wrap-to m2 vty)))]))))
+          ;; through a conversion: the same test on its operand
+          (when (and d (convert-code? rhs-code))
+            (define r1 (gassign-rhs1 d))
+            (when (and (ssa-name? r1) (int-ty? r1))
+              (define t1 (tinfo st (tree-type r1)))
+              (define uns-name (type-unsigned?* st (tree-type name))) (define uns-r1 (ti-uns t1))
+              (when (and (or (memq comp '(ne_expr eq_expr)) (eq? uns-name uns-r1)
+                             (and (memq comp '(le_expr lt_expr)) (not uns-r1))
+                             (and (memq comp '(ge_expr gt_expr)) uns-r1))
+                         (<= (ti-min t1) v (ti-max t1))
+                         (or (> (type-precision* st (tree-type name)) (ti-prec t1))
+                             (let* ([gr (gimple-range-global st fndecl r1)] [nt (tinfo st (tree-type name))])
+                               (and (not (ir-undefined? gr)) (not (ir-varying? gr)) (= 1 (ir-num-pairs gr))
+                                    (<= (ti-min nt) (ir-lower gr) (ti-max nt)) (<= (ti-min nt) (ir-upper gr) (ti-max nt))))))
+                (add! r1 #f #f comp v))))
+          ;; NAME = NAME2 & CST2, or an unsigned narrowing NAME = (T) NAME2
+          ;; as NAME2 & MASK: the range of NAME2 (and of the operand of a
+          ;; same-precision cast defining NAME2) as an unsigned range test
+          (let ()
+            (define-values (name2 cst2 nprec)
+              (cond
+                [(not d) (values #f #f #f)]
+                [(eq? rhs-code 'bit_and_expr) (values (gassign-rhs1 d) (gassign-rhs2 d) (type-precision* st vty))]
+                [(and (convert-code? rhs-code) (integral-type-p st vty) (type-unsigned?* st vty)
+                      (> (type-precision* st (tree-type (gassign-rhs1 d))) (type-precision* st vty)))
+                 (values (gassign-rhs1 d) (ti-max (tinfo st vty)) (type-precision* st (tree-type (gassign-rhs1 d))))]
+                [else (values #f #f #f)]))
+            (define c2v0 (cond [(icst? cst2) (integer-cst-value cst2)] [(exact-integer? cst2) cst2] [else #f]))
+            (when (and name2 (ssa-name? name2) (int-ty? name2) c2v0 (not (= c2v0 0))
+                       (or (> nprec 1) (type-unsigned?* st vty)))
+              (define d2 (def-assign name2))
+              (define name1
+                (and d2 (convert-code? (gassign-code d2))
+                     (let ([x (gassign-rhs1 d2)])
+                       (and (ssa-name? x) (int-ty? x)
+                            (= (type-precision* st (tree-type name2)) (type-precision* st (tree-type x)))
+                            x))))
+              (define vprec (type-precision* st vty))
+              (define vsigned (not (type-unsigned?* st vty)))
+              (define all (sub1 (arithmetic-shift 1 nprec)))
+              ;; wide_int::from (W, NPREC, UNSIGNED): VPREC bits zero-extended
+              (define (from x) (bitwise-and (bitwise-and x (sub1 (arithmetic-shift 1 vprec))) all))
+              (define (neg? x) (and vsigned (bitwise-bit-set? x (sub1 nprec))))
+              (define (lnot x) (bitwise-and (bitwise-not x) all))
+              (define topbit (arithmetic-shift 1 (sub1 nprec)))
+              (define (masked-increment val mask sgnbit)
+                (define v0 (bitwise-xor val sgnbit))
+                (let loop ([i 0] [bit 1])
+                  (cond
+                    [(>= i nprec) (bitwise-xor v0 sgnbit)]
+                    [(zero? (bitwise-and mask bit)) (loop (add1 i) (* 2 bit))]
+                    [else
+                     (define res (bitwise-and (bitwise-and (+ v0 bit) all) (lnot (sub1 bit)) mask))
+                     (if (> res v0) (bitwise-xor res sgnbit) (loop (add1 i) (* 2 bit)))])))
+              (define valv (from v)) (define cst2v (from c2v0))
+              (define valn0 (neg? valv)) (define cst2n0 (neg? cst2v))
+              (define ccode (if (and (not cst2n0) valn0) #f comp))
+              (define sgnbit0 (if cst2n0 topbit 0))
+              (define minv0 (bitwise-and valv cst2v))
+              ;; -> (values valid? minv maxv)
+              (define (gt cst2n sgnbit)
+                (define mn (masked-increment valv cst2v sgnbit))
+                (if (= mn valv) (values #f 0 0) (values #t mn (sub1 (arithmetic-shift 1 (- nprec (if cst2n 1 0)))))))
+              (define (lt sgnbit)
+                (cond
+                  [(= minv0 valv)
+                   (if (= valv sgnbit) (values #f 0 0) (values #t sgnbit (bitwise-ior (bitwise-and (sub1 valv) all) (lnot cst2v))))]
+                  [else
+                   (define mx (masked-increment valv cst2v sgnbit))
+                   (if (= mx valv) (values #f 0 0) (values #t sgnbit (bitwise-ior (bitwise-and (sub1 mx) all) (lnot cst2v))))]))
+              (define-values (valid? minv maxv)
+                (case ccode
+                  [(eq_expr) (values #t minv0 (bitwise-ior valv (lnot cst2v)))]
+                  [(ne_expr)
+                   (define tem (bitwise-ior valv (lnot cst2v)))
+                   (cond
+                     [(= valv 0) (gt #f 0)]
+                     [(= tem all) (lt 0)]
+                     [else
+                      (define sgnbit1 (if (and (not cst2n0) (bitwise-bit-set? cst2v (sub1 nprec))) topbit sgnbit0))
+                      (cond
+                        [(and (not (= sgnbit1 0)) (= valv sgnbit1)) (gt #t sgnbit1)]
+                        [(and (not (= sgnbit1 0)) (= tem (sub1 topbit))) (lt sgnbit1)]
+                        [else (values #f 0 0)])])]
+                  [(ge_expr)
+                   (define mn (if (= minv0 valv) valv (masked-increment valv cst2v sgnbit0)))
+                   (if (and (not (= minv0 valv)) (= mn valv))
+                       (values #f 0 0)
+                       (values #t mn (sub1 (arithmetic-shift 1 (- nprec (if cst2n0 1 0))))))]
+                  [(gt_expr) (gt cst2n0 sgnbit0)]
+                  [(le_expr)
+                   (cond
+                     [(= minv0 valv) (values #t sgnbit0 (bitwise-ior valv (lnot cst2v)))]
+                     [else
+                      (define mx (masked-increment valv cst2v sgnbit0))
+                      (if (= mx valv) (values #f 0 0) (values #t sgnbit0 (bitwise-ior (bitwise-and (sub1 mx) all) (lnot cst2v))))])]
+                  [(lt_expr) (lt sgnbit0)]
+                  [else (values #f 0 0)]))
+              (when (and valid? (not (= (bitwise-and (- maxv minv) all) all)))
+                (for ([nm (list name2 name1)] #:when nm)
+                  (define unsigned? (type-unsigned?* st (tree-type nm)))
+                  (define et (if unsigned? (tree-type nm) (tree-type nm)))
+                  (cond
+                    [(and unsigned? (= minv 0)) (add! nm #f #f 'le_expr maxv)]
+                    [else
+                     (add! nm (bitwise-and (- minv) all) et 'le_expr (bitwise-and (- maxv minv) all))]))))))))
+
+    ;; register_edge_assert_for_1
+    (define (reg1 op code)
+      (when (ssa-name? op)
+        (add! op #f #f code 0)
+        (define d (def-assign op))
+        (when d
+          (define rc (gassign-code d))
+          (cond
+            [(eq? (tree-code-class st rc) 'tcc_comparison)
+             (define inv (eq? code 'eq_expr))
+             (define a (gassign-rhs1 d)) (define b2 (gassign-rhs2 d))
+             (when (ssa-name? a) (reg2 a rc a b2 inv))
+             (when (ssa-name? b2) (reg2 b2 rc a b2 inv))]
+            [(or (and (eq? code 'ne_expr) (eq? rc 'bit_and_expr)) (and (eq? code 'eq_expr) (eq? rc 'bit_ior_expr)))
+             (for ([x (list (gassign-rhs1 d) (gassign-rhs2 d))])
+               (when (and (ssa-name? x) (mfn-single-use? m x)) (reg1 x code)))]
+            [(and (eq? rc 'bit_not_expr) (= 1 (type-precision* st (tree-type (gassign-lhs d)))))
+             (reg1 (gassign-rhs1 d) (invert-code code))]
+            [(eq? rc 'ssa_name) (reg1 (gassign-rhs1 d) code)]
+            [(convert-code? rc)
+             (define r (gassign-rhs1 d))
+             (when (and (int-ty? r) (<= (type-precision* st (tree-type r)) (type-precision* st (tree-type op))))
+               (reg1 r code))]
+            [else (void)]))))
+    ;; register_edge_assert_for NAME
+    (define (reg name)
+      (define-values (comp val) (code-val name (gcond-code g) (gcond-lhs g) (gcond-rhs g) else?))
+      (when comp
+        (reg2 name (gcond-code g) (gcond-lhs g) (gcond-rhs g) else?)
+        (define d (def-assign name))
+        (define rc (and d (gassign-code d)))
+        (when (or (and (eq? comp 'eq_expr) (icst? val) (= 1 (integer-cst-value val)))
+                  (and (eq? comp 'ne_expr) (icst? val) (= 0 (integer-cst-value val))))
+          (cond
+            [(eq? rc 'bit_and_expr) (reg1 (gassign-rhs1 d) 'ne_expr) (reg1 (gassign-rhs2 d) 'ne_expr)]
+            [(and rc (eq? (tree-code-class st rc) 'tcc_comparison)) (reg1 name 'ne_expr)]
+            [else (void)]))
+        (when (or (and (eq? comp 'eq_expr) (icst? val) (= 0 (integer-cst-value val)))
+                  (and (eq? comp 'ne_expr) (icst? val) (= 1 (integer-cst-value val)) (= 1 (type-precision* st (tree-type name)))))
+          (cond
+            [(eq? rc 'bit_ior_expr) (reg1 (gassign-rhs1 d) 'eq_expr) (reg1 (gassign-rhs2 d) 'eq_expr)]
+            [(and rc (eq? (tree-code-class st rc) 'tcc_comparison)) (reg1 name 'eq_expr)]
+            [else (void)]))
+        ;; is_masked_range_test: (T & MASK) ==/!= VAL with ~MASK a low-bit
+        ;; mask: T in [VAL, VAL | ~MASK] (or outside it)
+        (when (and (memq comp '(eq_expr ne_expr)) (icst? val) (eq? rc 'bit_and_expr)
+                   (ssa-name? (gassign-rhs1 d)) (icst? (gassign-rhs2 d)))
+          (define t0 (gassign-rhs1 d))
+          (define tt (tinfo st (tree-type t0)))
+          (define prec (ti-prec tt)) (define all (sub1 (arithmetic-shift 1 prec)))
+          (define mask (bitwise-and (integer-cst-value (gassign-rhs2 d)) all))
+          (define inv (bitwise-and (bitwise-not mask) all))
+          (define vp (bitwise-and (integer-cst-value val) all))
+          (define (pat x) (bitwise-and x all))
+          (when (and (not (= mask 0)) (not (= inv 0))
+                     (= 0 (bitwise-and inv (bitwise-and (+ inv 1) all)))
+                     (= (bitwise-and vp mask) vp))
+            (define mn (pat (ti-min tt))) (define mx (pat (ti-max tt)))
+            (define-values (low-code high-code)
+              (cond
+                [(eq? comp 'eq_expr) (values (if (= vp mn) #f 'ge_expr) (if (= vp mx) #f 'le_expr))]
+                [(= vp mn) (values #f 'gt_expr)]
+                [(= (bitwise-ior vp inv) mx) (values 'lt_expr #f)]
+                [else (values 'fail #f)]))
+            (unless (eq? low-code 'fail)
+              (define low (build-int-cst st (tree-type t0) (from-pattern vp tt)))
+              (define high (build-int-cst st (tree-type t0) (from-pattern (bitwise-ior vp inv) tt)))
+              (when low-code (reg2 t0 low-code t0 low #f))
+              (when high-code (reg2 t0 high-code t0 high #f)))))))
+    (define c0 (gcond-lhs g)) (define c1 (gcond-rhs g))
+    (when (ssa-name? c0) (reg c0))
+    (when (ssa-name? c1) (reg c1))
+    (reverse out))
+
+  (define (sym-vr-at* name bb)
+    (define t (tinfo st (tree-type name)))
+    (define v (ssa-name-version name))
+    (define ptr? (pointer-type-p st (tree-type name)))
+    (define chain (let loop ([b bb] [acc '()]) (if b (loop (idom b) (cons b acc)) acc)))
+    (for/fold ([cur (sym-base name)]) ([b (in-list chain)])
+      (define ps (filter (lambda (p) (not (dominated-by? p b))) (preds b)))
+      (define p (and (= (length ps) 1) (car ps)))
+      (define g (and p (last-stmt p)))
+      (cond
+        [(and g (gcond? g) (ssa-name? (gcond-lhs g)) (sym-ok-type? (gcond-lhs g))
+              (let-values ([(te fe) (true-false-edges p)]) (not (= te fe))))
+         ;; try_find_new_range for each assert on NAME against the range on
+         ;; entry to the edge, then the pushes in order (each skipped when
+         ;; it does not narrow the range pushed so far)
+         (define news
+           (for*/list ([a (in-list (edge-asserts p g b))]
+                       #:when (ssa-name=? (vector-ref a 0) name)
+                       [new (in-value
+                             (let ([shift (vector-ref a 1)] [code (vector-ref a 3)] [val (vector-ref a 4)])
+                               (cond
+                                 [shift (extract-shifted t v code val shift (tinfo st (vector-ref a 2)) cur)]
+                                 [(or (exact-integer? val) (icst? val) (ssa-name? val))
+                                  (define lim (cond [(exact-integer? val) val] [(icst? val) (integer-cst-value val)] [else (lsym-of val)]))
+                                  (extract-for-comparison t v code lim cur (and (ssa-name? val) (sym-vr-at val p)) ptr?
+                                                          (and (ssa-name? val) (ssa-name-version val)))]
+                                 [else (lvr-varying)])))]
+                       #:unless (memq (lvr-kind new) '(undefined varying))
+                       #:unless (lvr-equal? cur new))
+             new))
+         (for/fold ([c cur]) ([new (in-list news)])
+           (if (lvr-equal? (lvr-intersect c new t) c) c new))]
+        [else cur])))
+
+  ;; vrp_evaluate_conditional_warnv_with_ops: USE-EQUIV? false for
+  ;; vrp_visit_cond_stmt (DOM's own conditions), true for
+  ;; vrp_evaluate_conditional (the threader); 1, 0 or #f
+  ;; the statement a legacy evaluation is at (or #f): a pointer's range
+  ;; there excludes zero when a dereference before it proves it
+  ;; (record_ranges_from_stmt's infer_value_range, the ranger stand-in's
+  ;; nonnull inference)
+  (define eval-sid #f)
+  (define (vr-at x bb)
+    (define v (sym-vr-at x bb))
+    (cond
+      [(and eval-sid (pointer-type-p st (tree-type x)) (not (eq? (lvr-kind v) 'undefined))
+            (let ([r (rg-range-of-expr R x eval-sid)]) (and r (not (ir-undefined? r)) (not (ir-contains? r 0)))))
+       (lvr-intersect v (lvr-set (tinfo st (tree-type x)) 0 0 'anti) (tinfo st (tree-type x)))]
+      [else v]))
+  (define (legacy-eval-cond code0 op00 op10 bb [use-equiv? #f] [sid #f])
+    (define saved eval-sid)
+    (set! eval-sid sid)
+    (begin0 (legacy-eval-cond* code0 op00 op10 bb use-equiv?) (set! eval-sid saved)))
+  (define (legacy-eval-cond* code0 op00 op10 bb use-equiv?)
+    (define t (tinfo st (tree-type op00)))
+    (define (bound x) (if (icst? x) (integer-cst-value x) (lsym-of x)))
+    ;; overflow_comparison_p
+    (define (ovf1 code a b reversed)
+      (and (memq code '(lt_expr le_expr ge_expr gt_expr)) (ssa-name? a) (ssa-name? b)
+           (integral-type-p st (tree-type a)) (type-unsigned?* st (tree-type a)) (ti-wraps t)
+           (let* ([id (mfn-def m b)] [d (and id (not (mfn-phi? m id)) (mfn-stmt m id))])
+             (and d (gassign? d) (eq? (gassign-code d) 'plus_expr) (icst? (gassign-rhs2 d))
+                  (not (integer-zerop (gassign-rhs2 d)))
+                  (ssa-name? (gassign-rhs1 d)) (ssa-name=? (gassign-rhs1 d) a)
+                  (let ([inc (integer-cst-value (gassign-rhs2 d))] [mx (ti-max t)])
+                    (bitwise-and (if reversed (+ mx inc) (- mx inc)) mx))))))
+    (cond
+      [(not (sym-ok-type? op00)) #f]
+      [else
+       (let/ec return
+         (define x (or (ovf1 code0 op00 op10 #f) (ovf1 (swap-tree-comparison code0) op10 op00 #t)))
+         (define-values (code op0 op1)
+           (cond
+             [(not x) (values code0 op00 op10)]
+             [(= x 0) (values (if (memq code0 '(lt_expr le_expr)) 'eq_expr 'ne_expr) op00 (build-int-cst st (tree-type op00) 0))]
+             [(= x (sub1 (ti-max t))) (values (if (memq code0 '(gt_expr ge_expr)) 'eq_expr 'ne_expr) op10 (build-int-cst st (tree-type op00) 0))]
+             [else
+              (define vr0 (vr-at op00 bb))
+              (define-values (vro vri)
+                (if (memq code0 '(gt_expr ge_expr))
+                    (values (lvr-set t (ti-min t) x 'anti) (lvr-set t (ti-min t) x))
+                    (values (lvr-set t (ti-min t) x) (lvr-set t (ti-min t) x 'anti))))
+              (when (eq? (lvr-kind (lvr-intersect vro vr0 t)) 'undefined) (return 0))
+              (when (eq? (lvr-kind (lvr-intersect vri vr0 t)) 'undefined) (return 1))
+              (values code0 op00 op10)]))
+         ;; vrp_evaluate_conditional_warnv_with_ops_using_ranges
+         (define vr0 (and (ssa-name? op0) (vr-at op0 bb)))
+         (define vr1 (and (ssa-name? op1) (vr-at op1 bb)))
+         (define res
+           (or (and vr0 vr1 (compare-ranges code vr0 vr1 t))
+               (and vr0 (compare-range-with-value code vr0 (bound op1) t))
+               (and vr1 (compare-range-with-value (swap-tree-comparison code) vr1 (bound op0) t))))
+         (cond
+           [res res]
+           [(and use-equiv? (ssa-name? op0) (ssa-name? op1)) (compare-names code op0 op1 bb t)]
+           [(ssa-name? op0) (compare-name-with-value code op0 (bound op1) bb t)]
+           [(ssa-name? op1) (compare-name-with-value (swap-tree-comparison code) op1 (bound op0) bb t)]
+           [else #f]))]))
+  ;; compare_name_with_value over VAR and its equivalences
+  (define (vr-for-comparison v bb t)
+    (define n (ssa-name-of v))
+    (define r (if n (vr-at n bb) (lvr-varying)))
+    (if (memq (lvr-kind r) '(varying undefined)) (lvr-set t (lsym v #f #f) (lsym v #f #f)) r))
+;; compare_names: equivalent names are equal; else every pair of the two
+  ;; equivalence sets (each with its own name) through compare_ranges must
+  ;; agree
+  (define (compare-names code n1 n2 bb t)
+    (define e1 (hash-set (lvr-equiv (vr-at n1 bb)) (ssa-name-version n1) #t))
+    (define e2 (hash-set (lvr-equiv (vr-at n2 bb)) (ssa-name-version n2) #t))
+    (cond
+      [(for/or ([k (in-hash-keys e1)]) (hash-ref e2 k #f))
+       (if (memq code '(eq_expr ge_expr le_expr)) 1 0)]
+      [else
+       (let/ec return
+         (for ([i1 (in-list (sort (hash-keys e1) <))])
+           (define vr1 (vr-for-comparison i1 bb t))
+           (define retval
+             (for/fold ([retval #f]) ([i2 (in-list (sort (hash-keys e2) <))])
+               (define tv (compare-ranges code vr1 (vr-for-comparison i2 bb t) t))
+               (cond
+                 [(not tv) retval]
+                 [(and retval (not (= tv retval))) (return #f)]
+                 [else tv])))
+           (when retval (return retval)))
+         #f)]))
+  (define (compare-name-with-value code var val bb t)
+    (define e (lvr-equiv (vr-at var bb)))
+    (define r0 (compare-range-with-value code (vr-for-comparison (ssa-name-version var) bb t) val t))
+    (let loop ([vs (sort (hash-keys e) <)] [retval r0])
+      (cond
+        [(null? vs) retval]
+        [else
+         (define tv (compare-range-with-value code (vr-for-comparison (car vs) bb t) val t))
+         (cond
+           [(not tv) (loop (cdr vs) retval)]
+           [(and retval (not (= tv retval))) #f]
+           [else (loop (cdr vs) tv)])])))
+
   ;; compare_range_with_value: 1, 0 or #f
   (define (legacy-lr-value lr code c)
     (cond
@@ -696,13 +1392,20 @@
            (define v0 (ssa-value op))
            (define val
              (or v0
+                 ;; GCC 12, integral: op_with_constant_singleton_value_range on
+                 ;; the legacy range
+                 (and (< major 13) (integral-type-p st (tree-type op))
+                      (let ([lv (sym-vr-at op (mfn-bb m id))])
+                        (and (eq? (lvr-kind lv) 'range) (exact-integer? (lvr-min lv)) (equal? (lvr-min lv) (lvr-max lv))
+                             (build-int-cst st (tree-type op) (lvr-min lv)))))
+                 (and (or (>= major 13) (not (integral-type-p st (tree-type op))))
                  (let ([r (rg-range-of-expr R op id)])
                    (and r (not (ir-undefined? r)) (ir-singleton r)
                         ;; GCC 12 (op_with_constant_singleton_value_range):
                         ;; the legacy range must be that singleton too
                         (or (>= major 13) (not (integral-type-p st (tree-type op)))
                             (not (legacy-veto-singleton? op (ir-singleton r) (mfn-bb m id))))
-                        (build-int-cst st (tree-type op) (ir-singleton r))))))
+                        (build-int-cst st (tree-type op) (ir-singleton r)))))))
            (cond
              [(and val (not (equal? (tkey val) (tkey op)))
                    (may-propagate-copy st op val)
@@ -748,8 +1451,15 @@
              (define legacy-ok?
                (or (>= major 13) (not (icst? rhs)) (not (integral-type-p st (tree-type lhs)))
                    (not (legacy-veto-cond? lhs (gcond-code g) (integer-cst-value rhs) bb))))
-             (when (and r legacy-ok? (not (ir-undefined? r)) (ir-singleton r) (or (ssa-name? lhs) (ssa-name? rhs)))
-               (define v (ir-singleton r))
+             ;; GCC 12: vrp_visit_cond_stmt with the symbolic legacy ranges
+             ;; decides what the ranger stand-in cannot
+             ;; GCC 12: an integral comparison is vrp_visit_cond_stmt's on the
+             ;; legacy ranges alone; a pointer one keeps the ranger stand-in
+             ;; (its nonnull inference)
+             (define int12? (and (< major 13) (integral-type-p st (tree-type lhs))))
+             (define v12 (and (< major 13) (legacy-eval-cond (gcond-code g) lhs rhs bb #f id)))
+             (when (or v12 (and (not int12?) r legacy-ok? (not (ir-undefined? r)) (ir-singleton r) (or (ssa-name? lhs) (ssa-name? rhs))))
+               (define v (or v12 (ir-singleton r)))
                ;; GCC >= 13: simplify_using_ranges::fold_cond prints it; GCC 12's
                ;; vrp_visit_cond_stmt (evrp_range_analyzer) prints nothing
                (when (>= major 13) (msg! "Folding predicate ~a to ~a" (print-cond-rhs st g) v))
@@ -1137,10 +1847,10 @@
   ;; (the legacy value_range above); a comparison of an integral SSA name
   ;; with a constant, and a pointer compared with 0 that a dereference in
   ;; the chain proves nonnull (record_ranges_from_stmt's
-  ;; infer_value_range: ~[0, 0]).  Not ported: the ranges
-  ;; record_ranges_from_stmt pushes for the path's statements, SSA / SSA
-  ;; comparisons, find_case_label_range for a switch, the singleton of an
-  ;; assignment, a pointer's ranges from conditions
+  ;; infer_value_range: ~[0, 0]); other conditions through the symbolic
+  ;; legacy ranges (legacy-eval-cond with compare_names).  Not ported: the
+  ;; ranges record_ranges_from_stmt pushes for the path's statements,
+  ;; find_case_label_range for a switch, the singleton of an assignment
   (define (path-simplify code a b)
     (define path (filter (lambda (x) (not (eq? x 'marker))) jt-blocks))
     (cond
@@ -1152,9 +1862,13 @@
             (pointer-type-p st (tree-type a)))
        (and (rg-nonnull-deref-dom? R a (car path)) (bool-cst (if (eq? code 'ne_expr) 1 0)))]
       [else
-       (and (pair? path) (ssa-name? a) (icst? b) (integral-type-p st (tree-type a))
-            (let-values ([(lr _ir) (legacy-range-at a (car path))])
-              (define v (legacy-lr-value lr code (integer-cst-value b)))
+       ;; vrp_evaluate_conditional on the symbolic legacy ranges at the
+       ;; block whose outgoing edges are threaded
+       (and (pair? path) (or (ssa-name? a) (ssa-name? b))
+            (or (icst? a) (ssa-name? a)) (or (icst? b) (ssa-name? b))
+            (let ([v (begin
+                       (set! sym-path (cons (car path) (cdr path)))
+                       (begin0 (legacy-eval-cond code a b (car path) #t) (set! sym-path #f)))])
               (and v (bool-cst v))))]))
 
   (define (taken-edge-for d cond-val)
@@ -1376,15 +2090,25 @@
   ;; of each statement result and PHI where it is defined in the SSA
   ;; range info (set_ssa_range_info: an integral range that is not
   ;; VARYING, as one range or anti-range; a pointer that excludes 0 is
-  ;; nonnull).  The ranger's range at the definition stands in for
-  ;; vr_values, turned into the legacy form (legacy-of).  Not ported: the
+  ;; nonnull).  An integral assignment's range is its vr_values range
+  ;; (sym-base); otherwise the ranger's range at the definition stands in,
+  ;; turned into the legacy form (legacy-of).  Not ported: the
   ;; incoming-edge export (assert_unreachable_fallthru_edge_p).
   (define evrp-exports '())                     ; (cons name legacy), newest first
   (define (evrp-record! id name)
     (define ty (tree-type name))
     (when (and (not (ssa-virtual? name)) (or (integral-type-p st ty) (pointer-type-p st ty)))
-      (define r (rg-range-of-stmt R id name))
-      (define lr (and r (legacy-of r (tinfo st ty))))
+      (define g (mfn-stmt m id))
+      (define lr
+        (cond
+          ;; an integral assignment: its vr_values range (sym-base)
+          [(and (integral-type-p st ty) (gassign? g))
+           (define lv (sym-base name))
+           (and (memq (lvr-kind lv) '(range anti)) (exact-integer? (lvr-min lv)) (exact-integer? (lvr-max lv))
+                (list (lvr-kind lv) (lvr-min lv) (lvr-max lv)))]
+          [else
+           (define r (rg-range-of-stmt R id name))
+           (and r (legacy-of r (tinfo st ty)))]))
       (when (and lr (not (memq lr '(varying undefined))))
         (set! evrp-exports (cons (cons name lr) evrp-exports)))))
   (define (walk bb)

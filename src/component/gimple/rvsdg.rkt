@@ -38,6 +38,7 @@
 ;; ============================================================
 
 (require racket/list racket/match
+         (only-in "opt/real-value.rkt" real-cst-rv)
          "../../kernel/data/data.rkt"
          "../../kernel/ir/gimple/types.rkt"
          "../../kernel/ir/cfg/types.rkt"
@@ -60,7 +61,8 @@
 (define (literal st t)
   (case (tree-code t)
     [(integer_cst) (integer-cst-value t)]
-    [(real_cst) (cons 'real (or (real-cst-value t) (real-cst-hex t)))]
+    ;; the value, whichever representation carries it
+    [(real_cst) (cons 'real (or (real-cst-rv t) (real-cst-value t) (real-cst-hex t)))]
     [(string_cst) (string-cst-bytes t)]
     [(addr_expr) (list 'addr (ref-shape st (tree-operand t 0) (lambda (x) (list 'tree (tree-code x)))))]
     [else (list 'tree (tree-code t))]))

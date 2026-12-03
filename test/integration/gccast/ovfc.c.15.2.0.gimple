@@ -1,0 +1,240 @@
+void c1 ()
+{
+  __complex__ unsigned char D.4516;
+  unsigned char a;
+  unsigned char b;
+  unsigned char r;
+  int o;
+
+  try
+    {
+      a = 100;
+      b = 200;
+      _1 = (int) a;
+      _2 = (int) b;
+      D.4516 = .ADD_OVERFLOW (_1, _2);
+      _3 = REALPART_EXPR <D.4516>;
+      r = _3;
+      _4 = IMAGPART_EXPR <D.4516>;
+      _5 = (_Bool) _4;
+      o = (int) _5;
+      h (o);
+      r.0_6 = r;
+      _7 = (int) r.0_6;
+      h (_7);
+    }
+  finally
+    {
+      r = {CLOBBER(eos)};
+    }
+}
+
+
+void c2 ()
+{
+  int r;
+  int o;
+
+  try
+    {
+      r = -727379968;
+      o = 1;
+      h (o);
+      r.1_1 = r;
+      h (r.1_1);
+    }
+  finally
+    {
+      r = {CLOBBER(eos)};
+    }
+}
+
+
+void c3 (int x)
+{
+  complex int D.4517;
+  int r;
+  int o;
+
+  try
+    {
+      D.4517 = COMPLEX_EXPR <x, 0>;
+      _1 = REALPART_EXPR <D.4517>;
+      r = _1;
+      _2 = IMAGPART_EXPR <D.4517>;
+      _3 = (_Bool) _2;
+      o = (int) _3;
+      h (o);
+      r.2_4 = r;
+      h (r.2_4);
+    }
+  finally
+    {
+      r = {CLOBBER(eos)};
+    }
+}
+
+
+void c4 (int x)
+{
+  complex int D.4518;
+  int r;
+  int o;
+
+  try
+    {
+      D.4518 = __complex__ (0, 0);
+      _1 = REALPART_EXPR <D.4518>;
+      r = _1;
+      _2 = IMAGPART_EXPR <D.4518>;
+      _3 = (_Bool) _2;
+      o = (int) _3;
+      h (o);
+      r.3_4 = r;
+      h (r.3_4);
+    }
+  finally
+    {
+      r = {CLOBBER(eos)};
+    }
+}
+
+
+void c5 (int x)
+{
+  complex int D.4519;
+  int r;
+  int o;
+
+  try
+    {
+      D.4519 = COMPLEX_EXPR <x, 0>;
+      _1 = REALPART_EXPR <D.4519>;
+      r = _1;
+      _2 = IMAGPART_EXPR <D.4519>;
+      _3 = (_Bool) _2;
+      o = (int) _3;
+      h (o);
+      r.4_4 = r;
+      h (r.4_4);
+    }
+  finally
+    {
+      r = {CLOBBER(eos)};
+    }
+}
+
+
+void c6 (int x)
+{
+  complex int D.4520;
+  int r;
+  int o;
+
+  try
+    {
+      D.4520 = __complex__ (0, 0);
+      _1 = REALPART_EXPR <D.4520>;
+      r = _1;
+      _2 = IMAGPART_EXPR <D.4520>;
+      _3 = (_Bool) _2;
+      o = (int) _3;
+      h (o);
+      r.5_4 = r;
+      h (r.5_4);
+    }
+  finally
+    {
+      r = {CLOBBER(eos)};
+    }
+}
+
+
+void c7 (int x)
+{
+  __complex__ unsigned char D.4521;
+  unsigned char r;
+  int o;
+
+  try
+    {
+      D.4521 = .ADD_OVERFLOW (x, 0);
+      _1 = REALPART_EXPR <D.4521>;
+      r = _1;
+      _2 = IMAGPART_EXPR <D.4521>;
+      _3 = (_Bool) _2;
+      o = (int) _3;
+      h (o);
+      r.6_4 = r;
+      _5 = (int) r.6_4;
+      h (_5);
+    }
+  finally
+    {
+      r = {CLOBBER(eos)};
+    }
+}
+
+
+int k (int a)
+{
+  complex int D.4522;
+  int D.4525;
+  int r;
+
+  try
+    {
+      D.4522 = .ADD_OVERFLOW (a, 2147483647);
+      _1 = REALPART_EXPR <D.4522>;
+      r = _1;
+      _2 = IMAGPART_EXPR <D.4522>;
+      _3 = (_Bool) _2;
+      if (_3 != 0) goto <D.4523>; else goto <D.4524>;
+      <D.4523>:
+      D.4525 = -1;
+      // predicted unlikely by early return (on trees) predictor.
+      return D.4525;
+      <D.4524>:
+      D.4525 = r;
+      return D.4525;
+    }
+  finally
+    {
+      r = {CLOBBER(eos)};
+    }
+}
+
+
+void c8 ()
+{
+  _1 = k (1);
+  h (_1);
+  _2 = k (0);
+  h (_2);
+}
+
+
+void c9 ()
+{
+  complex int D.4528;
+  int a;
+  int b;
+  int r;
+
+  try
+    {
+      a = 7;
+      b = 6;
+      D.4528 = .MUL_OVERFLOW (a, b);
+      _1 = REALPART_EXPR <D.4528>;
+      r = _1;
+      r.7_2 = r;
+      h (r.7_2);
+    }
+  finally
+    {
+      r = {CLOBBER(eos)};
+    }
+}
+
+

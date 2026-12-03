@@ -14,6 +14,8 @@
 ;; ============================================================
 
 (require racket/list
+         (only-in "math-opts.rkt" expand-pow)
+         (only-in "cdce.rkt" cdce-pass)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
@@ -264,7 +266,7 @@
          (p (if (>= major 13) 'phiprop2 'phiprop) identity-pass)
          (p 'forwprop2 forwprop) (p 'alias ealias) (p 'retslot identity-pass) (p 'fre3 fre) (p 'mergephi2 mergephi)
          (p 'dse2 dse) (p 'dce2 dce (>= major 15))
-         (p 'stdarg stdarg-pass 'start) (p 'cdce identity-pass)   ; stdarg: TODO_remove_unused_locals at start
+         (p 'stdarg stdarg-pass 'start) (p 'cdce cdce-pass)   ; stdarg: TODO_remove_unused_locals at start
          ;; pass_cselim: loop_optimizer_init (LOOPS_NORMAL) re-creates the simple
          ;; latches, then conditional store elimination (cselim.rkt)
          (p 'cselim cselim-pass) (p 'copyprop1 copyprop) (p 'ifcombine ifcombine-pass) (p 'mergephi3 mergephi)
@@ -274,7 +276,7 @@
    (list (p 'sra (todo-address-taken-start identity-pass)) (p 'dom2 (dom-pass* #t))
          (p 'copyprop2 copyprop) (p 'reassoc1 (reassoc-pass #t)) (p 'dce3 dce) (p 'forwprop3 forwprop)
          (p 'phiopt3 (phiopt #f)) (p 'ccp3 (todo-address-taken ccp2))
-         ;; pass_cse_pow (GCC 15) / pass_cse_sincos (before): no pow / sincos calls on the fixtures
+         ;; pass_expand_pow (GCC 15) / pass_cse_sincos (before): the pow / powi expansion
          ;; they provide PROP_gimple_opt_math (canonicalize_math_p)
          (p (if (>= major 15) 'pow 'sincos) opt-math-pass) (p 'laddress laddress-pass)
          ;; pass_lim: loop_optimizer_init (LOOPS_NORMAL), invariant motion
@@ -289,7 +291,7 @@
          (p 'no_loop no-loop-pass #:gate not-in-loop-pipeline?)
          ;; pass_lower_vector_ssa: TODO_cleanup_cfg
          (p 'veclower21 lower-vector-ssa-pass) (p 'switchlower1 switchlower-pass))
-   (if (>= major 15) (list (p 'sincos identity-pass)) '())
+   (if (>= major 15) (list (p 'sincos sincos-pass)) '())
    (list (p 'reassoc2 (reassoc-pass #f)) (p 'slsr slsr-pass) (p 'dom3 (dom-pass* #f)) (p 'strlen1 (printf-pass loops-normal-pass))
          (p 'ccp4 (todo-address-taken ccp2)) (p 'wrestrict identity-pass) (p 'dse5 dse))
    (if (>= major 15)
@@ -323,9 +325,15 @@
   (define-values (c2 s2) (cleanup-tree-cfg (gs-set-fndecl s1 fndecl) c1 print-cond-rhs))
   (values (cleanup-dead-labels s2 c2) s2))
 
-;; pass_cse_sincos (12.5) / pass_expand_pow (15.2) on the fixtures: no
-;; calls to transform; properties_provided PROP_gimple_opt_math
-(define (opt-math-pass st fndecl cfg) (values (cfg-clear-messages cfg) (set-decl-flag st fndecl 'gimple-opt-math #t)))
+;; pass_cse_sincos (12.5: with the pow / powi expansion) / pass_expand_pow
+;; (15.2: the expansion only) (opt/math-opts.rkt); properties_provided
+;; PROP_gimple_opt_math
+(define (opt-math-pass st fndecl cfg)
+  (define-values (c1 s1) (expand-pow st fndecl (cfg-clear-messages cfg) #:sincos? (< (gcc-major-version st) 15)))
+  (values c1 (set-decl-flag s1 fndecl 'gimple-opt-math #t)))
+;; pass_cse_sincos (15.2): the sin / cos / cexpi CSE only
+(define (sincos-pass st fndecl cfg)
+  (expand-pow st fndecl (cfg-clear-messages cfg) #:pow? #f #:sincos? #t))
 
 ;; a pass whose only effect is TODO_cleanup_cfg
 ;; pass_lower_vector_ssa: no vector operations to lower here; it

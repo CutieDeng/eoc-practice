@@ -18,13 +18,15 @@
 (require racket/list racket/string
          "../../kernel/data/data.rkt"
          "../../kernel/ir/gimple/types.rkt"
-         "state.rkt")
+         "state.rkt"
+         (only-in "opt/real-value.rkt" real-cst-rv rv-of-rational rv-round rv->flonum mode-format rv-unknown?
+                  rv-cl rv-sign rv-trunc rv-integer-value))
 
 (provide build0 build1 build2 build3 build4
-         build-int-cst build-zero-cst build-real-cst build-clobber tree-clobber-p
+         build-int-cst build-zero-cst build-real-cst build-clobber tree-clobber-p real-from-int int-from-real
          build-empty-stmt build-label-expr build-goto
          create-artificial-label create-tmp-var-name create-tmp-var-raw make-ssa-name
-         pointer-to function-type type-name-string
+         pointer-to complex-type-of function-type type-name-string
          gimple-rhs-class
          ;; predicates
          type-p decl-p var-p expr-p constant-class-p comparison-class-p convert-expr-p
@@ -78,6 +80,19 @@
   (make-tree 'integer_cst #:type type #:attrs (list (cons 'value (wrap-int st type n)) (cons 'constant #t))))
 (define (build-real-cst type x)
   (make-tree 'real_cst #:type type #:attrs (list (cons 'real x) (cons 'constant #t))))
+(define (real-from-int st type n)
+  (define f (with-handlers ([rv-unknown? (lambda (_) #f)]) (mode-format (type-attr st type 'mode #f))))
+  (define fl (and f (rv->flonum (rv-round (rv-of-rational n) f))))
+  (and fl (build-real-cst type fl)))
+(define (int-from-real st type x)
+  (define prec (type-attr st type 'precision 64))
+  (define uns (type-attr st type 'unsigned #f))
+  (define lo (if uns 0 (- (expt 2 (sub1 prec))))) (define hi (if uns (sub1 (expt 2 prec)) (sub1 (expt 2 (sub1 prec)))))
+  (case (rv-cl x)
+    [(nan) 0]
+    [(inf) (if (rv-sign x) lo hi)]
+    [(zero) 0]
+    [else (max lo (min hi (rv-integer-value (rv-trunc x))))]))
 (define (build-zero-cst st type)
   (cond
     [(or (integral-type-p st type) (pointer-type-p st type)) (build-int-cst st type 0)]
@@ -189,6 +204,28 @@
                                #:attrs (list (cons 'uid uid) (cons 'name #f) (cons 'quals 0) (cons 'align 64)
                                              (cons 'mode "DI") (cons 'size (build-int-cst st (sizetype st) 64))
                                              (cons 'size-unit (build-int-cst st (sizetype st) 8))))))]))
+
+;; build_complex_type (ELEM): the unit's complex type of ELEM, or a new
+;; one (complex_float / complex_double_type_node; long double is DFmode
+;; on darwin)
+(define (complex-type-of st elem)
+  (define found
+    (for/first ([p (in-list (intmap->literal-datum (GS-types st)))]
+                #:when (let ([t (cdr p)])
+                         (and (eq? (tree-code t) 'complex_type) (eqv? (tree-type t) elem) (zero? (type-quals t)))))
+      (car p)))
+  (cond
+    [found (values found st)]
+    [else
+     (define ename (type-name-string st elem))
+     (define bits (* 2 (let ([sz (type-attr st elem 'size #f)]) (if sz (integer-cst-value sz) 64))))
+     (let/st st ([uid (fresh-type-uid st)])
+       (add-type st (make-tree 'complex_type #:type elem
+                               #:attrs (list (cons 'uid uid) (cons 'name (string-append "complex " (or ename "double")))
+                                             (cons 'quals 0) (cons 'align (quotient bits 2))
+                                             (cons 'mode (if (= bits 64) "SC" "DC"))
+                                             (cons 'size (build-int-cst st (sizetype st) bits))
+                                             (cons 'size-unit (build-int-cst st (sizetype st) (quotient bits 8)))))))]))
 
 ;; gimple_rhs_class_table (gcc/gimple.cc) as a function.
 (define (gimple-rhs-class st code)
@@ -459,10 +496,13 @@
     [(and (eq? (tree-code e) 'integer_cst) (or (integral-type-p st type) (pointer-type-p st type)))
      (build-int-cst st type (integer-cst-value e))]
     [(useless-type-conversion-p st type (tree-type e)) e]
-    [(and (eq? (tree-code e) 'integer_cst) (scalar-float-type-p st type))
-     (build-real-cst type (exact->inexact (integer-cst-value e)))]
-    [(and (eq? (tree-code e) 'real_cst) (real-cst-value e) (integral-type-p st type))
-     (build-int-cst st type (inexact->exact (truncate (real-cst-value e))))]
+    ;; fold_convert_const_real_from_int: real_value_truncate to the mode
+    [(and (eq? (tree-code e) 'integer_cst) (scalar-float-type-p st type) (real-from-int st type (integer-cst-value e)))
+     => values]
+    ;; fold_convert_const_int_from_real (FIX_TRUNC_EXPR): toward zero,
+    ;; NaN to 0, saturated at the type's bounds
+    [(and (eq? (tree-code e) 'real_cst) (integral-type-p st type) (real-cst-rv e))
+     => (lambda (x) (build-int-cst st type (int-from-real st type x)))]
     [(aggregate-type-p st type) (build1 st 'view_convert_expr type e)]
     [(and (memq (tree-code e) '(nop_expr convert_expr)) (convert-of-convert st type e)) => values]
     [else (recalculate-side-effects st (build1 st 'nop_expr type e))]))

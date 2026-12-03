@@ -1,0 +1,227 @@
+double u1 (double x)
+{
+  double D.4511;
+
+  _1 = x u>= 1.0e+0;
+  _2 = ~_1;
+  if (_2 != 0) goto <D.4509>; else goto <D.4510>;
+  <D.4509>:
+  D.4511 = x + 1.0e+0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4511;
+  <D.4510>:
+  D.4511 = 0.0;
+  return D.4511;
+}
+
+
+double u2 (double x)
+{
+  double D.4515;
+
+  _1 = x u<= 2.0e+0;
+  _2 = ~_1;
+  if (_2 != 0) goto <D.4513>; else goto <D.4514>;
+  <D.4513>:
+  D.4515 = x * 2.0e+0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4515;
+  <D.4514>:
+  D.4515 = x;
+  return D.4515;
+}
+
+
+double u3 (double x)
+{
+  double D.4519;
+
+  _1 = x u> -1.0e+0;
+  _2 = ~_1;
+  if (_2 != 0) goto <D.4517>; else goto <D.4518>;
+  <D.4517>:
+  D.4519 = -x;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4519;
+  <D.4518>:
+  D.4519 = 4.0e+0;
+  return D.4519;
+}
+
+
+double u4 (double x)
+{
+  double D.4523;
+
+  _1 = x u< 5.0e-1;
+  _2 = ~_1;
+  if (_2 != 0) goto <D.4521>; else goto <D.4522>;
+  <D.4521>:
+  D.4523 = x - 5.0e-1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4523;
+  <D.4522>:
+  D.4523 = 1.0e+0;
+  return D.4523;
+}
+
+
+double u5 (double x)
+{
+  double D.4527;
+
+  _1 = x u== 3.0e+0;
+  _2 = ~_1;
+  if (_2 != 0) goto <D.4525>; else goto <D.4526>;
+  <D.4525>:
+  D.4527 = 1.0e+0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4527;
+  <D.4526>:
+  D.4527 = x + 1.0e+0;
+  return D.4527;
+}
+
+
+double u6 (double x)
+{
+  double D.4531;
+
+  if (x unord x) goto <D.4529>; else goto <D.4530>;
+  <D.4529>:
+  D.4531 = 0.0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4531;
+  <D.4530>:
+  D.4531 = x + 2.0e+0;
+  return D.4531;
+}
+
+
+double u7 (double x, double y)
+{
+  double D.4535;
+
+  if (x unord y) goto <D.4533>; else goto <D.4534>;
+  <D.4533>:
+  D.4535 = 1.0e+0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4535;
+  <D.4534>:
+  D.4535 = x * y;
+  return D.4535;
+}
+
+
+int u8 (double x)
+{
+  int D.4537;
+  double y;
+
+  y = ABS_EXPR <x>;
+  _1 = y u>= -1.0e+0;
+  _2 = ~_1;
+  D.4537 = (int) _2;
+  return D.4537;
+}
+
+
+int u9 (double x)
+{
+  int D.4539;
+  double y;
+
+  _1 = ABS_EXPR <x>;
+  y = _1 + 1.0e+0;
+  _2 = y u< 5.0e-1;
+  _3 = ~_2;
+  D.4539 = (int) _3;
+  return D.4539;
+}
+
+
+double u10 (double x)
+{
+  double D.4543;
+
+  if (x u>= 1.0e+0) goto <D.4541>; else goto <D.4542>;
+  <D.4541>:
+  D.4543 = x - 1.0e+0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4543;
+  <D.4542>:
+  D.4543 = 7.0e+0;
+  return D.4543;
+}
+
+
+double u11 (double x)
+{
+  double D.4549;
+
+  if (x ord x) goto <D.4545>; else goto <D.4546>;
+  <D.4545>:
+  if (x > 0.0) goto <D.4547>; else goto <D.4548>;
+  <D.4547>:
+  D.4549 = x * 3.0e+0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4549;
+  <D.4548>:
+  <D.4546>:
+  D.4549 = 0.0;
+  return D.4549;
+}
+
+
+int u12 (double x)
+{
+  int D.4553;
+
+  if (x > 0.0) goto <D.4551>; else goto <D.4552>;
+  <D.4551>:
+  _1 = x unord x;
+  D.4553 = (int) _1;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4553;
+  <D.4552>:
+  D.4553 = 5;
+  return D.4553;
+}
+
+
+double u13 (double x)
+{
+  double D.4557;
+
+  _1 = x u> 1.0e+0;
+  _2 = ~_1;
+  if (_2 != 0) goto <D.4555>; else goto <D.4556>;
+  <D.4555>:
+  D.4557 = x + 4.0e+0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4557;
+  <D.4556>:
+  D.4557 = 0.0;
+  return D.4557;
+}
+
+
+double u14 (double z, double x)
+{
+  double D.4561;
+  double y;
+
+  y = ABS_EXPR <z>;
+  _1 = y u>= x;
+  _2 = ~_1;
+  if (_2 != 0) goto <D.4559>; else goto <D.4560>;
+  <D.4559>:
+  D.4561 = x - 1.0e+0;
+  // predicted unlikely by early return (on trees) predictor.
+  return D.4561;
+  <D.4560>:
+  D.4561 = 0.0;
+  return D.4561;
+}
+
+

@@ -1,0 +1,300 @@
+void r2 (double x, double y)
+{
+  if (x == y) goto <D.4551>; else goto <D.4552>;
+  <D.4551>:
+  {
+    double z;
+
+    z = x * y;
+    if (z < 0.0) goto <D.4553>; else goto <D.4554>;
+    <D.4553>:
+    g1 ();
+    <D.4554>:
+  }
+  <D.4552>:
+}
+
+
+void r3 (unsigned int a, unsigned int b)
+{
+  if (a >= b) goto <D.4555>; else goto <D.4556>;
+  <D.4555>:
+  {
+    unsigned int d;
+
+    d = a - b;
+    d.0_1 = (int) d;
+    h (d.0_1);
+    if (d > a) goto <D.4557>; else goto <D.4558>;
+    <D.4557>:
+    g1 ();
+    <D.4558>:
+  }
+  <D.4556>:
+}
+
+
+void r4 (int a, int b)
+{
+  if (a == b) goto <D.4559>; else goto <D.4560>;
+  <D.4559>:
+  h (0);
+  if (b > 10) goto <D.4561>; else goto <D.4562>;
+  <D.4561>:
+  h (1);
+  if (a <= 4) goto <D.4563>; else goto <D.4564>;
+  <D.4563>:
+  g1 ();
+  <D.4564>:
+  <D.4562>:
+  <D.4560>:
+}
+
+
+void r5 (double x, double y)
+{
+  if (x < y) goto <D.4565>; else goto <D.4566>;
+  <D.4565>:
+  h (0);
+  if (x <= y) goto <D.4567>; else goto <D.4568>;
+  <D.4567>:
+  g1 ();
+  goto <D.4569>;
+  <D.4568>:
+  g2 ();
+  <D.4569>:
+  <D.4566>:
+}
+
+
+void r16 (double x, double y)
+{
+  _1 = x >= y;
+  _2 = ~_1;
+  if (_2 != 0) goto <D.4570>; else goto <D.4571>;
+  <D.4570>:
+  h (0);
+  if (x < y) goto <D.4572>; else goto <D.4573>;
+  <D.4572>:
+  g1 ();
+  goto <D.4574>;
+  <D.4573>:
+  g2 ();
+  <D.4574>:
+  <D.4571>:
+}
+
+
+void r17 (double x, double y)
+{
+  if (x < y) goto <D.4575>; else goto <D.4576>;
+  <D.4575>:
+  h (0);
+  if (x >= y) goto <D.4577>; else goto <D.4578>;
+  <D.4577>:
+  g1 ();
+  <D.4578>:
+  <D.4576>:
+}
+
+
+void r6 (int a, int b, int k)
+{
+  _Bool c;
+
+  c = a < b;
+  h (k);
+  if (c != 0) goto <D.4579>; else goto <D.4580>;
+  <D.4579>:
+  h (0);
+  if (a >= b) goto <D.4581>; else goto <D.4582>;
+  <D.4581>:
+  g1 ();
+  <D.4582>:
+  <D.4580>:
+}
+
+
+void r7 (int a)
+{
+  int b;
+
+  b = a + -3;
+  h (b);
+  if (b >= a) goto <D.4583>; else goto <D.4584>;
+  <D.4583>:
+  g1 ();
+  <D.4584>:
+  h (b);
+}
+
+
+void r8 (int a, int b, int k)
+{
+  _Bool c1;
+  _Bool c2;
+
+  c1 = a < b;
+  h (k);
+  c2 = a > b;
+  _1 = (int) c1;
+  h (_1);
+  _2 = (int) c2;
+  h (_2);
+  _3 = (int) c1;
+  _4 = (int) c2;
+  _5 = _3 & _4;
+  if (_5 != 0) goto <D.4585>; else goto <D.4586>;
+  <D.4585>:
+  g1 ();
+  <D.4586>:
+}
+
+
+void r9 (unsigned int a, int k)
+{
+  unsigned int b;
+
+  b = a >> k;
+  b.1_1 = (int) b;
+  h (b.1_1);
+  _2 = k >= 0;
+  _3 = b > a;
+  _4 = _2 & _3;
+  if (_4 != 0) goto <D.4587>; else goto <D.4588>;
+  <D.4587>:
+  g1 ();
+  <D.4588>:
+}
+
+
+void r1 (int a, int b)
+{
+  if (a < b) goto <D.4589>; else goto <D.4590>;
+  <D.4589>:
+  {
+    int d;
+
+    d = b - a;
+    h (d);
+    if (d <= 0) goto <D.4591>; else goto <D.4592>;
+    <D.4591>:
+    g1 ();
+    <D.4592>:
+  }
+  <D.4590>:
+}
+
+
+void r10 (int a, int b, int c)
+{
+  if (a < b) goto <D.4593>; else goto <D.4594>;
+  <D.4593>:
+  h (0);
+  if (b < c) goto <D.4595>; else goto <D.4596>;
+  <D.4595>:
+  h (1);
+  if (a < c) goto <D.4597>; else goto <D.4598>;
+  <D.4597>:
+  g1 ();
+  goto <D.4599>;
+  <D.4598>:
+  g2 ();
+  <D.4599>:
+  <D.4596>:
+  <D.4594>:
+}
+
+
+void r11 (unsigned int a)
+{
+  if (a <= 99) goto <D.4600>; else goto <D.4601>;
+  <D.4600>:
+  {
+    unsigned int b;
+
+    b = a + 1;
+    b.2_1 = (int) b;
+    h (b.2_1);
+    if (b <= a) goto <D.4602>; else goto <D.4603>;
+    <D.4602>:
+    g1 ();
+    <D.4603>:
+  }
+  <D.4601>:
+}
+
+
+void r12 (int a, int b, int c)
+{
+  if (a == b) goto <D.4604>; else goto <D.4605>;
+  <D.4604>:
+  h (0);
+  if (b == c) goto <D.4606>; else goto <D.4607>;
+  <D.4606>:
+  h (1);
+  if (a != c) goto <D.4608>; else goto <D.4609>;
+  <D.4608>:
+  g1 ();
+  <D.4609>:
+  <D.4607>:
+  <D.4605>:
+}
+
+
+void r13 (int a, int b, int c)
+{
+  if (a <= b) goto <D.4610>; else goto <D.4611>;
+  <D.4610>:
+  h (0);
+  if (b < c) goto <D.4612>; else goto <D.4613>;
+  <D.4612>:
+  h (1);
+  if (a >= c) goto <D.4614>; else goto <D.4615>;
+  <D.4614>:
+  g1 ();
+  <D.4615>:
+  <D.4613>:
+  <D.4611>:
+}
+
+
+void r14 (int a, int b)
+{
+  if (a != b) goto <D.4616>; else goto <D.4617>;
+  <D.4616>:
+  {
+    int d;
+
+    d = a - b;
+    h (d);
+    if (d == 0) goto <D.4618>; else goto <D.4619>;
+    <D.4618>:
+    g1 ();
+    <D.4619>:
+  }
+  <D.4617>:
+}
+
+
+void r15 (int a, int b, int c, int d)
+{
+  if (a < b) goto <D.4620>; else goto <D.4621>;
+  <D.4620>:
+  h (0);
+  if (b == c) goto <D.4622>; else goto <D.4623>;
+  <D.4622>:
+  h (1);
+  if (c < d) goto <D.4624>; else goto <D.4625>;
+  <D.4624>:
+  h (2);
+  if (a >= d) goto <D.4626>; else goto <D.4627>;
+  <D.4626>:
+  g1 ();
+  <D.4627>:
+  <D.4625>:
+  <D.4623>:
+  <D.4621>:
+}
+
+

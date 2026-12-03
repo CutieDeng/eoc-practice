@@ -1,0 +1,122 @@
+double m1 (double x, double e)
+{
+  double D.4503;
+
+  _1 = ABS_EXPR <x>;
+  D.4503 = __builtin_pow (_1, e);
+  return D.4503;
+}
+
+
+double m2 (double x)
+{
+  double D.4505;
+
+  D.4505 = __builtin_tan (x);
+  return D.4505;
+}
+
+
+double m3 (double x)
+{
+  double D.4507;
+
+  _1 = __builtin_exp (x);
+  _2 = __builtin_log (x);
+  D.4507 = _1 + _2;
+  return D.4507;
+}
+
+
+double m4 (double x)
+{
+  double D.4509;
+  double y;
+
+  g = 1.0e+0;
+  y = __builtin_cbrt (x);
+  g.0_1 = g;
+  D.4509 = y + g.0_1;
+  return D.4509;
+}
+
+
+double m5 (double x, double * p)
+{
+  double D.4511;
+  double y;
+
+  *p = 2.0e+0;
+  y = __builtin_sin (x);
+  _1 = *p;
+  D.4511 = y + _1;
+  return D.4511;
+}
+
+
+int m6 (double x)
+{
+  int D.4513;
+
+  gi = 3;
+  __builtin_cos (x);
+  D.4513 = gi;
+  return D.4513;
+}
+
+
+double m7 (double x)
+{
+  double D.4515;
+  double y;
+
+  y = __builtin_atan2 (x, 1.0e+0);
+  g = y;
+  D.4515 = __builtin_atan2 (x, 1.0e+0);
+  return D.4515;
+}
+
+
+float m8 (float x)
+{
+  float D.4517;
+
+  _1 = __builtin_expf (x);
+  _2 = __builtin_logf (x);
+  D.4517 = _1 * _2;
+  return D.4517;
+}
+
+
+double m9 (double x)
+{
+  double D.4519;
+  double a;
+  double b;
+
+  a = __builtin_fmod (x, 3.0e+0);
+  b = __builtin_fmod (x, 3.0e+0);
+  D.4519 = a - b;
+  return D.4519;
+}
+
+
+double m10 (double x, int c)
+{
+  double D.4524;
+  double y;
+
+  if (c != 0) goto <D.4521>; else goto <D.4522>;
+  <D.4521>:
+  y = ABS_EXPR <x>;
+  goto <D.4523>;
+  <D.4522>:
+  y = 2.0e+0;
+  <D.4523>:
+  _1 = __builtin_fmax (y, 1.0e+0);
+  _2 = __builtin_cbrt (y);
+  D.4524 = _1 + _2;
+  return D.4524;
+}
+
+

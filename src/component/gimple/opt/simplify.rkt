@@ -52,6 +52,8 @@
 ;; ============================================================
 
 (require "addr-nonzero.rkt"
+         (only-in "integer-valued.rkt" integer-valued-real?)
+         (only-in "real-value.rkt" real-cst-rv rv->flonum rv-neg)
          racket/list
          racket/runtime-path
          (only-in racket/string string-prefix?)
@@ -65,7 +67,7 @@
          "ssa-ops.rkt"
          (only-in "fnspec.rkt" call-builtin-code)
          (only-in "optabs.rkt" ifn-supported? ifn-ecf)
-         (only-in "nonnegative.rkt" tree-expr-nonnegative)
+         (only-in "nonnegative.rkt" tree-expr-nonnegative nonneg-compare-fold)
          "fold.rkt"
          "irange.rkt"
          "range-info.rkt"
@@ -73,7 +75,7 @@
          (only-in "../gimple-fold.rkt" get-addr-base-and-unit-offset maybe-fold-reference fold-gimple-assign-single
                   fold-const-aggregate-ref/valueized fold-build-mem-ref bool-compare-identity))
 
-(provide simplify-builtin-call genmatch-interp? genmatch-trace follow-ssa-edges? simplify-state-box def-operand-valueize ssa-def-stmt-oracle get-nonzero-bits current-range-query lookup-hook use-count-oracle materialize-hook tree-expr-nonzero? fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
+(provide generic-fold generic-fold-build simplify-builtin-call simplify-builtin-call-at simplify-builtin-call-lower genmatch-interp? genmatch-trace follow-ssa-edges? simplify-state-box def-operand-valueize ssa-def-stmt-oracle get-nonzero-bits current-range-query lookup-hook use-count-oracle materialize-hook tree-expr-nonzero? fold-stmt fold-stmt-no-follow simplify-assign-rhs simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-cond canonicalize-mem-ref-addr gimple-fold-stmt-to-constant
          commutative-code? swap-tree-comparison invert-tree-comparison
          get-addr-base-and-unit-offset mem-ref-offset build-fold-addr-expr
          negate-expr-p may-propagate-copy)
@@ -277,10 +279,12 @@
 (define genmatch-trace (make-parameter #f))
 (define-runtime-path interp-path "../../../../gcc-match/interp.rkt")
 (define gimple-match-proc #f)
-(define (genmatch-step st m valueize type code a b c def-rhs*)
+(define generic-match-proc #f)
+(define (genmatch-step st m valueize type code a b c def-rhs* #:generic? [generic? #f])
   (and (genmatch-interp?)
        (let ()
          (unless gimple-match-proc (set! gimple-match-proc (dynamic-require interp-path 'gimple-match)))
+         (unless generic-match-proc (set! generic-match-proc (dynamic-require interp-path 'generic-match)))
          (define (get-def t)
            (and (ssa-name? t) (follow-def? m t) (if (procedure? m) (m t) (mfn-def-stmt m t))))
          (define host
@@ -315,7 +319,15 @@
                    'nonzero-bits (lambda (x) (get-nonzero-bits st x m))
                    ;; SSA_NAME_RANGE_INFO and SSA_NAME_DEF_STMT (not through valueize)
                    'range-info (lambda (x) (range-info st (GS-fndecl st) x))
-                   'nonzero? (lambda (x) (tree-expr-nonzero? st x))
+                   'nonzero? (lambda (x)
+                               (tree-expr-nonzero?
+                                st x
+                                (lambda (n)
+                                  (cond
+                                    [(ssa-default-def? n) #f]
+                                    [(and m (not (procedure? m))) (mfn-def-stmt m n)]
+                                    [(ssa-def-stmt-oracle) => (lambda (f) (f n))]
+                                    [else 'unknown]))))
                    ;; tree_expr_nonnegative_p: definitions by SSA_NAME_DEF_STMT
                    'nonnegative? (lambda (x)
                                    (tree-expr-nonnegative
@@ -326,6 +338,16 @@
                                         [(and m (not (procedure? m))) (mfn-def-stmt m n)]
                                         [(ssa-def-stmt-oracle) => (lambda (f) (f n))]
                                         [else 'unknown]))))
+                   ;; integer_valued_real_p: definitions by SSA_NAME_DEF_STMT
+                   'integer-valued? (lambda (x)
+                                      (integer-valued-real?
+                                       st x
+                                       (lambda (n)
+                                         (cond
+                                           [(ssa-default-def? n) #f]
+                                           [(and m (not (procedure? m))) (mfn-def-stmt m n)]
+                                           [(ssa-def-stmt-oracle) => (lambda (f) (f n))]
+                                           [else 'unknown]))))
                    ;; gimple_call_combined_fn: internal calls are not modelled
                    'combined-fn (lambda (g)
                                   (cond [(gcall-internal? g)
@@ -356,7 +378,25 @@
                                       (gimple-range-global st (GS-fndecl st) t))]
                                  [else #f]))))
          (define ops (cond [c (list a b c)] [b (list a b)] [else (list a)]))
-         (define r (genmatch-top-result st type (gimple-match-proc host code type ops)))
+         (define r
+           (if generic?
+               ;; generic_simplify: no SSA definition followed, single_use
+               ;; always true, nested results folded trees (fold_build*)
+               (let ([r (generic-match-proc
+                         (hash-set* host
+                                    'get-def (lambda (t) #f)
+                                    'single-use? (lambda (t) #t)
+                                    'seq? #f
+                                    'build (lambda (type code ops lseq?)
+                                             (if (or (string? code) (> (length ops) 3))
+                                                 'unknown
+                                                 (generic-fold-build st m type code ops)))
+                                    'force-leaf (lambda (type code ops)
+                                                  (if (> (length ops) 3) 'unknown
+                                                      (append (list code) ops (make-list (- 3 (length ops)) #f)))))
+                         code type ops)])
+                 (if (and (pair? r) (eq? (car r) 'cfn)) 'unknown r))
+               (genmatch-top-result st type (gimple-match-proc host code type ops))))
          ;; tracing also computes the hand-written rules' answer (no new
          ;; statements) for comparison
          (when (genmatch-trace)
@@ -364,6 +404,75 @@
                              (parameterize ([genmatch-interp? #f] [materialize-hook #f] [genmatch-trace #f])
                                (simplify-step st m valueize type code a b c))))
          (and (pair? r) r))))
+
+;; fold_const_call (GCC >= 13) for .ADD / SUB / MUL_OVERFLOW of two
+;; INTEGER_CSTs (valueized): __complex__ (R, OVF) of the call's complex type,
+;; R the wrapped result in the element type, OVF 1 when the exact result
+;; does not fit
+(define (fold-const-overflow-call st g valueize)
+  (define fn (gcall-fn g))
+  (define name (and (>= (gcc-major-version st) 13) (gcall-internal? g) fn (tree-attr fn 'internal-fn #f)))
+  (define op (and name (cond [(equal? name "ADD_OVERFLOW") +] [(equal? name "SUB_OVERFLOW") -] [(equal? name "MUL_OVERFLOW") *] [else #f])))
+  (define lhs (gcall-lhs g))
+  (and op lhs (= 2 (pvector-length (gcall-args g)))
+       (let* ([v (lambda (x) (if (ssa-name? x) (or (valueize x) x) x))]
+              [a (v (pvector-ref (gcall-args g) 0))] [b (v (pvector-ref (gcall-args g) 1))])
+         (and (icst? a) (icst? b)
+              (let* ([ctype (tree-type lhs)] [itype (type-type st ctype)]
+                     [prec (type-precision* st itype)] [uns? (type-unsigned?* st itype)]
+                     [lo (if uns? 0 (- (arithmetic-shift 1 (sub1 prec))))]
+                     [hi (if uns? (sub1 (arithmetic-shift 1 prec)) (sub1 (arithmetic-shift 1 (sub1 prec))))]
+                     [x (op (integer-cst-value a) (integer-cst-value b))]
+                     [m (bitwise-and x (sub1 (arithmetic-shift 1 prec)))]
+                     [r (if (> m hi) (- m (arithmetic-shift 1 prec)) m)])
+                (make-tree 'complex_cst #:type ctype
+                           #:attrs (list (cons 'real (build-int-cst st itype r))
+                                         (cons 'imag (build-int-cst st itype (if (<= lo x hi) 0 1))))))))))
+
+;; fold_unary of REALPART_EXPR / IMAGPART_EXPR on a COMPLEX_CST: its part
+(define (complex-part code x)
+  (and (memq code '(realpart_expr imagpart_expr)) (Tree? x) (eq? (tree-code x) 'complex_cst)
+       (tree-attr x (if (eq? code 'realpart_expr) 'real 'imag) #f)))
+
+;; ---- fold_binary / fold_build2 on GENERIC trees through generic_simplify ----
+;; (generic-fold st m code type ops) -> a folded tree or #f: integer
+;; constant operands fold (const_binop), then generic_simplify; a result
+;; operation is built with fold_build* (folded again, at most 8 deep)
+(define generic-fold-depth (make-parameter 0))
+(define (generic-fold st m code type ops)
+  (parameterize ([generic-fold-depth (add1 (generic-fold-depth))])
+    (generic-fold* st m code type ops)))
+(define (generic-fold* st m code type ops)
+  (define (pad l) (append l (make-list (- 3 (length l)) #f)))
+  (cond
+    [(> (generic-fold-depth) 16) #f]
+    [(and (= (length ops) 2) (andmap icst? ops) (not (eq? (tree-code-class st code) 'tcc_comparison)))
+     (fold-const-binop st code type (car ops) (cadr ops))]
+    [(and (= (length ops) 2) (andmap icst? ops)) (fold-const-compare st code type (car ops) (cadr ops))]
+    [else
+     (define r (apply genmatch-step st m (lambda (x) #f) type code (append (pad ops) (list #f)) #:generic? #t))
+     (define (def-of n) (cond [(ssa-default-def? n) #f]
+                              [(and m (not (procedure? m))) (mfn-def-stmt m n)]
+                              [else 'unknown]))
+     (cond
+       ;; fold_binary after generic_simplify: X < 0 / X >= 0 for a
+       ;; non-negative X
+       [(and (not (pair? r)) (= (length ops) 2) (nonneg-compare-fold st code (car ops) (cadr ops) def-of))
+        => (lambda (v) (build-int-cst st type v))]
+       [(not (pair? r)) #f]
+       ;; a value result
+       [(and (not (caddr r)) (Tree? (cadr r)) (eq? (car r) (tree-code (cadr r))))
+        (define v (cadr r))
+        (if (or (eqv? (tree-type v) type) (useless-type-conversion-p st type (tree-type v)))
+            v
+            (generic-fold-build st m type 'nop_expr (list v)))]
+       [else
+        (define rops (filter values (cdr r)))
+        (generic-fold-build st m type (car r) rops)])]))
+;; fold_build*: the folded tree, or the tree as built
+(define (generic-fold-build st m type code ops)
+  (or (generic-fold st m code type ops)
+      (make-tree code #:type type #:ops ops)))
 
 ;; match.pd folds (view_convert X) of integral / pointer types of one
 ;; precision to (convert X) (12.5 and 15.2)
@@ -378,7 +487,9 @@
 (define (genmatch-top-result st type r)
   (cond
     [(not (pair? r)) r]
-    [(eq? (car r) 'cfn) (if (and (genmatch-call-results?) (const-builtin-cfn? (cadr r))) r 'unknown)]
+    [(eq? (car r) 'cfn) (if (and (genmatch-call-results?)
+                                 (or (const-builtin-cfn? (cadr r)) (member (substring (cadr r) 4) overflow-ifns)))
+                            r 'unknown)]
     [(not (cadr r)) r]
     [(eq? (car r) (tree-code (cadr r))) r]
     [(eq? (car r) 'view_convert_expr)
@@ -395,6 +506,8 @@
    '("BUILT_IN_BSWAP16" "BUILT_IN_BSWAP32" "BUILT_IN_BSWAP64" "BUILT_IN_BSWAP128"
      "BUILT_IN_FABS" "BUILT_IN_FABSF" "BUILT_IN_FABSL" "BUILT_IN_COPYSIGN" "BUILT_IN_COPYSIGNF" "BUILT_IN_COPYSIGNL")))
 (define internal-const-fns '("POPCOUNT" "CLZ" "CTZ" "FFS" "PARITY" "CLRSB" "COPYSIGN"))
+;; .ADD / SUB / MUL_OVERFLOW of __builtin_*_overflow (built by the front end)
+(define overflow-ifns '("ADD_OVERFLOW" "SUB_OVERFLOW" "MUL_OVERFLOW"))
 (define (const-builtin-cfn? name)
   (and (string-prefix? name "CFN_")
        (or (member (substring name 4) const-builtin-codes) (member (substring name 4) internal-const-fns))
@@ -430,30 +543,44 @@
 ;; call with the new arguments, another function a new call.  Calls whose
 ;; arguments are all constants are left to fold_const_call (not ported).
 ;; -> the new statement or #f
-(define (simplify-builtin-call st m valueize g)
+(define (simplify-builtin-call st m valueize g #:lower? [lower? #f])
   (define lhs (gcall-lhs g))
   (define fn (gcall-fn g))
+  ;; LOWER?: before SSA (pass_lower_cf): any BUILT_IN_NORMAL call with
+  ;; compatible types and a lhs, no virtual operands to keep
   (define code (if (gcall-internal? g)
-                   (let ([n (and fn (tree-attr fn 'internal-fn #f))]) (and n (member n internal-const-fns) n))
-                   (let ([c (call-builtin-code st g)]) (and c (member c const-builtin-codes) c))))
+                   (let ([n (and fn (tree-attr fn 'internal-fn #f))]) (and n (or (member n internal-const-fns) (member n overflow-ifns)) n))
+                   (let ([c (call-builtin-code st g)]) (and c (or lower? (member c const-builtin-codes)) c))))
   (cond
-    [(not (and lhs (ssa-name? lhs) code)) #f]
+    [(not (and lhs (or lower? (ssa-name? lhs)) code (<= 1 (pvector-length (gcall-args g)) 3))) #f]
     [else
      (define cfn (string-append "CFN_" code))
      (define args (for/list ([a (in-pvector (gcall-args g))]) (if (ssa-name? a) (or (valueize a) a) a)))
      (cond
        [(andmap (lambda (a) (memq (tree-code a) '(integer_cst real_cst))) args) #f]
        [else
-        (define r (parameterize ([genmatch-call-results? #t])
-                    (genmatch-step st m valueize (tree-type lhs) cfn
-                                   (car args) (and (pair? (cdr args)) (cadr args)) (and (pair? (cdr args)) (pair? (cddr args)) (caddr args)) #f)))
+        (define (step args)
+          (parameterize ([genmatch-call-results? #t])
+            (genmatch-step st m valueize (tree-type lhs) cfn
+                           (car args) (and (pair? (cdr args)) (cadr args)) (and (pair? (cdr args)) (pair? (cddr args)) (caddr args)) #f)))
+        ;; gimple_resimplify: a result calling the same function with new
+        ;; arguments is simplified again (at most 4 rounds, as for
+        ;; assignments)
+        (define r
+          (let loop ([r (step args)] [n 1])
+            (cond
+              [(and r (< n 4) (eq? (car r) 'cfn) (equal? (cadr r) cfn) (= (length (cddr r)) (length args))
+                    (not (equal? (cddr r) args)))
+               (define r2 (step (cddr r)))
+               (if r2 (loop r2 (add1 n)) r)]
+              [else r])))
         (cond
           [(not r) #f]
           [(eq? (car r) 'cfn)
            (cond
              [(and (equal? (cadr r) cfn) (= (length (cddr r)) (length args)))
               (and (not (equal? (cddr r) args))
-                   (gcall (gcall-loc g) (gcall-flags g) lhs (gcall-fn g) (list->pvector (cddr r)) (gcall-fntype g) #f (gcall-ecf g)))]
+                   (gcall (gcall-loc g) (gcall-flags g) lhs (gcall-fn g) (list->pvector (cddr r)) (gcall-fntype g) (gcall-internal? g) (gcall-ecf g)))]
              [(simplify-state-box)
               (define-values (c st1) (build-cfn-call (unbox (simplify-state-box)) (cadr r) lhs (cddr r) (gcall-loc g)))
               (and c (begin (set-box! (simplify-state-box) st1) c))]
@@ -723,12 +850,32 @@
     [else #f]))
 
 ;; tree_expr_nonzero_p of a GIMPLE operand (tree_single_nonzero_warnv_p)
-(define (tree-expr-nonzero? st t)
-  (cond
-    [(icst? t) (not (zero? (integer-cst-value t)))]
-    [(eq? (tree-code t) 'addr_expr) (address-nonzero? st t)]
-    [(and (ssa-name? t) (integral-type-p st (tree-type t))) (expr-not-equal-to? st t 0)]
-    [else #f]))
+;; tree_expr_nonzero_warnv_p (fold-const.cc, 12.5 and 15.2 alike) with
+;; tree_unary_ / tree_binary_ / tree_single_nonzero_warnv_p; DEF-OF gives
+;; the SSA definitions tree_expr_nonnegative_p follows ('unknown: none)
+(define (tree-expr-nonzero? st t [def-of (lambda (n) 'unknown)])
+  (define (nn x) (eq? #t (tree-expr-nonnegative st x def-of)))
+  (define (undef? ty) (and (integral-type-p st ty) (not (type-unsigned?* st ty))))
+  (let nz ([t t])
+    (define type (and (Tree? t) (tree-type t)))
+    (cond
+      [(not (and type (or (integral-type-p st type) (pointer-type-p st type)))) #f]
+      [else
+       (define (op i) (tree-operand t i))
+       (case (tree-code t)
+         [(integer_cst) (not (zero? (integer-cst-value t)))]
+         [(addr_expr) (address-nonzero? st t)]
+         [(ssa_name) (and (integral-type-p st type) (expr-not-equal-to? st t 0))]
+         [(abs_expr non_lvalue_expr save_expr) (nz (op 0))]
+         [(nop_expr) (and (>= (type-precision* st type) (type-precision* st (tree-type (op 0)))) (nz (op 0)))]
+         ;; nonnegative operands, one of them nonzero
+         [(plus_expr) (and (undef? type) (nn (op 0)) (nn (op 1)) (or (nz (op 0)) (nz (op 1))))]
+         [(mult_expr) (and (undef? type) (nz (op 0)) (nz (op 1)))]
+         [(max_expr) (if (nz (op 0)) (or (nz (op 1)) (nn (op 0))) (and (nz (op 1)) (nn (op 1))))]
+         [(bit_ior_expr) (or (nz (op 1)) (nz (op 0)))]
+         [(cond_expr) (and (nz (op 1)) (nz (op 2)))]
+         [(compound_expr modify_expr) (nz (op 1))]
+         [else #f])])))
 
 ;; a nested result operation (CODE X Y) of TYPE (genmatch's gimple_match_op
 ;; tem_op; resimplify; maybe_push_res_to_seq): its value when it
@@ -1297,8 +1444,9 @@
                     ;; const_unop (NEGATE_EXPR): TREE_OVERFLOW for the most negative signed value
                     (and (not (and (undef? t0) (= x (- (arithmetic-shift 1 (sub1 prec))))))
                          (bin (swap-tree-comparison code) x0 (build-int-cst st t0 (- x))))]
-                   [(and (Tree? b) (eq? (tree-code b) 'real_cst))
-                    (bin (swap-tree-comparison code) x0 (build-real-cst t0 (- (tree-attr b 'real))))]
+                   ;; const_unop (NEGATE_EXPR) of a REAL_CST
+                   [(and (Tree? b) (eq? (tree-code b) 'real_cst) (real-cst-rv b) (rv->flonum (rv-neg (real-cst-rv b))))
+                    => (lambda (fl) (bin (swap-tree-comparison code) x0 (build-real-cst t0 fl)))]
                    [else #f])))))
    ;; (cmp (convert X) (convert? Y)): sign-changed / widened comparison
    (widened-comparison st m valueize type code a b defr)
@@ -1948,6 +2096,40 @@
                  [materialize-call-hook (and (simplify-state-box) (lambda (cfn type args) (materialize-call! m id cfn type args)))])
     (fold-stmt* st m id valueize)))
 
+;; lower_stmt's fold_stmt of a built-in call (gimple-low.cc, both
+;; versions): gimple_simplify without following SSA edges
+;; (no_follow_ssa_edges); a nested result operand becomes a new nameless
+;; temporary (create_tmp_reg) assigned before the call.
+;; -> (values stmts st new-decls) or (values #f st '())
+(define (simplify-builtin-call-lower st g [def-of #f])
+  (define b (box st))
+  (define pre '()) (define decls '())
+  (define r
+    (parameterize ([simplify-state-box b]
+                   [follow-ssa-edges? #f]
+                   ;; SSA_NAME_DEF_STMT of the temporaries gimplified into SSA
+                   [ssa-def-stmt-oracle (or def-of (ssa-def-stmt-oracle))]
+                   [materialize-hook
+                    (lambda (code type x [y #f])
+                      (define-values (tmp st1) (create-tmp-var-raw (unbox b) type #f))
+                      (set-box! b st1)
+                      (set! decls (cons tmp decls))
+                      (set! pre (cons (gassign (gcall-loc g) (hasheq) tmp code x y #f) pre))
+                      tmp)]
+                   [materialize-call-hook #f])
+      (simplify-builtin-call (unbox b) (lambda (t) #f) values g #:lower? #t)))
+  (if r
+      (values (append (reverse pre) (list r)) (unbox b) (reverse decls))
+      (values #f st '())))
+
+;; simplify-builtin-call of call statement ID with a sequence (fold_stmt
+;; not in place): inner operations of the result become new statements
+;; before ID
+(define (simplify-builtin-call-at st m id valueize g)
+  (parameterize ([materialize-hook (and (simplify-state-box) (lambda (code type x [y #f]) (materialize! m id code type x y)))]
+                 [materialize-call-hook (and (simplify-state-box) (lambda (cfn type args) (materialize-call! m id cfn type args)))])
+    (simplify-builtin-call st m valueize g)))
+
 ;; gimple_simplify of the condition (CODE A B) of statement ID with a
 ;; sequence, taken as replace_stmt_with_simplification does for a
 ;; GIMPLE_COND (12.5 and 15.2 alike): a comparison becomes the condition,
@@ -2145,6 +2327,11 @@
     (cond
       ;; gimple_fold_call -> gimple_fold_builtin (the object size and
       ;; snprintf_chk cases)
+      ;; gimple_fold_call: .ADD / SUB / MUL_OVERFLOW with a known result
+      [(and (gcall? g1)
+            (let-values ([(a st1) (fold-arith-overflow-call (let ([bx (simplify-state-box)]) (if bx (unbox bx) st)) g1)])
+              (and a (begin (when (simplify-state-box) (set-box! (simplify-state-box) st1)) a))))
+       => note!]
       [(and (gcall? g1) (simplify-builtin-call st m valueize g1)) => note!]
       [(fold-object-size-call st g1) => note!]
       [(and (gcall? g1) (simplify-state-box)
@@ -2158,13 +2345,25 @@
          [else g1])]
       [(gassign? g1)
        (define lhs (gassign-lhs g1))
-       (define r (if (eq? (gassign-code g1) 'bit_field_ref)
+       (define r (cond
+                   [(eq? (gassign-code g1) 'bit_field_ref)
                      (let ([t (gassign-rhs1 g1)])
-                       (simplify-bit-field-ref st m valueize (tree-type lhs) (tree-operand t 0) (tree-operand t 1) (tree-operand t 2)))
+                       (simplify-bit-field-ref st m valueize (tree-type lhs) (tree-operand t 0) (tree-operand t 1) (tree-operand t 2)))]
+                   ;; fold_gimple_assign: REALPART_EXPR / IMAGPART_EXPR of a
+                   ;; COMPLEX_CST
+                   [(complex-part (gassign-code g1) (tree-operand (gassign-rhs1 g1) 0))
+                    => (lambda (v) (list (tree-code v) v #f #f))]
+                   ;; gimple_simplify: REALPART_EXPR / IMAGPART_EXPR of an SSA
+                   ;; name as a unary operation on the valueized name
+                   [(and (memq (gassign-code g1) '(realpart_expr imagpart_expr))
+                         (ssa-name? (tree-operand (gassign-rhs1 g1) 0)))
+                    (define x (tree-operand (gassign-rhs1 g1) 0))
+                    (genmatch-step st m valueize (tree-type lhs) (gassign-code g1) (or (valueize x) x) #f #f #f)]
+                   [else
                      (and (not (eq? (gimple-rhs-class st (gassign-code g1)) 'single))
                       (parameterize ([genmatch-call-results? (and (simplify-state-box) #t)])
                         (simplify-assign-rhs st m valueize (tree-type lhs) (gassign-code g1)
-                                             (gassign-rhs1 g1) (gassign-rhs2 g1) (gassign-rhs3 g1))))))
+                                             (gassign-rhs1 g1) (gassign-rhs2 g1) (gassign-rhs3 g1))))]))
        (cond
          ;; a call result: the assignment becomes the call (maybe_push_res_to_seq with LHS)
          [(and r (eq? (car r) 'cfn))
@@ -2281,8 +2480,18 @@
     [(gassign? g)
      (define lhs (gassign-lhs g))
      (define code (gassign-code g))
-     (define r (and (not (eq? (gimple-rhs-class st code) 'single))
-                    (simplify-assign-rhs st m valueize (tree-type lhs) code (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g))))
+     (define r
+       (cond
+         ;; REALPART_EXPR / IMAGPART_EXPR of a COMPLEX_CST (fold_unary)
+         [(complex-part code (let ([x (tree-operand (gassign-rhs1 g) 0)]) (if (ssa-name? x) (or (valueize x) x) x)))
+          => (lambda (v) (list (tree-code v) v #f #f))]
+         ;; gimple_simplify: REALPART_EXPR / IMAGPART_EXPR of an SSA name
+         [(and (memq code '(realpart_expr imagpart_expr)) (ssa-name? (tree-operand (gassign-rhs1 g) 0)))
+          (define x (tree-operand (gassign-rhs1 g) 0))
+          (genmatch-step st m valueize (tree-type lhs) code (or (valueize x) x) #f #f #f)]
+         [else
+          (and (not (eq? (gimple-rhs-class st code) 'single))
+               (simplify-assign-rhs st m valueize (tree-type lhs) code (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g)))]))
      (cond
        [(and r (eq? (gimple-rhs-class st (car r)) 'single)
              (let ([x (cadr r)]) (or (ssa-name? x) (is-gimple-min-invariant st x))))
@@ -2331,7 +2540,8 @@
     ;; fold_builtin_call_array on the valueized arguments (only
     ;; __builtin_object_size)
     [(gcall? g)
-     (or (let ([r (parameterize ([materialize-hook #f] [simplify-state-box #f]) (simplify-builtin-call st m valueize g))])
+     (or (fold-const-overflow-call st g valueize)
+         (let ([r (parameterize ([materialize-hook #f] [simplify-state-box #f]) (simplify-builtin-call st m valueize g))])
            (and (gassign? r) (eq? (gimple-rhs-class st (gassign-code r)) 'single)
                 (let ([x (gassign-rhs1 r)]) (and (or (ssa-name? x) (is-gimple-min-invariant st x)) x))))
          (object-size-value st g valueize))]

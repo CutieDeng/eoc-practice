@@ -1,0 +1,711 @@
+
+;; Function d1 (d1, funcdef_no=0, decl_uid=3606, cgraph_uid=1, symbol_order=1)
+
+
+
+modref analyzing 'd1/1' (ipa=0)
+Past summary:
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) u>= 0.0)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: _4 = .SQRT (x_2(D));
+    Analyzing flags of ssa name: _4
+      Analyzing stmt: _8 = PHI <_7(4), _4(3)>
+        Analyzing flags of ssa name: _8
+          Analyzing stmt: return _8;
+          current flags of _8 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _8 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+  Analyzing stmt: _7 = __builtin_sqrt (x_2(D));
+    Analyzing flags of ssa name: _7
+      Analyzing stmt: _8 = PHI <_7(4), _4(3)>
+      current flags of _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+ - Analyzing call:_4 = .SQRT (x_2(D));
+ - ECF_CONST, ignoring all stores and all loads except for args.
+ - Analyzing call:_7 = __builtin_sqrt (x_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+double d1 (double x)
+{
+  _Bool DCE_COND_LB_TEST.13;
+  double DCE_COND_LB.12;
+  double _4;
+  double _7;
+  double _8;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) u>= 0.0)
+    goto <bb 3>; [99.95%]
+  else
+    goto <bb 4>; [0.05%]
+
+  <bb 3> [local count: 1073204960]:
+  _4 = .SQRT (x_2(D));
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 536864]:
+  _7 = __builtin_sqrt (x_2(D));
+
+  <bb 5> [local count: 1073741824]:
+  # _8 = PHI <_7(4), _4(3)>
+  return _8;
+
+}
+
+
+
+;; Function d2 (d2, funcdef_no=1, decl_uid=3609, cgraph_uid=2, symbol_order=2)
+
+
+
+modref analyzing 'd2/2' (ipa=0)
+Past summary:
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) u> 0.0)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: __builtin_log (x_2(D));
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+ - Analyzing call:__builtin_log (x_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+void d2 (double x)
+{
+  _Bool DCE_COND_LB_TEST.16;
+  double DCE_COND_LB.15;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) u> 0.0)
+    goto <bb 5>; [99.95%]
+  else
+    goto <bb 3>; [0.05%]
+
+  <bb 5> [local count: 1073204960]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536864]:
+  __builtin_log (x_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function d3 (d3, funcdef_no=2, decl_uid=3612, cgraph_uid=3, symbol_order=3)
+
+
+
+modref analyzing 'd3/3' (ipa=0)
+Past summary:
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) u>= -1.0e+0)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (x_2(D) u<= 1.0e+0)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: __builtin_acos (x_2(D));
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+ - Analyzing call:__builtin_acos (x_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+void d3 (double x)
+{
+  _Bool DCE_COND_UB_TEST.21;
+  double DCE_COND_UB.20;
+  _Bool DCE_COND_LB_TEST.19;
+  double DCE_COND_LB.18;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) u<= 1.0e+0)
+    goto <bb 3>; [99.95%]
+  else
+    goto <bb 6>; [0.05%]
+
+  <bb 6> [local count: 536864]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 1073204960]:
+  if (x_2(D) u>= -1.0e+0)
+    goto <bb 8>; [99.95%]
+  else
+    goto <bb 7>; [0.05%]
+
+  <bb 8> [local count: 1072668364]:
+  goto <bb 5>; [100.00%]
+
+  <bb 7> [local count: 536596]:
+
+  <bb 4> [local count: 1073460]:
+  __builtin_acos (x_2(D));
+
+  <bb 5> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function d4 (d4, funcdef_no=3, decl_uid=3616, cgraph_uid=4, symbol_order=4)
+
+
+
+modref analyzing 'd4/4' (ipa=0)
+Past summary:
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) u>= 0.0)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: r_4 = .SQRT (x_2(D));
+    Analyzing flags of ssa name: r_4
+      Analyzing stmt: r_10 = PHI <r_9(4), r_4(3)>
+        Analyzing flags of ssa name: r_10
+          Analyzing stmt: _6 = y_5(D) + r_10;
+            Analyzing flags of ssa name: _6
+              Analyzing stmt: return _6;
+              current flags of _6 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+            flags of ssa name _6 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+          current flags of r_10 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name r_10 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of r_4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name r_4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+  Analyzing stmt: r_9 = __builtin_sqrt (x_2(D));
+    Analyzing flags of ssa name: r_9
+      Analyzing stmt: r_10 = PHI <r_9(4), r_4(3)>
+      current flags of r_9 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name r_9 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Analyzing flags of ssa name: y_5(D)
+  Analyzing stmt: _6 = y_5(D) + r_10;
+  current flags of y_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name y_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+ - Analyzing call:r_4 = .SQRT (x_2(D));
+ - ECF_CONST, ignoring all stores and all loads except for args.
+ - Analyzing call:r_9 = __builtin_sqrt (x_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+  parm 1 flags: no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+double d4 (double x, double y)
+{
+  _Bool DCE_COND_LB_TEST.24;
+  double DCE_COND_LB.23;
+  double r;
+  double _6;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) u>= 0.0)
+    goto <bb 3>; [99.95%]
+  else
+    goto <bb 4>; [0.05%]
+
+  <bb 3> [local count: 1073204960]:
+  r_4 = .SQRT (x_2(D));
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 536864]:
+  r_9 = __builtin_sqrt (x_2(D));
+
+  <bb 5> [local count: 1073741824]:
+  # r_10 = PHI <r_9(4), r_4(3)>
+  _6 = y_5(D) + r_10;
+  return _6;
+
+}
+
+
+
+;; Function d5 (d5, funcdef_no=4, decl_uid=3620, cgraph_uid=5, symbol_order=5)
+
+
+
+modref analyzing 'd5/5' (ipa=0)
+Past summary:
+  loads:
+  stores:
+    Every base
+  Writes errno
+  Side effects
+  Nondeterministic
+  Global memory written
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) u>= 0.0)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: r_4 = .SQRT (x_2(D));
+    Analyzing flags of ssa name: r_4
+      Analyzing stmt: r_9 = PHI <r_8(4), r_4(3)>
+        Analyzing flags of ssa name: r_9
+          Analyzing stmt: g = r_9;
+          ssa name saved to memory
+          current flags of r_9
+        flags of ssa name r_9
+      current flags of r_4
+    flags of ssa name r_4
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+ - Analyzing call:r_4 = .SQRT (x_2(D));
+ - ECF_CONST, ignoring all stores and all loads except for args.
+ - Analyzing call:r_8 = __builtin_sqrt (x_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - Analyzing store: g
+   - Recording base_set=0 ref_set=0 
+ - modref done with result: tracked.
+  loads:
+  stores:
+    Every base
+  Writes errno
+  Side effects
+  Nondeterministic
+  Global memory written
+double d5 (double x)
+{
+  _Bool DCE_COND_LB_TEST.27;
+  double DCE_COND_LB.26;
+  double r;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) u>= 0.0)
+    goto <bb 3>; [99.95%]
+  else
+    goto <bb 4>; [0.05%]
+
+  <bb 3> [local count: 1073204960]:
+  r_4 = .SQRT (x_2(D));
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 536864]:
+  r_8 = __builtin_sqrt (x_2(D));
+
+  <bb 5> [local count: 1073741824]:
+  # r_9 = PHI <r_8(4), r_4(3)>
+  g = r_9;
+  return r_9;
+
+}
+
+
+
+;; Function d6 (d6, funcdef_no=5, decl_uid=3624, cgraph_uid=6, symbol_order=6)
+
+
+
+modref analyzing 'd6/6' (ipa=0)
+Past summary:
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+Analyzing flags of ssa name: y_2(D)
+  Analyzing stmt: if (y_2(D) u< 1.27e+2)
+  current flags of y_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: __builtin_pow (2.0e+0, y_2(D));
+  current flags of y_2(D)
+flags of ssa name y_2(D)
+ - Analyzing call:__builtin_pow (2.0e+0, y_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+void d6 (double y)
+{
+  _Bool DCE_COND_UB_TEST.30;
+  double DCE_COND_UB.29;
+
+  <bb 2> [local count: 1073741824]:
+  if (y_2(D) u< 1.27e+2)
+    goto <bb 5>; [99.95%]
+  else
+    goto <bb 3>; [0.05%]
+
+  <bb 5> [local count: 1073204960]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536864]:
+  __builtin_pow (2.0e+0, y_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function d7 (d7, funcdef_no=6, decl_uid=3628, cgraph_uid=7, symbol_order=7)
+
+
+
+modref analyzing 'd7/7' (ipa=0)
+Past summary:
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+Analyzing flags of ssa name: i_2(D)
+  Analyzing stmt: if (i_2(D) > 0)
+  current flags of i_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: _1 = (double) i_2(D);
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: __builtin_pow (_1, y_4(D));
+      current flags of _1
+    flags of ssa name _1
+  current flags of i_2(D)
+flags of ssa name i_2(D)
+Analyzing flags of ssa name: y_4(D)
+  Analyzing stmt: if (y_4(D) u<= 3.2e+1)
+  current flags of y_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: __builtin_pow (_1, y_4(D));
+  current flags of y_4(D)
+flags of ssa name y_4(D)
+ - Analyzing call:__builtin_pow (_1, y_4(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+void d7 (int i, double y)
+{
+  int DCE_COND1.34;
+  _Bool DCE_COND_UB_TEST.33;
+  double DCE_COND_UB.32;
+  double _1;
+
+  <bb 2> [local count: 1073741824]:
+  if (i_2(D) > 0)
+    goto <bb 3>; [99.95%]
+  else
+    goto <bb 6>; [0.05%]
+
+  <bb 6> [local count: 536864]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 1073204960]:
+  if (y_4(D) u<= 3.2e+1)
+    goto <bb 8>; [99.95%]
+  else
+    goto <bb 7>; [0.05%]
+
+  <bb 8> [local count: 1072668364]:
+  goto <bb 5>; [100.00%]
+
+  <bb 7> [local count: 536596]:
+
+  <bb 4> [local count: 1073460]:
+  _1 = (double) i_2(D);
+  __builtin_pow (_1, y_4(D));
+
+  <bb 5> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function d8 (d8, funcdef_no=7, decl_uid=3631, cgraph_uid=8, symbol_order=8)
+
+
+
+modref analyzing 'd8/8' (ipa=0)
+Past summary:
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) u>= 0.0)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: _4 = .SQRT (x_2(D));
+    Analyzing flags of ssa name: _4
+      Analyzing stmt: _8 = PHI <_7(4), _4(3)>
+        Analyzing flags of ssa name: _8
+          Analyzing stmt: return _8;
+          current flags of _8 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _8 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _4 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape no_indirect_read
+  Analyzing stmt: _7 = __builtin_sqrtf (x_2(D));
+    Analyzing flags of ssa name: _7
+      Analyzing stmt: _8 = PHI <_7(4), _4(3)>
+      current flags of _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name _7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+ - Analyzing call:_4 = .SQRT (x_2(D));
+ - ECF_CONST, ignoring all stores and all loads except for args.
+ - Analyzing call:_7 = __builtin_sqrtf (x_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+float d8 (float x)
+{
+  _Bool DCE_COND_LB_TEST.37;
+  float DCE_COND_LB.36;
+  float _4;
+  float _7;
+  float _8;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) u>= 0.0)
+    goto <bb 3>; [99.95%]
+  else
+    goto <bb 4>; [0.05%]
+
+  <bb 3> [local count: 1073204960]:
+  _4 = .SQRT (x_2(D));
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 536864]:
+  _7 = __builtin_sqrtf (x_2(D));
+
+  <bb 5> [local count: 1073741824]:
+  # _8 = PHI <_7(4), _4(3)>
+  return _8;
+
+}
+
+
+
+;; Function d9 (d9, funcdef_no=8, decl_uid=3634, cgraph_uid=9, symbol_order=9)
+
+
+
+modref analyzing 'd9/9' (ipa=0)
+Past summary:
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) u< 8.8e+1)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: __builtin_expf (x_2(D));
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+ - Analyzing call:__builtin_expf (x_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+void d9 (float x)
+{
+  _Bool DCE_COND_UB_TEST.40;
+  float DCE_COND_UB.39;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) u< 8.8e+1)
+    goto <bb 5>; [99.95%]
+  else
+    goto <bb 3>; [0.05%]
+
+  <bb 5> [local count: 1073204960]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536864]:
+  __builtin_expf (x_2(D));
+
+  <bb 4> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function d10 (d10, funcdef_no=9, decl_uid=3637, cgraph_uid=10, symbol_order=10)
+
+
+
+modref analyzing 'd10/10' (ipa=0)
+Past summary:
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: if (x_2(D) u> -7.1e+2)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (x_2(D) u< 7.1e+2)
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: __builtin_cosh (x_2(D));
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+ - Analyzing call:__builtin_cosh (x_2(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+void d10 (double x)
+{
+  _Bool DCE_COND_UB_TEST.45;
+  double DCE_COND_UB.44;
+  _Bool DCE_COND_LB_TEST.43;
+  double DCE_COND_LB.42;
+
+  <bb 2> [local count: 1073741824]:
+  if (x_2(D) u< 7.1e+2)
+    goto <bb 3>; [99.95%]
+  else
+    goto <bb 6>; [0.05%]
+
+  <bb 6> [local count: 536864]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 1073204960]:
+  if (x_2(D) u> -7.1e+2)
+    goto <bb 8>; [99.95%]
+  else
+    goto <bb 7>; [0.05%]
+
+  <bb 8> [local count: 1072668364]:
+  goto <bb 5>; [100.00%]
+
+  <bb 7> [local count: 536596]:
+
+  <bb 4> [local count: 1073460]:
+  __builtin_cosh (x_2(D));
+
+  <bb 5> [local count: 1073741824]:
+  return;
+
+}
+
+
+
+;; Function d11 (d11, funcdef_no=10, decl_uid=3641, cgraph_uid=11, symbol_order=11)
+
+
+
+modref analyzing 'd11/11' (ipa=0)
+Past summary:
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+Analyzing flags of ssa name: c_2(D)
+  Analyzing stmt: if (c_2(D) != 0)
+  current flags of c_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: _1 = (double) c_2(D);
+    Analyzing flags of ssa name: _1
+      Analyzing stmt: __builtin_pow (_1, y_4(D));
+      current flags of _1
+    flags of ssa name _1
+  current flags of c_2(D)
+flags of ssa name c_2(D)
+Analyzing flags of ssa name: y_4(D)
+  Analyzing stmt: if (y_4(D) u<= 1.28e+2)
+  current flags of y_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: __builtin_pow (_1, y_4(D));
+  current flags of y_4(D)
+flags of ssa name y_4(D)
+ - Analyzing call:__builtin_pow (_1, y_4(D));
+ - Function availability <= AVAIL_INTERPOSABLE.
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Writes errno
+  Side effects
+  Nondeterministic
+void d11 (unsigned char c, double y)
+{
+  unsigned char DCE_COND1.49;
+  _Bool DCE_COND_UB_TEST.48;
+  double DCE_COND_UB.47;
+  double _1;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_2(D) != 0)
+    goto <bb 3>; [99.95%]
+  else
+    goto <bb 6>; [0.05%]
+
+  <bb 6> [local count: 536864]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 1073204960]:
+  if (y_4(D) u<= 1.28e+2)
+    goto <bb 8>; [99.95%]
+  else
+    goto <bb 7>; [0.05%]
+
+  <bb 8> [local count: 1072668364]:
+  goto <bb 5>; [100.00%]
+
+  <bb 7> [local count: 536596]:
+
+  <bb 4> [local count: 1073460]:
+  _1 = (double) c_2(D);
+  __builtin_pow (_1, y_4(D));
+
+  <bb 5> [local count: 1073741824]:
+  return;
+
+}
+
+

@@ -1,0 +1,221 @@
+int p1 (double x)
+{
+  int D.3658;
+  int iftmp.0;
+
+  if (x > 0.0) goto <D.3660>; else goto <D.3661>;
+  <D.3660>:
+  iftmp.0 = 0;
+  goto <D.3662>;
+  <D.3661>:
+  iftmp.0 = 2;
+  <D.3662>:
+  D.3658 = iftmp.0;
+  return D.3658;
+}
+
+
+int p2 (double x)
+{
+  int D.3664;
+  int iftmp.1;
+
+  if (x > 0.0) goto <D.3666>; else goto <D.3667>;
+  <D.3666>:
+  iftmp.1 = 2;
+  goto <D.3668>;
+  <D.3667>:
+  iftmp.1 = 0;
+  <D.3668>:
+  D.3664 = iftmp.1;
+  return D.3664;
+}
+
+
+int p3 (double x)
+{
+  int D.3670;
+
+  _1 = x < 1.0e+0;
+  _2 = ~_1;
+  D.3670 = (int) _2;
+  return D.3670;
+}
+
+
+int p4 (double x)
+{
+  int D.3672;
+
+  _1 = x < 1.0e+0;
+  D.3672 = (int) _1;
+  return D.3672;
+}
+
+
+int p5 (double x)
+{
+  int D.3674;
+  int iftmp.2;
+
+  if (x == 3.0e+0) goto <D.3676>; else goto <D.3677>;
+  <D.3676>:
+  iftmp.2 = 0;
+  goto <D.3678>;
+  <D.3677>:
+  iftmp.2 = 8;
+  <D.3678>:
+  D.3674 = iftmp.2;
+  return D.3674;
+}
+
+
+int p6 (double x, double y)
+{
+  int D.3680;
+  int iftmp.3;
+
+  if (x >= y) goto <D.3682>; else goto <D.3683>;
+  <D.3682>:
+  iftmp.3 = 0;
+  goto <D.3684>;
+  <D.3683>:
+  iftmp.3 = 4;
+  <D.3684>:
+  D.3680 = iftmp.3;
+  return D.3680;
+}
+
+
+int p7 (double x)
+{
+  int D.3686;
+
+  _1 = x == x;
+  D.3686 = (int) _1;
+  return D.3686;
+}
+
+
+int p8 (double x)
+{
+  int D.3688;
+  int iftmp.4;
+
+  if (x <= 2.0e+0) goto <D.3690>; else goto <D.3691>;
+  <D.3690>:
+  iftmp.4 = -1;
+  goto <D.3692>;
+  <D.3691>:
+  iftmp.4 = 0;
+  <D.3692>:
+  D.3688 = iftmp.4;
+  return D.3688;
+}
+
+
+int p9 (double x)
+{
+  int D.3696;
+  int r;
+
+  r = 0;
+  if (x > 0.0) goto <D.3694>; else goto <D.3695>;
+  <D.3694>:
+  r = 16;
+  <D.3695>:
+  D.3696 = r;
+  return D.3696;
+}
+
+
+int p10 (double x)
+{
+  int D.3700;
+  int r;
+
+  r = 3;
+  if (x > 0.0) goto <D.3698>; else goto <D.3699>;
+  <D.3698>:
+  r = 0;
+  <D.3699>:
+  D.3700 = r;
+  return D.3700;
+}
+
+
+int p11 (double x)
+{
+  int D.3704;
+  int r;
+
+  r = 1;
+  if (x < 1.0e+0) goto <D.3702>; else goto <D.3703>;
+  <D.3702>:
+  r = 0;
+  <D.3703>:
+  D.3704 = r;
+  return D.3704;
+}
+
+
+int p12 (int i)
+{
+  int D.3708;
+  int r;
+
+  r = 4;
+  if (i > 3) goto <D.3706>; else goto <D.3707>;
+  <D.3706>:
+  r = 0;
+  <D.3707>:
+  D.3708 = r;
+  return D.3708;
+}
+
+
+int p13 (int i)
+{
+  int D.3712;
+  int r;
+
+  r = 0;
+  if (i == 2) goto <D.3710>; else goto <D.3711>;
+  <D.3710>:
+  r = 8;
+  <D.3711>:
+  D.3712 = r;
+  return D.3712;
+}
+
+
+int p14 (int i)
+{
+  int D.3716;
+  int r;
+
+  r = 0;
+  if (i <= 4) goto <D.3714>; else goto <D.3715>;
+  <D.3714>:
+  r = -1;
+  <D.3715>:
+  D.3716 = r;
+  return D.3716;
+}
+
+
+int p15 (double x)
+{
+  int D.3720;
+  int r;
+
+  r = -1;
+  if (x != 0.0) goto <D.3718>; else goto <D.3719>;
+  <D.3718>:
+  r = 0;
+  <D.3719>:
+  D.3720 = r;
+  return D.3720;
+}
+
+

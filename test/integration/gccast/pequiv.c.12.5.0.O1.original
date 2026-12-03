@@ -1,0 +1,165 @@
+
+;; Function y1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char c = (unsigned char) x;
+  short unsigned int s = (short unsigned int) x;
+
+    unsigned char c = (unsigned char) x;
+    short unsigned int s = (short unsigned int) x;
+  h ((long int) c);
+  h ((long int) s);
+  if (s <= 9)
+    {
+      h (1);
+      if (c > 20)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function y2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char c = (unsigned char) x;
+  unsigned int m = x & 255;
+
+    unsigned char c = (unsigned char) x;
+    unsigned int m = x & 255;
+  h ((long int) c);
+  h ((long int) m);
+  if (m <= 9)
+    {
+      h (1);
+      if (c > 20)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function y3 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char c = (unsigned char) x;
+  short unsigned int s = (short unsigned int) x;
+
+    unsigned char c = (unsigned char) x;
+    short unsigned int s = (short unsigned int) x;
+  h ((long int) c);
+  h ((long int) s);
+  if (s <= 9)
+    {
+      if (k != 0)
+        {
+          h (1);
+        }
+      else
+        {
+          h (2);
+        }
+      if (c > 20)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function z1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char c = (unsigned char) x;
+  unsigned int m = x & 65535;
+
+    unsigned char c = (unsigned char) x;
+    unsigned int m = x & 65535;
+  h ((long int) c);
+  h ((long int) m);
+  if (m <= 9)
+    {
+      h (1);
+      if (c > 20)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function z2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char c = (unsigned char) x;
+  unsigned int u = (unsigned int) x;
+
+    unsigned char c = (unsigned char) x;
+    unsigned int u = (unsigned int) x;
+  h ((long int) c);
+  h ((long int) u);
+  if (u <= 9)
+    {
+      h (1);
+      if (c > 20)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function z4 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char c = (unsigned char) x;
+
+    unsigned char c = (unsigned char) x;
+  h ((long int) c);
+  if (c <= 9)
+    {
+      h (1);
+      if (x > 300)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function z5 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned char c = (unsigned char) x;
+  unsigned int m = x & 127;
+
+    unsigned char c = (unsigned char) x;
+    unsigned int m = x & 127;
+  h ((long int) c);
+  h ((long int) m);
+  if (m <= 9)
+    {
+      h (1);
+      if (c > 200)
+        {
+          g1 ();
+        }
+    }
+}
+

@@ -76,7 +76,7 @@
 ;; cond_removal_in_builtin_zero_pattern, spaceship_replacement,
 ;; hoist_adjacent_loads (-O2), jump_function_from_stmt, the remaining
 ;; match.pd COND_EXPR rules (the A == C1 ? A : C2 case of the minmax rule,
-;; a ? -1 : 0 / power-of-two arms, the two-valued range rule, the
+;; the two-valued range rule, the
 ;; (A - B) zerop group, abs and negate / bit_not with constants,
 ;; ...), VIEW_CONVERT / REALPART / IMAGPART and calls in factor_out,
 ;; floating-point MIN / MAX, calls as the
@@ -85,7 +85,7 @@
 ;; ============================================================
 
 (require racket/list
-         (only-in "could-trap.rkt" assign-op-could-trap?)
+         (only-in "could-trap.rkt" assign-op-could-trap? float-type?)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          (only-in "../../../driver/dominance/dom.rkt" dom-dominates? dom-index)
@@ -222,25 +222,70 @@
 ;; one is the final result op.
 (struct E (type code a b) #:transparent)
 
+;; invert_tree_comparison (CODE, HONOR_NANS): for a float operand with
+;; flag_trapping_math only EQ / NE / ORDERED / UNORDERED invert
+(define (invert-cmp st code ty)
+  (if (float-type? st ty)
+      (case code
+        [(eq_expr) 'ne_expr] [(ne_expr) 'eq_expr]
+        [(ordered_expr) 'unordered_expr] [(unordered_expr) 'ordered_expr]
+        [else #f])
+      (invert-tree-comparison code)))
+
 ;; One attempt on COND ? TV : FV for the constant arms: (values pre final)
 ;; where PRE are the statements built before the final result, as (type
-;; code a b), and FINAL is (list 'stmt type code a b) to push or (list
-;; 'pre k) for the K-th statement's name, or (list 'convert type k).
+;; code a b) with operands that may be (list 'ref k), the K-th statement's
+;; name, and FINAL is (list 'stmt type code a b) to push or (list 'pre k)
+;; for the K-th statement's name, or (list 'convert type k).
+;; match.pd's "a ? CST1 : CST2" (GIMPLE): with a zero FV, a ? 1 : 0,
+;; a ? -1 : 0 and a ? 2^k : 0 (12.5 tests 2^k before -1); with a zero TV the
+;; same on !a, the bit_xor with true that resimplifies to the inverted
+;; comparison when it inverts (the first comparison is then dead) and to
+;; BIT_NOT_EXPR of it otherwise
 (define (const-rule st type code a b tv fv)
   (define bool (boolean-type st))
+  (define major (gcc-major-version st))
   (define useless? (eqv? (type-main-variant st type) (type-main-variant st bool)))
-  (define (cmp-operands-plain?) (let ([t (tree-type a)]) (or (integral-type-p st t) (pointer-type-p st t))))
+  (define int-type? (and (integral-type-p st type) (not (boolean-type-p st type))))
+  (define (pow2 t) (let ([v (ival t)]) (and (> v 0) (= v (arithmetic-shift 1 (sub1 (integer-length v)))) (sub1 (integer-length v)))))
+  (define (all-ones? t) (integer-all-onesp st t))
+  ;; the condition as a boolean: (values pre k) with K the index of its name
+  (define (cond-bool) (values (list (list bool code a b)) 0))
+  (define (not-cond)
+    (define ic (invert-cmp st code (tree-type a)))
+    (if ic
+        (values (list (list bool code a b) (list bool ic a b)) 1)
+        (values (list (list bool code a b) (list bool 'bit_not_expr '(ref 0) #f)) 1)))
+  ;; (convert BOOL) then OP: lshift by SHIFT or negate
+  (define (via pre k op shift)
+    (define pre1 (append pre (list (list type 'nop_expr (list 'ref k) #f))))
+    (define k1 (sub1 (length pre1)))
+    (values pre1 (if (eq? op 'negate_expr)
+                     (list 'stmt type 'negate_expr (list 'ref k1) #f)
+                     (list 'stmt type 'lshift_expr (list 'ref k1) (build-int-cst st (integer-type st) shift)))))
+  (define (arms zero-other? cst make-bool one-ok?)
+    (define-values (pre k) (make-bool))
+    (define n1 (and int-type? (pow2 cst)))
+    (define m1 (and int-type? (all-ones? cst)))
+    (cond
+      [(integer-onep cst)
+       (cond [(not one-ok?) (values #f #f)]
+             [useless? (values pre (list 'pre k))]
+             [else (values pre (list 'convert type k))])]
+      [(and (< major 15) n1) (via pre k 'lshift_expr n1)]
+      [m1 (if (= 1 (tprec st type)) (values #f #f) (via pre k 'negate_expr #f))]
+      [n1 (via pre k 'lshift_expr n1)]
+      [else (values #f #f)]))
   (cond
     [(not (and (icst? tv) (icst? fv))) (values #f #f)]
-    ;; a ? 1 : 0 -> (convert (convert:boolean_type_node @0))
+    ;; a ? 1 : 0 -> (convert (convert:boolean_type_node @0)): a statement of its own
     [(and (integer-zerop fv) (integer-onep tv))
      (if useless?
          (values '() (list 'stmt bool code a b))
          (values (list (list bool code a b)) (list 'convert type 0)))]
+    [(integer-zerop fv) (arms #f tv cond-bool #t)]
     ;; a ? 0 : 1 -> (convert (bit_xor (convert:boolean_type_node @0) true))
-    [(and (integer-zerop tv) (integer-onep fv) (invert-tree-comparison code) (cmp-operands-plain?))
-     (define pre (list (list bool code a b) (list bool (invert-tree-comparison code) a b)))
-     (values pre (if useless? (list 'pre 1) (list 'convert type 1)))]
+    [(integer-zerop tv) (arms #t fv not-cond #t)]
     [else (values #f #f)]))
 
 ;; minmax_from_comparison (fold-const.cc; 12.5's minmax rule has the same
@@ -572,8 +617,9 @@
        (define-values (names stmts st1)
          (for/fold ([names '()] [stmts '()] [st st] #:result (values (reverse names) (reverse stmts) st))
                    ([p (in-list pre)])
+           (define (res x) (if (and (pair? x) (eq? (car x) 'ref)) (list-ref (reverse names) (cadr x)) x))
            (define-values (n st*) (make-ssa-name st (car p)))
-           (values (cons n names) (cons (gassign loc (hasheq) n (cadr p) (caddr p) (cadddr p) #f) stmts) st*)))
+           (values (cons n names) (cons (gassign loc (hasheq) n (cadr p) (res (caddr p)) (res (cadddr p)) #f) stmts) st*)))
        ;; none of these results is allowed early
        (define allowed (not early?))
        ;; maybe_push_res_to_seq: GCC 15 before the check, 12.5 when allowed
@@ -587,7 +633,8 @@
             (values n (append stmts (list (gassign loc (hasheq) n 'nop_expr (list-ref names (caddr final)) #f #f))) st*)]
            [else
             (define-values (n st*) (make-ssa-name st1 (cadr final)))
-            (values n (append stmts (list (gassign loc (hasheq) n (caddr final) (cadddr final) (list-ref final 4) #f))) st*)]))
+            (define (res x) (if (and (pair? x) (eq? (car x) 'ref)) (list-ref names (cadr x)) x))
+            (values n (append stmts (list (gassign loc (hasheq) n (caddr final) (res (cadddr final)) (res (list-ref final 4)) #f))) st*)]))
        (cond
          [allowed (values result stmts2 st2)]
          [else
@@ -596,7 +643,9 @@
   (define-values (r1 s1 st1) (attempt st (gcond-code cond-g) tv fv))
   (cond
     [r1 (values r1 s1 st1)]
-    [(invert-tree-comparison (gcond-code cond-g))
+    ;; the inverted comparison with the arms swapped (invert_tree_comparison
+    ;; with HONOR_NANS of the condition's operand)
+    [(invert-cmp st (gcond-code cond-g) (tree-type (gcond-lhs cond-g)))
      => (lambda (ic) (attempt st1 ic fv tv))]
     [else (values #f '() st1)]))
 

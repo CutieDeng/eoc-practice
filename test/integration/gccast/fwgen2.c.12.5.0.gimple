@@ -1,0 +1,125 @@
+void m1 (int y)
+{
+  int a;
+  int t;
+
+  a = y * 3;
+  h (a);
+  t = a + 1;
+  h (t);
+  if (t == 5) goto <D.3651>; else goto <D.3652>;
+  <D.3651>:
+  g1 ();
+  <D.3652>:
+}
+
+
+void m2 (int y)
+{
+  int a;
+  int t;
+
+  a = y * 5;
+  h (a);
+  t = a + -2;
+  h (t);
+  if (t == 1) goto <D.3653>; else goto <D.3654>;
+  <D.3653>:
+  g1 ();
+  <D.3654>:
+}
+
+
+void m3 (int y)
+{
+  int a;
+  int t;
+
+  a = -y;
+  h (a);
+  t = a + 3;
+  h (t);
+  if (t == 3) goto <D.3655>; else goto <D.3656>;
+  <D.3655>:
+  g1 ();
+  <D.3656>:
+}
+
+
+void m4 (unsigned char c)
+{
+  int a;
+  int t;
+
+  a = (int) c;
+  h (a);
+  t = a + 1;
+  h (t);
+  if (t > 300) goto <D.3657>; else goto <D.3658>;
+  <D.3657>:
+  g1 ();
+  <D.3658>:
+}
+
+
+void m5 (int y, int z)
+{
+  int a;
+  int t;
+
+  a = y * z;
+  h (a);
+  t = a * 4;
+  h (t);
+  if (t == 2) goto <D.3659>; else goto <D.3660>;
+  <D.3659>:
+  g1 ();
+  <D.3660>:
+}
+
+
+void m6 (int y)
+{
+  int t;
+
+  t = y * 6;
+  h (t);
+  if (t == 9) goto <D.3661>; else goto <D.3662>;
+  <D.3661>:
+  g1 ();
+  <D.3662>:
+}
+
+
+void m7 (int y)
+{
+  int a;
+  int t;
+
+  a = ABS_EXPR <y>;
+  h (a);
+  t = a + 1;
+  h (t);
+  if (t == 0) goto <D.3663>; else goto <D.3664>;
+  <D.3663>:
+  g1 ();
+  <D.3664>:
+}
+
+
+void m8 (int y)
+{
+  int a;
+  int t;
+
+  a = MAX_EXPR <y, 10>;
+  h (a);
+  t = a + -10;
+  h (t);
+  if (t < 0) goto <D.3665>; else goto <D.3666>;
+  <D.3665>:
+  g1 ();
+  <D.3666>:
+}
+
+

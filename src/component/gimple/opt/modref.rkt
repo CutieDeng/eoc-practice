@@ -751,7 +751,8 @@
 ;; (ecf, false).  D is the function, SEEN the callers in progress.
 (define (ipa-propagated st s [d #f] [seen '()])
   (define major (gcc-major-version st))
-  (define ecf (if d (decl-ecf-flags st d) 0))
+  ;; the function's flags at pass_ipa_modref time
+  (define ecf (if d (decl-flag st d 'ipa-ecf (decl-ecf-flags st d)) 0))
   (define raw (and d (decl-flag st d 'modref-raw #f)))
   (define lc #f) (define sc #f)
   (define side (and raw (msum-side-effects raw)))

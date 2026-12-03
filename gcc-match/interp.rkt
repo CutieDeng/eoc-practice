@@ -33,17 +33,17 @@
          "../src/component/gimple/tree.rkt"
          (only-in "../src/component/gimple/gimplify.rkt" tree-swap-operands-p)
          (only-in "../src/component/gimple/gimple-fold.rkt" is-gimple-min-invariant))
-(provide gimple-match matcher-stats leaf-translated? leaf-missing load-matcher (struct-out matcher))
+(provide gimple-match generic-match matcher-stats leaf-translated? leaf-missing load-matcher (struct-out matcher))
 
 (define-runtime-path vendor-dir "vendor")
 
 ;; ---- loading ----------------------------------------------------------------
 (struct matcher (version root pred-roots pred-by-name commutative-op leaf-cache))
 (define matchers (make-hash))
-(define (load-matcher version)
-  (hash-ref! matchers version
+(define (load-matcher version [mode 'gimple])
+  (hash-ref! matchers (cons version mode)
              (lambda ()
-               (define fr (genmatch-front (build-path vendor-dir version "match.pd") #:mode 'gimple))
+               (define fr (genmatch-front (build-path vendor-dir version "match.pd") #:mode mode))
                (matcher version
                         (build-decision-tree (front-simplifiers fr))
                         (for/hasheq ([p (in-list (front-predicates fr))])
@@ -89,10 +89,16 @@
 (struct unknown (why))                     ; raised to gimple-match
 
 (define current-matcher (make-parameter #f))
+;; generic_simplify: the GENERIC decision tree over trees (operands are
+;; TREE_OPERANDs; no SSA definition is followed, no valueization, no
+;; commutative canonicalization of matched operands); HOST's 'build gives
+;; folded trees (fold_build*)
+(define (generic-match host code type ops)
+  (parameterize ([generic-mode? #t]) (gimple-match host code type ops)))
 (define (gimple-match host code type ops)
   (define st (hash-ref host 'st))
   (define version (GS-version st))
-  (define mt (load-matcher version))
+  (define mt (load-matcher version (if (generic-mode?) 'generic 'gimple)))
   (parameterize ([current-st st] [current-host host] [current-matcher mt]
                  [current-predicate
                   (lambda (name x)
@@ -150,14 +156,14 @@
          [(expr? o)
           (define id (expr-operation o))
           (cond
-            [(and (null? (expr-ops o)) (not (and (operator-id? id) (equal? (operator-id-code id) "CONSTRUCTOR"))))
+            [(and (null? (expr-ops o)) (or (generic-mode?) (not (and (operator-id? id) (equal? (operator-id-code id) "CONSTRUCTOR")))))
              (set! generic-exprs (cons k generic-exprs))
-             (when (and (operator-id? id) (equal? (operator-id-code id) "ADDR_EXPR"))
+             (when (and (not (generic-mode?)) (operator-id? id) (equal? (operator-id-code id) "ADDR_EXPR"))
                (set! gimple-exprs (cons k gimple-exprs)))]
             [(fn-id? id) (set! fns (cons k fns))]
             [(predicate-id? id) (set! preds (cons k preds))]
             [(and (user-id? id) (fn-id? (first-subst id))) (set! fns (cons k fns))]
-            [(not (expr-generic? o)) (set! gimple-exprs (cons k gimple-exprs))]
+            [(and (not (expr-generic? o)) (not (generic-mode?))) (set! gimple-exprs (cons k gimple-exprs))]
             [else (set! generic-exprs (cons k generic-exprs))])]
          [(predicate? o) (set! others (cons k others))]
          [else (error 'gen-kids "operand ~s" o)])]
@@ -172,7 +178,14 @@
     (define first-kid (cond [(pair? gimple-exprs) (car gimple-exprs)] [(pair? fns) (car fns)] [else (car generic-exprs)]))
     (define x (node-value env first-kid))
     (define code (and (Tree? x) (tree-code x)))
+    ;; generic_fns: a CALL_EXPR operand (get_call_combined_fn) is not modelled
+    (when (and (generic-mode?) (pair? fns) (eq? code 'call_expr))
+      (raise (unknown "a GENERIC call operand")))
     (cond
+      [(generic-mode?)
+       (for ([k (in-list generic-exprs)])
+         (when (and code (code-matches? (expr-operation (dt-op k)) code))
+           (gen-node mt host env k #f)))]
       [(and (eq? code 'ssa_name) (or (pair? gimple-exprs) (pair? fns)))
        (define d ((hash-ref host 'get-def) x))
        (when d
@@ -248,6 +261,8 @@
     (let/ec fail
       (for/vector ([i (in-range nops)])
         (cond
+          ;; gen_generic_expr: TREE_OPERAND, as it is
+          [(generic-mode?) (tree-operand (node-value env n) i)]
           [tree-ops?
            (define base (if (expr-generic? e) (node-value env n) (gassign-rhs1 def)))
            (define c (tree-operand base i))
@@ -256,7 +271,7 @@
            (valueize host c)]
           [(gcall? def) (valueize host (list-ref ((hash-ref host 'call-args) def) i))]
           [else (valueize host (case i [(0) (gassign-rhs1 def)] [(1) (gassign-rhs2 def)] [else (gassign-rhs3 def)]))]))))
-  (when ops
+  (when (and ops (not (generic-mode?)))
     (define opno ((matcher-commutative-op mt) id))
     (when (and (>= opno 0) (> nops (add1 opno))
                (tree-swap-operands-p (current-st) (vector-ref ops opno) (vector-ref ops (add1 opno))))
@@ -726,6 +741,8 @@
     [(list 'cap n)
      (define i (hash-ref (c-env-capture-ids env) n (lambda () (raise (unknown (format "capture ~a" n))))))
      (vector-ref (c-env-captures env) i)]
+    ;; a string literal (diagnostic messages): its text
+    [(list 'str s) s]
     [(list 'num s)
      (define t (regexp-replace #px"[uUlL]+$" s ""))
      (define v (cond [(regexp-match? #px"^0[xX]" t) (string->number (substring t 2) 16)]

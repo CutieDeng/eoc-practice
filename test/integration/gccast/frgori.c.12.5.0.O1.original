@@ -1,0 +1,213 @@
+
+;; Function g1 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x > 1.0e+0)
+    {
+      return x + 1.0e+0;
+    }
+  return 0.0;
+}
+
+
+;; Function g2 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x < 2.0e+0)
+    {
+      return x * 5.0e-1;
+    }
+  return 3.0e+0;
+}
+
+
+;; Function g3 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x >= 0.0)
+    {
+      return x - 1.0e+0;
+    }
+  return 1.0e+0;
+}
+
+
+;; Function g4 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x <= -1.0e+0)
+    {
+      return -x;
+    }
+  return 4.0e+0;
+}
+
+
+;; Function g5 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x < y)
+    {
+      if (y < 1.0e+0)
+        {
+          return x + 2.0e+0;
+        }
+    }
+  return 0.0;
+}
+
+
+;; Function g6 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == 3.0e+0)
+    {
+      return x + 1.0e+0;
+    }
+  return 2.0e+0;
+}
+
+
+;; Function g7 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x != 3.0e+0)
+    {
+      return 1.0e+0;
+    }
+  return x * 2.0e+0;
+}
+
+
+;; Function g8 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = x + 1.0e+0;
+
+    double y = x + 1.0e+0;
+  if (y > 2.0e+0)
+    {
+      return x * 3.0e+0;
+    }
+  return 0.0;
+}
+
+
+;; Function g9 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+
+    double y = ABS_EXPR <x>;
+  if (y < 4.0e+0)
+    {
+      return x + 1.0e+1;
+    }
+  return 0.0;
+}
+
+
+;; Function g10 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = x * 2.0e+0;
+
+    double y = x * 2.0e+0;
+  if (y <= 8.0e+0)
+    {
+      return x - 1.0e+0;
+    }
+  return 0.0;
+}
+
+
+;; Function g11 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = x * 2.5e-1;
+
+    double y = x * 2.5e-1;
+  if (y >= 1.0e+0)
+    {
+      return x + 5.0e-1;
+    }
+  return 0.0;
+}
+
+
+;; Function g12 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = 1.0e+0 - x;
+
+    double y = 1.0e+0 - x;
+  if (y > 0.0)
+    {
+      return x * 4.0e+0;
+    }
+  return 0.0;
+}
+
+
+;; Function g13 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x > 5.0e-1)
+    {
+      return x + 1.0e+0;
+    }
+  return 0.0;
+}
+
+
+;; Function g14 (null)
+;; enabled by -tree-original
+
+
+{
+  if (!(x < 1.0e+0))
+    {
+      return x - 1.0e+0;
+    }
+  return 7.0e+0;
+}
+
+
+;; Function g15 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x > 1.0e+0 && x < 3.0e+0)
+    {
+      return x * x;
+    }
+  return y;
+}
+

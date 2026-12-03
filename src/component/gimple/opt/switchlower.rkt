@@ -37,7 +37,7 @@
          (only-in "../ssa.rkt" virtual-operand?)
          "generic-fold.rkt")
 
-(provide switchlower-pass)
+(provide switchlower-pass update-ssa-vops-messages)
 
 ;; ------------------------------------------------------------
 ;; profile_probability / profile_count arithmetic (values only)

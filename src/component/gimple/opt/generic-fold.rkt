@@ -61,6 +61,7 @@
 ;; ============================================================
 
 (require racket/list
+         (only-in "real-value.rkt" [real-cst-identical? rv:real-cst-identical?])
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
@@ -214,7 +215,8 @@
        [(ssa_name) (= (ssa-name-version a) (ssa-name-version b))]
        ;; constants without operands compare by value (and type)
        [(string_cst) (and (equal? (string-cst-bytes a) (string-cst-bytes b)) (equal? (tree-type a) (tree-type b)))]
-       [(real_cst) (and (equal? (real-cst-value a) (real-cst-value b)) (equal? (tree-type a) (tree-type b)))]
+       ;; real_identical: the value from either representation ('hex / 'real)
+       [(real_cst) (and (rv:real-cst-identical? a b) (equal? (tree-type a) (tree-type b)))]
        [(var_decl parm_decl result_decl function_decl label_decl field_decl const_decl) (eqv? (decl-uid a) (decl-uid b))]
        [(polynomial_chrec)
         (and (= (tree-attr a 'var) (tree-attr b 'var))

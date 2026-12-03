@@ -1,0 +1,183 @@
+
+;; Function u1 (null)
+;; enabled by -tree-original
+
+
+{
+  if (!(x u>= 1.0e+0))
+    {
+      return x + 1.0e+0;
+    }
+  return 0.0;
+}
+
+
+;; Function u2 (null)
+;; enabled by -tree-original
+
+
+{
+  if (!(x u<= 2.0e+0))
+    {
+      return x * 2.0e+0;
+    }
+  return x;
+}
+
+
+;; Function u3 (null)
+;; enabled by -tree-original
+
+
+{
+  if (!(x u> -1.0e+0))
+    {
+      return -x;
+    }
+  return 4.0e+0;
+}
+
+
+;; Function u4 (null)
+;; enabled by -tree-original
+
+
+{
+  if (!(x u< 5.0e-1))
+    {
+      return x - 5.0e-1;
+    }
+  return 1.0e+0;
+}
+
+
+;; Function u5 (null)
+;; enabled by -tree-original
+
+
+{
+  if (!(x u== 3.0e+0))
+    {
+      return 1.0e+0;
+    }
+  return x + 1.0e+0;
+}
+
+
+;; Function u6 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x unord x)
+    {
+      return 0.0;
+    }
+  return x + 2.0e+0;
+}
+
+
+;; Function u7 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x unord y)
+    {
+      return 1.0e+0;
+    }
+  return x * y;
+}
+
+
+;; Function u8 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+
+    double y = ABS_EXPR <x>;
+  return !(y u>= -1.0e+0);
+}
+
+
+;; Function u9 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x> + 1.0e+0;
+
+    double y = ABS_EXPR <x> + 1.0e+0;
+  return !(y u< 5.0e-1);
+}
+
+
+;; Function u10 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x u>= 1.0e+0)
+    {
+      return x - 1.0e+0;
+    }
+  return 7.0e+0;
+}
+
+
+;; Function u11 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x ord x && x > 0.0)
+    {
+      return x * 3.0e+0;
+    }
+  return 0.0;
+}
+
+
+;; Function u12 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x > 0.0)
+    {
+      return x unord x;
+    }
+  return 5;
+}
+
+
+;; Function u13 (null)
+;; enabled by -tree-original
+
+
+{
+  if (!(x u> 1.0e+0))
+    {
+      return x + 4.0e+0;
+    }
+  return 0.0;
+}
+
+
+;; Function u14 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <z>;
+
+    double y = ABS_EXPR <z>;
+  if (!(y u>= x))
+    {
+      return x - 1.0e+0;
+    }
+  return 0.0;
+}
+

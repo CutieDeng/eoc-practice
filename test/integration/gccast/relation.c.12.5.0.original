@@ -1,0 +1,341 @@
+
+;; Function r2 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x == y)
+    {
+      {
+        double z = x * y;
+
+                double z = x * y;
+        if (z < 0.0)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function r3 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a >= b)
+    {
+      {
+        unsigned int d = a - b;
+
+                unsigned int d = a - b;
+        h ((int) d);
+        if (d > a)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function r4 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a == b)
+    {
+      h (0);
+      if (b > 10)
+        {
+          h (1);
+          if (a <= 4)
+            {
+              g1 ();
+            }
+        }
+    }
+}
+
+
+;; Function r5 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x < y)
+    {
+      h (0);
+      if (x <= y)
+        {
+          g1 ();
+        }
+      else
+        {
+          g2 ();
+        }
+    }
+}
+
+
+;; Function r16 (null)
+;; enabled by -tree-original
+
+
+{
+  if (!(x >= y))
+    {
+      h (0);
+      if (x < y)
+        {
+          g1 ();
+        }
+      else
+        {
+          g2 ();
+        }
+    }
+}
+
+
+;; Function r17 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x < y)
+    {
+      h (0);
+      if (x >= y)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function r6 (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool c = a < b;
+
+    _Bool c = a < b;
+  h (k);
+  if (c != 0)
+    {
+      h (0);
+      if (a >= b)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function r7 (null)
+;; enabled by -tree-original
+
+
+{
+  int b = a + -3;
+
+    int b = a + -3;
+  h (b);
+  if (b >= a)
+    {
+      g1 ();
+    }
+  h (b);
+}
+
+
+;; Function r8 (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool c1 = a < b;
+  _Bool c2 = a > b;
+
+    _Bool c1 = a < b;
+  h (k);
+    _Bool c2 = a > b;
+  h ((int) c1);
+  h ((int) c2);
+  if (((int) c1 & (int) c2) != 0)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function r9 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int b = a >> k;
+
+    unsigned int b = a >> k;
+  h ((int) b);
+  if (k >= 0 && b > a)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function r1 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a < b)
+    {
+      {
+        int d = b - a;
+
+                int d = b - a;
+        h (d);
+        if (d <= 0)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function r10 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a < b)
+    {
+      h (0);
+      if (b < c)
+        {
+          h (1);
+          if (a < c)
+            {
+              g1 ();
+            }
+          else
+            {
+              g2 ();
+            }
+        }
+    }
+}
+
+
+;; Function r11 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a <= 99)
+    {
+      {
+        unsigned int b = a + 1;
+
+                unsigned int b = a + 1;
+        h ((int) b);
+        if (b <= a)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function r12 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a == b)
+    {
+      h (0);
+      if (b == c)
+        {
+          h (1);
+          if (a != c)
+            {
+              g1 ();
+            }
+        }
+    }
+}
+
+
+;; Function r13 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a <= b)
+    {
+      h (0);
+      if (b < c)
+        {
+          h (1);
+          if (a >= c)
+            {
+              g1 ();
+            }
+        }
+    }
+}
+
+
+;; Function r14 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a != b)
+    {
+      {
+        int d = a - b;
+
+                int d = a - b;
+        h (d);
+        if (d == 0)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function r15 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a < b)
+    {
+      h (0);
+      if (b == c)
+        {
+          h (1);
+          if (c < d)
+            {
+              h (2);
+              if (a >= d)
+                {
+                  g1 ();
+                }
+            }
+        }
+    }
+}
+

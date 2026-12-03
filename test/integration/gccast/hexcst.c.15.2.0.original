@@ -1,0 +1,141 @@
+
+;; Function h1 (null)
+;; enabled by -tree-original
+
+
+{
+  double d = 2.75e+0;
+
+    double d = 2.75e+0;
+  return (int) d;
+}
+
+
+;; Function h2 (null)
+;; enabled by -tree-original
+
+
+{
+  double d = -1.000000000000000019884624838656e+30;
+
+    double d = -1.000000000000000019884624838656e+30;
+  return (int) d;
+}
+
+
+;; Function h3 (null)
+;; enabled by -tree-original
+
+
+{
+  int i = 7;
+
+    int i = 7;
+  return (double) i;
+}
+
+
+;; Function h4 (null)
+;; enabled by -tree-original
+
+
+{
+  int i = 16777217;
+
+    int i = 16777217;
+  return (float) i;
+}
+
+
+;; Function h5 (null)
+;; enabled by -tree-original
+
+
+{
+  double d = 1.000000000000000055511151231257827021181583404541015625e-1;
+
+    double d = 1.000000000000000055511151231257827021181583404541015625e-1;
+  return (float) d;
+}
+
+
+;; Function h6 (null)
+;; enabled by -tree-original
+
+
+{
+  float f = 1.00000001490116119384765625e-1;
+
+    float f = 1.00000001490116119384765625e-1;
+  return (double) f;
+}
+
+
+;; Function h7 (null)
+;; enabled by -tree-original
+
+
+{
+  double c = 2.0e+0;
+
+    double c = 2.0e+0;
+  return __builtin_copysign (x, c);
+}
+
+
+;; Function h8 (null)
+;; enabled by -tree-original
+
+
+{
+  double c = -0.0;
+
+    double c = -0.0;
+  return __builtin_copysign (x, c);
+}
+
+
+;; Function h9 (null)
+;; enabled by -tree-original
+
+
+{
+  struct S s = {.a=0.0, .b=0.0};
+
+    struct S s = {.a=0.0, .b=0.0};
+  *p = s;
+}
+
+
+;; Function h10 (null)
+;; enabled by -tree-original
+
+
+{
+  struct S s = {.a=-0.0, .b=0.0};
+
+    struct S s = {.a=-0.0, .b=0.0};
+  *p = s;
+}
+
+
+;; Function h11 (null)
+;; enabled by -tree-original
+
+
+{
+  return x > -2.0e+0;
+}
+
+
+;; Function h12 (null)
+;; enabled by -tree-original
+
+
+{
+  double d = 3.0e+9;
+
+    double d = 3.0e+9;
+  return (unsigned int) d;
+}
+

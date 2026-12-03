@@ -1,0 +1,404 @@
+
+;; Function t2 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a < b)
+    {
+      h (0);
+      if (k != 0)
+        {
+          h (1);
+        }
+      if (b <= a)
+        {
+          g1 ();
+        }
+      h (k);
+    }
+}
+
+
+;; Function t3 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a == b)
+    {
+      if (k != 0)
+        {
+          h (1);
+        }
+      else
+        {
+          h (2);
+        }
+      if (a != b)
+        {
+          g1 ();
+        }
+      h (3);
+    }
+}
+
+
+;; Function t4 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = k != 0 ? a : b;
+
+    int x = k != 0 ? a : b;
+  h (0);
+  if (a < b)
+    {
+      if (x <= b)
+        {
+          g1 ();
+        }
+    }
+  h (x);
+}
+
+
+;; Function t5 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int b = a + 1;
+
+    unsigned int b = a + 1;
+  h ((int) b);
+  if (k != 0)
+    {
+      h (1);
+    }
+  if (a <= 49 && b <= a)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function t6 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a < b)
+    {
+      {
+        int d = b - a;
+
+                int d = b - a;
+        h (d);
+        if (k != 0)
+          {
+            h (1);
+          }
+        if (d > 0)
+          {
+            g1 ();
+          }
+        else
+          {
+            g2 ();
+          }
+      }
+    }
+}
+
+
+;; Function t7 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a == c)
+    {
+      h (0);
+      if (b == c)
+        {
+          if (k != 0)
+            {
+              h (1);
+            }
+          if (a != b)
+            {
+              g1 ();
+            }
+        }
+    }
+}
+
+
+;; Function u2 (null)
+;; enabled by -tree-original
+
+
+{
+  if (b <= 9)
+    {
+      {
+        int x = 0;
+
+        h (0);
+                int x = 0;
+        if (a < b)
+          {
+            h (1);
+            x = 1;
+          }
+        if (a <= 19)
+          {
+            g1 ();
+          }
+        h (x);
+      }
+    }
+}
+
+
+;; Function t1 (null)
+;; enabled by -tree-original
+
+
+{
+  if (b < c)
+    {
+      {
+        int x = 0;
+
+        h (0);
+                int x = 0;
+        if (a < b)
+          {
+            h (1);
+            x = 1;
+          }
+        if (a < c)
+          {
+            g1 ();
+          }
+        h (x);
+      }
+    }
+}
+
+
+;; Function u1 (null)
+;; enabled by -tree-original
+
+
+{
+  if (b < c)
+    {
+      {
+        int x = 0;
+
+        h (0);
+                int x = 0;
+        if (a < b)
+          {
+            h (1);
+            x = 1;
+          }
+        if (a >= c)
+          {
+            g1 ();
+          }
+        h (x);
+      }
+    }
+}
+
+
+;; Function u3 (null)
+;; enabled by -tree-original
+
+
+{
+  if (b == c)
+    {
+      {
+        int x = 0;
+
+        h (0);
+                int x = 0;
+        if (a == b)
+          {
+            h (1);
+            x = 1;
+          }
+        if (a != c)
+          {
+            g1 ();
+          }
+        h (x);
+      }
+    }
+}
+
+
+;; Function u4 (null)
+;; enabled by -tree-original
+
+
+{
+  if (b < c)
+    {
+      {
+        unsigned int x = 0;
+
+        h (0);
+                unsigned int x = 0;
+        if (a < b)
+          {
+            h (1);
+            x = 1;
+          }
+        if (a < c)
+          {
+            g1 ();
+          }
+        h ((int) x);
+      }
+    }
+}
+
+
+;; Function u5 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = 0;
+  int d = b - a;
+
+    int x = 0;
+  if (a < b)
+    {
+      h (1);
+      x = 1;
+    }
+    int d = b - a;
+  if (d > 0)
+    {
+      g1 ();
+    }
+  h (x);
+}
+
+
+;; Function v1 (null)
+;; enabled by -tree-original
+
+
+{
+  if (a < b)
+    {
+      {
+        int x;
+
+                int x;
+        if (k != 0)
+          {
+            h (1);
+            x = a;
+          }
+        else
+          {
+            h (2);
+            x = c;
+          }
+        if (x < b)
+          {
+            g1 ();
+          }
+        h (x);
+      }
+    }
+}
+
+
+;; Function v2 (null)
+;; enabled by -tree-original
+
+
+{
+  _Bool c = a < b;
+  int x = 0;
+
+    _Bool c = a < b;
+  h (k);
+    int x = 0;
+  if (c != 0)
+    {
+      h (1);
+      x = 1;
+    }
+  if (a >= b)
+    {
+      g1 ();
+    }
+  h (x);
+}
+
+
+;; Function v3 (null)
+;; enabled by -tree-original
+
+
+{
+  int x = 0;
+  int d = a + 1;
+
+    int x = 0;
+  if (k != 0)
+    {
+      h (1);
+      x = 1;
+    }
+    int d = a + 1;
+  h (d);
+  if (d > a)
+    {
+      g1 ();
+    }
+  h (x);
+}
+
+
+;; Function v4 (null)
+;; enabled by -tree-original
+
+
+{
+  int x;
+  int y;
+
+    int x;
+    int y;
+  if (k != 0)
+    {
+      h (1);
+      x = a;
+      y = a;
+    }
+  else
+    {
+      h (2);
+      x = a;
+      y = b;
+    }
+  if (x == y)
+    {
+      g1 ();
+    }
+  h (x + y);
+}
+

@@ -1,0 +1,259 @@
+void e1 (int x)
+{
+  int t;
+
+  t = x * x;
+  h (t);
+  if (t < 0) goto <D.3688>; else goto <D.3689>;
+  <D.3688>:
+  g1 ();
+  <D.3689>:
+}
+
+
+void e1b (int x)
+{
+  int t;
+
+  t = x * x;
+  h (t);
+  if (t > 5) goto <D.3690>; else goto <D.3691>;
+  <D.3690>:
+  h (1);
+  if (t < 0) goto <D.3692>; else goto <D.3693>;
+  <D.3692>:
+  g1 ();
+  <D.3693>:
+  <D.3691>:
+}
+
+
+void e4 (struct S * s)
+{
+  int * p;
+
+  p = &s->f;
+  hp (p);
+  if (p == 0B) goto <D.3694>; else goto <D.3695>;
+  <D.3694>:
+  g1 ();
+  <D.3695>:
+}
+
+
+void e6 (unsigned int x)
+{
+  if (x <= 15) goto <D.3696>; else goto <D.3697>;
+  <D.3696>:
+  {
+    int t;
+
+    t = __builtin_popcount (x);
+    h (t);
+    if (t > 4) goto <D.3698>; else goto <D.3699>;
+    <D.3698>:
+    g1 ();
+    <D.3699>:
+  }
+  <D.3697>:
+}
+
+
+void e8 (_Bool * p)
+{
+  int t;
+
+  _1 = *p;
+  t = (int) _1;
+  h (t);
+  if (t > 1) goto <D.3700>; else goto <D.3701>;
+  <D.3700>:
+  g1 ();
+  <D.3701>:
+}
+
+
+void e13 (int x, int y)
+{
+  _1 = x >= 0;
+  _2 = y > 0;
+  _3 = _1 & _2;
+  if (_3 != 0) goto <D.3702>; else goto <D.3703>;
+  <D.3702>:
+  {
+    int t;
+
+    t = x / y;
+    h (t);
+    if (t < 0) goto <D.3704>; else goto <D.3705>;
+    <D.3704>:
+    g1 ();
+    <D.3705>:
+  }
+  <D.3703>:
+}
+
+
+void e14 (int x)
+{
+  int t;
+
+  t = ABS_EXPR <x>;
+  h (t);
+  if (t < 0) goto <D.3706>; else goto <D.3707>;
+  <D.3706>:
+  g1 ();
+  <D.3707>:
+}
+
+
+void e15 (int x, int c)
+{
+  int t;
+
+  t = x * x;
+  h (t);
+  if (c != 0) goto <D.3708>; else goto <D.3709>;
+  <D.3708>:
+  h (2);
+  <D.3709>:
+  if (t < 0) goto <D.3710>; else goto <D.3711>;
+  <D.3710>:
+  g1 ();
+  <D.3711>:
+}
+
+
+void e16 (int x, int y, int c)
+{
+  int t;
+  int u;
+
+  t = x * x;
+  u = t + 4;
+  h (u);
+  if (c != 0) goto <D.3712>; else goto <D.3713>;
+  <D.3712>:
+  h (2);
+  <D.3713>:
+  if (u < 0) goto <D.3714>; else goto <D.3715>;
+  <D.3714>:
+  g1 ();
+  <D.3715>:
+}
+
+
+void e17 (int x, int y)
+{
+  int t;
+
+  t = x * y;
+  h (t);
+  if (t < 0) goto <D.3716>; else goto <D.3717>;
+  <D.3716>:
+  g1 ();
+  <D.3717>:
+}
+
+
+void e18 (int x, int y)
+{
+  int t;
+
+  t = x * x;
+  h (t);
+  if (y < 0) goto <D.3718>; else goto <D.3719>;
+  <D.3718>:
+  h (1);
+  if (t < y) goto <D.3720>; else goto <D.3721>;
+  <D.3720>:
+  g1 ();
+  <D.3721>:
+  <D.3719>:
+}
+
+
+void e19 (int x)
+{
+  int t;
+
+  _1 = x & 255;
+  _2 = x & 255;
+  t = _1 * _2;
+  h (t);
+  if (t > 65025) goto <D.3722>; else goto <D.3723>;
+  <D.3722>:
+  g1 ();
+  <D.3723>:
+}
+
+
+void e20 (int x)
+{
+  int t;
+
+  t = x * x;
+  h (t);
+  if (t == -1) goto <D.3724>; else goto <D.3725>;
+  <D.3724>:
+  g1 ();
+  <D.3725>:
+}
+
+
+void e21 (int x)
+{
+  int t;
+
+  t = ABS_EXPR <x>;
+  h (t);
+  if (t >= 0) goto <D.3726>; else goto <D.3727>;
+  <D.3726>:
+  h (3);
+  goto <D.3728>;
+  <D.3727>:
+  g1 ();
+  <D.3728>:
+}
+
+
+void e22 (int x, int y, int c)
+{
+  int t;
+
+  t = x * x;
+  h (t);
+  if (c != 0) goto <D.3729>; else goto <D.3730>;
+  <D.3729>:
+  h (2);
+  <D.3730>:
+  if (y < -3) goto <D.3731>; else goto <D.3732>;
+  <D.3731>:
+  h (1);
+  if (t <= y) goto <D.3733>; else goto <D.3734>;
+  <D.3733>:
+  g1 ();
+  <D.3734>:
+  <D.3732>:
+}
+
+
+void e23 (int x, int y)
+{
+  int t;
+
+  _1 = x & 32767;
+  _2 = y & 32767;
+  t = _1 * _2;
+  h (t);
+  if (y < 0) goto <D.3735>; else goto <D.3736>;
+  <D.3735>:
+  h (1);
+  if (t < y) goto <D.3737>; else goto <D.3738>;
+  <D.3737>:
+  g1 ();
+  <D.3738>:
+  <D.3736>:
+}
+
+

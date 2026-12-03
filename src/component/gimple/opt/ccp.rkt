@@ -42,6 +42,7 @@
 ;; ============================================================
 
 (require racket/list
+         (only-in "real-value.rkt" [real-cst-identical? rv:real-cst-identical?])
          (only-in "../builtin-fold.rkt" fold-snprintf-chk fold-object-size-call fold-memory-chk)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
@@ -62,7 +63,8 @@
          "range-info.rkt"
          "mfn.rkt"
          (only-in "../gimple-fold.rkt" fold-const-aggregate-ref/valueized)
-         (only-in "simplify.rkt" simplify-builtin-call gimple-fold-stmt-to-constant follow-ssa-edges? use-count-oracle simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-state-box def-operand-valueize ssa-def-stmt-oracle))
+         (only-in "nonnegative.rkt" nonneg-compare-fold)
+         (only-in "simplify.rkt" simplify-builtin-call simplify-builtin-call-at gimple-fold-stmt-to-constant follow-ssa-edges? use-count-oracle simplify-assign-rhs-at simplify-cond-at fold-assign-main canonicalize-stmt-refs simplify-state-box def-operand-valueize ssa-def-stmt-oracle))
 
 (provide ccp dce-from-worklist)
 
@@ -249,7 +251,8 @@
     [else
      (case (tree-code a)
        [(integer_cst) (and (= (integer-cst-value a) (integer-cst-value b)) (same-type? a b))]
-       [(real_cst) (and (equal? (tree-attr a 'real #f) (tree-attr b 'real #f)) (same-type? a b))]
+       ;; real_identical: the value from either representation ('hex / 'real)
+       [(real_cst) (and (rv:real-cst-identical? a b) (same-type? a b))]
        [(string_cst) (equal? (string-cst-bytes a) (string-cst-bytes b))]
        [(ssa_name) (= (ssa-name-version a) (ssa-name-version b))]
        [(var_decl parm_decl result_decl function_decl label_decl const_decl field_decl) (eqv? (decl-uid a) (decl-uid b))]
@@ -412,6 +415,12 @@
                               [ssa-def-stmt-oracle (lambda (t) (eng-def-stmt (C-eng c) t))])
                  (gimple-fold-stmt-to-constant st def-of g valueize))])
         (and r (or (ssa-name? r) (is-gimple-min-invariant st r)) r))
+      ;; GCC 12 fold_binary: X < 0 / X >= 0 for a non-negative X (the
+      ;; operand's definitions are looked through, tree_expr_nonnegative_p)
+      (and generic-cond?
+           (let ([v (nonneg-compare-fold st (gcond-code g) (valueize (gcond-lhs g)) (valueize (gcond-rhs g))
+                                         (lambda (n) (and (not (ssa-default-def? n)) (eng-def-stmt (C-eng c) n))))])
+             (and v (build-int-cst st (boolean-type st) v))))
       (gimple-simplify-const st g valueize)
       (cond
         [(gassign? g)
@@ -712,9 +721,14 @@
        [(gcond? g) (replace! (gimple-cond-make c g (not (integer-zerop r))))]
        [(gassign? g) (replace! (gassign (gassign-loc g) (gassign-flags g) (gassign-lhs g) (tree-code r) r #f #f))]
        [else #f])]
+    ;; gimple_fold_call: .ADD / SUB / MUL_OVERFLOW with a known result
+    [(and (gcall? g)
+          (let-values ([(a st1) (fold-arith-overflow-call (let ([bx (simplify-state-box)]) (if bx (unbox bx) st)) g)])
+            (and a (begin (when (simplify-state-box) (set-box! (simplify-state-box) st1)) a))))
+     => replace!]
     ;; gimple_simplify of a built-in call (fold_stmt with
     ;; follow_single_use_edges)
-    [(and (gcall? g) (parameterize ([follow-ssa-edges? 'single-use]) (simplify-builtin-call st m values g))) => replace!]
+    [(and (gcall? g) (parameterize ([follow-ssa-edges? 'single-use]) (simplify-builtin-call-at st m id values g))) => replace!]
     ;; gimple_fold_call -> gimple_fold_builtin (the object size and
     ;; snprintf_chk cases)
     [(fold-object-size-call st g) => replace!]

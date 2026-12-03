@@ -1,0 +1,140 @@
+
+;; Function o1 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int b = a + 1;
+
+    unsigned int b = a + 1;
+  h ((int) b);
+  if (b < a)
+    {
+      h (1);
+      if (a != 4294967295)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function o2 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int b = a + 3;
+
+    unsigned int b = a + 3;
+  h ((int) b);
+  if (b < a)
+    {
+      h (1);
+      if (a <= 4294967279)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function o3 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int b = a + 4294967295;
+
+    unsigned int b = a + 4294967295;
+  h ((int) b);
+  if (b > a)
+    {
+      h (1);
+      if (a != 0)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function o4 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int b = a + 1;
+
+    unsigned int b = a + 1;
+  h ((int) b);
+  if (b > a)
+    {
+      h (1);
+      if (a == 4294967295)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function o5 (null)
+;; enabled by -tree-original
+
+
+{
+  int b = a + 1;
+
+    int b = a + 1;
+  h (b);
+  if (b < a)
+    {
+      h (1);
+      if (a != 2147483647)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function o6 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int b = a + 5;
+
+    unsigned int b = a + 5;
+  h ((int) b);
+  if (a > b)
+    {
+      h (1);
+      if (a <= 4294967289)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function o7 (null)
+;; enabled by -tree-original
+
+
+{
+  unsigned int b = a + 3;
+
+    unsigned int b = a + 3;
+  h ((int) b);
+  if (b < a)
+    {
+      h (1);
+      if (b > 2)
+        {
+          g1 ();
+        }
+    }
+}
+

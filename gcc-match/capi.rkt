@@ -26,7 +26,11 @@
                   irange-ti ti-prec ti-min ti-max tinfo ir-get-bitmask ir-equal? ir-set ir-undefined? ir-varying? ir-lower ir-upper ir-num-pairs ir-varying))
 (provide (struct-out ty) (struct-out wi) (struct-out c-unknown-exn) (struct-out refproc) (struct-out lazy) c-unknown
          current-st current-host current-predicate capi-ref capi-member-ref capi-names capi-default-value
-         c-true? c-equal? tree-code-name->symbol type-of)
+         c-true? c-equal? tree-code-name->symbol type-of generic-mode?)
+
+;; the decision tree being walked: genmatch's GENERIC (generic_simplify) or
+;; GIMPLE (gimple_simplify) code
+(define generic-mode? (make-parameter #f))
 
 (struct ty (uid) #:transparent)
 (struct wi (val prec) #:transparent)
@@ -531,8 +535,27 @@
    "BITS_PER_UNIT" (box 8)
    "operand_equal_p"
    (lambda (a b [flags 0])
-     (unless (eqv? flags 0) (c-unknown "operand_equal_p with flags ~a" flags))
-     ((hash-ref (current-host) 'operand-equal?) a b))
+     (case flags
+       [(0) ((hash-ref (current-host) 'operand-equal?) a b)]
+       ;; OEP_ONLY_CONST: only constants compare equal
+       [(1) (and (Tree? a) (Tree? b) (constant-class-p (st) a) (constant-class-p (st) b)
+                 ((hash-ref (current-host) 'operand-equal?) a b))]
+       [else (c-unknown "operand_equal_p with flags ~a" flags)]))
+   "OEP_ONLY_CONST" (box 1)
+   ;; diagnostics only (-Wstrict-overflow)
+   "fold_overflow_warning" (lambda args (void))
+   "WARN_STRICT_OVERFLOW_ALL" (box 1)
+   "WARN_STRICT_OVERFLOW_CONDITIONAL" (box 2)
+   "WARN_STRICT_OVERFLOW_COMPARISON" (box 3)
+   "WARN_STRICT_OVERFLOW_MISC" (box 4)
+   "WARN_STRICT_OVERFLOW_MAGNITUDE" (box 5)
+   ;; zerop: an integer, real or fixed-point zero constant
+   "zerop"
+   (lambda (t)
+     (cond [(icst? t) (integer-zerop t)]
+           [(and (Tree? t) (eq? (tree-code t) 'real_cst)) (eq? (rv-cl (real-of t)) 'zero)]
+           [(and (Tree? t) (memq (tree-code t) '(complex_cst vector_cst fixed_cst))) (c-unknown "zerop of a ~a" (tree-code t))]
+           [else #f]))
    "fold_convert"
    (lambda (x t)
      (define u (type-of x))
@@ -692,9 +715,16 @@
      (define r ((hash-ref (current-host) 'nonnegative?) t))
      (when (eq? r 'unknown) (c-unknown "tree_expr_nonnegative_p not decided"))
      r)
+   ;; fold-const.cc / gimple-fold.cc through opt/integer-valued.rkt
+   "integer_valued_real_p"
+   (lambda (t)
+     (unless (Tree? t) (c-unknown "integer_valued_real_p of ~s" t))
+     (define r ((hash-ref (current-host) 'integer-valued?) t))
+     (when (eq? r 'unknown) (c-unknown "integer_valued_real_p not decided"))
+     r)
    "tree_expr_nonzero_p"
    (lambda (t)
-     (unless (and (Tree? t) (memq (tree-code t) '(integer_cst ssa_name addr_expr))) (c-unknown "tree_expr_nonzero_p of ~a" (and (Tree? t) (tree-code t))))
+     (unless (Tree? t) (c-unknown "tree_expr_nonzero_p of ~s" t))
      ((hash-ref (current-host) 'nonzero?) t))
    ;; options (verified with gcc-12 / gcc-15 -O1 -Q --help=optimizers)
    "flag_errno_math" (box 1)
@@ -778,9 +808,11 @@
    "wi::div_trunc" (lambda (a b sg [ovf #f]) (when ovf (c-unknown "wi::div_trunc with overflow")) (wi-div a b sg))
    "wi::multiple_of_p"
    (lambda (a b sg [res #f])
-     (when res (c-unknown "wi::multiple_of_p with a result"))
+     (when (and res (not (box? res))) (c-unknown "wi::multiple_of_p with a result that is no variable"))
      (define x (signed-of a sg)) (define y (signed-of b sg))
      (when (zero? y) (c-unknown "wi::multiple_of_p by zero"))
+     ;; *RES: the truncating quotient (widest_int: no precision)
+     (when res (set-box! res (wi (quotient x y) (wi-prec a))))
      (zero? (remainder x y)))
    ;; target optabs (opt/optabs.rkt)
    "direct_internal_fn_supported_p"
@@ -1140,8 +1172,8 @@
    (lambda (w p sg)
      (unless (wi? w) (c-unknown "wide_int::from of ~s" w))
      (wi-of-int (if (eq? sg 'unsigned) (wi-unsigned w) (wi-signed-any w)) p))
-   "GIMPLE" (box 1)
-   "GENERIC" (box 0)
+   "GIMPLE" (lazy (lambda () (if (generic-mode?) 0 1)))
+   "GENERIC" (lazy (lambda () (if (generic-mode?) 1 0)))
    ;; the match
    "single_use" (lambda (t) ((hash-ref (current-host) 'single-use?) t))
    "true" (box #t)

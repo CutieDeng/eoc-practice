@@ -54,8 +54,14 @@
 ;; the statement takes the CALL_EXPR's location.  FNTYPE is
 ;; gimple_call_fntype: the function type, TREE_TYPE of the CALL_EXPR_FN's
 ;; pointer type (the callers pass the pointee)
+;; An internal call's CALL_EXPR_FN is NULL: the callee becomes the
+;; identifier .NAME the passes build (gimple_build_call_internal_vec)
 (define (gimple-build-call-from-tree call fntype [lhs #f])
-  (gcall (make-loc (tree-loc call)) no-flags lhs (call-expr-fn call) (call-expr-args call) fntype
+  (define fn
+    (or (call-expr-fn call)
+        (let ([n (tree-attr call 'ifn #f)])
+          (and n (make-tree 'identifier_node #:attrs (list (cons 'id n) (cons 'internal-fn n)))))))
+  (gcall (make-loc (tree-loc call)) no-flags lhs fn (call-expr-args call) fntype
          (call-expr-internal? call) (tree-attr call 'flags 0)))
 
 ;; gimple_cond_get_ops_from_tree (gcc/gimple.cc)

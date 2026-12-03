@@ -1,0 +1,894 @@
+
+;; Function f1 (f1, funcdef_no=0, decl_uid=3611, cgraph_uid=1, symbol_order=0)
+
+void f1 (int x)
+{
+  int t;
+  int _1;
+
+  <bb 2> :
+  _1 = x_3(D) * x_3(D);
+  t_4 = _1 + 1;
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  h (t_4);
+  if (t_4 <= 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_7 = VDEF <.MEM_6>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_2 = PHI <.MEM_6(2), .MEM_7(3)>
+  # VUSE <.MEM_2>
+  return;
+
+}
+
+
+
+;; Function f2 (f2, funcdef_no=1, decl_uid=3615, cgraph_uid=2, symbol_order=1)
+
+void f2 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) + 5;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 == 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f3 (f3, funcdef_no=2, decl_uid=3619, cgraph_uid=3, symbol_order=2)
+
+void f3 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) & 240;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 == 15)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f4 (f4, funcdef_no=3, decl_uid=3623, cgraph_uid=4, symbol_order=3)
+
+void f4 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) | 1;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 == 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f5 (f5, funcdef_no=4, decl_uid=3627, cgraph_uid=5, symbol_order=4)
+
+void f5 (unsigned char c)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = (int) c_2(D);
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 > 300)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f6 (f6, funcdef_no=5, decl_uid=3631, cgraph_uid=6, symbol_order=5)
+
+void f6 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = -x_2(D);
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 == 5)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f7 (f7, funcdef_no=6, decl_uid=3635, cgraph_uid=7, symbol_order=6)
+
+void f7 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = ~x_2(D);
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 == 5)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f8 (f8, funcdef_no=7, decl_uid=3640, cgraph_uid=8, symbol_order=7)
+
+void f8 (int x, int y)
+{
+  int t;
+
+  <bb 2> :
+  t_4 = x_2(D) - y_3(D);
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  h (t_4);
+  if (t_4 == 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_7 = VDEF <.MEM_6>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_6(2), .MEM_7(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f9 (f9, funcdef_no=8, decl_uid=3644, cgraph_uid=9, symbol_order=8)
+
+void f9 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) >> 31;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 > 1)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f10 (f10, funcdef_no=9, decl_uid=3648, cgraph_uid=10, symbol_order=9)
+
+void f10 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) * 4;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 == 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f11 (f11, funcdef_no=10, decl_uid=3652, cgraph_uid=11, symbol_order=10)
+
+void f11 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) % 4;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 > 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f12 (f12, funcdef_no=11, decl_uid=3656, cgraph_uid=12, symbol_order=11)
+
+void f12 (unsigned int x)
+{
+  unsigned int t;
+
+  <bb 2> :
+  t_3 = x_2(D) / 16;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  hu (t_3);
+  if (t_3 > 268435456)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f13 (f13, funcdef_no=12, decl_uid=3660, cgraph_uid=13, symbol_order=12)
+
+void f13 (int x)
+{
+  short int s;
+  int _1;
+
+  <bb 2> :
+  s_3 = (short int) x_2(D);
+  _1 = (int) s_3;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (_1);
+
+  <bb 3> :
+  # VUSE <.MEM_5>
+  return;
+
+}
+
+
+
+;; Function f14 (f14, funcdef_no=13, decl_uid=3664, cgraph_uid=14, symbol_order=13)
+
+void f14 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) + 1;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 > x_2(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_7 = VDEF <.MEM_5>
+  h (3);
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 5> :
+  # .MEM_1 = PHI <.MEM_7(3), .MEM_6(4)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f15 (f15, funcdef_no=14, decl_uid=3668, cgraph_uid=15, symbol_order=14)
+
+void f15 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) ^ 5;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 == 5)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f16 (f16, funcdef_no=15, decl_uid=3672, cgraph_uid=16, symbol_order=15)
+
+void f16 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = MAX_EXPR <x_2(D), 10>;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 <= 4)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function f17 (f17, funcdef_no=16, decl_uid=3676, cgraph_uid=17, symbol_order=16)
+
+void f17 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = ABS_EXPR <x_2(D)>;
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (t_3);
+  if (t_3 == -1)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5>
+  g1 ();
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k1 (k1, funcdef_no=17, decl_uid=3680, cgraph_uid=18, symbol_order=17)
+
+void k1 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) + 5;
+  if (t_3 > 10)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (1);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k2 (k2, funcdef_no=18, decl_uid=3685, cgraph_uid=19, symbol_order=18)
+
+void k2 (int a, int b)
+{
+  int t;
+
+  <bb 2> :
+  t_4 = a_2(D) - b_3(D);
+  if (t_4 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  h (2);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(D)(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k3 (k3, funcdef_no=19, decl_uid=3689, cgraph_uid=20, symbol_order=19)
+
+void k3 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) * 2;
+  if (t_3 == 6)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (3);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k4 (k4, funcdef_no=20, decl_uid=3693, cgraph_uid=21, symbol_order=20)
+
+void k4 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = ~x_2(D);
+  if (t_3 <= 4)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (4);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k5 (k5, funcdef_no=21, decl_uid=3697, cgraph_uid=22, symbol_order=21)
+
+void k5 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = -x_2(D);
+  if (t_3 > 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (5);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k6 (k6, funcdef_no=22, decl_uid=3701, cgraph_uid=23, symbol_order=22)
+
+void k6 (int x)
+{
+  long int t;
+
+  <bb 2> :
+  t_3 = (long int) x_2(D);
+  if (t_3 > 5)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (6);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k7 (k7, funcdef_no=23, decl_uid=3705, cgraph_uid=24, symbol_order=23)
+
+void k7 (unsigned int x)
+{
+  unsigned int t;
+
+  <bb 2> :
+  t_3 = x_2(D) >> 2;
+  if (t_3 == 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (7);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k8 (k8, funcdef_no=24, decl_uid=3710, cgraph_uid=25, symbol_order=24)
+
+void k8 (int x, int y)
+{
+  int t;
+
+  <bb 2> :
+  t_4 = x_2(D) ^ y_3(D);
+  if (t_4 == 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  h (8);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(D)(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k9 (k9, funcdef_no=25, decl_uid=3714, cgraph_uid=26, symbol_order=25)
+
+void k9 (unsigned char c)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = (int) c_2(D);
+  if (t_3 <= 299)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (9);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k10 (k10, funcdef_no=26, decl_uid=3718, cgraph_uid=27, symbol_order=26)
+
+void k10 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) & 8;
+  if (t_3 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (10);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k11 (k11, funcdef_no=27, decl_uid=3722, cgraph_uid=28, symbol_order=27)
+
+void k11 (unsigned int x)
+{
+  unsigned int t;
+
+  <bb 2> :
+  t_3 = x_2(D) + 4294967295;
+  if (t_3 <= 8)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (11);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k12 (k12, funcdef_no=28, decl_uid=3726, cgraph_uid=29, symbol_order=28)
+
+void k12 (int x)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = x_2(D) + -7;
+  if (t_3 >= 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (12);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k13 (k13, funcdef_no=29, decl_uid=3730, cgraph_uid=30, symbol_order=29)
+
+void k13 (short int s)
+{
+  int t;
+
+  <bb 2> :
+  t_3 = (int) s_2(D);
+  if (t_3 == 70000)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (13);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k14 (k14, funcdef_no=30, decl_uid=3734, cgraph_uid=31, symbol_order=30)
+
+void k14 (int x)
+{
+  int t;
+  _Bool b;
+
+  <bb 2> :
+  b_3 = x_2(D) > 3;
+  t_4 = (int) b_3;
+  if (t_4 != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  h (14);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(D)(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k15 (k15, funcdef_no=31, decl_uid=3740, cgraph_uid=32, symbol_order=31)
+
+void k15 (int x, int y)
+{
+  int t;
+
+  <bb 2> :
+  t_4 = x_2(D) + y_3(D);
+  if (t_4 == x_2(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_6 = VDEF <.MEM_5(D)>
+  h (15);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_5(D)(2), .MEM_6(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+
+
+;; Function k16 (k16, funcdef_no=32, decl_uid=3744, cgraph_uid=33, symbol_order=32)
+
+void k16 (unsigned int x)
+{
+  unsigned int t;
+
+  <bb 2> :
+  t_3 = x_2(D) * 4;
+  if (t_3 == 8)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  # .MEM_5 = VDEF <.MEM_4(D)>
+  h (16);
+
+  <bb 4> :
+  # .MEM_1 = PHI <.MEM_4(D)(2), .MEM_5(3)>
+  # VUSE <.MEM_1>
+  return;
+
+}
+
+

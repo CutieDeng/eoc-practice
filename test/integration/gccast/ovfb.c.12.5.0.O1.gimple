@@ -1,0 +1,331 @@
+void e2 (unsigned char a, unsigned char b)
+{
+  complex int D.3663;
+  int r;
+  int o;
+
+  try
+    {
+      _1 = (int) a;
+      _2 = (int) b;
+      D.3663 = .ADD_OVERFLOW (_1, _2);
+      _3 = REALPART_EXPR <D.3663>;
+      r = _3;
+      _4 = IMAGPART_EXPR <D.3663>;
+      _5 = (_Bool) _4;
+      o = (int) _5;
+      h (o);
+      if (o != 0) goto <D.3664>; else goto <D.3665>;
+      <D.3664>:
+      g1 ();
+      <D.3665>:
+      r.0_6 = r;
+      h (r.0_6);
+    }
+  finally
+    {
+      r = {CLOBBER(eol)};
+    }
+}
+
+
+void e3 (unsigned char a, unsigned char b)
+{
+  complex int D.3666;
+  int r;
+
+  try
+    {
+      _1 = (int) a;
+      _2 = (int) b;
+      D.3666 = .ADD_OVERFLOW (_1, _2);
+      _3 = REALPART_EXPR <D.3666>;
+      r = _3;
+      r.1_4 = r;
+      h (r.1_4);
+      r.2_5 = r;
+      if (r.2_5 > 510) goto <D.3667>; else goto <D.3668>;
+      <D.3667>:
+      g1 ();
+      <D.3668>:
+    }
+  finally
+    {
+      r = {CLOBBER(eol)};
+    }
+}
+
+
+void e11 (int a, int b)
+{
+  complex int D.3673;
+
+  a.3_1 = (unsigned int) a;
+  _2 = a.3_1 + 4294967295;
+  if (_2 <= 98) goto <D.3669>; else goto <D.3670>;
+  <D.3669>:
+  b.4_3 = (unsigned int) b;
+  _4 = b.4_3 + 4294967295;
+  if (_4 <= 98) goto <D.3671>; else goto <D.3672>;
+  <D.3671>:
+  {
+    int r;
+    int o;
+
+    try
+      {
+        D.3673 = .SUB_OVERFLOW (a, b);
+        _5 = REALPART_EXPR <D.3673>;
+        r = _5;
+        _6 = IMAGPART_EXPR <D.3673>;
+        _7 = (_Bool) _6;
+        o = (int) _7;
+        h (o);
+        if (o != 0) goto <D.3674>; else goto <D.3675>;
+        <D.3674>:
+        g1 ();
+        <D.3675>:
+        r.5_8 = r;
+        h (r.5_8);
+      }
+    finally
+      {
+        r = {CLOBBER(eol)};
+      }
+  }
+  <D.3672>:
+  <D.3670>:
+}
+
+
+void e12 (unsigned char a, unsigned char b)
+{
+  complex int D.3676;
+  int r;
+
+  try
+    {
+      _1 = (int) a;
+      _2 = (int) b;
+      D.3676 = .MUL_OVERFLOW (_1, _2);
+      _3 = REALPART_EXPR <D.3676>;
+      r = _3;
+      r.6_4 = r;
+      h (r.6_4);
+      r.7_5 = r;
+      if (r.7_5 < 0) goto <D.3677>; else goto <D.3678>;
+      <D.3677>:
+      g1 ();
+      <D.3678>:
+    }
+  finally
+    {
+      r = {CLOBBER(eol)};
+    }
+}
+
+
+void e13 (unsigned int a, unsigned int b)
+{
+  __complex__ unsigned int D.3679;
+  unsigned int r;
+  int o;
+
+  try
+    {
+      D.3679 = .SUB_OVERFLOW (a, b);
+      _1 = REALPART_EXPR <D.3679>;
+      r = _1;
+      _2 = IMAGPART_EXPR <D.3679>;
+      _3 = (_Bool) _2;
+      o = (int) _3;
+      h (o);
+      if (o != 0) goto <D.3680>; else goto <D.3681>;
+      <D.3680>:
+      g1 ();
+      <D.3681>:
+      r.8_4 = r;
+      r.9_5 = (int) r.8_4;
+      h (r.9_5);
+    }
+  finally
+    {
+      r = {CLOBBER(eol)};
+    }
+}
+
+
+void e14 (unsigned char a, unsigned char b)
+{
+  __complex__ unsigned char D.3684;
+
+  _1 = a > 200;
+  _2 = b > 200;
+  _3 = _1 & _2;
+  if (_3 != 0) goto <D.3682>; else goto <D.3683>;
+  <D.3682>:
+  {
+    unsigned char r;
+    int o;
+
+    try
+      {
+        _4 = (int) a;
+        _5 = (int) b;
+        D.3684 = .ADD_OVERFLOW (_4, _5);
+        _6 = REALPART_EXPR <D.3684>;
+        r = _6;
+        _7 = IMAGPART_EXPR <D.3684>;
+        _8 = (_Bool) _7;
+        o = (int) _8;
+        h (o);
+        if (o == 0) goto <D.3685>; else goto <D.3686>;
+        <D.3685>:
+        g1 ();
+        <D.3686>:
+        r.10_9 = r;
+        _10 = (int) r.10_9;
+        h (_10);
+      }
+    finally
+      {
+        r = {CLOBBER(eol)};
+      }
+  }
+  <D.3683>:
+}
+
+
+void e15 (int a)
+{
+  complex int D.3689;
+  int r;
+
+  try
+    {
+      a.11_1 = (unsigned int) a;
+      _2 = a.11_1 + 4294967295;
+      if (_2 <= 998) goto <D.3687>; else goto <D.3688>;
+      <D.3687>:
+      {
+        int o;
+
+        D.3689 = .ADD_OVERFLOW (a, 5);
+        _3 = REALPART_EXPR <D.3689>;
+        r = _3;
+        _4 = IMAGPART_EXPR <D.3689>;
+        _5 = (_Bool) _4;
+        o = (int) _5;
+        h (o);
+        if (o != 0) goto <D.3690>; else goto <D.3691>;
+        <D.3690>:
+        g1 ();
+        <D.3691>:
+        r.12_6 = r;
+        h (r.12_6);
+        r.13_7 = r;
+        if (r.13_7 > 1004) goto <D.3692>; else goto <D.3693>;
+        <D.3692>:
+        g1 ();
+        <D.3693>:
+      }
+      <D.3688>:
+    }
+  finally
+    {
+      r = {CLOBBER(eol)};
+    }
+}
+
+
+void e16 (signed char a, signed char b)
+{
+  complex int D.3694;
+  int r;
+  int o;
+
+  try
+    {
+      _1 = (int) a;
+      _2 = (int) b;
+      D.3694 = .MUL_OVERFLOW (_1, _2);
+      _3 = REALPART_EXPR <D.3694>;
+      r = _3;
+      _4 = IMAGPART_EXPR <D.3694>;
+      _5 = (_Bool) _4;
+      o = (int) _5;
+      h (o);
+      if (o != 0) goto <D.3695>; else goto <D.3696>;
+      <D.3695>:
+      g1 ();
+      <D.3696>:
+      r.14_6 = r;
+      if (r.14_6 > 16384) goto <D.3697>; else goto <D.3698>;
+      <D.3697>:
+      g1 ();
+      <D.3698>:
+    }
+  finally
+    {
+      r = {CLOBBER(eol)};
+    }
+}
+
+
+void e17 (unsigned int x)
+{
+  __complex__ unsigned int D.3701;
+
+  if (x > 4294967290) goto <D.3699>; else goto <D.3700>;
+  <D.3699>:
+  {
+    unsigned int r;
+
+    try
+      {
+        D.3701 = .ADD_OVERFLOW (x, 1);
+        _1 = REALPART_EXPR <D.3701>;
+        r = _1;
+        r.15_2 = r;
+        r.16_3 = (int) r.15_2;
+        h (r.16_3);
+        r.17_4 = r;
+        _5 = r.17_4 + 4294967290;
+        if (_5 <= 4294967284) goto <D.3702>; else goto <D.3703>;
+        <D.3702>:
+        g1 ();
+        <D.3703>:
+      }
+    finally
+      {
+        r = {CLOBBER(eol)};
+      }
+  }
+  <D.3700>:
+}
+
+
+void e18 (int a, int b)
+{
+  complex int D.3704;
+  int r;
+
+  try
+    {
+      D.3704 = .MUL_OVERFLOW (a, b);
+      _1 = REALPART_EXPR <D.3704>;
+      r = _1;
+      _2 = IMAGPART_EXPR <D.3704>;
+      _3 = (_Bool) _2;
+      if (_3 != 0) goto <D.3705>; else goto <D.3706>;
+      <D.3705>:
+      g1 ();
+      <D.3706>:
+    }
+  finally
+    {
+      r = {CLOBBER(eol)};
+    }
+}
+
+

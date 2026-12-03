@@ -1,0 +1,543 @@
+
+;; Function s14 (s14, funcdef_no=13, decl_uid=4517, cgraph_uid=15, symbol_order=14)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 5 4
+;;
+;; Loop 1
+;;  header 3, latch 5
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 1
+;;  likely_upper_bound 1
+;;  estimate 1
+;;  iterations by profile: 1.000300 (unreliable) entry count:357878152 (estimated locally, freq 1.0000)
+;;  nodes: 3 5
+;; 2 succs { 3 }
+;; 3 succs { 5 4 }
+;; 5 succs { 3 }
+;; 4 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+t_4 -> { t_12 }
+.MEM_20 -> { .MEM_14 }
+Incremental SSA update started at block: 3
+Number of blocks in CFG: 6
+Number of blocks to update: 3 ( 50%)
+
+
+double s14 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  double _5;
+  double _6;
+  double _11;
+
+  <bb 2> [local count: 357878152]:
+
+  <bb 3> [local count: 715863672]:
+  # n_18 = PHI <n_15(5), 0(2)>
+  t_12 = (double) f_10(D);
+  _1 = (long unsigned int) n_18;
+  _2 = _1 * 8;
+  _3 = a_13(D) + _2;
+  *_3 = t_12;
+  n_15 = n_18 + 1;
+  if (n_15 <= 1)
+    goto <bb 5>; [50.01%]
+  else
+    goto <bb 4>; [49.99%]
+
+  <bb 5> [local count: 357985519]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 357878152]:
+  # t_4 = PHI <t_12(3)>
+  _5 = __builtin_sin (t_4);
+  _6 = __builtin_cos (t_4);
+  _11 = _5 + _6;
+  return _11;
+
+}
+
+
+
+;; Function s15 (s15, funcdef_no=14, decl_uid=4527, cgraph_uid=16, symbol_order=15)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 5 4
+;;
+;; Loop 1
+;;  header 3, latch 5
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 1
+;;  likely_upper_bound 1
+;;  estimate 1
+;;  iterations by profile: 1.000300 (unreliable) entry count:357878152 (estimated locally, freq 1.0000)
+;;  nodes: 3 5
+;; 2 succs { 3 }
+;; 3 succs { 5 4 }
+;; 5 succs { 3 }
+;; 4 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+t_4 -> { t_10 }
+.MEM_18 -> { .MEM_12 }
+Incremental SSA update started at block: 3
+Number of blocks in CFG: 6
+Number of blocks to update: 3 ( 50%)
+
+
+double s15 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  double _9;
+
+  <bb 2> [local count: 357878152]:
+
+  <bb 3> [local count: 715863672]:
+  # n_16 = PHI <n_13(5), 0(2)>
+  t_10 = (double) f_8(D);
+  _1 = (long unsigned int) n_16;
+  _2 = _1 * 8;
+  _3 = a_11(D) + _2;
+  *_3 = t_10;
+  n_13 = n_16 + 1;
+  if (n_13 <= 1)
+    goto <bb 5>; [50.01%]
+  else
+    goto <bb 4>; [49.99%]
+
+  <bb 5> [local count: 357985519]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 357878152]:
+  # t_4 = PHI <t_10(3)>
+  _9 = __builtin_sin (t_4);
+  return _9;
+
+}
+
+
+
+;; Function s16 (s16, funcdef_no=15, decl_uid=4538, cgraph_uid=17, symbol_order=16)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 8 4 5 6 7
+;;
+;; Loop 1
+;;  header 3, latch 8
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 1
+;;  likely_upper_bound 1
+;;  estimate 1
+;;  iterations by profile: 1.000300 (unreliable) entry count:357878152 (estimated locally, freq 1.0000)
+;;  nodes: 3 8
+;; 2 succs { 3 }
+;; 3 succs { 8 4 }
+;; 8 succs { 3 }
+;; 4 succs { 5 6 }
+;; 5 succs { 7 }
+;; 6 succs { 7 }
+;; 7 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+.MEM_4 -> { .MEM_16 }
+t_5 -> { t_14 }
+Incremental SSA update started at block: 3
+Number of blocks in CFG: 9
+Number of blocks to update: 6 ( 67%)
+
+
+double s16 (float f, double * a, int c)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  double _7;
+  double _12;
+  double _13;
+
+  <bb 2> [local count: 357878152]:
+
+  <bb 3> [local count: 715863672]:
+  # n_20 = PHI <n_17(8), 0(2)>
+  t_14 = (double) f_11(D);
+  _1 = (long unsigned int) n_20;
+  _2 = _1 * 8;
+  _3 = a_15(D) + _2;
+  *_3 = t_14;
+  n_17 = n_20 + 1;
+  if (n_17 <= 1)
+    goto <bb 8>; [50.01%]
+  else
+    goto <bb 4>; [49.99%]
+
+  <bb 8> [local count: 357985519]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 357878152]:
+  # t_5 = PHI <t_14(3)>
+  if (c_10(D) != 0)
+    goto <bb 5>; [34.00%]
+  else
+    goto <bb 6>; [66.00%]
+
+  <bb 5> [local count: 121678573]:
+  _13 = __builtin_cos (t_5);
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 236199579]:
+  _12 = __builtin_sin (t_5);
+
+  <bb 7> [local count: 357878152]:
+  # _7 = PHI <_13(5), _12(6)>
+  return _7;
+
+}
+
+
+
+;; Function s17 (s17, funcdef_no=16, decl_uid=4549, cgraph_uid=18, symbol_order=17)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 8 3 4 5 7 6
+;;
+;; Loop 1
+;;  header 5, latch 7
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 1
+;;  likely_upper_bound 1
+;;  estimate 1
+;;  iterations by profile: 1.000300 (unreliable) entry count:357878152 (estimated locally, freq 1.0000)
+;;  nodes: 5 7
+;; 2 succs { 3 8 }
+;; 8 succs { 4 }
+;; 3 succs { 4 }
+;; 4 succs { 5 }
+;; 5 succs { 7 6 }
+;; 7 succs { 5 }
+;; 6 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+t_5 -> { t_15 }
+.MEM_23 -> { .MEM_17 }
+Incremental SSA update started at block: 5
+Number of blocks in CFG: 9
+Number of blocks to update: 3 ( 33%)
+
+
+double s17 (float f, double * a, int c)
+{
+  double t;
+  int n;
+  double s;
+  double _1;
+  long unsigned int _2;
+  long unsigned int _3;
+  double * _4;
+  double _6;
+  double _14;
+
+  <bb 2> [local count: 357878152]:
+  if (c_10(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 8> [local count: 178939076]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 178939076]:
+  _1 = (double) f_11(D);
+  s_12 = __builtin_sin (_1);
+
+  <bb 4> [local count: 357878152]:
+  # s_7 = PHI <0.0(8), s_12(3)>
+
+  <bb 5> [local count: 715863672]:
+  # n_21 = PHI <n_18(7), 0(4)>
+  t_15 = (double) f_11(D);
+  _2 = (long unsigned int) n_21;
+  _3 = _2 * 8;
+  _4 = a_16(D) + _3;
+  *_4 = t_15;
+  n_18 = n_21 + 1;
+  if (n_18 <= 1)
+    goto <bb 7>; [50.01%]
+  else
+    goto <bb 6>; [49.99%]
+
+  <bb 7> [local count: 357985519]:
+  goto <bb 5>; [100.00%]
+
+  <bb 6> [local count: 357878152]:
+  # t_5 = PHI <t_15(5)>
+  _6 = __builtin_cos (t_5);
+  _14 = _6 + s_7;
+  return _14;
+
+}
+
+
+
+;; Function s18 (s18, funcdef_no=17, decl_uid=4560, cgraph_uid=19, symbol_order=18)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 8 4 5 7 6
+;;
+;; Loop 1
+;;  header 3, latch 7
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 1
+;;  likely_upper_bound 1
+;;  estimate 1
+;;  iterations by profile: 1.000300 (unreliable) entry count:357878152 (estimated locally, freq 1.0000)
+;;  nodes: 3 7 5 8 4
+;; 2 succs { 3 }
+;; 3 succs { 4 8 }
+;; 8 succs { 5 }
+;; 4 succs { 5 }
+;; 5 succs { 7 6 }
+;; 7 succs { 3 }
+;; 6 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+.MEM_5 -> { .MEM_9 }
+t_22 -> { t_14 }
+Incremental SSA update started at block: 3
+Number of blocks in CFG: 9
+Number of blocks to update: 5 ( 56%)
+
+
+double s18 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  double _4;
+  double _6;
+  double _7;
+  double _13;
+
+  <bb 2> [local count: 357878152]:
+
+  <bb 3> [local count: 715863672]:
+  # n_20 = PHI <n_17(7), 0(2)>
+  t_14 = (double) f_12(D);
+  _1 = (long unsigned int) n_20;
+  _2 = _1 * 8;
+  _3 = a_15(D) + _2;
+  _4 = *_3;
+  if (_4 < t_14)
+    goto <bb 4>; [50.00%]
+  else
+    goto <bb 8>; [50.00%]
+
+  <bb 8> [local count: 357931836]:
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 357931836]:
+  *_3 = t_14;
+
+  <bb 5> [local count: 715863672]:
+  n_17 = n_20 + 1;
+  if (n_17 <= 1)
+    goto <bb 7>; [50.01%]
+  else
+    goto <bb 6>; [49.99%]
+
+  <bb 7> [local count: 357985519]:
+  goto <bb 3>; [100.00%]
+
+  <bb 6> [local count: 357878152]:
+  # t_22 = PHI <t_14(5)>
+  _6 = __builtin_sin (t_22);
+  _7 = __builtin_cos (t_22);
+  _13 = _6 * _7;
+  return _13;
+
+}
+
+
+
+;; Function s19 (s19, funcdef_no=18, decl_uid=4570, cgraph_uid=20, symbol_order=19)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 5 4
+;;
+;; Loop 1
+;;  header 3, latch 5
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 2
+;;  likely_upper_bound 2
+;;  estimate 2
+;;  iterations by profile: 2.000000 (unreliable) entry count:268435456 (estimated locally, freq 1.0000)
+;;  nodes: 3 5
+;; 2 succs { 3 }
+;; 3 succs { 5 4 }
+;; 5 succs { 3 }
+;; 4 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+t_4 -> { t_10 }
+.MEM_18 -> { .MEM_12 }
+Incremental SSA update started at block: 3
+Number of blocks in CFG: 6
+Number of blocks to update: 3 ( 50%)
+
+
+double s19 (float f, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  double _9;
+
+  <bb 2> [local count: 268435456]:
+
+  <bb 3> [local count: 805306368]:
+  # n_16 = PHI <n_13(5), 0(2)>
+  t_10 = (double) f_8(D);
+  _1 = (long unsigned int) n_16;
+  _2 = _1 * 8;
+  _3 = a_11(D) + _2;
+  *_3 = t_10;
+  n_13 = n_16 + 1;
+  if (n_13 <= 2)
+    goto <bb 5>; [66.67%]
+  else
+    goto <bb 4>; [33.33%]
+
+  <bb 5> [local count: 536870910]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 268435456]:
+  # t_4 = PHI <t_10(3)>
+  _9 = __builtin_cos (t_4);
+  return _9;
+
+}
+
+
+
+;; Function s20 (s20, funcdef_no=19, decl_uid=4580, cgraph_uid=21, symbol_order=20)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 5 4
+;;
+;; Loop 1
+;;  header 3, latch 5
+;;  depth 1, outer 0, finite_p
+;;  upper_bound 1
+;;  likely_upper_bound 1
+;;  estimate 1
+;;  iterations by profile: 1.000300 (unreliable) entry count:357878152 (estimated locally, freq 1.0000)
+;;  nodes: 3 5
+;; 2 succs { 3 }
+;; 3 succs { 5 4 }
+;; 5 succs { 3 }
+;; 4 succs { 1 }
+
+SSA replacement table
+N_i -> { O_1 ... O_j } means that N_i replaces O_1, ..., O_j
+
+t_4 -> { t_12 }
+.MEM_20 -> { .MEM_14 }
+Incremental SSA update started at block: 3
+Number of blocks in CFG: 6
+Number of blocks to update: 3 ( 50%)
+
+
+double s20 (int i, double * a)
+{
+  double t;
+  int n;
+  long unsigned int _1;
+  long unsigned int _2;
+  double * _3;
+  double _5;
+  double _6;
+  double _11;
+
+  <bb 2> [local count: 357878152]:
+
+  <bb 3> [local count: 715863672]:
+  # n_18 = PHI <n_15(5), 0(2)>
+  t_12 = (double) i_10(D);
+  _1 = (long unsigned int) n_18;
+  _2 = _1 * 8;
+  _3 = a_13(D) + _2;
+  *_3 = t_12;
+  n_15 = n_18 + 1;
+  if (n_15 <= 1)
+    goto <bb 5>; [50.01%]
+  else
+    goto <bb 4>; [49.99%]
+
+  <bb 5> [local count: 357985519]:
+  goto <bb 3>; [100.00%]
+
+  <bb 4> [local count: 357878152]:
+  # t_4 = PHI <t_12(3)>
+  _5 = __builtin_sin (t_4);
+  _6 = __builtin_cos (t_4);
+  _11 = _5 + _6;
+  return _11;
+
+}
+
+

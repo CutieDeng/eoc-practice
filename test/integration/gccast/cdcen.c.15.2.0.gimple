@@ -1,0 +1,129 @@
+_Float16 e1 (_Float16 x)
+{
+  _Float16 D.4514;
+
+  D.4514 = __builtin_sqrtf16 (x);
+  return D.4514;
+}
+
+
+_Float16 e2 (_Float16 x, int c)
+{
+  _Float16 D.4518;
+  _Float16 r;
+
+  r = __builtin_sqrtf16 (x);
+  if (c != 0) goto <D.4516>; else goto <D.4517>;
+  <D.4516>:
+  _1 = (float) r;
+  _2 = (float) x;
+  _3 = _1 + _2;
+  r = (_Float16) _3;
+  <D.4517>:
+  D.4518 = r;
+  return D.4518;
+}
+
+
+void e3 (_Float16 x)
+{
+  __builtin_sqrtf16 (x);
+}
+
+
+_Float32 e4 (_Float32 x)
+{
+  _Float32 D.4520;
+
+  D.4520 = __builtin_sqrtf32 (x);
+  return D.4520;
+}
+
+
+_Float64 e5 (_Float64 x)
+{
+  _Float64 D.4522;
+
+  D.4522 = __builtin_sqrtf64 (x);
+  return D.4522;
+}
+
+
+_Float32x e6 (_Float32x x)
+{
+  _Float32x D.4524;
+
+  D.4524 = __builtin_sqrtf32x (x);
+  return D.4524;
+}
+
+
+void e7 (_Float32 x)
+{
+  __builtin_sqrtf32 (x);
+}
+
+
+_Float16 e8 (_Float16 x, _Float16 * p)
+{
+  _Float16 D.4526;
+  _Float16 r;
+
+  r = __builtin_sqrtf16 (x);
+  *p = x;
+  _1 = (float) r;
+  _2 = (float) r;
+  _3 = _1 * _2;
+  D.4526 = (_Float16) _3;
+  return D.4526;
+}
+
+
+void e9 (_Float32 x)
+{
+  __builtin_logf32 (x);
+}
+
+
+void e10 (_Float64 x)
+{
+  __builtin_expf64 (x);
+}
+
+
+void e11 (_Float32x x)
+{
+  __builtin_acosf32x (x);
+}
+
+
+void e12 (_Float32 x)
+{
+  __builtin_coshf32 (x);
+}
+
+
+void e13 (_Float64 x)
+{
+  __builtin_log1pf64 (x);
+}
+
+
+void e14 (_Float32 x)
+{
+  __builtin_exp2f32 (x);
+}
+
+
+void e15 (_Float64 x)
+{
+  __builtin_sinhf64 (x);
+}
+
+
+void e16 (_Float32 x)
+{
+  __builtin_expm1f32 (x);
+}
+
+

@@ -114,7 +114,10 @@
        [(ssa_name integer_cst real_cst addr_expr) #f]
        [(var_decl parm_decl result_decl) (not (is-gimple-reg st t))]
        [(string_cst const_decl) #t]
-       [(mem_ref target_mem_ref array_ref array_range_ref component_ref realpart_expr imagpart_expr bit_field_ref) #t]
+       [(mem_ref target_mem_ref array_ref array_range_ref component_ref) #t]
+       ;; get_expr_operands recurses into the operand: a part of a register
+       ;; (a complex temporary, an SSA name) is no memory access
+       [(realpart_expr imagpart_expr bit_field_ref) (tree-touches-memory? st (tree-operand t 0))]
        [else (for/or ([o (in-pvector (tree-ops t))]) (tree-touches-memory? st o))])]))
 
 ;; (values vuse? vdef?) for a statement (parse_ssa_operands / maybe_add_call_vops)

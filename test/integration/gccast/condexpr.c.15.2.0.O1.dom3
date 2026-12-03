@@ -1,0 +1,914 @@
+
+;; Function c1 (c1, funcdef_no=0, decl_uid=4465, cgraph_uid=1, symbol_order=0)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;; 2 succs { 4 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _2 = [irange] _Bool [0, 0]
+Global Exported: _6 = [prange] unsigned int * [1, +INF]
+========= Done =============
+Removing basic block 4
+Merging blocks 2 and 3
+Merging blocks 2 and 5
+Merging blocks 2 and 6
+void c1 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  unsigned int prev;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  long unsigned int _4;
+  long unsigned int _5;
+  unsigned int * _6;
+  _Bool _10;
+  unsigned int ivtmp_28;
+  _Bool _33;
+  _Bool _34;
+  _Bool _35;
+  long unsigned int _36;
+  long unsigned int _37;
+  unsigned int * _38;
+  unsigned int ivtmp_41;
+
+  <bb 2> [local count: 357878154]:
+  t_14 = a_13(D) + 4294967292;
+  _10 = t_14 <= 9;
+  v_9 = _10 ? a_13(D) : 0;
+  _33 = 0;
+  _34 = 1;
+  _35 = 0;
+  _36 = 0;
+  _37 = 0;
+  _38 = p_16(D);
+  *p_16(D) = v_9;
+  k_40 = 1;
+  ivtmp_41 = 1;
+  _1 = 1;
+  _2 = v_9 == 2;
+  _3 = 0;
+  _4 = 1;
+  _5 = 4;
+  _6 = p_16(D) + 4;
+  *_6 = v_9;
+  k_18 = 2;
+  ivtmp_28 = 0;
+  return;
+
+}
+
+
+
+;; Function c2 (c2, funcdef_no=1, decl_uid=4477, cgraph_uid=2, symbol_order=1)
+
+;; 2 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;; 2 succs { 4 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _2 = [irange] _Bool [0, 0]
+Global Exported: _6 = [prange] unsigned int * [1, +INF]
+========= Done =============
+Removing basic block 4
+Merging blocks 2 and 3
+Merging blocks 2 and 5
+Merging blocks 2 and 6
+void c2 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  unsigned int prev;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  long unsigned int _4;
+  long unsigned int _5;
+  unsigned int * _6;
+  _Bool _10;
+  unsigned int ivtmp_28;
+  _Bool _33;
+  _Bool _34;
+  _Bool _35;
+  long unsigned int _36;
+  long unsigned int _37;
+  unsigned int * _38;
+  unsigned int ivtmp_41;
+
+  <bb 2> [local count: 357878154]:
+  t_14 = a_13(D) + 4294967292;
+  _10 = t_14 <= 9;
+  v_9 = _10 ? 0 : a_13(D);
+  _33 = 0;
+  _34 = 1;
+  _35 = 0;
+  _36 = 0;
+  _37 = 0;
+  _38 = p_16(D);
+  *p_16(D) = v_9;
+  k_40 = 1;
+  ivtmp_41 = 1;
+  _1 = 1;
+  _2 = v_9 == 7;
+  _3 = 0;
+  _4 = 1;
+  _5 = 4;
+  _6 = p_16(D) + 4;
+  *_6 = v_9;
+  k_18 = 2;
+  ivtmp_28 = 0;
+  return;
+
+}
+
+
+
+;; Function d1 (d1, funcdef_no=2, decl_uid=4489, cgraph_uid=3, symbol_order=2)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;; 2 succs { 4 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _4 = [prange] unsigned int * [1, +INF]
+Global Exported: _7 = [irange] _Bool [0, 0]
+Global Exported: _11 = [prange] unsigned int * [1, +INF]
+Global Exported: v_16 = [irange] unsigned int [0, 0][4, 9] MASK 0xf VALUE 0x0
+Global Exported: _64 = [prange] unsigned int * [1, +INF]
+Global Exported: _76 = [prange] unsigned int * [1, +INF]
+Global Exported: _88 = [prange] unsigned int * [1, +INF]
+========= Done =============
+Removing basic block 4
+Merging blocks 2 and 3
+Merging blocks 2 and 5
+Merging blocks 2 and 6
+void d1 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  _Bool _1;
+  sizetype _3;
+  unsigned int * _4;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+  unsigned int ivtmp_34;
+  unsigned int ivtmp_35;
+  _Bool _47;
+  _Bool _48;
+  _Bool _49;
+  long unsigned int _50;
+  long unsigned int _51;
+  unsigned int * _52;
+  unsigned int ivtmp_55;
+  int _61;
+  sizetype _62;
+  sizetype _63;
+  unsigned int * _64;
+  unsigned int ivtmp_67;
+  int _73;
+  sizetype _74;
+  sizetype _75;
+  unsigned int * _76;
+  sizetype _87;
+  unsigned int * _88;
+  unsigned int ivtmp_91;
+
+  <bb 2> [local count: 214748371]:
+  x_60 = 1;
+  _61 = 8;
+  _62 = 8;
+  _63 = 32;
+  _64 = p_24(D) + 32;
+  *_64 = 1;
+  j_66 = 1;
+  ivtmp_67 = 3;
+  x_72 = 2;
+  _73 = 9;
+  _74 = 9;
+  _75 = 36;
+  _76 = p_24(D) + 36;
+  *_76 = 2;
+  j_78 = 2;
+  x_84 = 3;
+  _87 = 40;
+  _88 = p_24(D) + 40;
+  *_88 = 3;
+  j_90 = 3;
+  ivtmp_91 = 1;
+  x_27 = 4;
+  _3 = 44;
+  _4 = p_24(D) + 44;
+  *_4 = 4;
+  j_29 = 4;
+  ivtmp_34 = 0;
+  t_22 = a_21(D) + 4294967292;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? a_21(D) : 0;
+  _47 = 0;
+  _48 = 1;
+  _49 = 0;
+  _50 = 0;
+  _51 = 0;
+  _52 = p_24(D);
+  *p_24(D) = v_16;
+  k_54 = 1;
+  ivtmp_55 = 1;
+  _6 = 1;
+  _7 = v_16 == 11;
+  _8 = 0;
+  _9 = 1;
+  _10 = 4;
+  _11 = p_24(D) + 4;
+  *_11 = v_16;
+  k_26 = 2;
+  ivtmp_35 = 0;
+  return;
+
+}
+
+
+
+;; Function d2 (d2, funcdef_no=3, decl_uid=4507, cgraph_uid=4, symbol_order=3)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;; 2 succs { 4 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _4 = [prange] unsigned int * [1, +INF]
+Global Exported: _7 = [irange] _Bool [0, 0]
+Global Exported: _11 = [prange] unsigned int * [1, +INF]
+Global Exported: v_16 = [irange] unsigned int [0, 3][10, +INF]
+Global Exported: _64 = [prange] unsigned int * [1, +INF]
+Global Exported: _76 = [prange] unsigned int * [1, +INF]
+Global Exported: _88 = [prange] unsigned int * [1, +INF]
+========= Done =============
+Removing basic block 4
+Merging blocks 2 and 3
+Merging blocks 2 and 5
+Merging blocks 2 and 6
+void d2 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  _Bool _1;
+  sizetype _3;
+  unsigned int * _4;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+  unsigned int ivtmp_34;
+  unsigned int ivtmp_35;
+  _Bool _47;
+  _Bool _48;
+  _Bool _49;
+  long unsigned int _50;
+  long unsigned int _51;
+  unsigned int * _52;
+  unsigned int ivtmp_55;
+  int _61;
+  sizetype _62;
+  sizetype _63;
+  unsigned int * _64;
+  unsigned int ivtmp_67;
+  int _73;
+  sizetype _74;
+  sizetype _75;
+  unsigned int * _76;
+  sizetype _87;
+  unsigned int * _88;
+  unsigned int ivtmp_91;
+
+  <bb 2> [local count: 214748371]:
+  x_60 = 1;
+  _61 = 8;
+  _62 = 8;
+  _63 = 32;
+  _64 = p_24(D) + 32;
+  *_64 = 1;
+  j_66 = 1;
+  ivtmp_67 = 3;
+  x_72 = 2;
+  _73 = 9;
+  _74 = 9;
+  _75 = 36;
+  _76 = p_24(D) + 36;
+  *_76 = 2;
+  j_78 = 2;
+  x_84 = 3;
+  _87 = 40;
+  _88 = p_24(D) + 40;
+  *_88 = 3;
+  j_90 = 3;
+  ivtmp_91 = 1;
+  x_27 = 4;
+  _3 = 44;
+  _4 = p_24(D) + 44;
+  *_4 = 4;
+  j_29 = 4;
+  ivtmp_34 = 0;
+  t_22 = a_21(D) + 4294967292;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? 0 : a_21(D);
+  _47 = 0;
+  _48 = 1;
+  _49 = 0;
+  _50 = 0;
+  _51 = 0;
+  _52 = p_24(D);
+  *p_24(D) = v_16;
+  k_54 = 1;
+  ivtmp_55 = 1;
+  _6 = 1;
+  _7 = v_16 == 7;
+  _8 = 0;
+  _9 = 1;
+  _10 = 4;
+  _11 = p_24(D) + 4;
+  *_11 = v_16;
+  k_26 = 2;
+  ivtmp_35 = 0;
+  return;
+
+}
+
+
+
+;; Function d3 (d3, funcdef_no=4, decl_uid=4525, cgraph_uid=5, symbol_order=4)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;; 2 succs { 4 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _4 = [prange] unsigned int * [1, +INF]
+Global Exported: _5 = [irange] unsigned int [0, 268435455] MASK 0xfffffff VALUE 0x0
+Global Exported: _7 = [irange] _Bool [0, 0]
+Global Exported: _11 = [prange] unsigned int * [1, +INF]
+Global Exported: v_16 = [irange] unsigned int [0, 31] MASK 0x1f VALUE 0x0
+Global Exported: t_22 = [irange] unsigned int [4, 268435459] MASK 0x1fffffff VALUE 0x0
+Global Exported: _64 = [prange] unsigned int * [1, +INF]
+Global Exported: _76 = [prange] unsigned int * [1, +INF]
+Global Exported: _88 = [prange] unsigned int * [1, +INF]
+========= Done =============
+Removing basic block 4
+Merging blocks 2 and 3
+Merging blocks 2 and 5
+Merging blocks 2 and 6
+void d3 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  _Bool _1;
+  sizetype _3;
+  unsigned int * _4;
+  unsigned int _5;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+  unsigned int ivtmp_34;
+  unsigned int ivtmp_35;
+  _Bool _47;
+  _Bool _48;
+  _Bool _49;
+  long unsigned int _50;
+  long unsigned int _51;
+  unsigned int * _52;
+  unsigned int ivtmp_55;
+  int _61;
+  sizetype _62;
+  sizetype _63;
+  unsigned int * _64;
+  unsigned int ivtmp_67;
+  int _73;
+  sizetype _74;
+  sizetype _75;
+  unsigned int * _76;
+  sizetype _87;
+  unsigned int * _88;
+  unsigned int ivtmp_91;
+
+  <bb 2> [local count: 214748371]:
+  x_60 = 1;
+  _61 = 8;
+  _62 = 8;
+  _63 = 32;
+  _64 = p_24(D) + 32;
+  *_64 = 1;
+  j_66 = 1;
+  ivtmp_67 = 3;
+  x_72 = 2;
+  _73 = 9;
+  _74 = 9;
+  _75 = 36;
+  _76 = p_24(D) + 36;
+  *_76 = 2;
+  j_78 = 2;
+  x_84 = 3;
+  _87 = 40;
+  _88 = p_24(D) + 40;
+  *_88 = 3;
+  j_90 = 3;
+  ivtmp_91 = 1;
+  x_27 = 4;
+  _3 = 44;
+  _4 = p_24(D) + 44;
+  *_4 = 4;
+  j_29 = 4;
+  ivtmp_34 = 0;
+  _5 = a_21(D) >> 4;
+  t_22 = _5 + 4;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? a_21(D) : 0;
+  _47 = 0;
+  _48 = 1;
+  _49 = 0;
+  _50 = 0;
+  _51 = 0;
+  _52 = p_24(D);
+  *p_24(D) = v_16;
+  k_54 = 1;
+  ivtmp_55 = 1;
+  _6 = 1;
+  _7 = v_16 == 40;
+  _8 = 0;
+  _9 = 1;
+  _10 = 4;
+  _11 = p_24(D) + 4;
+  *_11 = v_16;
+  k_26 = 2;
+  ivtmp_35 = 0;
+  return;
+
+}
+
+
+
+;; Function d5 (d5, funcdef_no=5, decl_uid=4544, cgraph_uid=6, symbol_order=5)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;; 2 succs { 4 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _4 = [prange] unsigned int * [1, +INF]
+Global Exported: _11 = [prange] unsigned int * [1, +INF]
+Global Exported: _14 = [prange] unsigned int * [1, +INF]
+Global Exported: _65 = [prange] unsigned int * [1, +INF]
+Global Exported: _77 = [prange] unsigned int * [1, +INF]
+Global Exported: _89 = [prange] unsigned int * [1, +INF]
+========= Done =============
+Merging blocks 2 and 3
+void d5 (unsigned int a, unsigned int b, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  _Bool _1;
+  sizetype _3;
+  unsigned int * _4;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+  unsigned int * _14;
+  long unsigned int _15;
+  long unsigned int _19;
+  unsigned int ivtmp_35;
+  unsigned int ivtmp_36;
+  _Bool _48;
+  _Bool _49;
+  _Bool _50;
+  long unsigned int _51;
+  long unsigned int _52;
+  unsigned int * _53;
+  unsigned int ivtmp_56;
+  int _62;
+  sizetype _63;
+  sizetype _64;
+  unsigned int * _65;
+  unsigned int ivtmp_68;
+  int _74;
+  sizetype _75;
+  sizetype _76;
+  unsigned int * _77;
+  sizetype _88;
+  unsigned int * _89;
+  unsigned int ivtmp_92;
+
+  <bb 2> [local count: 214748371]:
+  x_61 = 1;
+  _62 = 8;
+  _63 = 8;
+  _64 = 32;
+  _65 = p_25(D) + 32;
+  *_65 = 1;
+  j_67 = 1;
+  ivtmp_68 = 3;
+  x_73 = 2;
+  _74 = 9;
+  _75 = 9;
+  _76 = 36;
+  _77 = p_25(D) + 36;
+  *_77 = 2;
+  j_79 = 2;
+  x_85 = 3;
+  _88 = 40;
+  _89 = p_25(D) + 40;
+  *_89 = 3;
+  j_91 = 3;
+  ivtmp_92 = 1;
+  x_28 = 4;
+  _3 = 44;
+  _4 = p_25(D) + 44;
+  *_4 = 4;
+  j_30 = 4;
+  ivtmp_35 = 0;
+  t_22 = a_21(D) + 4294967292;
+  _1 = t_22 < b_23(D);
+  v_16 = _1 ? a_21(D) : 0;
+  _48 = 0;
+  _49 = 1;
+  _50 = 0;
+  _51 = 0;
+  _52 = 0;
+  _53 = p_25(D);
+  *p_25(D) = v_16;
+  k_55 = 1;
+  ivtmp_56 = 1;
+  _6 = 1;
+  _7 = v_16 == 11;
+  _8 = _7;
+  if (_7 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 141755183]:
+  # k_45 = PHI <1(2)>
+  g (0);
+  _19 = 1;
+  _15 = 4;
+  _14 = p_25(D) + 4;
+  *_14 = v_16;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 96400544]:
+  _9 = 1;
+  _10 = 4;
+  _11 = p_25(D) + 4;
+  *_11 = v_16;
+  k_27 = 2;
+  ivtmp_36 = 0;
+
+  <bb 5> [local count: 214748368]:
+  return;
+
+}
+
+
+
+;; Function d6 (d6, funcdef_no=6, decl_uid=4562, cgraph_uid=7, symbol_order=6)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;; 2 succs { 4 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _4 = [prange] unsigned int * [1, +INF]
+Global Exported: _11 = [prange] unsigned int * [1, +INF]
+Global Exported: _14 = [prange] unsigned int * [1, +INF]
+Global Exported: _65 = [prange] unsigned int * [1, +INF]
+Global Exported: _77 = [prange] unsigned int * [1, +INF]
+Global Exported: _89 = [prange] unsigned int * [1, +INF]
+========= Done =============
+Merging blocks 2 and 3
+void d6 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  _Bool _1;
+  sizetype _3;
+  unsigned int * _4;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+  unsigned int * _14;
+  long unsigned int _15;
+  long unsigned int _19;
+  unsigned int ivtmp_35;
+  unsigned int ivtmp_36;
+  _Bool _48;
+  _Bool _49;
+  _Bool _50;
+  long unsigned int _51;
+  long unsigned int _52;
+  unsigned int * _53;
+  unsigned int ivtmp_56;
+  int _62;
+  sizetype _63;
+  sizetype _64;
+  unsigned int * _65;
+  unsigned int ivtmp_68;
+  int _74;
+  sizetype _75;
+  sizetype _76;
+  unsigned int * _77;
+  sizetype _88;
+  unsigned int * _89;
+  unsigned int ivtmp_92;
+
+  <bb 2> [local count: 214748371]:
+  x_61 = 1;
+  _62 = 8;
+  _63 = 8;
+  _64 = 32;
+  _65 = p_25(D) + 32;
+  *_65 = 1;
+  j_67 = 1;
+  ivtmp_68 = 3;
+  x_73 = 2;
+  _74 = 9;
+  _75 = 9;
+  _76 = 36;
+  _77 = p_25(D) + 36;
+  *_77 = 2;
+  j_79 = 2;
+  x_85 = 3;
+  _88 = 40;
+  _89 = p_25(D) + 40;
+  *_89 = 3;
+  j_91 = 3;
+  ivtmp_92 = 1;
+  x_28 = 4;
+  _3 = 44;
+  _4 = p_25(D) + 44;
+  *_4 = 4;
+  j_30 = 4;
+  ivtmp_35 = 0;
+  t_22 = a_21(D) + 4294967292;
+  v_23 = a_21(D) + 20;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? a_21(D) : v_23;
+  _48 = 0;
+  _49 = 1;
+  _50 = 0;
+  _51 = 0;
+  _52 = 0;
+  _53 = p_25(D);
+  *p_25(D) = v_16;
+  k_55 = 1;
+  ivtmp_56 = 1;
+  _6 = 1;
+  _7 = v_16 == 11;
+  _8 = _7;
+  if (_7 != 0)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 4>; [67.00%]
+
+  <bb 3> [local count: 141755183]:
+  # k_45 = PHI <1(2)>
+  g (0);
+  _19 = 1;
+  _15 = 4;
+  _14 = p_25(D) + 4;
+  *_14 = v_16;
+  goto <bb 5>; [100.00%]
+
+  <bb 4> [local count: 96400544]:
+  _9 = 1;
+  _10 = 4;
+  _11 = p_25(D) + 4;
+  *_11 = v_16;
+  k_27 = 2;
+  ivtmp_36 = 0;
+
+  <bb 5> [local count: 214748368]:
+  return;
+
+}
+
+
+
+;; Function d7 (d7, funcdef_no=7, decl_uid=4580, cgraph_uid=8, symbol_order=7)
+
+;; 3 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;; 2 succs { 4 3 }
+;; 3 succs { 4 5 }
+;; 4 succs { 6 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _4 = [prange] int * [1, +INF]
+Global Exported: t.0_5 = [irange] unsigned int [0, 0][4, +INF] MASK 0xfffffffc VALUE 0x0
+Global Exported: _6 = [irange] unsigned int [3, +INF] MASK 0xfffffffc VALUE 0x3
+Global Exported: _8 = [irange] _Bool [0, 0]
+Global Exported: _12 = [prange] int * [1, +INF]
+Global Exported: v_17 = [irange] int [0, 9] MASK 0xf VALUE 0x0
+Global Exported: t_23 = [irange] int [-INF, 0][4, +INF] MASK 0xfffffffc VALUE 0x0
+Global Exported: _65 = [prange] int * [1, +INF]
+Global Exported: _77 = [prange] int * [1, +INF]
+Global Exported: _89 = [prange] int * [1, +INF]
+========= Done =============
+Removing basic block 4
+Merging blocks 2 and 3
+Merging blocks 2 and 5
+Merging blocks 2 and 6
+void d7 (int a, int * p)
+{
+  int v;
+  int t;
+  int k;
+  int j;
+  int prev;
+  int x;
+  _Bool _1;
+  sizetype _3;
+  int * _4;
+  unsigned int t.0_5;
+  unsigned int _6;
+  _Bool _7;
+  _Bool _8;
+  _Bool _9;
+  long unsigned int _10;
+  long unsigned int _11;
+  int * _12;
+  unsigned int ivtmp_35;
+  unsigned int ivtmp_36;
+  _Bool _48;
+  _Bool _49;
+  _Bool _50;
+  long unsigned int _51;
+  long unsigned int _52;
+  int * _53;
+  unsigned int ivtmp_56;
+  int _62;
+  sizetype _63;
+  sizetype _64;
+  int * _65;
+  unsigned int ivtmp_68;
+  int _74;
+  sizetype _75;
+  sizetype _76;
+  int * _77;
+  sizetype _88;
+  int * _89;
+  unsigned int ivtmp_92;
+
+  <bb 2> [local count: 214748371]:
+  x_61 = 1;
+  _62 = 8;
+  _63 = 8;
+  _64 = 32;
+  _65 = p_25(D) + 32;
+  *_65 = 1;
+  j_67 = 1;
+  ivtmp_68 = 3;
+  x_73 = 2;
+  _74 = 9;
+  _75 = 9;
+  _76 = 36;
+  _77 = p_25(D) + 36;
+  *_77 = 2;
+  j_79 = 2;
+  x_85 = 3;
+  _88 = 40;
+  _89 = p_25(D) + 40;
+  *_89 = 3;
+  j_91 = 3;
+  ivtmp_92 = 1;
+  x_28 = 4;
+  _3 = 44;
+  _4 = p_25(D) + 44;
+  *_4 = 4;
+  j_30 = 4;
+  ivtmp_35 = 0;
+  t_23 = a_22(D) * 4;
+  t.0_5 = (unsigned int) t_23;
+  _6 = t.0_5 + 4294967295;
+  _1 = _6 <= 35;
+  v_17 = _1 ? a_22(D) : 0;
+  _48 = 0;
+  _49 = 1;
+  _50 = 0;
+  _51 = 0;
+  _52 = 0;
+  _53 = p_25(D);
+  *p_25(D) = v_17;
+  k_55 = 1;
+  ivtmp_56 = 1;
+  _7 = 1;
+  _8 = v_17 == 11;
+  _9 = 0;
+  _10 = 1;
+  _11 = 4;
+  _12 = p_25(D) + 4;
+  *_12 = v_17;
+  k_27 = 2;
+  ivtmp_36 = 0;
+  return;
+
+}
+
+

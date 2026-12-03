@@ -1,0 +1,204 @@
+
+;; Function a1 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+
+    double y = ABS_EXPR <x>;
+  return y + 1.0e+0;
+}
+
+
+;; Function a2 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+
+    double y = ABS_EXPR <x>;
+  return y - 5.0e-1;
+}
+
+
+;; Function a3 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+
+    double y = ABS_EXPR <x>;
+  return y * 3.0e+0;
+}
+
+
+;; Function a4 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+
+    double y = ABS_EXPR <x>;
+  return y * 2.5e-1;
+}
+
+
+;; Function a5 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+
+    double y = ABS_EXPR <x>;
+  return 1.0e+0 / (y + 1.0e+0);
+}
+
+
+;; Function a6 (null)
+;; enabled by -tree-original
+
+
+{
+  return x * x;
+}
+
+
+;; Function a7 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+  double w = ABS_EXPR <z>;
+
+    double y = ABS_EXPR <x>;
+    double w = ABS_EXPR <z>;
+  return y * w;
+}
+
+
+;; Function a8 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = c != 0 ? 1.000000000000000055511151231257827021181583404541015625e-1 : 2.99999999999999988897769753748434595763683319091796875e-1;
+
+    double y = c != 0 ? 1.000000000000000055511151231257827021181583404541015625e-1 : 2.99999999999999988897769753748434595763683319091796875e-1;
+  return y + 2.00000000000000011102230246251565404236316680908203125e-1;
+}
+
+
+;; Function a9 (null)
+;; enabled by -tree-original
+
+
+{
+  float y = ABS_EXPR <x>;
+
+    float y = ABS_EXPR <x>;
+  return y * 1.00000001490116119384765625e-1 + 2.0e+0;
+}
+
+
+;; Function a10 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+
+    double y = ABS_EXPR <x>;
+  return y - ABS_EXPR <z>;
+}
+
+
+;; Function a11 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x> + 1.0e+0;
+
+    double y = ABS_EXPR <x> + 1.0e+0;
+  return 1.0e+0 / y;
+}
+
+
+;; Function a12 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = c != 0 ? 1.00000000000000001097906362944045541740492309677311846337e+308 : 1.50000000000000001646859544416068312610738464515967769505e+308;
+
+    double y = c != 0 ? 1.00000000000000001097906362944045541740492309677311846337e+308 : 1.50000000000000001646859544416068312610738464515967769505e+308;
+  return y * 1.0e+1;
+}
+
+
+;; Function a13 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = c != 0 ? 3.0e+0 : 5.0e+0;
+  double z = c != 0 ? 7.0e+0 : 1.1e+1;
+
+    double y = c != 0 ? 3.0e+0 : 5.0e+0;
+    double z = c != 0 ? 7.0e+0 : 1.1e+1;
+  return y / z;
+}
+
+
+;; Function a14 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+  double z = y * y;
+
+    double y = ABS_EXPR <x>;
+    double z = y * y;
+  return z - y;
+}
+
+
+;; Function a15 (null)
+;; enabled by -tree-original
+
+
+{
+  return 1.0e+0 / (ABS_EXPR <x> - 1.0e+0);
+}
+
+
+;; Function a16 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = c != 0 ? 1.00000000000000002505909183520875968569614680770370524992e-300 : 2.00000000000000005011818367041751937139229361540741049985e-300;
+
+    double y = c != 0 ? 1.00000000000000002505909183520875968569614680770370524992e-300 : 2.00000000000000005011818367041751937139229361540741049985e-300;
+  return y * 9.99999999999999945153271454209571651729503702787392447108e-21;
+}
+
+
+;; Function a17 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = c != 0 ? -3.0e+0 : -2.0e+0;
+
+    double y = c != 0 ? -3.0e+0 : -2.0e+0;
+  return y * 9.99988867182683005413375236765280057666881040491393323197e-321;
+}
+

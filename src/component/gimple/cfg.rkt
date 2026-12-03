@@ -39,7 +39,7 @@
          (only-in "gimplify.rkt" tree-swap-operands-p))
 
 (provide unlink-vdef-uses keep-real-use-positions stmt-defs-for-release build-cfg cleanup-tree-cfg current-loop-father-override loops-rerank make-forwarder-block fix-loop-structure loops-move-header loops-move-latch loops-duplicate-block loops-mark-removed loops-add loops-header? loops-num-of cfg-set-loops find-taken-edge stmt-ends-bb? cfg-next-stamp cfg-clear-messages cfg-add-message
-         cfg-set-profile prof-count prof-count-zero? prof-prob split-edge label-to-block make-edge remove-edge create-bb
+         cfg-set-profile prof-count prof-count-zero? prof-prob split-edge label-to-block make-edge remove-edge create-bb set-edge-flags
          EDGE-FALLTHRU EDGE-TRUE-VALUE EDGE-FALSE-VALUE EDGE-COMPLEX
          cfg-bbs cfg-block cfg-succs cfg-preds bb-last-stmt find-fallthru-edge extract-true-false-edges
          set-block block-set-phis block-set-stmts ENTRY EXIT

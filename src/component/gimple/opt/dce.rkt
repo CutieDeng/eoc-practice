@@ -48,7 +48,8 @@
          "../print.rkt"
          "ssa-ops.rkt"
          "mfn.rkt"
-         "alias.rkt")
+         "alias.rkt"
+         (only-in "generic-fold.rkt" with-gs gf-convert gf-build2 utype-for icst? commutative-code?))
 
 (provide dce)
 
@@ -150,6 +151,67 @@
   ;; block's successor (breadth first; et_set_father makes the son added
   ;; last, in block chain order, the first son), popped from the end
   (define something-changed #f)
+  (define st-cur st0)                     ; names made by maybe_optimize_arith_overflow
+  ;; maybe_optimize_arith_overflow: the IMAGPART of a .ADD / SUB / MUL_OVERFLOW
+  ;; result is never used, its REALPART is: the call becomes the plain
+  ;; arithmetic in the unsigned type (GCC 12 build_nonstandard_integer_type,
+  ;; GCC 15 unsigned_type_for: the same type), COMPLEX_EXPR <RESULT, 0>,
+  ;; gimplified as force_gimple_operand does (operand 0 first, inner first).
+  ;; a constant result gives __complex__ (R, 0).  Not ported: debug uses
+  (define (maybe-optimize-arith-overflow! id g subcode)
+    (define lhs (gcall-lhs g))
+    (define uses (if (ssa-name? lhs) (mfn-use-ids m lhs) '()))
+    (when (and (pair? uses)
+               (for/and ([u (in-list uses)])
+                 (define ug (mfn-stmt m u))
+                 (and (gassign? ug) (eq? (gassign-code ug) 'realpart_expr)
+                      (let ([x (tree-operand (gassign-rhs1 ug) 0)]) (and (ssa-name? x) (ssa-name=? x lhs))))))
+      (define ctype (tree-type lhs))
+      (define type (type-type st-cur ctype))
+      (define-values (result st1)
+        (with-gs st-cur
+          (lambda ()
+            (define ut (utype-for type))
+            (gf-convert type (gf-build2 subcode ut (gf-convert ut (pvector-ref (gcall-args g) 0))
+                                        (gf-convert ut (pvector-ref (gcall-args g) 1)))))))
+      (when (icst? result)
+        ;; a constant: build_complex (CTYPE, RESULT, 0)
+        (set! st-cur st1)
+        (mfn-replace! m id (gassign (gcall-loc g) (hasheq) lhs 'complex_cst
+                                    (make-tree 'complex_cst #:type ctype
+                                               #:attrs (list (cons 'real result) (cons 'imag (build-int-cst st-cur type 0))))
+                                    #f #f)))
+      (unless (icst? result)
+        (set! st-cur st1)
+        (define loc (gcall-loc g))
+        (define pre '())
+        (define (val! x)
+          (cond
+            [(is-gimple-val st-cur x) x]
+            [else
+             (define r (rhs! x))
+             (define-values (n st2) (make-ssa-name st-cur (tree-type x)))
+             (set! st-cur st2)
+             (set! pre (cons (assign n r) pre))
+             n]))
+        (define (rhs! x)
+          (if (is-gimple-val st-cur x)
+              x
+              (make-tree (tree-code x) #:type (tree-type x)
+                         #:ops (for/list ([i (in-range (tree-operand-length x))]) (val! (tree-operand x i))))))
+        (define (assign n r)
+          (define code (tree-code r))
+          (cond
+            [(is-gimple-val st-cur r) (gassign loc (hasheq) n code r #f #f)]
+            [(= (tree-operand-length r) 1) (gassign loc (hasheq) n code (tree-operand r 0) #f #f)]
+            ;; maybe_fold_stmt: the canonical operand order of a
+            ;; commutative operation
+            [(and (commutative-code? code) (tree-swap-operands-p st-cur (tree-operand r 0) (tree-operand r 1)))
+             (gassign loc (hasheq) n code (tree-operand r 1) (tree-operand r 0) #f)]
+            [else (gassign loc (hasheq) n code (tree-operand r 0) (tree-operand r 1) #f)]))
+        (define re (val! result))
+        (for ([ng (in-list (reverse pre))]) (mfn-insert-before! m id ng))
+        (mfn-replace! m id (gassign loc (hasheq) lhs 'complex_expr re (build-int-cst st-cur type 0) #f)))))
   (define released '())                   ; release_ssa_name order, reversed
   (define (release! g)
     (define vd (and (not (gphi? g)) (stmt-vdef g)))
@@ -205,6 +267,10 @@
            (set! something-changed #t)
            (mfn-replace! m id (gcall (gcall-loc g) (gcall-flags g) #f (gcall-fn g) (gcall-args g) (gcall-fntype g) (gcall-internal? g) (gcall-ecf g)))
            (set! released (cons (ssa-name-version (gcall-lhs g)) released))]
+          [(and (gcall? g) (gcall-internal? g) (gcall-fn g)
+                (assoc (tree-attr (gcall-fn g) 'internal-fn #f)
+                       '(("ADD_OVERFLOW" . plus_expr) ("SUB_OVERFLOW" . minus_expr) ("MUL_OVERFLOW" . mult_expr))))
+           => (lambda (p) (maybe-optimize-arith-overflow! id g (cdr p)))]
           [else (void)])
         (loop prev)))
     ;; remove_dead_phis
@@ -236,5 +302,5 @@
         (release! ph)
         (mfn-remove! m pid))))
   (define cfg1 (mfn->gcfg m))
-  (define st1 (for/fold ([st st0]) ([v (in-list (reverse released))]) (ssa-queue-release st v)))
+  (define st1 (for/fold ([st st-cur]) ([v (in-list (reverse released))]) (ssa-queue-release st v)))
   (if something-changed (cleanup-tree-cfg st1 cfg1 print-cond-rhs) (values cfg1 st1)))

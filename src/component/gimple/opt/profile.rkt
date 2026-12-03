@@ -47,6 +47,7 @@
 ;; ============================================================
 
 (require racket/list racket/string
+         (only-in "real-value.rkt" real-cst-equal-integer?)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../../../driver/dominance/dom.rkt"
@@ -778,7 +779,8 @@
       [else
        (define float? (scalar-float-type-p st type))
        (define (small-cst? t) (or (integer-zerop t) (integer-onep t) (integer-minus-onep t)
-                                  (and (eq? (tree-code t) 'real_cst) (memv (real-cst-value t) '(0.0 1.0 -1.0)))))
+                                  ;; real_zerop / real_onep / real_minus_onep (real_equal: -0.0 is zero)
+                                  (and (eq? (tree-code t) 'real_cst) (for/or ([n '(0 1 -1)]) (real-cst-equal-integer? t n)))))
        (case cmp
          [(eq_expr uneq_expr)
           (unless (or float? (integer-zerop op0) (integer-zerop op1)) (predict-edge-def! p bb then 'tree-opcode-nonequal #f))]

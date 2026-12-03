@@ -1,0 +1,255 @@
+
+;; Function e1 (e1, funcdef_no=0, decl_uid=4462, cgraph_uid=1, symbol_order=0)
+
+_Float16 e1 (_Float16 x)
+{
+  _Float16 D.4514;
+  _Float16 _4;
+
+  <bb 2> :
+  _4 = __builtin_sqrtf16 (x_2(D));
+
+  <bb 3> :
+<L0>:
+  return _4;
+
+}
+
+
+
+;; Function e2 (e2, funcdef_no=1, decl_uid=4466, cgraph_uid=2, symbol_order=1)
+
+_Float16 e2 (_Float16 x, int c)
+{
+  _Float16 r;
+  _Float16 D.4518;
+  float _1;
+  float _2;
+  float _3;
+  _Float16 _11;
+
+  <bb 2> :
+  r_8 = __builtin_sqrtf16 (x_6(D));
+  if (c_9(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _1 = (float) r_8;
+  _2 = (float) x_6(D);
+  _3 = _1 + _2;
+  r_10 = (_Float16) _3;
+
+  <bb 4> :
+  # r_4 = PHI <r_8(2), r_10(3)>
+  _11 = r_4;
+
+  <bb 5> :
+<L2>:
+  return _11;
+
+}
+
+
+
+;; Function e3 (e3, funcdef_no=2, decl_uid=4470, cgraph_uid=3, symbol_order=2)
+
+void e3 (_Float16 x)
+{
+  <bb 2> :
+  __builtin_sqrtf16 (x_2(D));
+  return;
+
+}
+
+
+
+;; Function e4 (e4, funcdef_no=3, decl_uid=4473, cgraph_uid=4, symbol_order=3)
+
+_Float32 e4 (_Float32 x)
+{
+  _Float32 D.4520;
+  _Float32 _4;
+
+  <bb 2> :
+  _4 = __builtin_sqrtf32 (x_2(D));
+
+  <bb 3> :
+<L0>:
+  return _4;
+
+}
+
+
+
+;; Function e5 (e5, funcdef_no=4, decl_uid=4476, cgraph_uid=5, symbol_order=4)
+
+_Float64 e5 (_Float64 x)
+{
+  _Float64 D.4522;
+  _Float64 _4;
+
+  <bb 2> :
+  _4 = __builtin_sqrtf64 (x_2(D));
+
+  <bb 3> :
+<L0>:
+  return _4;
+
+}
+
+
+
+;; Function e6 (e6, funcdef_no=5, decl_uid=4479, cgraph_uid=6, symbol_order=5)
+
+_Float32x e6 (_Float32x x)
+{
+  _Float32x D.4524;
+  _Float32x _4;
+
+  <bb 2> :
+  _4 = __builtin_sqrtf32x (x_2(D));
+
+  <bb 3> :
+<L0>:
+  return _4;
+
+}
+
+
+
+;; Function e7 (e7, funcdef_no=6, decl_uid=4482, cgraph_uid=7, symbol_order=6)
+
+void e7 (_Float32 x)
+{
+  <bb 2> :
+  __builtin_sqrtf32 (x_2(D));
+  return;
+
+}
+
+
+
+;; Function e8 (e8, funcdef_no=7, decl_uid=4486, cgraph_uid=8, symbol_order=7)
+
+_Float16 e8 (_Float16 x, _Float16 * p)
+{
+  _Float16 r;
+  _Float16 D.4526;
+  float _1;
+  float _2;
+  float _3;
+  _Float16 _10;
+
+  <bb 2> :
+  r_7 = __builtin_sqrtf16 (x_5(D));
+  *p_8(D) = x_5(D);
+  _1 = (float) r_7;
+  _2 = (float) r_7;
+  _3 = _1 * _2;
+  _10 = (_Float16) _3;
+
+  <bb 3> :
+<L0>:
+  return _10;
+
+}
+
+
+
+;; Function e9 (e9, funcdef_no=8, decl_uid=4490, cgraph_uid=9, symbol_order=8)
+
+void e9 (_Float32 x)
+{
+  <bb 2> :
+  __builtin_logf32 (x_2(D));
+  return;
+
+}
+
+
+
+;; Function e10 (e10, funcdef_no=9, decl_uid=4493, cgraph_uid=10, symbol_order=9)
+
+void e10 (_Float64 x)
+{
+  <bb 2> :
+  __builtin_expf64 (x_2(D));
+  return;
+
+}
+
+
+
+;; Function e11 (e11, funcdef_no=10, decl_uid=4496, cgraph_uid=11, symbol_order=10)
+
+void e11 (_Float32x x)
+{
+  <bb 2> :
+  __builtin_acosf32x (x_2(D));
+  return;
+
+}
+
+
+
+;; Function e12 (e12, funcdef_no=11, decl_uid=4499, cgraph_uid=12, symbol_order=11)
+
+void e12 (_Float32 x)
+{
+  <bb 2> :
+  __builtin_coshf32 (x_2(D));
+  return;
+
+}
+
+
+
+;; Function e13 (e13, funcdef_no=12, decl_uid=4502, cgraph_uid=13, symbol_order=12)
+
+void e13 (_Float64 x)
+{
+  <bb 2> :
+  __builtin_log1pf64 (x_2(D));
+  return;
+
+}
+
+
+
+;; Function e14 (e14, funcdef_no=13, decl_uid=4505, cgraph_uid=14, symbol_order=13)
+
+void e14 (_Float32 x)
+{
+  <bb 2> :
+  __builtin_exp2f32 (x_2(D));
+  return;
+
+}
+
+
+
+;; Function e15 (e15, funcdef_no=14, decl_uid=4508, cgraph_uid=15, symbol_order=14)
+
+void e15 (_Float64 x)
+{
+  <bb 2> :
+  __builtin_sinhf64 (x_2(D));
+  return;
+
+}
+
+
+
+;; Function e16 (e16, funcdef_no=15, decl_uid=4511, cgraph_uid=16, symbol_order=15)
+
+void e16 (_Float32 x)
+{
+  <bb 2> :
+  __builtin_expm1f32 (x_2(D));
+  return;
+
+}
+
+

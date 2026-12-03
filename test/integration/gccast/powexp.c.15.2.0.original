@@ -1,0 +1,108 @@
+
+;; Function e1 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_pow (x, 2.0e+0);
+}
+
+
+;; Function e2 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_pow (x, -1.0e+0);
+}
+
+
+;; Function e3 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_pow (x, 3.0e+0);
+}
+
+
+;; Function e4 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_powi (x, 5);
+}
+
+
+;; Function e5 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_powi (x, -3);
+}
+
+
+;; Function e6 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_powi (x, 13);
+}
+
+
+;; Function e7 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_powi (-1.0e+0, n);
+}
+
+
+;; Function e8 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_powif (x, 6);
+}
+
+
+;; Function e9 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_powi (x, 0);
+}
+
+
+;; Function e10 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_pow (x, 2.0e+0) + __builtin_pow (y, 2.0e+0);
+}
+
+
+;; Function e11 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_powi (x, 300);
+}
+
+
+;; Function e12 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_powf (x, 2.0e+0);
+}
+

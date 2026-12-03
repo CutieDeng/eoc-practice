@@ -1,0 +1,215 @@
+
+;; Function c1 (c1, funcdef_no=0, decl_uid=4465, cgraph_uid=1, symbol_order=0)
+
+void c1 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  _Bool _10;
+
+  <bb 2> [local count: 357878154]:
+  t_14 = a_13(D) + 4294967292;
+  _10 = t_14 <= 9;
+  v_9 = _10 ? a_13(D) : 0;
+  *p_16(D) = v_9;
+  MEM[(unsigned int *)p_16(D) + 4B] = v_9;
+  return;
+
+}
+
+
+
+;; Function c2 (c2, funcdef_no=1, decl_uid=4477, cgraph_uid=2, symbol_order=1)
+
+void c2 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  _Bool _10;
+
+  <bb 2> [local count: 357878154]:
+  t_14 = a_13(D) + 4294967292;
+  _10 = t_14 <= 9;
+  v_9 = _10 ? 0 : a_13(D);
+  *p_16(D) = v_9;
+  MEM[(unsigned int *)p_16(D) + 4B] = v_9;
+  return;
+
+}
+
+
+
+;; Function d1 (d1, funcdef_no=2, decl_uid=4489, cgraph_uid=3, symbol_order=2)
+
+void d1 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  _Bool _1;
+
+  <bb 2> [local count: 214748371]:
+  MEM[(unsigned int *)p_24(D) + 32B] = 1;
+  MEM[(unsigned int *)p_24(D) + 36B] = 2;
+  MEM[(unsigned int *)p_24(D) + 40B] = 3;
+  MEM[(unsigned int *)p_24(D) + 44B] = 4;
+  t_22 = a_21(D) + 4294967292;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? a_21(D) : 0;
+  *p_24(D) = v_16;
+  MEM[(unsigned int *)p_24(D) + 4B] = v_16;
+  return;
+
+}
+
+
+
+;; Function d2 (d2, funcdef_no=3, decl_uid=4507, cgraph_uid=4, symbol_order=3)
+
+void d2 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  _Bool _1;
+
+  <bb 2> [local count: 214748371]:
+  MEM[(unsigned int *)p_24(D) + 32B] = 1;
+  MEM[(unsigned int *)p_24(D) + 36B] = 2;
+  MEM[(unsigned int *)p_24(D) + 40B] = 3;
+  MEM[(unsigned int *)p_24(D) + 44B] = 4;
+  t_22 = a_21(D) + 4294967292;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? 0 : a_21(D);
+  *p_24(D) = v_16;
+  MEM[(unsigned int *)p_24(D) + 4B] = v_16;
+  return;
+
+}
+
+
+
+;; Function d3 (d3, funcdef_no=4, decl_uid=4525, cgraph_uid=5, symbol_order=4)
+
+void d3 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  _Bool _1;
+  unsigned int _5;
+
+  <bb 2> [local count: 214748371]:
+  MEM[(unsigned int *)p_24(D) + 32B] = 1;
+  MEM[(unsigned int *)p_24(D) + 36B] = 2;
+  MEM[(unsigned int *)p_24(D) + 40B] = 3;
+  MEM[(unsigned int *)p_24(D) + 44B] = 4;
+  _5 = a_21(D) >> 4;
+  t_22 = _5 + 4;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? a_21(D) : 0;
+  *p_24(D) = v_16;
+  MEM[(unsigned int *)p_24(D) + 4B] = v_16;
+  return;
+
+}
+
+
+
+;; Function d5 (d5, funcdef_no=5, decl_uid=4544, cgraph_uid=6, symbol_order=5)
+
+void d5 (unsigned int a, unsigned int b, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  _Bool _1;
+
+  <bb 2> [local count: 214748371]:
+  MEM[(unsigned int *)p_25(D) + 32B] = 1;
+  MEM[(unsigned int *)p_25(D) + 36B] = 2;
+  MEM[(unsigned int *)p_25(D) + 40B] = 3;
+  MEM[(unsigned int *)p_25(D) + 44B] = 4;
+  t_22 = a_21(D) + 4294967292;
+  _1 = t_22 < b_23(D);
+  v_16 = _1 ? a_21(D) : 0;
+  *p_25(D) = v_16;
+  if (v_16 == 11)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 143881409]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 141755183]:
+  g (0);
+
+  <bb 4> [local count: 214748368]:
+  MEM[(unsigned int *)p_25(D) + 4B] = v_16;
+  return;
+
+}
+
+
+
+;; Function d6 (d6, funcdef_no=6, decl_uid=4562, cgraph_uid=7, symbol_order=6)
+
+void d6 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  _Bool _1;
+
+  <bb 2> [local count: 214748371]:
+  MEM[(unsigned int *)p_25(D) + 32B] = 1;
+  MEM[(unsigned int *)p_25(D) + 36B] = 2;
+  MEM[(unsigned int *)p_25(D) + 40B] = 3;
+  MEM[(unsigned int *)p_25(D) + 44B] = 4;
+  t_22 = a_21(D) + 4294967292;
+  v_23 = a_21(D) + 20;
+  _1 = t_22 <= 5;
+  v_16 = _1 ? a_21(D) : v_23;
+  *p_25(D) = v_16;
+  if (v_16 == 11)
+    goto <bb 3>; [33.00%]
+  else
+    goto <bb 5>; [67.00%]
+
+  <bb 5> [local count: 143881409]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 141755183]:
+  g (0);
+
+  <bb 4> [local count: 214748368]:
+  MEM[(unsigned int *)p_25(D) + 4B] = v_16;
+  return;
+
+}
+
+
+
+;; Function d7 (d7, funcdef_no=7, decl_uid=4580, cgraph_uid=8, symbol_order=7)
+
+void d7 (int a, int * p)
+{
+  int v;
+  int t;
+  _Bool _1;
+  unsigned int t.0_5;
+  unsigned int _6;
+
+  <bb 2> [local count: 214748371]:
+  MEM[(int *)p_25(D) + 32B] = 1;
+  MEM[(int *)p_25(D) + 36B] = 2;
+  MEM[(int *)p_25(D) + 40B] = 3;
+  MEM[(int *)p_25(D) + 44B] = 4;
+  t_23 = a_22(D) * 4;
+  t.0_5 = (unsigned int) t_23;
+  _6 = t.0_5 + 4294967295;
+  _1 = _6 <= 35;
+  v_17 = _1 ? a_22(D) : 0;
+  *p_25(D) = v_17;
+  MEM[(int *)p_25(D) + 4B] = v_17;
+  return;
+
+}
+
+

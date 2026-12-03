@@ -1,0 +1,1538 @@
+
+;; Function c1 (c1, funcdef_no=0, decl_uid=3608, cgraph_uid=1, symbol_order=0)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+p = &NONLOCAL
+t_16 = a
+t_16 = &NONLOCAL
+v_9 = a
+v_9 = &NULL
+_3 = _1
+_3 = _2
+callescape(16) = NONLOCAL
+CALLUSED(17) = callescape(16)
+callarg(19) = &NULL
+callarg(19) = callarg(19) + UNKNOWN
+callarg(19) = *callarg(19) + UNKNOWN
+CALLUSED(17) = callarg(19)
+*callarg(19) = callescape(16)
+CALLCLOBBERED(18) = callarg(19)
+callescape(16) = callarg(19)
+ESCAPED = &NULL
+_4 = k_8
+_5 = _4
+_5 = &NONLOCAL
+_6 = p
+*_6 = v_9
+k_23 = k_8
+k_23 = &NONLOCAL
+prev_7 = &NONLOCAL
+prev_7 = v_9
+k_8 = &NULL
+k_8 = k_23
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+p = { NONLOCAL } same as a
+t_16 = { NONLOCAL } same as a
+v_9 = { NULL NONLOCAL }
+_1 = { }
+_2 = { }
+_3 = { }
+g = { }
+callescape(16) = { NULL ESCAPED NONLOCAL }
+CALLUSED(17) = { NULL ESCAPED NONLOCAL } same as callescape(16)
+CALLCLOBBERED(18) = { NULL } same as callarg(19)
+callarg(19) = { NULL }
+_4 = { NULL NONLOCAL } same as v_9
+k_8 = { NULL NONLOCAL } same as v_9
+_5 = { NULL NONLOCAL } same as v_9
+_6 = { NONLOCAL } same as a
+k_23 = { NULL NONLOCAL } same as v_9
+prev_7 = { NULL NONLOCAL } same as v_9
+
+
+Alias information for c1
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_6, points-to non-local, points-to NULL, points-to vars: { }
+p_21(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void c1 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  unsigned int prev;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  long unsigned int _4;
+  long unsigned int _5;
+  unsigned int * _6;
+
+  <bb 2> :
+  goto <bb 8>; [INV]
+
+  <bb 3> :
+  t_16 = a_15(D) + 4294967292;
+  if (t_16 <= 9)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+
+  <bb 5> :
+  # v_9 = PHI <a_15(D)(3), 0(4)>
+  _1 = k_8 == 1;
+  _2 = prev_7 == 2;
+  _3 = _1 & _2;
+  if (_3 != 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  g (0);
+
+  <bb 7> :
+  _4 = (long unsigned int) k_8;
+  _5 = _4 * 4;
+  _6 = p_21(D) + _5;
+  *_6 = v_9;
+  k_23 = k_8 + 1;
+
+  <bb 8> :
+  # prev_7 = PHI <2(2), v_9(7)>
+  # k_8 = PHI <0(2), k_23(7)>
+  if (k_8 <= 1)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  return;
+
+}
+
+
+
+;; Function c2 (c2, funcdef_no=1, decl_uid=3620, cgraph_uid=2, symbol_order=1)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+p = &NONLOCAL
+t_16 = a
+t_16 = &NONLOCAL
+v_9 = &NULL
+v_9 = a
+_3 = _1
+_3 = _2
+callescape(16) = NONLOCAL
+CALLUSED(17) = callescape(16)
+callarg(19) = &NULL
+callarg(19) = callarg(19) + UNKNOWN
+callarg(19) = *callarg(19) + UNKNOWN
+CALLUSED(17) = callarg(19)
+*callarg(19) = callescape(16)
+CALLCLOBBERED(18) = callarg(19)
+callescape(16) = callarg(19)
+ESCAPED = &NULL
+_4 = k_8
+_5 = _4
+_5 = &NONLOCAL
+_6 = p
+*_6 = v_9
+k_23 = k_8
+k_23 = &NONLOCAL
+prev_7 = &NONLOCAL
+prev_7 = v_9
+k_8 = &NULL
+k_8 = k_23
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+p = { NONLOCAL } same as a
+t_16 = { NONLOCAL } same as a
+v_9 = { NULL NONLOCAL }
+_1 = { }
+_2 = { }
+_3 = { }
+g = { }
+callescape(16) = { NULL ESCAPED NONLOCAL }
+CALLUSED(17) = { NULL ESCAPED NONLOCAL } same as callescape(16)
+CALLCLOBBERED(18) = { NULL } same as callarg(19)
+callarg(19) = { NULL }
+_4 = { NULL NONLOCAL } same as v_9
+k_8 = { NULL NONLOCAL } same as v_9
+_5 = { NULL NONLOCAL } same as v_9
+_6 = { NONLOCAL } same as a
+k_23 = { NULL NONLOCAL } same as v_9
+prev_7 = { NULL NONLOCAL } same as v_9
+
+
+Alias information for c2
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_6, points-to non-local, points-to NULL, points-to vars: { }
+p_21(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void c2 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  unsigned int prev;
+  _Bool _1;
+  _Bool _2;
+  _Bool _3;
+  long unsigned int _4;
+  long unsigned int _5;
+  unsigned int * _6;
+
+  <bb 2> :
+  goto <bb 8>; [INV]
+
+  <bb 3> :
+  t_16 = a_15(D) + 4294967292;
+  if (t_16 <= 9)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 4> :
+
+  <bb 5> :
+  # v_9 = PHI <0(3), a_15(D)(4)>
+  _1 = k_8 == 1;
+  _2 = prev_7 == 7;
+  _3 = _1 & _2;
+  if (_3 != 0)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  g (0);
+
+  <bb 7> :
+  _4 = (long unsigned int) k_8;
+  _5 = _4 * 4;
+  _6 = p_21(D) + _5;
+  *_6 = v_9;
+  k_23 = k_8 + 1;
+
+  <bb 8> :
+  # prev_7 = PHI <7(2), v_9(7)>
+  # k_8 = PHI <0(2), k_23(7)>
+  if (k_8 <= 1)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 9> :
+  return;
+
+}
+
+
+
+;; Function d1 (d1, funcdef_no=2, decl_uid=3632, cgraph_uid=3, symbol_order=2)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+p = &NONLOCAL
+x_34 = x_12
+x_34 = &NONLOCAL
+_1 = j_13
+_2 = _1
+_2 = &NONLOCAL
+_3 = _2
+_3 = &NONLOCAL
+_4 = p
+*_4 = x_34
+j_36 = j_13
+j_36 = &NONLOCAL
+x_12 = &NULL
+x_12 = x_34
+j_13 = &NULL
+j_13 = j_36
+_5 = x_12
+_5 = a
+t_26 = _5
+t_26 = &NONLOCAL
+v_16 = a
+v_16 = &NULL
+_8 = _6
+_8 = _7
+callescape(25) = NONLOCAL
+CALLUSED(26) = callescape(25)
+callarg(28) = &NULL
+callarg(28) = callarg(28) + UNKNOWN
+callarg(28) = *callarg(28) + UNKNOWN
+CALLUSED(26) = callarg(28)
+*callarg(28) = callescape(25)
+CALLCLOBBERED(27) = callarg(28)
+callescape(25) = callarg(28)
+ESCAPED = &NULL
+_9 = k_15
+_10 = _9
+_10 = &NONLOCAL
+_11 = p
+*_11 = v_16
+k_33 = k_15
+k_33 = &NONLOCAL
+prev_14 = &NONLOCAL
+prev_14 = v_16
+k_15 = &NULL
+k_15 = k_33
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+p = { NONLOCAL } same as a
+x_34 = { NULL NONLOCAL }
+x_12 = { NULL NONLOCAL } same as x_34
+_1 = { NULL NONLOCAL } same as x_34
+j_13 = { NULL NONLOCAL } same as x_34
+_2 = { NULL NONLOCAL } same as x_34
+_3 = { NULL NONLOCAL } same as x_34
+_4 = { NONLOCAL } same as a
+j_36 = { NULL NONLOCAL } same as x_34
+_5 = { NULL NONLOCAL } same as x_34
+t_26 = { NULL NONLOCAL } same as x_34
+v_16 = { NULL NONLOCAL } same as x_34
+_6 = { }
+_7 = { }
+_8 = { }
+g = { }
+callescape(25) = { NULL ESCAPED NONLOCAL }
+CALLUSED(26) = { NULL ESCAPED NONLOCAL } same as callescape(25)
+CALLCLOBBERED(27) = { NULL } same as callarg(28)
+callarg(28) = { NULL }
+_9 = { NULL NONLOCAL } same as x_34
+k_15 = { NULL NONLOCAL } same as x_34
+_10 = { NULL NONLOCAL } same as x_34
+_11 = { NONLOCAL } same as a
+k_33 = { NULL NONLOCAL } same as x_34
+prev_14 = { NULL NONLOCAL } same as x_34
+
+
+Alias information for d1
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_4, points-to non-local, points-to NULL, points-to vars: { }
+_11, points-to non-local, points-to NULL, points-to vars: { }
+p_31(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void d1 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  sizetype _1;
+  sizetype _2;
+  sizetype _3;
+  unsigned int * _4;
+  unsigned int _5;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  x_34 = x_12 + 1;
+  _1 = (sizetype) j_13;
+  _2 = _1 + 8;
+  _3 = _2 * 4;
+  _4 = p_31(D) + _3;
+  *_4 = x_34;
+  j_36 = j_13 + 1;
+
+  <bb 4> :
+  # x_12 = PHI <0(2), x_34(3)>
+  # j_13 = PHI <0(2), j_36(3)>
+  if (j_13 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 5> :
+  _5 = x_12 + a_25(D);
+  t_26 = _5 + 4294967288;
+  if (t_26 <= 5)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+
+  <bb 7> :
+  # v_16 = PHI <a_25(D)(5), 0(6)>
+  _6 = k_15 == 1;
+  _7 = prev_14 == 11;
+  _8 = _6 & _7;
+  if (_8 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  g (0);
+
+  <bb 9> :
+  _9 = (long unsigned int) k_15;
+  _10 = _9 * 4;
+  _11 = p_31(D) + _10;
+  *_11 = v_16;
+  k_33 = k_15 + 1;
+
+  <bb 10> :
+  # prev_14 = PHI <11(4), v_16(9)>
+  # k_15 = PHI <0(4), k_33(9)>
+  if (k_15 <= 1)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  return;
+
+}
+
+
+
+;; Function d2 (d2, funcdef_no=3, decl_uid=3650, cgraph_uid=4, symbol_order=3)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+p = &NONLOCAL
+x_34 = x_12
+x_34 = &NONLOCAL
+_1 = j_13
+_2 = _1
+_2 = &NONLOCAL
+_3 = _2
+_3 = &NONLOCAL
+_4 = p
+*_4 = x_34
+j_36 = j_13
+j_36 = &NONLOCAL
+x_12 = &NULL
+x_12 = x_34
+j_13 = &NULL
+j_13 = j_36
+_5 = x_12
+_5 = a
+t_26 = _5
+t_26 = &NONLOCAL
+v_16 = &NULL
+v_16 = a
+_8 = _6
+_8 = _7
+callescape(25) = NONLOCAL
+CALLUSED(26) = callescape(25)
+callarg(28) = &NULL
+callarg(28) = callarg(28) + UNKNOWN
+callarg(28) = *callarg(28) + UNKNOWN
+CALLUSED(26) = callarg(28)
+*callarg(28) = callescape(25)
+CALLCLOBBERED(27) = callarg(28)
+callescape(25) = callarg(28)
+ESCAPED = &NULL
+_9 = k_15
+_10 = _9
+_10 = &NONLOCAL
+_11 = p
+*_11 = v_16
+k_33 = k_15
+k_33 = &NONLOCAL
+prev_14 = &NONLOCAL
+prev_14 = v_16
+k_15 = &NULL
+k_15 = k_33
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+p = { NONLOCAL } same as a
+x_34 = { NULL NONLOCAL }
+x_12 = { NULL NONLOCAL } same as x_34
+_1 = { NULL NONLOCAL } same as x_34
+j_13 = { NULL NONLOCAL } same as x_34
+_2 = { NULL NONLOCAL } same as x_34
+_3 = { NULL NONLOCAL } same as x_34
+_4 = { NONLOCAL } same as a
+j_36 = { NULL NONLOCAL } same as x_34
+_5 = { NULL NONLOCAL } same as x_34
+t_26 = { NULL NONLOCAL } same as x_34
+v_16 = { NULL NONLOCAL } same as x_34
+_6 = { }
+_7 = { }
+_8 = { }
+g = { }
+callescape(25) = { NULL ESCAPED NONLOCAL }
+CALLUSED(26) = { NULL ESCAPED NONLOCAL } same as callescape(25)
+CALLCLOBBERED(27) = { NULL } same as callarg(28)
+callarg(28) = { NULL }
+_9 = { NULL NONLOCAL } same as x_34
+k_15 = { NULL NONLOCAL } same as x_34
+_10 = { NULL NONLOCAL } same as x_34
+_11 = { NONLOCAL } same as a
+k_33 = { NULL NONLOCAL } same as x_34
+prev_14 = { NULL NONLOCAL } same as x_34
+
+
+Alias information for d2
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_4, points-to non-local, points-to NULL, points-to vars: { }
+_11, points-to non-local, points-to NULL, points-to vars: { }
+p_31(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void d2 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  sizetype _1;
+  sizetype _2;
+  sizetype _3;
+  unsigned int * _4;
+  unsigned int _5;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  x_34 = x_12 + 1;
+  _1 = (sizetype) j_13;
+  _2 = _1 + 8;
+  _3 = _2 * 4;
+  _4 = p_31(D) + _3;
+  *_4 = x_34;
+  j_36 = j_13 + 1;
+
+  <bb 4> :
+  # x_12 = PHI <0(2), x_34(3)>
+  # j_13 = PHI <0(2), j_36(3)>
+  if (j_13 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 5> :
+  _5 = x_12 + a_25(D);
+  t_26 = _5 + 4294967288;
+  if (t_26 <= 5)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+
+  <bb 7> :
+  # v_16 = PHI <0(5), a_25(D)(6)>
+  _6 = k_15 == 1;
+  _7 = prev_14 == 7;
+  _8 = _6 & _7;
+  if (_8 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  g (0);
+
+  <bb 9> :
+  _9 = (long unsigned int) k_15;
+  _10 = _9 * 4;
+  _11 = p_31(D) + _10;
+  *_11 = v_16;
+  k_33 = k_15 + 1;
+
+  <bb 10> :
+  # prev_14 = PHI <7(4), v_16(9)>
+  # k_15 = PHI <0(4), k_33(9)>
+  if (k_15 <= 1)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  return;
+
+}
+
+
+
+;; Function d3 (d3, funcdef_no=4, decl_uid=3668, cgraph_uid=5, symbol_order=4)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+p = &NONLOCAL
+x_34 = x_12
+x_34 = &NONLOCAL
+_1 = j_13
+_2 = _1
+_2 = &NONLOCAL
+_3 = _2
+_3 = &NONLOCAL
+_4 = p
+*_4 = x_34
+j_36 = j_13
+j_36 = &NONLOCAL
+x_12 = &NULL
+x_12 = x_34
+j_13 = &NULL
+j_13 = j_36
+_5 = a
+_5 = x_12
+t_26 = _5
+t_26 = x_12
+v_16 = a
+v_16 = &NULL
+_8 = _6
+_8 = _7
+callescape(25) = NONLOCAL
+CALLUSED(26) = callescape(25)
+callarg(28) = &NULL
+callarg(28) = callarg(28) + UNKNOWN
+callarg(28) = *callarg(28) + UNKNOWN
+CALLUSED(26) = callarg(28)
+*callarg(28) = callescape(25)
+CALLCLOBBERED(27) = callarg(28)
+callescape(25) = callarg(28)
+ESCAPED = &NULL
+_9 = k_15
+_10 = _9
+_10 = &NONLOCAL
+_11 = p
+*_11 = v_16
+k_33 = k_15
+k_33 = &NONLOCAL
+prev_14 = &NONLOCAL
+prev_14 = v_16
+k_15 = &NULL
+k_15 = k_33
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+p = { NONLOCAL } same as a
+x_34 = { NULL NONLOCAL }
+x_12 = { NULL NONLOCAL } same as x_34
+_1 = { NULL NONLOCAL } same as x_34
+j_13 = { NULL NONLOCAL } same as x_34
+_2 = { NULL NONLOCAL } same as x_34
+_3 = { NULL NONLOCAL } same as x_34
+_4 = { NONLOCAL } same as a
+j_36 = { NULL NONLOCAL } same as x_34
+_5 = { NULL NONLOCAL } same as x_34
+t_26 = { NULL NONLOCAL } same as x_34
+v_16 = { NULL NONLOCAL } same as x_34
+_6 = { }
+_7 = { }
+_8 = { }
+g = { }
+callescape(25) = { NULL ESCAPED NONLOCAL }
+CALLUSED(26) = { NULL ESCAPED NONLOCAL } same as callescape(25)
+CALLCLOBBERED(27) = { NULL } same as callarg(28)
+callarg(28) = { NULL }
+_9 = { NULL NONLOCAL } same as x_34
+k_15 = { NULL NONLOCAL } same as x_34
+_10 = { NULL NONLOCAL } same as x_34
+_11 = { NONLOCAL } same as a
+k_33 = { NULL NONLOCAL } same as x_34
+prev_14 = { NULL NONLOCAL } same as x_34
+
+
+Alias information for d3
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_4, points-to non-local, points-to NULL, points-to vars: { }
+_11, points-to non-local, points-to NULL, points-to vars: { }
+p_31(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void d3 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  sizetype _1;
+  sizetype _2;
+  sizetype _3;
+  unsigned int * _4;
+  unsigned int _5;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  x_34 = x_12 + 1;
+  _1 = (sizetype) j_13;
+  _2 = _1 + 8;
+  _3 = _2 * 4;
+  _4 = p_31(D) + _3;
+  *_4 = x_34;
+  j_36 = j_13 + 1;
+
+  <bb 4> :
+  # x_12 = PHI <0(2), x_34(3)>
+  # j_13 = PHI <0(2), j_36(3)>
+  if (j_13 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 5> :
+  _5 = a_25(D) >> x_12;
+  t_26 = _5 + x_12;
+  if (t_26 <= 5)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+
+  <bb 7> :
+  # v_16 = PHI <a_25(D)(5), 0(6)>
+  _6 = k_15 == 1;
+  _7 = prev_14 == 40;
+  _8 = _6 & _7;
+  if (_8 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  g (0);
+
+  <bb 9> :
+  _9 = (long unsigned int) k_15;
+  _10 = _9 * 4;
+  _11 = p_31(D) + _10;
+  *_11 = v_16;
+  k_33 = k_15 + 1;
+
+  <bb 10> :
+  # prev_14 = PHI <40(4), v_16(9)>
+  # k_15 = PHI <0(4), k_33(9)>
+  if (k_15 <= 1)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  return;
+
+}
+
+
+
+;; Function d5 (d5, funcdef_no=5, decl_uid=3687, cgraph_uid=6, symbol_order=5)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+b = &NONLOCAL
+p = &NONLOCAL
+x_35 = x_12
+x_35 = &NONLOCAL
+_1 = j_13
+_2 = _1
+_2 = &NONLOCAL
+_3 = _2
+_3 = &NONLOCAL
+_4 = p
+*_4 = x_35
+j_37 = j_13
+j_37 = &NONLOCAL
+x_12 = &NULL
+x_12 = x_35
+j_13 = &NULL
+j_13 = j_37
+_5 = x_12
+_5 = a
+t_26 = _5
+t_26 = &NONLOCAL
+v_16 = a
+v_16 = &NULL
+_8 = _6
+_8 = _7
+callescape(26) = NONLOCAL
+CALLUSED(27) = callescape(26)
+callarg(29) = &NULL
+callarg(29) = callarg(29) + UNKNOWN
+callarg(29) = *callarg(29) + UNKNOWN
+CALLUSED(27) = callarg(29)
+*callarg(29) = callescape(26)
+CALLCLOBBERED(28) = callarg(29)
+callescape(26) = callarg(29)
+ESCAPED = &NULL
+_9 = k_15
+_10 = _9
+_10 = &NONLOCAL
+_11 = p
+*_11 = v_16
+k_34 = k_15
+k_34 = &NONLOCAL
+prev_14 = &NONLOCAL
+prev_14 = v_16
+k_15 = &NULL
+k_15 = k_34
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+b = { NONLOCAL } same as a
+p = { NONLOCAL } same as a
+x_35 = { NULL NONLOCAL }
+x_12 = { NULL NONLOCAL } same as x_35
+_1 = { NULL NONLOCAL } same as x_35
+j_13 = { NULL NONLOCAL } same as x_35
+_2 = { NULL NONLOCAL } same as x_35
+_3 = { NULL NONLOCAL } same as x_35
+_4 = { NONLOCAL } same as a
+j_37 = { NULL NONLOCAL } same as x_35
+_5 = { NULL NONLOCAL } same as x_35
+t_26 = { NULL NONLOCAL } same as x_35
+v_16 = { NULL NONLOCAL } same as x_35
+_6 = { }
+_7 = { }
+_8 = { }
+g = { }
+callescape(26) = { NULL ESCAPED NONLOCAL }
+CALLUSED(27) = { NULL ESCAPED NONLOCAL } same as callescape(26)
+CALLCLOBBERED(28) = { NULL } same as callarg(29)
+callarg(29) = { NULL }
+_9 = { NULL NONLOCAL } same as x_35
+k_15 = { NULL NONLOCAL } same as x_35
+_10 = { NULL NONLOCAL } same as x_35
+_11 = { NONLOCAL } same as a
+k_34 = { NULL NONLOCAL } same as x_35
+prev_14 = { NULL NONLOCAL } same as x_35
+
+
+Alias information for d5
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_4, points-to non-local, points-to NULL, points-to vars: { }
+_11, points-to non-local, points-to NULL, points-to vars: { }
+p_32(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void d5 (unsigned int a, unsigned int b, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  sizetype _1;
+  sizetype _2;
+  sizetype _3;
+  unsigned int * _4;
+  unsigned int _5;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  x_35 = x_12 + 1;
+  _1 = (sizetype) j_13;
+  _2 = _1 + 8;
+  _3 = _2 * 4;
+  _4 = p_32(D) + _3;
+  *_4 = x_35;
+  j_37 = j_13 + 1;
+
+  <bb 4> :
+  # x_12 = PHI <0(2), x_35(3)>
+  # j_13 = PHI <0(2), j_37(3)>
+  if (j_13 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 5> :
+  _5 = x_12 + a_25(D);
+  t_26 = _5 + 4294967288;
+  if (t_26 < b_27(D))
+    goto <bb 7>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+
+  <bb 7> :
+  # v_16 = PHI <a_25(D)(5), 0(6)>
+  _6 = k_15 == 1;
+  _7 = prev_14 == 11;
+  _8 = _6 & _7;
+  if (_8 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  g (0);
+
+  <bb 9> :
+  _9 = (long unsigned int) k_15;
+  _10 = _9 * 4;
+  _11 = p_32(D) + _10;
+  *_11 = v_16;
+  k_34 = k_15 + 1;
+
+  <bb 10> :
+  # prev_14 = PHI <11(4), v_16(9)>
+  # k_15 = PHI <0(4), k_34(9)>
+  if (k_15 <= 1)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  return;
+
+}
+
+
+
+;; Function d6 (d6, funcdef_no=6, decl_uid=3705, cgraph_uid=7, symbol_order=6)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+p = &NONLOCAL
+x_34 = x_12
+x_34 = &NONLOCAL
+_1 = j_13
+_2 = _1
+_2 = &NONLOCAL
+_3 = _2
+_3 = &NONLOCAL
+_4 = p
+*_4 = x_34
+j_36 = j_13
+j_36 = &NONLOCAL
+x_12 = &NULL
+x_12 = x_34
+j_13 = &NULL
+j_13 = j_36
+_5 = x_12
+_5 = a
+t_26 = _5
+t_26 = &NONLOCAL
+v_27 = a
+v_27 = &NONLOCAL
+v_16 = a
+v_16 = v_27
+_8 = _6
+_8 = _7
+callescape(26) = NONLOCAL
+CALLUSED(27) = callescape(26)
+callarg(29) = &NULL
+callarg(29) = callarg(29) + UNKNOWN
+callarg(29) = *callarg(29) + UNKNOWN
+CALLUSED(27) = callarg(29)
+*callarg(29) = callescape(26)
+CALLCLOBBERED(28) = callarg(29)
+callescape(26) = callarg(29)
+ESCAPED = &NULL
+_9 = k_15
+_10 = _9
+_10 = &NONLOCAL
+_11 = p
+*_11 = v_16
+k_33 = k_15
+k_33 = &NONLOCAL
+prev_14 = &NONLOCAL
+prev_14 = v_16
+k_15 = &NULL
+k_15 = k_33
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+p = { NONLOCAL } same as a
+x_34 = { NULL NONLOCAL }
+x_12 = { NULL NONLOCAL } same as x_34
+_1 = { NULL NONLOCAL } same as x_34
+j_13 = { NULL NONLOCAL } same as x_34
+_2 = { NULL NONLOCAL } same as x_34
+_3 = { NULL NONLOCAL } same as x_34
+_4 = { NONLOCAL } same as a
+j_36 = { NULL NONLOCAL } same as x_34
+_5 = { NULL NONLOCAL } same as x_34
+t_26 = { NULL NONLOCAL } same as x_34
+v_27 = { NONLOCAL } same as a
+v_16 = { NONLOCAL } same as a
+_6 = { }
+_7 = { }
+_8 = { }
+g = { }
+callescape(26) = { NULL ESCAPED NONLOCAL }
+CALLUSED(27) = { NULL ESCAPED NONLOCAL } same as callescape(26)
+CALLCLOBBERED(28) = { NULL } same as callarg(29)
+callarg(29) = { NULL }
+_9 = { NULL NONLOCAL } same as x_34
+k_15 = { NULL NONLOCAL } same as x_34
+_10 = { NULL NONLOCAL } same as x_34
+_11 = { NONLOCAL } same as a
+k_33 = { NULL NONLOCAL } same as x_34
+prev_14 = { NONLOCAL } same as a
+
+
+Alias information for d6
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_4, points-to non-local, points-to NULL, points-to vars: { }
+_11, points-to non-local, points-to NULL, points-to vars: { }
+p_31(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void d6 (unsigned int a, unsigned int * p)
+{
+  unsigned int v;
+  unsigned int t;
+  int k;
+  int j;
+  unsigned int prev;
+  unsigned int x;
+  sizetype _1;
+  sizetype _2;
+  sizetype _3;
+  unsigned int * _4;
+  unsigned int _5;
+  _Bool _6;
+  _Bool _7;
+  _Bool _8;
+  long unsigned int _9;
+  long unsigned int _10;
+  unsigned int * _11;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  x_34 = x_12 + 1;
+  _1 = (sizetype) j_13;
+  _2 = _1 + 8;
+  _3 = _2 * 4;
+  _4 = p_31(D) + _3;
+  *_4 = x_34;
+  j_36 = j_13 + 1;
+
+  <bb 4> :
+  # x_12 = PHI <0(2), x_34(3)>
+  # j_13 = PHI <0(2), j_36(3)>
+  if (j_13 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 5> :
+  _5 = x_12 + a_25(D);
+  t_26 = _5 + 4294967288;
+  if (t_26 <= 5)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+  v_27 = a_25(D) + 20;
+
+  <bb 7> :
+  # v_16 = PHI <a_25(D)(5), v_27(6)>
+  _6 = k_15 == 1;
+  _7 = prev_14 == 11;
+  _8 = _6 & _7;
+  if (_8 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  g (0);
+
+  <bb 9> :
+  _9 = (long unsigned int) k_15;
+  _10 = _9 * 4;
+  _11 = p_31(D) + _10;
+  *_11 = v_16;
+  k_33 = k_15 + 1;
+
+  <bb 10> :
+  # prev_14 = PHI <11(4), v_16(9)>
+  # k_15 = PHI <0(4), k_33(9)>
+  if (k_15 <= 1)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  return;
+
+}
+
+
+
+;; Function d7 (d7, funcdef_no=7, decl_uid=3723, cgraph_uid=8, symbol_order=7)
+
+Points-to analysis
+
+Constraints:
+
+ANYTHING = &ANYTHING
+ESCAPED = *ESCAPED
+ESCAPED = ESCAPED + UNKNOWN
+*ESCAPED = NONLOCAL
+NONLOCAL = &NONLOCAL
+NONLOCAL = &ESCAPED
+INTEGER = &ANYTHING
+a = &NONLOCAL
+p = &NONLOCAL
+x_35 = x_13
+x_35 = &NONLOCAL
+_1 = j_14
+_2 = _1
+_2 = &NONLOCAL
+_3 = _2
+_3 = &NONLOCAL
+_4 = p
+*_4 = x_35
+j_37 = j_14
+j_37 = &NONLOCAL
+x_13 = &NULL
+x_13 = x_35
+j_14 = &NULL
+j_14 = j_37
+t_27 = x_13
+t_27 = a
+t.0_5 = t_27
+_6 = t.0_5
+_6 = &NONLOCAL
+v_17 = a
+v_17 = &NULL
+_9 = _7
+_9 = _8
+callescape(26) = NONLOCAL
+CALLUSED(27) = callescape(26)
+callarg(29) = &NULL
+callarg(29) = callarg(29) + UNKNOWN
+callarg(29) = *callarg(29) + UNKNOWN
+CALLUSED(27) = callarg(29)
+*callarg(29) = callescape(26)
+CALLCLOBBERED(28) = callarg(29)
+callescape(26) = callarg(29)
+ESCAPED = &NULL
+_10 = k_16
+_11 = _10
+_11 = &NONLOCAL
+_12 = p
+*_12 = v_17
+k_34 = k_16
+k_34 = &NONLOCAL
+prev_15 = &NONLOCAL
+prev_15 = v_17
+k_16 = &NULL
+k_16 = k_34
+
+Collapsing static cycles and doing variable substitution
+Building predecessor graph
+Detecting pointer and location equivalences
+Rewriting constraints and unifying variables
+Uniting pointer but not location equivalent variables
+Finding indirect cycles
+Solving graph
+
+Points-to sets
+
+ANYTHING = { ANYTHING }
+ESCAPED = { NULL ESCAPED NONLOCAL }
+NONLOCAL = { ESCAPED NONLOCAL }
+STOREDANYTHING = { }
+INTEGER = { ANYTHING }
+a = { NONLOCAL }
+p = { NONLOCAL } same as a
+x_35 = { NULL NONLOCAL }
+x_13 = { NULL NONLOCAL } same as x_35
+_1 = { NULL NONLOCAL } same as x_35
+j_14 = { NULL NONLOCAL } same as x_35
+_2 = { NULL NONLOCAL } same as x_35
+_3 = { NULL NONLOCAL } same as x_35
+_4 = { NONLOCAL } same as a
+j_37 = { NULL NONLOCAL } same as x_35
+t_27 = { NULL NONLOCAL } same as x_35
+t.0_5 = { NULL NONLOCAL } same as x_35
+_6 = { NULL NONLOCAL } same as x_35
+v_17 = { NULL NONLOCAL } same as x_35
+_7 = { }
+_8 = { }
+_9 = { }
+g = { }
+callescape(26) = { NULL ESCAPED NONLOCAL }
+CALLUSED(27) = { NULL ESCAPED NONLOCAL } same as callescape(26)
+CALLCLOBBERED(28) = { NULL } same as callarg(29)
+callarg(29) = { NULL }
+_10 = { NULL NONLOCAL } same as x_35
+k_16 = { NULL NONLOCAL } same as x_35
+_11 = { NULL NONLOCAL } same as x_35
+_12 = { NONLOCAL } same as a
+k_34 = { NULL NONLOCAL } same as x_35
+prev_15 = { NULL NONLOCAL } same as x_35
+
+
+Alias information for d7
+
+Aliased symbols
+
+
+Call clobber information
+
+ESCAPED, points-to non-local, points-to NULL, points-to vars: { }
+
+Flow-insensitive points-to information
+
+_4, points-to non-local, points-to NULL, points-to vars: { }
+_12, points-to non-local, points-to NULL, points-to vars: { }
+p_32(D), points-to non-local, points-to NULL, points-to vars: { }
+
+void d7 (int a, int * p)
+{
+  int v;
+  int t;
+  int k;
+  int j;
+  int prev;
+  int x;
+  sizetype _1;
+  sizetype _2;
+  sizetype _3;
+  int * _4;
+  unsigned int t.0_5;
+  unsigned int _6;
+  _Bool _7;
+  _Bool _8;
+  _Bool _9;
+  long unsigned int _10;
+  long unsigned int _11;
+  int * _12;
+
+  <bb 2> :
+  goto <bb 4>; [INV]
+
+  <bb 3> :
+  x_35 = x_13 + 1;
+  _1 = (sizetype) j_14;
+  _2 = _1 + 8;
+  _3 = _2 * 4;
+  _4 = p_32(D) + _3;
+  *_4 = x_35;
+  j_37 = j_14 + 1;
+
+  <bb 4> :
+  # x_13 = PHI <0(2), x_35(3)>
+  # j_14 = PHI <0(2), j_37(3)>
+  if (j_14 <= 3)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 10>; [INV]
+
+  <bb 5> :
+  t_27 = x_13 * a_26(D);
+  t.0_5 = (unsigned int) t_27;
+  _6 = t.0_5 + 4294967295;
+  if (_6 <= 35)
+    goto <bb 7>; [INV]
+  else
+    goto <bb 6>; [INV]
+
+  <bb 6> :
+
+  <bb 7> :
+  # v_17 = PHI <a_26(D)(5), 0(6)>
+  _7 = k_16 == 1;
+  _8 = prev_15 == 11;
+  _9 = _7 & _8;
+  if (_9 != 0)
+    goto <bb 8>; [INV]
+  else
+    goto <bb 9>; [INV]
+
+  <bb 8> :
+  g (0);
+
+  <bb 9> :
+  _10 = (long unsigned int) k_16;
+  _11 = _10 * 4;
+  _12 = p_32(D) + _11;
+  *_12 = v_17;
+  k_34 = k_16 + 1;
+
+  <bb 10> :
+  # prev_15 = PHI <11(4), v_17(9)>
+  # k_16 = PHI <0(4), k_34(9)>
+  if (k_16 <= 1)
+    goto <bb 5>; [INV]
+  else
+    goto <bb 11>; [INV]
+
+  <bb 11> :
+  return;
+
+}
+
+

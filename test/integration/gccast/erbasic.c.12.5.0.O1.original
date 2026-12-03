@@ -1,0 +1,300 @@
+
+;; Function e1 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = x * x;
+
+    int t = x * x;
+  h (t);
+  if (t < 0)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e1b (null)
+;; enabled by -tree-original
+
+
+{
+  int t = x * x;
+
+    int t = x * x;
+  h (t);
+  if (t > 5)
+    {
+      h (1);
+      if (t < 0)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function e4 (null)
+;; enabled by -tree-original
+
+
+{
+  int * p = &s->f;
+
+    int * p = &s->f;
+  hp ((void *) p);
+  if (p == 0B)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e6 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x <= 15)
+    {
+      {
+        int t = __builtin_popcount (x);
+
+                int t = __builtin_popcount (x);
+        h (t);
+        if (t > 4)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function e8 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = (int) *p;
+
+    int t = (int) *p;
+  h (t);
+  if (t > 1)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e13 (null)
+;; enabled by -tree-original
+
+
+{
+  if (x >= 0 && y > 0)
+    {
+      {
+        int t = x / y;
+
+                int t = x / y;
+        h (t);
+        if (t < 0)
+          {
+            g1 ();
+          }
+      }
+    }
+}
+
+
+;; Function e14 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = ABS_EXPR <x>;
+
+    int t = ABS_EXPR <x>;
+  h (t);
+  if (t < 0)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e15 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = x * x;
+
+    int t = x * x;
+  h (t);
+  if (c != 0)
+    {
+      h (2);
+    }
+  if (t < 0)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e16 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = x * x;
+  int u = t + 4;
+
+    int t = x * x;
+    int u = t + 4;
+  h (u);
+  if (c != 0)
+    {
+      h (2);
+    }
+  if (u < 0)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e17 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = x * y;
+
+    int t = x * y;
+  h (t);
+  if (t < 0)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e18 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = x * x;
+
+    int t = x * x;
+  h (t);
+  if (y < 0)
+    {
+      h (1);
+      if (t < y)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function e19 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = (x & 255) * (x & 255);
+
+    int t = (x & 255) * (x & 255);
+  h (t);
+  if (t > 65025)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e20 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = x * x;
+
+    int t = x * x;
+  h (t);
+  if (t == -1)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e21 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = ABS_EXPR <x>;
+
+    int t = ABS_EXPR <x>;
+  h (t);
+  if (t >= 0)
+    {
+      h (3);
+    }
+  else
+    {
+      g1 ();
+    }
+}
+
+
+;; Function e22 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = x * x;
+
+    int t = x * x;
+  h (t);
+  if (c != 0)
+    {
+      h (2);
+    }
+  if (y < -3)
+    {
+      h (1);
+      if (t <= y)
+        {
+          g1 ();
+        }
+    }
+}
+
+
+;; Function e23 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = (x & 32767) * (y & 32767);
+
+    int t = (x & 32767) * (y & 32767);
+  h (t);
+  if (y < 0)
+    {
+      h (1);
+      if (t < y)
+        {
+          g1 ();
+        }
+    }
+}
+

@@ -1,0 +1,149 @@
+
+;; Function m1 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = y * 3;
+  int t = a + 1;
+
+    int a = y * 3;
+  h (a);
+    int t = a + 1;
+  h (t);
+  if (t == 5)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function m2 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = y * 5;
+  int t = a + -2;
+
+    int a = y * 5;
+  h (a);
+    int t = a + -2;
+  h (t);
+  if (t == 1)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function m3 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = -y;
+  int t = a + 3;
+
+    int a = -y;
+  h (a);
+    int t = a + 3;
+  h (t);
+  if (t == 3)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function m4 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = (int) c;
+  int t = a + 1;
+
+    int a = (int) c;
+  h (a);
+    int t = a + 1;
+  h (t);
+  if (t > 300)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function m5 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = y * z;
+  int t = a * 4;
+
+    int a = y * z;
+  h (a);
+    int t = a * 4;
+  h (t);
+  if (t == 2)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function m6 (null)
+;; enabled by -tree-original
+
+
+{
+  int t = y * 6;
+
+    int t = y * 6;
+  h (t);
+  if (t == 9)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function m7 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = ABS_EXPR <y>;
+  int t = a + 1;
+
+    int a = ABS_EXPR <y>;
+  h (a);
+    int t = a + 1;
+  h (t);
+  if (t == 0)
+    {
+      g1 ();
+    }
+}
+
+
+;; Function m8 (null)
+;; enabled by -tree-original
+
+
+{
+  int a = MAX_EXPR <y, 10>;
+  int t = a + -10;
+
+    int a = MAX_EXPR <y, 10>;
+  h (a);
+    int t = a + -10;
+  h (t);
+  if (t < 0)
+    {
+      g1 ();
+    }
+}
+

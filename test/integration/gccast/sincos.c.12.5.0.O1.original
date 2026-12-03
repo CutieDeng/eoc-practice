@@ -1,0 +1,363 @@
+
+;; Function s1 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_sin (x) + __builtin_cos (x);
+}
+
+
+;; Function s2 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_sinf (x) * __builtin_cosf (x);
+}
+
+
+;; Function s3 (null)
+;; enabled by -tree-original
+
+
+{
+  double a = __builtin_sin (x);
+
+    double a = __builtin_sin (x);
+  if (c != 0)
+    {
+      a = __builtin_cos (x) + a;
+    }
+  return a;
+}
+
+
+;; Function s4 (null)
+;; enabled by -tree-original
+
+
+{
+  double a = 0.0;
+
+    double a = 0.0;
+  if (c != 0)
+    {
+      a = __builtin_sin (x);
+    }
+  else
+    {
+      a = __builtin_cos (x);
+    }
+  return a;
+}
+
+
+;; Function s5 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_sin (x) * 2.0e+0 + __builtin_cos (x);
+}
+
+
+;; Function s6 (null)
+;; enabled by -tree-original
+
+
+{
+  double x = y * 2.0e+0;
+
+    double x = y * 2.0e+0;
+  return __builtin_cos (x) - __builtin_sin (x);
+}
+
+
+;; Function s7 (null)
+;; enabled by -tree-original
+
+
+{
+  double a = __builtin_sin (x);
+
+    double a = __builtin_sin (x);
+  g = a;
+  return __builtin_cos (x) + a;
+}
+
+
+;; Function s8 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_sinl (x) / __builtin_cosl (x);
+}
+
+
+;; Function s9 (null)
+;; enabled by -tree-original
+
+
+{
+  if (c != 0)
+    {
+      return __builtin_sin (x) * __builtin_cos (x);
+    }
+  return 0.0;
+}
+
+
+;; Function s10 (null)
+;; enabled by -tree-original
+
+
+{
+  double x = c != 0 ? a : b;
+
+    double x = c != 0 ? a : b;
+  return __builtin_sin (x) - __builtin_cos (x);
+}
+
+
+;; Function s11 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_sin (x) * __builtin_sin (x);
+}
+
+
+;; Function s12 (null)
+;; enabled by -tree-original
+
+
+{
+  double r = __builtin_cos (x);
+
+    double r = __builtin_cos (x);
+  if (c != 0)
+    {
+      r = __builtin_sin (x) * r;
+    }
+  else
+    {
+      r = r - __builtin_sin (x);
+    }
+  return r;
+}
+
+
+;; Function s13 (null)
+;; enabled by -tree-original
+
+
+{
+  double r = 1.0e+0;
+
+    double r = 1.0e+0;
+  if (c != 0)
+    {
+      r = __builtin_sin (x);
+    }
+  return __builtin_cos (x) + r;
+}
+
+
+;; Function s14 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int n = 0;
+
+        int n = 0;
+    goto <D.3667>;
+    <D.3666>:;
+    {
+      double t = (double) f;
+
+            double t = (double) f;
+      *(a + (sizetype) ((long unsigned int) n * 8)) = t;
+    }
+    n++ ;
+    <D.3667>:;
+    if (n <= 1) goto <D.3666>; else goto <D.3664>;
+    <D.3664>:;
+  }
+  return __builtin_sin ((double) f) + __builtin_cos ((double) f);
+}
+
+
+;; Function s15 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int n = 0;
+
+        int n = 0;
+    goto <D.3677>;
+    <D.3676>:;
+    {
+      double t = (double) f;
+
+            double t = (double) f;
+      *(a + (sizetype) ((long unsigned int) n * 8)) = t;
+    }
+    n++ ;
+    <D.3677>:;
+    if (n <= 1) goto <D.3676>; else goto <D.3674>;
+    <D.3674>:;
+  }
+  return __builtin_sin ((double) f);
+}
+
+
+;; Function s16 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int n = 0;
+
+        int n = 0;
+    goto <D.3688>;
+    <D.3687>:;
+    {
+      double t = (double) f;
+
+            double t = (double) f;
+      *(a + (sizetype) ((long unsigned int) n * 8)) = t;
+    }
+    n++ ;
+    <D.3688>:;
+    if (n <= 1) goto <D.3687>; else goto <D.3685>;
+    <D.3685>:;
+  }
+  if (c != 0)
+    {
+      return __builtin_cos ((double) f);
+    }
+  return __builtin_sin ((double) f);
+}
+
+
+;; Function s17 (null)
+;; enabled by -tree-original
+
+
+{
+  double s = 0.0;
+
+    double s = 0.0;
+  if (c != 0)
+    {
+      s = __builtin_sin ((double) f);
+    }
+  {
+    int n = 0;
+
+        int n = 0;
+    goto <D.3700>;
+    <D.3699>:;
+    {
+      double t = (double) f;
+
+            double t = (double) f;
+      *(a + (sizetype) ((long unsigned int) n * 8)) = t;
+    }
+    n++ ;
+    <D.3700>:;
+    if (n <= 1) goto <D.3699>; else goto <D.3697>;
+    <D.3697>:;
+  }
+  return __builtin_cos ((double) f) + s;
+}
+
+
+;; Function s18 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int n = 0;
+
+        int n = 0;
+    goto <D.3710>;
+    <D.3709>:;
+    {
+      double t = (double) f;
+
+            double t = (double) f;
+      if (*(a + (sizetype) ((long unsigned int) n * 8)) < t)
+        {
+          *(a + (sizetype) ((long unsigned int) n * 8)) = t;
+        }
+    }
+    n++ ;
+    <D.3710>:;
+    if (n <= 1) goto <D.3709>; else goto <D.3707>;
+    <D.3707>:;
+  }
+  return __builtin_sin ((double) f) * __builtin_cos ((double) f);
+}
+
+
+;; Function s19 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int n = 0;
+
+        int n = 0;
+    goto <D.3720>;
+    <D.3719>:;
+    {
+      double t = (double) f;
+
+            double t = (double) f;
+      *(a + (sizetype) ((long unsigned int) n * 8)) = t;
+    }
+    n++ ;
+    <D.3720>:;
+    if (n <= 2) goto <D.3719>; else goto <D.3717>;
+    <D.3717>:;
+  }
+  return __builtin_cos ((double) f);
+}
+
+
+;; Function s20 (null)
+;; enabled by -tree-original
+
+
+{
+  {
+    int n = 0;
+
+        int n = 0;
+    goto <D.3730>;
+    <D.3729>:;
+    {
+      double t = (double) i;
+
+            double t = (double) i;
+      *(a + (sizetype) ((long unsigned int) n * 8)) = t;
+    }
+    n++ ;
+    <D.3730>:;
+    if (n <= 1) goto <D.3729>; else goto <D.3727>;
+    <D.3727>:;
+  }
+  return __builtin_sin ((double) i) + __builtin_cos ((double) i);
+}
+

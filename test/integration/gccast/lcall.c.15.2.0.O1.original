@@ -1,0 +1,99 @@
+
+;; Function c1 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_copysign (x, 1.0e+0);
+}
+
+
+;; Function c2 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_copysign (x, -2.0e+0);
+}
+
+
+;; Function c4 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_pow (x, 1.0e+0);
+}
+
+
+;; Function c5 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_fmax (x, x);
+}
+
+
+;; Function c6 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_copysign (ABS_EXPR <x>, y);
+}
+
+
+;; Function c7 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_popcount (x & 1);
+}
+
+
+;; Function c8 (null)
+;; enabled by -tree-original
+
+
+{
+  return ABS_EXPR <x>;
+}
+
+
+;; Function c9 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_copysignf (x, 3.0e+0);
+}
+
+
+;; Function c10 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_trunc (__builtin_trunc (x));
+}
+
+
+;; Function c11 (null)
+;; enabled by -tree-original
+
+
+{
+  return x unord x;
+}
+
+
+;; Function c12 (null)
+;; enabled by -tree-original
+
+
+{
+  return __builtin_copysign (-x, x);
+}
+
