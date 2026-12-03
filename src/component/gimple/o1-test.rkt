@@ -13,6 +13,7 @@
          "../../kernel/ir/gccast/types.rkt"
          "../../frontend/gccast/reader.rkt"
          (only-in "gimplify-test.rkt" normalize-gimple-text first-diff)
+         (only-in "dump-canon.rkt" canon-function-text)
          "state.rkt" "gimple.rkt" "import.rkt" "genericize.rkt" "gimplify.rkt" "lower.rkt" "lower-eh.rkt" "cfg.rkt" "ssa.rkt" "print.rkt"
          "opt/passes.rkt"
          "opt/ipa.rkt"
@@ -26,11 +27,15 @@
 
 (define-runtime-path fixtures "../../../test/integration/gccast")
 
+;; Dumps are compared modulo numbering (dump-canon.rkt: SSA versions,
+;; temporaries' ids, D.N and block indices renamed by first occurrence);
+;; O1_STRICT_IDS=1 compares the numbers as printed (D.N still renamed).
+(define strict-ids? (and (getenv "O1_STRICT_IDS") #t))
 ;; text -> hash name -> normalized function text (";;" lines dropped).  A
 ;; function's chunk ends at its closing "}" and starts after the previous
 ;; one, so the pass messages / succs lines printed before a signature stay
 ;; with the function they belong to.
-(define (split-functions text)
+(define (split-functions text #:canon? [canon? (not strict-ids?)])
   (define lines (for/list ([l (string-split text "\n" #:trim? #f)] #:unless (string-prefix? l ";;")) l))
   (define chunks
     (let loop ([ls lines] [cur '()] [acc '()])
@@ -46,7 +51,8 @@
         [(string=? (car ls) "{") prev]
         [else (loop (cdr ls) (car ls))])))
   (for/hash ([c (in-list chunks)] #:when (let ([sig (signature c)]) (and sig (function-name-of sig))))
-    (values (function-name-of (signature c)) (normalize-gimple-text (string-join c "\n") #:rename-ssa? #f))))
+    (define t (normalize-gimple-text (string-join c "\n") #:rename-ssa? #f))
+    (values (function-name-of (signature c)) (if canon? (canon-function-text t) t))))
 
 ;; the function name in a dump signature: the last identifier followed by
 ;; " (" outside any parentheses ("int (*<T67a>) (char *) getcb ()" is getcb,
