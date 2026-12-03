@@ -141,8 +141,10 @@
      ;; release_ssa_name_fn clears the node (memset): a reused version
      ;; starts without range information or points-to information
      (define ri (decl-flag st fn 'range-info #f))
+     (define fri (decl-flag st fn 'frange-info #f))
      (define nn (decl-flag st fn 'ptr-nonnull #f))
-     (define st0 (if (and ri (hash-has-key? ri v)) (set-decl-flag st fn 'range-info (hash-remove ri v)) st))
+     (define st00 (if (and fri (hash-has-key? fri v)) (set-decl-flag st fn 'frange-info (hash-remove fri v)) st))
+     (define st0 (if (and ri (hash-has-key? ri v)) (set-decl-flag st00 fn 'range-info (hash-remove ri v)) st00))
      (define st1 (if (and nn (hash-has-key? nn v)) (set-decl-flag st0 fn 'ptr-nonnull (hash-remove nn v)) st0))
      ;; the pass log's chronological release events (CFG cleanup releases
      ;; interleave with these)

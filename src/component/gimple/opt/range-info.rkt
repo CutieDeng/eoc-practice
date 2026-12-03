@@ -31,6 +31,12 @@
 ;;       (GCC >= 15).
 ;;   (copy-range-info st fndecl from to)     -> st
 ;;   (gimple-range-global st fndecl name)    -> irange
+;; Floating point names (GCC >= 13) keep an frange (frange.rkt) in the
+;; 'frange-info flag, apart from the integer table so the integer users
+;; never see one:
+;;   (frange-info st fndecl name)            -> frange or #f
+;;   (set-frange-info st fndecl name r)      -> (values st line-or-#f)
+;;   (gimple-frange-global st fndecl name)   -> frange
 ;; ============================================================
 
 (require "../../../kernel/ir/gimple/types.rkt"
@@ -39,9 +45,11 @@
          (only-in "../print.rkt" print-expr print-type)
          "ssa-ops.rkt"
          "irange.rkt"
+         "frange.rkt"
          (only-in "../builtin-fold.rkt" range-bounds-hook))
 
-(provide range-info set-range-info copy-range-info reset-range-info gimple-range-global range-type? ptr-nonnull?)
+(provide range-info set-range-info copy-range-info reset-range-info gimple-range-global range-type? ptr-nonnull?
+         frange-info set-frange-info gimple-frange-global)
 
 (define (table st fndecl) (decl-flag st fndecl 'range-info (hasheqv)))
 
@@ -90,7 +98,9 @@
 
 (define (copy-range-info st fndecl from to)
   (define r (range-info st fndecl from))
-  (define st1 (if r (set-decl-flag st fndecl 'range-info (hash-set (table st fndecl) (ssa-name-version to) r)) st))
+  (define fr (frange-info st fndecl from))
+  (define st0 (if fr (set-decl-flag st fndecl 'frange-info (hash-set (ftable st fndecl) (ssa-name-version to) fr)) st))
+  (define st1 (if r (set-decl-flag st0 fndecl 'range-info (hash-set (table st0 fndecl) (ssa-name-version to) r)) st0))
   ;; duplicate_ssa_name_ptr_info
   (if (ptr-nonnull? st1 fndecl from) (set-ptr-nonnull st1 fndecl to) st1))
 
@@ -99,7 +109,9 @@
   (define tab (table st fndecl))
   (define nn (nn-table st fndecl))
   (define v (ssa-name-version name))
-  (define st1 (if (hash-has-key? tab v) (set-decl-flag st fndecl 'range-info (hash-remove tab v)) st))
+  (define ft (ftable st fndecl))
+  (define st0 (if (hash-has-key? ft v) (set-decl-flag st fndecl 'frange-info (hash-remove ft v)) st))
+  (define st1 (if (hash-has-key? tab v) (set-decl-flag st0 fndecl 'range-info (hash-remove tab v)) st0))
   ;; a pointer's pt.null is set again
   (if (hash-has-key? nn v) (set-decl-flag st1 fndecl 'ptr-nonnull (hash-remove nn v)) st1))
 
@@ -124,6 +136,40 @@
     [else
      (define r (range-info st fndecl name))
      (if (and r (not (ir-undefined? r))) r (ir-varying t))]))
+
+;; ------------------------------------------------------------
+;; franges
+;; ------------------------------------------------------------
+
+(define (ftable st fndecl) (decl-flag st fndecl 'frange-info (hasheqv)))
+(define (frange-info st fndecl name)
+  (hash-ref (ftable st fndecl) (ssa-name-version name) #f))
+
+;; set_range_info for an frange: intersected into the stored range
+(define (set-frange-info st fndecl name r)
+  (cond
+    [(or (fr-undefined? r) (fr-varying? r)) (values st #f)]
+    [else
+     (define old (frange-info st fndecl name))
+     (define-values (new changed?) (if old (fr-intersect old r) (values r #t)))
+     (cond
+       [(or (not changed?) (fr-undefined? new)) (values st #f)]
+       [else
+        (define st1 (set-decl-flag st fndecl 'frange-info (hash-set (ftable st fndecl) (ssa-name-version name) new)))
+        (values st1 (format "Global Exported: ~a = ~a" (print-expr st name) (fr->string st (gimple-frange-global st1 fndecl name))))])]))
+
+;; gimple_range_global for a float name
+(define (gimple-frange-global st fndecl name)
+  (define ty (tree-type name))
+  (define (stored) (let ([r (frange-info st fndecl name)]) (if (and r (not (fr-undefined? r))) r (fr-varying ty))))
+  (cond
+    [(ssa-default-def? name)
+     (define sym (ssa-name-var name))
+     (cond
+       [(and sym (eq? (tree-code sym) 'parm_decl)) (stored)]
+       [(and sym (eq? (tree-code sym) 'result_decl)) (fr-varying ty)]
+       [else (fr-undefined)])]
+    [else (stored)]))
 
 ;; get_range (tree-ssa-strlen.cc) through the global range query, for
 ;; known_lower in builtin-fold.rkt: the bounds of NAME's global range when

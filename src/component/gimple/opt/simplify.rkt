@@ -394,7 +394,7 @@
    (for*/list ([f '("POPCOUNT" "PARITY" "CTZ" "CLZ" "FFS" "CLRSB")] [s '("" "L" "LL" "IMAX")]) (string-append "BUILT_IN_" f s))
    '("BUILT_IN_BSWAP16" "BUILT_IN_BSWAP32" "BUILT_IN_BSWAP64" "BUILT_IN_BSWAP128"
      "BUILT_IN_FABS" "BUILT_IN_FABSF" "BUILT_IN_FABSL" "BUILT_IN_COPYSIGN" "BUILT_IN_COPYSIGNF" "BUILT_IN_COPYSIGNL")))
-(define internal-const-fns '("POPCOUNT" "CLZ" "CTZ" "FFS" "PARITY" "CLRSB"))
+(define internal-const-fns '("POPCOUNT" "CLZ" "CTZ" "FFS" "PARITY" "CLRSB" "COPYSIGN"))
 (define (const-builtin-cfn? name)
   (and (string-prefix? name "CFN_")
        (or (member (substring name 4) const-builtin-codes) (member (substring name 4) internal-const-fns))

@@ -116,5 +116,5 @@
         (set-decl-flag st fndecl key
                        (for*/hasheqv ([(v r) (in-hash tab)] [j (in-value (intmap-ref remap v #f))] #:when j) (values j r)))
         st))
-  (define st2 (gs-set-ssa-version (remap-table (remap-table (set-decl-flag st1 fndecl 'default-defs dd) 'range-info) 'ptr-nonnull) n-live))
+  (define st2 (gs-set-ssa-version (remap-table (remap-table (remap-table (set-decl-flag st1 fndecl 'default-defs dd) 'range-info) 'frange-info) 'ptr-nonnull) n-live))
   (values (cfg-add-message cfg2 (format "Released ~a names, ~a%, removed ~a holes" holes (real->decimal-string pct 2) holes)) st2))

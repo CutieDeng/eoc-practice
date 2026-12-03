@@ -222,3 +222,252 @@ double k11 (double x)
 }
 
 
+
+;; Function k14 (k14, funcdef_no=10, decl_uid=4502, cgraph_uid=11, symbol_order=10)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+========= Done =============
+double k14 (double x)
+{
+  double _2;
+
+  <bb 2> [local count: 1073741824]:
+  _2 = .COPYSIGN (x_1(D), -1.0e+0);
+  return _2;
+
+}
+
+
+
+;; Function k15 (k15, funcdef_no=11, decl_uid=4507, cgraph_uid=12, symbol_order=11)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: y_1 = [frange] double [0.0 (0x0.0p+0), +Inf] +NAN
+Global Exported: y_4 = [frange] double [0.0 (0x0.0p+0), +Inf] +NAN
+========= Done =============
+double k15 (double x, int c)
+{
+  double y;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_2(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  y_4 = ABS_EXPR <x_3(D)>;
+
+  <bb 4> [local count: 1073741824]:
+  # y_1 = PHI <y_4(3), 2.0e+0(2)>
+  return y_1;
+
+}
+
+
+
+;; Function k16 (k16, funcdef_no=12, decl_uid=4512, cgraph_uid=13, symbol_order=12)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: y_3 = [frange] double [0.0 (0x0.0p+0), +Inf] +NAN
+========= Done =============
+int k16 (double x, double z)
+{
+  double y;
+  _Bool _6;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  y_3 = ABS_EXPR <x_2(D)>;
+  _6 = y_3 < z_4(D);
+  _7 = (int) _6;
+  return _7;
+
+}
+
+
+
+;; Function k17 (k17, funcdef_no=13, decl_uid=4518, cgraph_uid=14, symbol_order=13)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: y_3 = [frange] float [0.0 (0x0.0p+0), +Inf] +NAN
+========= Done =============
+float k17 (float x, int c)
+{
+  float y;
+
+  <bb 2> [local count: 1073741824]:
+  y_3 = ABS_EXPR <x_2(D)>;
+  if (c_4(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  y_5 = .COPYSIGN (x_2(D), -1.0e+0);
+
+  <bb 4> [local count: 1073741824]:
+  # y_1 = PHI <y_3(2), y_5(3)>
+  return y_1;
+
+}
+
+
+
+;; Function k18 (k18, funcdef_no=14, decl_uid=4524, cgraph_uid=15, symbol_order=14)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4 5 6
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 6 5 }
+;; 5 succs { 6 }
+;; 6 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: _1 = [irange] _Bool [0, 0]
+Global Exported: y_2 = [frange] double [0.0 (0x0.0p+0), +Inf] +NAN
+Global Exported: _3 = [irange] int [0, 0][7, 7] MASK 0x7 VALUE 0x0
+Global Exported: y_6 = [frange] double [0.0 (0x0.0p+0), +Inf] +NAN
+========= Done =============
+int k18 (double x, int c, double w)
+{
+  double y;
+  _Bool _1;
+  int _3;
+  int _8;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_4(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870912]:
+  y_6 = ABS_EXPR <x_5(D)>;
+
+  <bb 4> [local count: 1073741824]:
+  # y_2 = PHI <y_6(3), 3.0e+0(2)>
+  if (y_2 < w_7(D))
+    goto <bb 6>; [21.72%]
+  else
+    goto <bb 5>; [78.28%]
+
+  <bb 5> [local count: 840525096]:
+  _1 = y_2 < -2.0e+0;
+  _8 = 0;
+
+  <bb 6> [local count: 1073741824]:
+  # _3 = PHI <7(4), 0(5)>
+  return _3;
+
+}
+
+
+
+;; Function k19 (k19, funcdef_no=15, decl_uid=4529, cgraph_uid=16, symbol_order=15)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2 3 4
+;; 2 succs { 3 4 }
+;; 3 succs { 4 }
+;; 4 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: y_5 = [frange] double [0.0 (0x0.0p+0), +Inf] +NAN
+========= Done =============
+int k19 (double x, int c)
+{
+  int r;
+  double y;
+  _Bool _1;
+  _Bool _8;
+
+  <bb 2> [local count: 1073741824]:
+  y_5 = ABS_EXPR <x_4(D)>;
+  if (c_3(D) > 1)
+    goto <bb 3>; [29.50%]
+  else
+    goto <bb 4>; [70.50%]
+
+  <bb 3> [local count: 316753840]:
+  _1 = y_5 >= -1.0e+0;
+
+  <bb 4> [local count: 1073741824]:
+  # _8 = PHI <0(2), _1(3)>
+  r_2 = (int) _8;
+  return r_2;
+
+}
+
+
+
+;; Function k20 (k20, funcdef_no=16, decl_uid=4535, cgraph_uid=17, symbol_order=16)
+
+;; 1 loops found
+;;
+;; Loop 0
+;;  header 0, latch 1
+;;  depth 0, outer -1
+;;  nodes: 0 1 2
+;; 2 succs { 1 }
+Exporting new  global ranges:
+============================
+Global Exported: y_2 = [frange] double [0.0 (0x0.0p+0), +Inf] +NAN
+========= Done =============
+double k20 (double x, double * p)
+{
+  double y;
+
+  <bb 2> [local count: 1073741824]:
+  y_2 = ABS_EXPR <x_1(D)>;
+  *p_4(D) = y_2;
+  return y_2;
+
+}
+
+

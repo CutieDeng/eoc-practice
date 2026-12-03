@@ -52,6 +52,7 @@
 ;; ============================================================
 
 (require racket/list
+         (only-in "could-trap.rkt" float-type? [operation-could-trap? operation-could-trap?/st])
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../../../driver/dominance/dom.rkt"
@@ -332,14 +333,7 @@
          [(array_ref array_range_ref) #t]
          [(component_ref realpart_expr imagpart_expr bit_field_ref view_convert_expr) (tree-could-trap? (tree-operand t 0))]
          [else #f])]))
-  (define (operation-could-trap? code fp? div)
-    (case code
-      [(trunc_div_expr ceil_div_expr floor_div_expr round_div_expr exact_div_expr
-        trunc_mod_expr ceil_mod_expr floor_mod_expr round_mod_expr)
-       (or fp? (not div) (not (eq? (tree-code div) 'integer_cst)) (zero? (integer-cst-value div)))]
-      [(rdiv_expr) fp?]
-      [(lt_expr le_expr gt_expr ge_expr ltgt_expr) fp?]
-      [else (and fp? (memq code '(plus_expr minus_expr mult_expr negate_expr fix_trunc_expr float_expr)) #t)]))
+  (define (operation-could-trap? code fp? div) (operation-could-trap?/st st code fp? div))
   (define (could-trap? g)
     (or (for/or ([t (in-list (stmt-operand-trees g))]) (tree-could-trap? t))
         (cond
@@ -349,7 +343,7 @@
              [(eq? code 'cond_expr) (tree-could-trap? (gassign-rhs1 g))]
              [else
               (define t (if (comparison-code? code) (tree-type (gassign-rhs1 g)) (tree-type (gassign-lhs g))))
-              (operation-could-trap? code (scalar-float-type-p st t) (gassign-rhs2 g))])]
+              (operation-could-trap? code (float-type? st t) (and (eq? (gimple-rhs-class st code) 'binary) (gassign-rhs2 g)))])]
           [(gcall? g) (not (gcall-fndecl g))]
           [else #f])))
   (define (comparison-code? code) (eq? (tree-code-class st code) 'tcc_comparison))

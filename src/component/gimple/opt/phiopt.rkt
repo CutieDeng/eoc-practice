@@ -85,6 +85,7 @@
 ;; ============================================================
 
 (require racket/list
+         (only-in "could-trap.rkt" assign-op-could-trap?)
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          (only-in "../../../driver/dominance/dom.rkt" dom-dominates? dom-index)
@@ -184,16 +185,7 @@
        (let ([var (ssa-name-var t)]) (not (and var (memq (tree-code var) '(parm_decl result_decl)))))))
 
 ;; gimple_could_trap_p of an assignment whose operands are values
-(define (assign-could-trap? st g)
-  (define code (gassign-code g))
-  (define t (tree-type (gassign-lhs g)))
-  (define div (gassign-rhs2 g))
-  (case code
-    [(trunc_div_expr ceil_div_expr floor_div_expr round_div_expr exact_div_expr
-      trunc_mod_expr ceil_mod_expr floor_mod_expr round_mod_expr)
-     (or (scalar-float-type-p st t) (not (icst? div)) (zero? (ival div)))]
-    [(rdiv_expr) (scalar-float-type-p st t)]
-    [else (and (scalar-float-type-p st t) (memq code '(plus_expr minus_expr mult_expr negate_expr fix_trunc_expr float_expr)) #t)]))
+(define (assign-could-trap? st g) (assign-op-could-trap? st g))
 ;; an assignment of values only (no memory operand: no VUSE)
 (define (value-operand? t) (or (not t) (ssa-name? t) (and (Tree? t) (memq (tree-code t) '(integer_cst real_cst)) #t)))
 (define (register-assign? g)
@@ -986,7 +978,7 @@
 ;; NAME's entries of the range / pointer non-null tables as in ST-ORIG
 (define (restore-flow-info st-orig st fndecl name)
   (define v (ssa-name-version name))
-  (for/fold ([st st]) ([key (in-list '(range-info ptr-nonnull))])
+  (for/fold ([st st]) ([key (in-list '(range-info frange-info ptr-nonnull))])
     (define orig (decl-flag st-orig fndecl key (hasheqv)))
     (define cur (decl-flag st fndecl key (hasheqv)))
     (if (hash-has-key? orig v) (set-decl-flag st fndecl key (hash-set cur v (hash-ref orig v))) st)))

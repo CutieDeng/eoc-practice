@@ -43,6 +43,7 @@
 ;; ============================================================
 
 (require racket/list
+         (only-in "could-trap.rkt" float-type? [operation-could-trap? operation-could-trap?/st])
          "../../../kernel/data/data.rkt"
          "../../../kernel/ir/gimple/types.rkt"
          "../state.rkt"
@@ -123,22 +124,15 @@
          [(array_ref array_range_ref) #t]
          [(component_ref realpart_expr imagpart_expr bit_field_ref view_convert_expr) (tree-could-trap? (tree-operand t 0))]
          [else #f])]))
-  (define (operation-could-trap? code fp? div)
-    (case code
-      [(trunc_div_expr ceil_div_expr floor_div_expr round_div_expr exact_div_expr
-        trunc_mod_expr ceil_mod_expr floor_mod_expr round_mod_expr)
-       (or fp? (not div) (not (eq? (tree-code div) 'integer_cst)) (zero? (integer-cst-value div)))]
-      [(rdiv_expr) fp?]
-      [(lt_expr le_expr gt_expr ge_expr ltgt_expr) fp?]
-      [else (and fp? (memq code '(plus_expr minus_expr mult_expr negate_expr fix_trunc_expr float_expr)) #t)]))
+  (define (operation-could-trap? code fp? div) (operation-could-trap?/st st code fp? div))
   (define (stmt-could-trap? g)
     (cond
       [(gassign? g)
        (define code (gassign-code g))
        (or (for/or ([t (list (gassign-lhs g) (gassign-rhs1 g) (gassign-rhs2 g) (gassign-rhs3 g))]) (tree-could-trap? t))
            (let ([t (if (eq? (tree-code-class st code) 'tcc_comparison) (tree-type (gassign-rhs1 g)) (tree-type (gassign-lhs g)))])
-             (operation-could-trap? code (scalar-float-type-p st t) (gassign-rhs2 g))))]
-      [(gcond? g) (operation-could-trap? (gcond-code g) (scalar-float-type-p st (tree-type (gcond-lhs g))) #f)]
+             (operation-could-trap? code (float-type? st t) (and (eq? (gimple-rhs-class st code) 'binary) (gassign-rhs2 g)))))]
+      [(gcond? g) (operation-could-trap? (gcond-code g) (float-type? st (tree-type (gcond-lhs g))) #f)]
       [else #f]))
   (define (undefined-use? t)
     (and (ssa-name? t) (ssa-default-def? t) (not (ssa-virtual? t))

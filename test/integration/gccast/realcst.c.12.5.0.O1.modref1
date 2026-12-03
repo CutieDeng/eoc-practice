@@ -238,3 +238,363 @@ double k11 (double x)
 }
 
 
+
+;; Function k14 (k14, funcdef_no=10, decl_uid=3645, cgraph_uid=11, symbol_order=10)
+
+
+
+modref analyzing 'k14/10' (ipa=0) (const)
+Analyzing flags of ssa name: x_1(D)
+  Analyzing stmt: y_2 = ABS_EXPR <x_1(D)>;
+    Analyzing flags of ssa name: y_2
+      Analyzing stmt: _3 = -y_2;
+        Analyzing flags of ssa name: _3
+          Analyzing stmt: return _3;
+          current flags of _3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name _3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of y_2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name y_2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_1(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_1(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+ - modref done with result: tracked.
+double k14 (double x)
+{
+  double y;
+  double _3;
+
+  <bb 2> [local count: 1073741824]:
+  y_2 = ABS_EXPR <x_1(D)>;
+  _3 = -y_2;
+  return _3;
+
+}
+
+
+
+;; Function k15 (k15, funcdef_no=11, decl_uid=3650, cgraph_uid=12, symbol_order=11)
+
+
+
+modref analyzing 'k15/11' (ipa=0) (const)
+Analyzing flags of ssa name: x_4(D)
+  Analyzing stmt: iftmp.0_5 = ABS_EXPR <x_4(D)>;
+    Analyzing flags of ssa name: iftmp.0_5
+      Analyzing stmt: iftmp.0_1 = PHI <iftmp.0_5(3), 2.0e+0(2)>
+        Analyzing flags of ssa name: iftmp.0_1
+          Analyzing stmt: return iftmp.0_1;
+          current flags of iftmp.0_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name iftmp.0_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of iftmp.0_5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name iftmp.0_5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: c_2(D)
+  Analyzing stmt: if (c_2(D) != 0)
+  current flags of c_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name c_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Try dse
+  parm 1 flags: not_returned_directly
+double k15 (double x, int c)
+{
+  double y;
+  double iftmp.0_1;
+  double iftmp.0_5;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_2(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870913]:
+  iftmp.0_5 = ABS_EXPR <x_4(D)>;
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.0_1 = PHI <iftmp.0_5(3), 2.0e+0(2)>
+  return iftmp.0_1;
+
+}
+
+
+
+;; Function k16 (k16, funcdef_no=12, decl_uid=3655, cgraph_uid=13, symbol_order=12)
+
+
+
+modref analyzing 'k16/12' (ipa=0) (const)
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: y_3 = ABS_EXPR <x_2(D)>;
+    Analyzing flags of ssa name: y_3
+      Analyzing stmt: if (y_3 < z_5(D))
+      current flags of y_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name y_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: z_5(D)
+  Analyzing stmt: if (y_3 < z_5(D))
+  current flags of z_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name z_5(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Try dse
+  parm 0 flags: not_returned_directly
+  parm 1 flags: not_returned_directly
+int k16 (double x, double z)
+{
+  double w;
+  double y;
+  int _1;
+
+  <bb 2> [local count: 1073741824]:
+  y_3 = ABS_EXPR <x_2(D)>;
+  if (y_3 < z_5(D))
+    goto <bb 3>; [34.00%]
+  else
+    goto <bb 4>; [66.00%]
+
+  <bb 3> [local count: 365072224]:
+  // predicted unlikely by early return (on trees) predictor.
+
+  <bb 4> [local count: 1073741824]:
+  # _1 = PHI <1(3), 0(2)>
+  return _1;
+
+}
+
+
+
+;; Function k17 (k17, funcdef_no=13, decl_uid=3661, cgraph_uid=14, symbol_order=13)
+
+
+
+modref analyzing 'k17/13' (ipa=0) (const)
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: y_3 = ABS_EXPR <x_2(D)>;
+    Analyzing flags of ssa name: y_3
+      Analyzing stmt: y_5 = -y_3;
+        Analyzing flags of ssa name: y_5
+          Analyzing stmt: y_1 = PHI <y_3(2), y_5(3)>
+            Analyzing flags of ssa name: y_1
+              Analyzing stmt: return y_1;
+              current flags of y_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+            flags of ssa name y_1 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+          current flags of y_5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name y_5 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      current flags of y_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: y_1 = PHI <y_3(2), y_5(3)>
+      current flags of y_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name y_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_2(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: c_4(D)
+  Analyzing stmt: if (c_4(D) != 0)
+  current flags of c_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name c_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Try dse
+  parm 1 flags: not_returned_directly
+float k17 (float x, int c)
+{
+  float y;
+
+  <bb 2> [local count: 1073741824]:
+  y_3 = ABS_EXPR <x_2(D)>;
+  if (c_4(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870913]:
+  y_5 = -y_3;
+
+  <bb 4> [local count: 1073741824]:
+  # y_1 = PHI <y_3(2), y_5(3)>
+  return y_1;
+
+}
+
+
+
+;; Function k18 (k18, funcdef_no=14, decl_uid=3667, cgraph_uid=15, symbol_order=14)
+
+
+
+modref analyzing 'k18/14' (ipa=0) (const)
+Analyzing flags of ssa name: x_6(D)
+  Analyzing stmt: iftmp.1_7 = ABS_EXPR <x_6(D)>;
+    Analyzing flags of ssa name: iftmp.1_7
+      Analyzing stmt: iftmp.1_2 = PHI <iftmp.1_7(3), 3.0e+0(2)>
+        Analyzing flags of ssa name: iftmp.1_2
+          Analyzing stmt: _1 = iftmp.1_2 < -2.0e+0;
+          current flags of iftmp.1_2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+          Analyzing stmt: if (iftmp.1_2 < w_9(D))
+          current flags of iftmp.1_2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+        flags of ssa name iftmp.1_2 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+      current flags of iftmp.1_7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name iftmp.1_7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_6(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_6(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: c_4(D)
+  Analyzing stmt: if (c_4(D) != 0)
+  current flags of c_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name c_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: w_9(D)
+  Analyzing stmt: if (iftmp.1_2 < w_9(D))
+  current flags of w_9(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name w_9(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Try dse
+  parm 0 flags: not_returned_directly
+  parm 1 flags: not_returned_directly
+  parm 2 flags: not_returned_directly
+int k18 (double x, int c, double w)
+{
+  double y;
+  _Bool _1;
+  double iftmp.1_2;
+  int _3;
+  double iftmp.1_7;
+  int _10;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_4(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 4>; [50.00%]
+
+  <bb 3> [local count: 536870913]:
+  iftmp.1_7 = ABS_EXPR <x_6(D)>;
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.1_2 = PHI <iftmp.1_7(3), 3.0e+0(2)>
+  if (iftmp.1_2 < w_9(D))
+    goto <bb 5>; [21.72%]
+  else
+    goto <bb 6>; [78.28%]
+
+  <bb 5> [local count: 233216728]:
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 7>; [100.00%]
+
+  <bb 6> [local count: 840525097]:
+  _1 = iftmp.1_2 < -2.0e+0;
+  _10 = (int) _1;
+
+  <bb 7> [local count: 1073741824]:
+  # _3 = PHI <7(5), _10(6)>
+  return _3;
+
+}
+
+
+
+;; Function k19 (k19, funcdef_no=15, decl_uid=3672, cgraph_uid=16, symbol_order=15)
+
+
+
+modref analyzing 'k19/15' (ipa=0) (const)
+Analyzing flags of ssa name: x_6(D)
+  Analyzing stmt: iftmp.2_7 = ABS_EXPR <x_6(D)>;
+    Analyzing flags of ssa name: iftmp.2_7
+      Analyzing stmt: _1 = iftmp.2_7 >= -1.0e+0;
+      current flags of iftmp.2_7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+    flags of ssa name iftmp.2_7 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  current flags of x_6(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name x_6(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+Analyzing flags of ssa name: c_4(D)
+  Analyzing stmt: if (c_4(D) > 1)
+  current flags of c_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+  Analyzing stmt: if (c_4(D) != 0)
+  current flags of c_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name c_4(D) no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - modref done with result: tracked.
+  loads:
+  stores:
+  Try dse
+  parm 0 flags: not_returned_directly
+  parm 1 flags: not_returned_directly
+int k19 (double x, int c)
+{
+  int r;
+  double y;
+  _Bool _1;
+  double iftmp.2_7;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_4(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 3> [local count: 536870913]:
+  iftmp.2_7 = ABS_EXPR <x_6(D)>;
+  if (c_4(D) > 1)
+    goto <bb 4>; [59.00%]
+  else
+    goto <bb 5>; [41.00%]
+
+  <bb 4> [local count: 316753840]:
+  _1 = iftmp.2_7 >= -1.0e+0;
+  r_10 = (int) _1;
+
+  <bb 5> [local count: 1073741824]:
+  # r_2 = PHI <0(3), r_10(4), 0(2)>
+  return r_2;
+
+}
+
+
+
+;; Function k20 (k20, funcdef_no=16, decl_uid=3678, cgraph_uid=17, symbol_order=16)
+
+
+
+modref analyzing 'k20/16' (ipa=0)
+Analyzing flags of ssa name: x_2(D)
+  Analyzing stmt: y_3 = ABS_EXPR <x_2(D)>;
+    Analyzing flags of ssa name: y_3
+      Analyzing stmt: return y_3;
+      current flags of y_3 no_direct_clobber no_indirect_clobber no_direct_escape no_indirect_escape not_returned_indirectly no_direct_read no_indirect_read
+      Analyzing stmt: *p_5(D) = y_3;
+      ssa name saved to memory
+      current flags of y_3
+    flags of ssa name y_3
+  current flags of x_2(D)
+flags of ssa name x_2(D)
+Analyzing flags of ssa name: p_5(D)
+  Analyzing stmt: *p_5(D) = y_3;
+  current flags of p_5(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+flags of ssa name p_5(D) no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+ - Analyzing store: *p_5(D)
+   - Recording base_set=0 ref_set=0  Parm 1 param offset:0 offset:0 size:64 max_size:64
+   - Recording kill
+ - modref done with result: tracked.
+  loads:
+  stores:
+      Base 0: alias set 0
+        Ref 0: alias set 0
+          access: Parm 1 param offset:0 offset:0 size:64 max_size:64
+  kills:
+     Parm 1 param offset:0 offset:0 size:64 max_size:64
+  Try dse
+  parm 1 flags: no_indirect_clobber no_direct_escape no_indirect_escape not_returned_directly not_returned_indirectly no_direct_read no_indirect_read
+double k20 (double x, double * p)
+{
+  double y;
+
+  <bb 2> [local count: 1073741824]:
+  y_3 = ABS_EXPR <x_2(D)>;
+  *p_5(D) = y_3;
+  return y_3;
+
+}
+
+

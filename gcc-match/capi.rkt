@@ -14,7 +14,7 @@
 ;; bits; widest_int: PREC #f, VAL signed).
 
 (require racket/list racket/match racket/math
-         "real.rkt"
+         "../src/component/gimple/opt/real-value.rkt"
          "../src/kernel/ir/gimple/types.rkt"
          "../src/component/gimple/state.rkt"
          "../src/component/gimple/tree.rkt"
@@ -379,6 +379,8 @@
 (define (build-const u n what)
   (cond
     [(or (integral-type-p (st) u) (pointer-type-p (st) u)) (build-int u n)]
+    ;; build_real (type, dconst0 / dconst1 / dconstm1): exact in every format
+    [(scalar-float-type-p (st) u) (build-real-cst-tree u (exact->inexact n))]
     [else (c-unknown "~a of a ~a" what (type-code (st) u))]))
 
 ;; ---- wide ints ------------------------------------------------------------

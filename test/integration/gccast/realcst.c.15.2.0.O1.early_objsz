@@ -164,3 +164,217 @@ double k11 (double x)
 }
 
 
+
+;; Function k14 (k14, funcdef_no=10, decl_uid=4502, cgraph_uid=11, symbol_order=10)
+
+double k14 (double x)
+{
+  double y;
+  double _3;
+
+  <bb 2> :
+  y_2 = ABS_EXPR <x_1(D)>;
+  _3 = -y_2;
+  return _3;
+
+}
+
+
+
+;; Function k15 (k15, funcdef_no=11, decl_uid=4507, cgraph_uid=12, symbol_order=11)
+
+double k15 (double x, int c)
+{
+  double y;
+  double _6;
+
+  <bb 2> :
+  if (c_2(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  y_5 = ABS_EXPR <x_4(D)>;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  y_3 = 2.0e+0;
+
+  <bb 5> :
+  # y_1 = PHI <y_5(3), y_3(4)>
+  _6 = y_1;
+  return _6;
+
+}
+
+
+
+;; Function k16 (k16, funcdef_no=12, decl_uid=4512, cgraph_uid=13, symbol_order=12)
+
+int k16 (double x, double z)
+{
+  double w;
+  double y;
+  int _1;
+  int _6;
+  int _7;
+
+  <bb 2> :
+  y_3 = ABS_EXPR <x_2(D)>;
+  w_4 = y_3;
+  if (w_4 < z_5(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _7 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _6 = 0;
+
+  <bb 5> :
+  # _1 = PHI <_7(3), _6(4)>
+  return _1;
+
+}
+
+
+
+;; Function k17 (k17, funcdef_no=13, decl_uid=4518, cgraph_uid=14, symbol_order=13)
+
+float k17 (float x, int c)
+{
+  float y;
+  float _6;
+
+  <bb 2> :
+  y_3 = ABS_EXPR <x_2(D)>;
+  if (c_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  y_5 = -y_3;
+
+  <bb 4> :
+  # y_1 = PHI <y_3(2), y_5(3)>
+  _6 = y_1;
+  return _6;
+
+}
+
+
+
+;; Function k18 (k18, funcdef_no=14, decl_uid=4524, cgraph_uid=15, symbol_order=14)
+
+int k18 (double x, int c, double w)
+{
+  double y;
+  _Bool _1;
+  int _3;
+  int _9;
+  int _10;
+
+  <bb 2> :
+  if (c_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  y_7 = ABS_EXPR <x_6(D)>;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  y_5 = 3.0e+0;
+
+  <bb 5> :
+  # y_2 = PHI <y_7(3), y_5(4)>
+  if (y_2 < w_8(D))
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  _10 = 7;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 7> :
+  _1 = y_2 < -2.0e+0;
+  _9 = (int) _1;
+
+  <bb 8> :
+  # _3 = PHI <_10(6), _9(7)>
+  return _3;
+
+}
+
+
+
+;; Function k19 (k19, funcdef_no=15, decl_uid=4529, cgraph_uid=16, symbol_order=15)
+
+int k19 (double x, int c)
+{
+  int r;
+  double y;
+  _Bool _1;
+  int _10;
+
+  <bb 2> :
+  if (c_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  y_7 = ABS_EXPR <x_6(D)>;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  y_5 = 3.0e+0;
+
+  <bb 5> :
+  # y_2 = PHI <y_7(3), y_5(4)>
+  r_8 = 0;
+  if (c_4(D) > 1)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  _1 = y_2 >= -1.0e+0;
+  r_9 = (int) _1;
+
+  <bb 7> :
+  # r_3 = PHI <r_8(5), r_9(6)>
+  _10 = r_3;
+  return _10;
+
+}
+
+
+
+;; Function k20 (k20, funcdef_no=16, decl_uid=4535, cgraph_uid=17, symbol_order=16)
+
+double k20 (double x, double * p)
+{
+  double y;
+  double _1;
+  double _7;
+
+  <bb 2> :
+  y_3 = ABS_EXPR <x_2(D)>;
+  *p_5(D) = y_3;
+  _1 = *p_5(D);
+  _7 = __builtin_copysign (_1, y_3);
+  return _7;
+
+}
+
+

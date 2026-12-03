@@ -51,7 +51,9 @@
 (define (sccopy st0 fndecl cfg0)
   (define st (gs-set-fndecl st0 fndecl))
   (define cfg (cfg-clear-messages cfg0))
-  (define ri (decl-flag st fndecl 'range-info (hasheqv)))
+  ;; SSA_NAME_RANGE_INFO: an irange or an frange
+  (define ri (let ([a (decl-flag st fndecl 'range-info (hasheqv))] [b (decl-flag st fndecl 'frange-info (hasheqv))])
+               (for/fold ([a a]) ([(k v) (in-hash b)]) (hash-set a k v))))
   (define (ver t) (ssa-name-version t))
   (define (ptr? t) (pointer-type-p st (tree-type t)))
   ;; operand_equal_p on the non-SSA values compared here

@@ -1,7 +1,8 @@
 #lang racket/base
-;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
-;; REAL_VALUE_TYPE (real.cc) for the C fragments of match.pd.
+;; opt: REAL_VALUE_TYPE (real.cc), shared by frange.rkt and the match.pd
+;; interpreter (gcc-match/capi.rkt).  Ported from gcc/real.cc (GPLv3+)
+;; function by function; see doc/roadmap.md 6.3 for the licensing note.
 ;;
 ;; A value is (rv cl sign val sig?): CL 'zero 'normal 'inf 'nan, SIGN #t
 ;; for negative, VAL the exact positive rational of a normal value, SIG?
@@ -17,12 +18,12 @@
 ;; "-0x0.0p+0", "+Inf", "-QNaN") or a flonum ('real) for constants the
 ;; port built.
 
-(require racket/math racket/match)
+(require racket/math racket/match (only-in racket/math exact-floor))
 (provide (struct-out rv) (struct-out fmt) mode-format rv-from-tree rv->flonum
          rv-round rv-round-sig rv-plus rv-minus rv-mult rv-div rv-neg
          rv-compare rv-identical? rv-integer-value rv-from-integer
          rv-trunc rv-floor rv-ceil rv-exact? rv-zero rv-one rv-of-rational
-         rv-unknown? rv-unknown-why)
+         rv-unknown? rv-unknown-why rv->decimal rv->hex rv-abs rv-denormal?)
 
 (struct rv (cl sign val sig?) #:transparent)
 (struct fmt (name p emin emax ieee-bits) #:transparent)
@@ -167,3 +168,62 @@
 (define (rv-ceil x) (if (eq? (rv-cl x) 'normal) (keep-sign x (ceiling (signed-value x))) x))
 ;; a zero result keeps the operand's sign (-0.5 truncates to -0.0)
 (define (keep-sign x v) (if (zero? v) (rv 'zero (rv-sign x) 0 #f) (rv-of-rational v)))
+
+(define (rv-abs x) (struct-copy rv x [sign #f]))
+;; real_isdenormal for format F: a normal value whose exponent is below emin
+(define (rv-denormal? x f) (and (eq? (rv-cl x) 'normal) (< (exponent (rv-val x)) (fmt-emin f))))
+
+;; real_to_decimal (str, r, 100, 0, 1): 57 significant digits (SIGNIFICAND_BITS
+;; * log10 2), the last rounded half to even on the remaining digits, trailing
+;; zeros cropped; "d.ddde+N"
+(define (rv->decimal x)
+  (case (rv-cl x)
+    [(zero) (if (rv-sign x) "-0.0" "0.0")]
+    [(inf) (if (rv-sign x) "-Inf" "+Inf")]
+    [(nan) (format "~a~aNaN" (if (rv-sign x) "-" "+") (if (rv-sig? x) "S" "Q"))]
+    [else
+     (define v (rv-val x))
+     (define e10 (let loop ([e (- (exact-floor (* (- (integer-length (numerator v)) (integer-length (denominator v))) 0.30103)) 1)])
+                   (cond [(>= (/ v (expt 10 e)) 10) (loop (add1 e))] [(< (/ v (expt 10 e)) 1) (loop (sub1 e))] [else e])))
+     (define digits 57)
+     (define scaled (* (/ v (expt 10 e10)) (expt 10 (sub1 digits))))     ; [10^56, 10^57)
+     (define n0 (floor scaled))
+     (define rem (- scaled n0))
+     (define n (cond [(> rem 1/2) (add1 n0)] [(< rem 1/2) n0] [(odd? n0) (add1 n0)] [else n0]))
+     ;; a carry out of the first digit
+     (define-values (n* e*) (if (>= n (expt 10 digits)) (values (quotient n 10) (add1 e10)) (values n e10)))
+     (define ds (number->string n*))
+     (define frac (let loop ([f (substring ds 1)]) (if (and (> (string-length f) 1) (char=? (string-ref f (sub1 (string-length f))) #\0)) (loop (substring f 0 (sub1 (string-length f)))) f)))
+     (format "~a~a.~ae~a~a" (if (rv-sign x) "-" "") (substring ds 0 1) frac (if (< e* 0) "-" "+") (abs e*))]))
+;; real_to_hexadecimal (str, r, 100, 0, 1): "0x0.HHHp+E" with the
+;; significand's hex digits, trailing zeros cropped (at least one digit)
+(define (rv->hex x)
+  (case (rv-cl x)
+    [(zero) (if (rv-sign x) "-0x0.0p+0" "0x0.0p+0")]
+    [(inf) (if (rv-sign x) "-Inf" "+Inf")]
+    [(nan) (format "~a~aNaN" (if (rv-sign x) "-" "+") (if (rv-sig? x) "S" "Q"))]
+    [else
+     (define v (rv-val x))
+     (define e (exponent v))
+     (define f (/ v (expt 2 e)))                                   ; [1/2, 1)
+     (define digs (let loop ([f f] [n 0] [acc '()])
+                    (if (or (= n 48) (zero? f)) (reverse acc)
+                        (let* ([g (* f 16)] [d (floor g)]) (loop (- g d) (add1 n) (cons d acc))))))
+     (define s (apply string-append (map (lambda (d) (string (string-ref "0123456789abcdef" d))) (if (null? digs) '(0) digs))))
+     (format "~a0x0.~ap~a~a" (if (rv-sign x) "-" "") s (if (< e 0) "-" "+") (abs e))]))
+
+(module+ test
+  (require rackunit)
+  (define (dec q) (rv->decimal (rv-of-rational q)))
+  (define (hex q) (rv->hex (rv-of-rational q)))
+  (check-equal? (dec 0) "0.0")
+  (check-equal? (hex 0) "0x0.0p+0")
+  (check-equal? (dec 1/2) "5.0e-1")
+  (check-equal? (hex 1/2) "0x0.8p+0")
+  (check-equal? (hex 100) "0x0.c8p+7")
+  (check-equal? (hex 1) "0x0.8p+1")
+  (check-equal? (dec 1) "1.0e+0")
+  ;; 0.1 rounded to double
+  (define tenth (rv-round (rv-of-rational 1/10) (mode-format "DF")))
+  (check-equal? (rv->hex tenth) "0x0.ccccccccccccdp-3")
+  (check-equal? (rv->decimal tenth) "1.000000000000000055511151231257827021181583404541015625e-1"))

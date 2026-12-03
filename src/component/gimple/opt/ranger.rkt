@@ -47,10 +47,17 @@
 ;; Inferred ranges: nonzero names after a dereference (GCC >= 13: the
 ;; infer oracle; GCC 12: non_null_ref, see the section below).
 ;;
+;; Floating point ranges (GCC >= 13, frange.rkt): constants, copies,
+;; NEGATE_EXPR, ABS_EXPR, PHIs, the ordered and equality comparisons
+;; (fold_range), cfn_copysign of a built-in copysign, a call's
+;; nonnegative result; any other float operator is VARYING and GORI does
+;; not refine float operands (range-op-float's op1_range / op2_range are
+;; not ported).  The franges stay inside the ranger and go to
+;; set_range_info at the export; the passes' queries see #f for them.
+;;
 ;; Not ported: the relation oracle (every relation is VARYING), IFN_ASSUME, the range-op
 ;; inferences (use_rangeops), SCEV and PHI analysis (not initialized by the
-;; passes that use the ranger so far), floating point ranges (frange:
-;; a float name has no range), prange (pointers are unsigned
+;; passes that use the ranger so far), prange (pointers are unsigned
 ;; bit-ranges, see range-op.rkt).
 ;; ============================================================
 
@@ -65,17 +72,26 @@
          (only-in "../ssa.rkt" stmt-vuse stmt-vdef virtual-operand?)
          "ssa-ops.rkt"
          "mfn.rkt"
-         "irange.rkt"
+         (except-in "irange.rkt" tinfo ti-type irange-ti ir-varying ir-undefined ir-undefined? ir-varying?
+                    ir-singleton ir-equal? ir-union ir-intersect ir-nonzero ir-nonnegative ir-cast-type)
+         (prefix-in i: (only-in "irange.rkt" tinfo ti-type irange-ti ir-varying ir-undefined ir-undefined? ir-varying?
+                                ir-singleton ir-equal? ir-union ir-intersect ir-nonzero ir-nonnegative ir-cast-type))
+         "frange.rkt"
+         (only-in "nonnegative.rkt" tree-expr-nonnegative)
          "range-op.rkt"
-         "range-info.rkt"
+         (except-in "range-info.rkt" gimple-range-global set-range-info)
+         (prefix-in ri: (only-in "range-info.rkt" gimple-range-global set-range-info))
          (only-in "fold.rkt" type-precision* type-unsigned?*)
          (only-in "fnspec.rkt" call-fnspec fnspec-known? fnspec-returns-arg call-builtin-code)
          "addr-nonzero.rkt"
          (only-in "../gimple-fold.rkt" get-ref-base-and-extent))
 
-(provide ranger-evrp-phis? ranger-loop-info make-ranger rg-range-of-expr rg-range-of-expr-global rg-range-of-stmt rg-range-on-edge rg-range-on-entry
+(provide ranger-evrp-phis? ranger-loop-info make-ranger
+         (rename-out [out:rg-range-of-expr rg-range-of-expr] [out:rg-range-of-expr-global rg-range-of-expr-global]
+                     [out:rg-range-of-stmt rg-range-of-stmt] [out:rg-range-on-edge rg-range-on-edge]
+                     [out:rg-range-on-entry rg-range-on-entry] [out:rg-path-query rg-path-query])
          rg-export-global-ranges range-ssa? stmt-range-type rg-gori-exports rg-gori-imports
-         rg-path-range-of-cond rg-path-query gimple-range-ssa-names rg-nonnull-deref-dom?
+         rg-path-range-of-cond gimple-range-ssa-names rg-nonnull-deref-dom?
          (struct-out R))
 
 (define ENTRY-BB 0)
@@ -104,10 +120,47 @@
 (define (st-of r) (R-st r))
 
 ;; ------------------------------------------------------------
+;; vrange dispatch: GCC >= 13 floating point names carry an frange
+;; (frange.rkt).  The type info of a float type is an fti; the generic
+;; operations below take either kind.  Results handed outside the
+;; ranger (rg-range-of-expr and the other entry points) are #f for an
+;; frange, so the passes using integer ranges see what they saw before;
+;; only export_global_ranges stores franges.
+;; ------------------------------------------------------------
+
+(struct fti (type) #:transparent)
+(define (float-ti? st ty) (and ty (>= (gcc-major-version st) 13) (frange-type? st ty)))
+(define (tinfo st ty) (if (float-ti? st ty) (fti ty) (i:tinfo st ty)))
+(define (ti-type t) (if (fti? t) (fti-type t) (i:ti-type t)))
+(define (irange-ti x) (if (frange? x) (fti (frange-type x)) (i:irange-ti x)))
+(define (ir-varying t) (if (fti? t) (fr-varying (fti-type t)) (i:ir-varying t)))
+(define (ir-undefined t) (if (fti? t) (fr-undefined) (i:ir-undefined t)))
+(define (ir-undefined? x) (if (frange? x) (fr-undefined? x) (i:ir-undefined? x)))
+(define (ir-varying? x) (if (frange? x) (fr-varying? x) (i:ir-varying? x)))
+(define (ir-singleton x) (if (frange? x) (fr-singleton x) (i:ir-singleton x)))
+(define (ir-equal? a b)
+  (cond [(and (frange? a) (frange? b)) (fr-equal? a b)]
+        [(or (frange? a) (frange? b)) #f]
+        [else (i:ir-equal? a b)]))
+(define (ir-union a b) (if (or (frange? a) (frange? b)) (fr-union a b) (i:ir-union a b)))
+(define (ir-intersect a b) (if (or (frange? a) (frange? b)) (fr-intersect a b) (i:ir-intersect a b)))
+;; frange::set_nonzero is VARYING
+(define (ir-nonzero t) (if (fti? t) (fr-varying (fti-type t)) (i:ir-nonzero t)))
+(define (ir-nonnegative t) (if (fti? t) (fr-nonnegative (fti-type t)) (i:ir-nonnegative t)))
+(define (ir-cast-type x t) (if (frange? x) x (i:ir-cast-type x t)))
+;; the stored global range of either kind
+(define (gimple-range-global st fndecl name)
+  (if (float-ti? st (tree-type name)) (gimple-frange-global st fndecl name) (ri:gimple-range-global st fndecl name)))
+(define (set-range-info st fndecl name x)
+  (if (frange? x) (set-frange-info st fndecl name x) (ri:set-range-info st fndecl name x)))
+;; an outside query's view of a range
+(define (outside x) (and x (not (frange? x)) x))
+
+;; ------------------------------------------------------------
 ;; names, types, statements
 ;; ------------------------------------------------------------
 
-(define (supported-type? st ty) (and ty (or (integral-type-p st ty) (pointer-type-p st ty))))
+(define (supported-type? st ty) (and ty (or (integral-type-p st ty) (pointer-type-p st ty) (float-ti? st ty))))
 ;; gimple_range_ssa_p
 (define (range-ssa? st t)
   (and (ssa-name? t) (not (virtual-operand? (ssa-name-var t))) (not (ssa-virtual? t))
@@ -184,6 +237,7 @@
      (define ti (tinfo st ty))
      (case (tree-code t)
        [(integer_cst) (ir-const ti (from-pattern (integer-cst-value t) ti))]
+       [(real_cst) (fr-of-cst st t)]
        ;; get_tree_range: &X nonzero when tree_single_nonzero_warnv_p says so
        [(addr_expr) (if (address-nonzero? st t) (ir-nonzero ti) (ir-varying ti))]
        [else (ir-varying ti)])]))
@@ -529,6 +583,8 @@
   (define op1-range ((src-q-operand src) a))
   (define res
     (cond
+      ;; range-op-float's op1_range is not ported
+      [(or (frange? op1-range) (and b (float-ti? st (op-type b)))) #f]
       [b (define op2-range ((src-q-operand src) b))
          (if (ir-undefined? op2-range)
              (and (not (gassign-unary? g)) (ro-op1 st code (op-type a) lhs (ir-varying (tinfo st (op-type b)))))
@@ -541,9 +597,11 @@
   (define op1-range ((src-q-operand src) a))
   (define op2-range ((src-q-operand src) b))
   (define res
-    (if (ir-undefined? op1-range)
-        (ro-op2 st code (op-type b) lhs (ir-varying (tinfo st (op-type a))))
-        (ro-op2 st code (op-type b) lhs op1-range)))
+    (cond
+      [(or (frange? op2-range) (frange? op1-range)) #f]
+      [(ir-undefined? op1-range)
+        (ro-op2 st code (op-type b) lhs (ir-varying (tinfo st (op-type a))))]
+      [else (ro-op2 st code (op-type b) lhs op1-range)]))
   (and res (let-values ([(x _c) (ir-intersect res op2-range)]) x)))
 
 (define (gassign-unary? g) (and (gassign? g) (not (gassign-rhs2 g))))
@@ -555,7 +613,7 @@
     [(not gid) #f]
     [(export? r name src)
      (define x (compute-operand-range r gid lhs name (stmt-src r gid q)))
-     (and x (if (equal? (ti-type (irange-ti x)) (tree-type name)) x (ro-fold (st-of r) 'nop_expr (tree-type name) x (ir-varying (tinfo (st-of r) (tree-type name))))))]
+     (and x (if (or (frange? x) (equal? (ti-type (irange-ti x)) (tree-type name))) x (ro-fold (st-of r) 'nop_expr (tree-type name) x (ir-varying (tinfo (st-of r) (tree-type name))))))]
     [(may-recompute? r name src)
      (fold-stmt r (def-id r name) (edge-src r src dest q) #f)]
     [else #f]))
@@ -604,12 +662,14 @@
       ;; whose fnspec returns its first argument folds to that argument's
       ;; range (cfn_pass_through_arg1)
       [(and (gcall? g) (pass-through-arg r g)) => (lambda (a) ((src-q-operand src) a))]
+      [(and (gcall? g) (float-call-range r g src)) => values]
       [(and (gcall? g) (builtin-call-range r g src)) => values]
       [(gcall? g) (range-of-call r g)]
       [else #f]))
   (cond
     [(not res)
      (and name (range-ssa? st name) (gimple-range-global st (R-fndecl r) name))]
+    [(frange? res) res]
     [else
      (define t (irange-ti res))
      (define res1
@@ -631,6 +691,24 @@
   (define lhs (stmt-lhs g))
   (define range1 ((src-q-operand src) a))
   (cond
+    [(frange? range1)
+     ;; range-op-float: the unary identity, negate and abs, the ordered
+     ;; comparisons; VARYING for the operators not ported
+     (define range2 (and b ((src-q-operand src) b)))
+     (define x
+       (or (cond
+             [(and b (frange? range2)) (fr-fold-compare st code type range1 range2)]
+             [b #f]
+             [else (fr-fold-unary st code type range1)])
+           (ir-varying (tinfo st type))))
+     (when (and lhs (src-q-dep src))
+       (when (range-ssa? st a) ((src-q-dep src) lhs a))
+       (when (and b (range-ssa? st b)) ((src-q-dep src) lhs b)))
+     x]
+    [(and (not b) (float-ti? st type))
+     ;; an integer operand converted to a float type (not ported)
+     (when (and lhs (src-q-dep src) (range-ssa? st a)) ((src-q-dep src) lhs a))
+     (ir-varying (tinfo st type))]
     [(not b)
      (define x (ro-fold st code type range1 (ir-varying (tinfo st type))))
      (when (and lhs (src-q-dep src) (range-ssa? st a)) ((src-q-dep src) lhs a))
@@ -789,6 +867,34 @@
          (and (fnspec-known? spec) (eqv? (fnspec-returns-arg spec) 0)))
        (pvector-ref args 0)))
 
+;; GCC >= 13 gimple_range_op_handler of a call with a float result:
+;; cfn_copysign (ABS of the first argument, negated or united with its
+;; negation by the sign bit of the second); the other float operators
+;; (cfn_sqrt, cfn_sincos) are not ported and give VARYING.  #f for a
+;; call without a handler
+(define (float-call-range r g src)
+  (define st (st-of r))
+  (define lhs (gcall-lhs g))
+  (define ty (and lhs (tree-type lhs)))
+  (define ops (if (and ty (float-ti? st ty)) (call-range-op-operands r g) '()))
+  (define (dep! x) (when (and (src-q-dep src) (range-ssa? st x)) ((src-q-dep src) lhs x)))
+  (cond
+    [(null? ops) #f]
+    [(and (= 2 (length ops)) (regexp-match? #px"^BUILT_IN_COPYSIGN" (call-range-code st g)))
+     (define lh ((src-q-operand src) (car ops)))
+     (define rh ((src-q-operand src) (cadr ops)))
+     (for-each dep! ops)
+     (cond
+       [(not (and (frange? lh) (frange? rh))) (fr-varying ty)]
+       [else
+        (define a (fr-fold-unary st 'abs_expr ty lh))
+        (define n (fr-fold-unary st 'negate_expr ty a))
+        (case (fr-signbit rh)
+          [(neg) n]
+          [(pos) a]
+          [else (let-values ([(u _c) (fr-union a n)]) u)])])]
+    [else (for-each dep! ops) (fr-varying ty)]))
+
 ;; the ranges of the bit-counting built-ins: GCC 15's gimple-range-op.cc
 ;; (cfn_ffs, cfn_popcount, cfn_clz, cfn_ctz, cfn_clrsb, cfn_parity; an
 ;; undefined argument folds to VARYING) and GCC 12's
@@ -873,7 +979,13 @@
     [(not (and type (supported-type? st type))) #f]
     [else
      (define t (tinfo st type))
-     (define x (if (stmt-nonnegative? r g 0) (ir-nonnegative t) (ir-varying t)))
+     ;; a float result: gimple_stmt_nonnegative_warnv_p as
+     ;; tree_expr_nonnegative_p of the lhs ('unknown counts as no)
+     (define nonneg?
+       (if (fti? t)
+           (eq? #t (tree-expr-nonnegative st lhs (lambda (x) (let ([id (def-id r x)]) (and id (stmt r id))))))
+           (stmt-nonnegative? r g 0)))
+     (define x (if nonneg? (ir-nonnegative t) (ir-varying t)))
      (if (range-ssa? st lhs)
          (let-values ([(y _c) (ir-intersect x (gimple-range-global st (R-fndecl r) lhs))]) y)
          x)]))
@@ -1470,6 +1582,16 @@
                   (when a (prefill-name! r a)))])])
           (loop))))))
 
+;; the entry points seen from the passes: an frange answer is #f
+(define (out:rg-range-of-expr r name sid) (outside (rg-range-of-expr r name sid)))
+(define (out:rg-range-of-expr-global r name) (outside (rg-range-of-expr-global r name)))
+(define (out:rg-range-of-stmt r sid [name #f]) (outside (rg-range-of-stmt r sid name)))
+(define (out:rg-range-on-edge r src dest name) (outside (rg-range-on-edge r src dest name)))
+(define (out:rg-range-on-entry r bb name) (outside (rg-range-on-entry r bb name)))
+(define (out:rg-path-query r path deps resolve?)
+  (define-values (range-of unreachable?) (rg-path-query r path deps resolve?))
+  (values (lambda (x bb) (outside (range-of x bb))) unreachable?))
+
 ;; export_global_ranges
 (define (rg-export-global-ranges r st0)
   (for/fold ([st st0] [lines '()] #:result (values st (reverse lines)))
@@ -1634,5 +1756,8 @@
   (define ra (range-of a #f))
   (define rb (range-of b #f))
   (and ra rb (ro-supported? code)
-       (let ([res (ro-fold st code (boolean-type st) ra rb)])
+       (let ([res (cond
+                    [(and (frange? ra) (frange? rb)) (fr-fold-compare st code (boolean-type st) ra rb)]
+                    [(or (frange? ra) (frange? rb)) #f]
+                    [else (ro-fold st code (boolean-type st) ra rb)])])
          (and res (not (ir-undefined? res)) (ir-singleton res)))))

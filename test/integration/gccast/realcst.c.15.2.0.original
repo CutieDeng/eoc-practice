@@ -118,3 +118,108 @@
   return -y;
 }
 
+
+;; Function k14 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+
+    double y = ABS_EXPR <x>;
+  return -y;
+}
+
+
+;; Function k15 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = c != 0 ? ABS_EXPR <x> : 2.0e+0;
+
+    double y = c != 0 ? ABS_EXPR <x> : 2.0e+0;
+  return y;
+}
+
+
+;; Function k16 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+  double w = y;
+
+    double y = ABS_EXPR <x>;
+    double w = y;
+  if (w < z)
+    {
+      return 1;
+    }
+  return 0;
+}
+
+
+;; Function k17 (null)
+;; enabled by -tree-original
+
+
+{
+  float y = ABS_EXPR <x>;
+
+    float y = ABS_EXPR <x>;
+  if (c != 0)
+    {
+      y = -y;
+    }
+  return y;
+}
+
+
+;; Function k18 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = c != 0 ? ABS_EXPR <x> : 3.0e+0;
+
+    double y = c != 0 ? ABS_EXPR <x> : 3.0e+0;
+  if (y < w)
+    {
+      return 7;
+    }
+  return y < -2.0e+0;
+}
+
+
+;; Function k19 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = c != 0 ? ABS_EXPR <x> : 3.0e+0;
+  int r = 0;
+
+    double y = c != 0 ? ABS_EXPR <x> : 3.0e+0;
+    int r = 0;
+  if (c > 1)
+    {
+      r = y >= -1.0e+0;
+    }
+  return r;
+}
+
+
+;; Function k20 (null)
+;; enabled by -tree-original
+
+
+{
+  double y = ABS_EXPR <x>;
+
+    double y = ABS_EXPR <x>;
+  *p = y;
+  return __builtin_copysign (*p, y);
+}
+

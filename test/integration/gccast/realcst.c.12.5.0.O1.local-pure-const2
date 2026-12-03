@@ -177,3 +177,236 @@ double k11 (double x)
 }
 
 
+
+;; Function k14 (k14, funcdef_no=10, decl_uid=3645, cgraph_uid=11, symbol_order=10)
+
+
+
+ local analysis of k14/10
+   scanning: y_2 = ABS_EXPR <x_1(D)>;
+  scanning: _3 = -y_2;
+  scanning: return _3;
+Function is locally const.
+double k14 (double x)
+{
+  double y;
+  double _3;
+
+  <bb 2> [local count: 1073741824]:
+  y_2 = ABS_EXPR <x_1(D)>;
+  _3 = -y_2;
+  return _3;
+
+}
+
+
+
+;; Function k15 (k15, funcdef_no=11, decl_uid=3650, cgraph_uid=12, symbol_order=11)
+
+
+
+ local analysis of k15/11
+   scanning: if (c_2(D) != 0)
+  scanning: iftmp.0_4 = ABS_EXPR <x_3(D)>;
+  scanning: return iftmp.0_1;
+Function is locally const.
+double k15 (double x, int c)
+{
+  double iftmp.0_1;
+  double iftmp.0_4;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_2(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536870913]:
+  iftmp.0_4 = ABS_EXPR <x_3(D)>;
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.0_1 = PHI <iftmp.0_4(3), 2.0e+0(5)>
+  return iftmp.0_1;
+
+}
+
+
+
+;; Function k16 (k16, funcdef_no=12, decl_uid=3655, cgraph_uid=13, symbol_order=12)
+
+
+
+ local analysis of k16/12
+   scanning: y_3 = ABS_EXPR <x_2(D)>;
+  scanning: _6 = y_3 < z_4(D);
+  scanning: _7 = (int) _6;
+  scanning: return _7;
+Function is locally const.
+int k16 (double x, double z)
+{
+  double y;
+  _Bool _6;
+  int _7;
+
+  <bb 2> [local count: 1073741824]:
+  y_3 = ABS_EXPR <x_2(D)>;
+  _6 = y_3 < z_4(D);
+  _7 = (int) _6;
+  return _7;
+
+}
+
+
+
+;; Function k17 (k17, funcdef_no=13, decl_uid=3661, cgraph_uid=14, symbol_order=13)
+
+
+
+ local analysis of k17/13
+   scanning: y_3 = ABS_EXPR <x_2(D)>;
+  scanning: if (c_4(D) != 0)
+  scanning: y_5 = -y_3;
+  scanning: return y_1;
+Function is locally const.
+float k17 (float x, int c)
+{
+  float y;
+
+  <bb 2> [local count: 1073741824]:
+  y_3 = ABS_EXPR <x_2(D)>;
+  if (c_4(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 536870912]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536870913]:
+  y_5 = -y_3;
+
+  <bb 4> [local count: 1073741824]:
+  # y_1 = PHI <y_3(5), y_5(3)>
+  return y_1;
+
+}
+
+
+
+;; Function k18 (k18, funcdef_no=14, decl_uid=3667, cgraph_uid=15, symbol_order=14)
+
+
+
+ local analysis of k18/14
+   scanning: if (c_4(D) != 0)
+  scanning: iftmp.1_6 = ABS_EXPR <x_5(D)>;
+  scanning: if (iftmp.1_2 < w_7(D))
+  scanning: _1 = iftmp.1_2 < -2.0e+0;
+  scanning: _8 = (int) _1;
+  scanning: return _3;
+Function is locally const.
+int k18 (double x, int c, double w)
+{
+  _Bool _1;
+  double iftmp.1_2;
+  int _3;
+  double iftmp.1_6;
+  int _8;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_4(D) != 0)
+    goto <bb 3>; [50.00%]
+  else
+    goto <bb 7>; [50.00%]
+
+  <bb 7> [local count: 536870912]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 536870913]:
+  iftmp.1_6 = ABS_EXPR <x_5(D)>;
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.1_2 = PHI <iftmp.1_6(3), 3.0e+0(7)>
+  if (iftmp.1_2 < w_7(D))
+    goto <bb 8>; [21.72%]
+  else
+    goto <bb 5>; [78.28%]
+
+  <bb 8> [local count: 233216728]:
+  goto <bb 6>; [100.00%]
+
+  <bb 5> [local count: 840525097]:
+  _1 = iftmp.1_2 < -2.0e+0;
+  _8 = (int) _1;
+
+  <bb 6> [local count: 1073741824]:
+  # _3 = PHI <7(8), _8(5)>
+  return _3;
+
+}
+
+
+
+;; Function k19 (k19, funcdef_no=15, decl_uid=3672, cgraph_uid=16, symbol_order=15)
+
+
+
+ local analysis of k19/15
+   scanning: if (c_3(D) > 1)
+  scanning: iftmp.2_5 = ABS_EXPR <x_4(D)>;
+  scanning: _1 = iftmp.2_5 >= -1.0e+0;
+  scanning: r_6 = (int) _1;
+  scanning: return r_2;
+Function is locally const.
+int k19 (double x, int c)
+{
+  int r;
+  _Bool _1;
+  double iftmp.2_5;
+
+  <bb 2> [local count: 1073741824]:
+  if (c_3(D) > 1)
+    goto <bb 3>; [29.50%]
+  else
+    goto <bb 5>; [70.50%]
+
+  <bb 5> [local count: 756987984]:
+  goto <bb 4>; [100.00%]
+
+  <bb 3> [local count: 316753840]:
+  iftmp.2_5 = ABS_EXPR <x_4(D)>;
+  _1 = iftmp.2_5 >= -1.0e+0;
+  r_6 = (int) _1;
+
+  <bb 4> [local count: 1073741824]:
+  # r_2 = PHI <0(5), r_6(3)>
+  return r_2;
+
+}
+
+
+
+;; Function k20 (k20, funcdef_no=16, decl_uid=3678, cgraph_uid=17, symbol_order=16)
+
+
+
+ local analysis of k20/16
+   scanning: y_2 = ABS_EXPR <x_1(D)>;
+  scanning: *p_4(D) = y_2;
+    Indirect ref write is not const/pure
+  scanning: return y_2;
+double k20 (double x, double * p)
+{
+  double y;
+
+  <bb 2> [local count: 1073741824]:
+  y_2 = ABS_EXPR <x_1(D)>;
+  *p_4(D) = y_2;
+  return y_2;
+
+}
+
+

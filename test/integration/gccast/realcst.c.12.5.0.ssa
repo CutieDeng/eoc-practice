@@ -4,7 +4,7 @@
 double k1 (double x)
 {
   double m;
-  double D.3645;
+  double D.3682;
   double _3;
 
   <bb 2> :
@@ -24,7 +24,7 @@ double k1 (double x)
 double k2 (double x)
 {
   double one;
-  double D.3647;
+  double D.3684;
   double _3;
 
   <bb 2> :
@@ -44,7 +44,7 @@ double k2 (double x)
 double k3 (double x)
 {
   double z;
-  double D.3649;
+  double D.3686;
   double _3;
 
   <bb 2> :
@@ -64,7 +64,7 @@ double k3 (double x)
 double k4 (double x)
 {
   double z;
-  double D.3651;
+  double D.3688;
   double _3;
 
   <bb 2> :
@@ -84,7 +84,7 @@ double k4 (double x)
 int k5 (int i)
 {
   double d;
-  int D.3653;
+  int D.3690;
   _Bool _1;
   int _4;
 
@@ -106,7 +106,7 @@ int k5 (int i)
 int k6 (unsigned char c)
 {
   double d;
-  int D.3655;
+  int D.3692;
   _Bool _1;
   int _4;
 
@@ -128,7 +128,7 @@ int k6 (unsigned char c)
 int k7 (double x)
 {
   double y;
-  int D.3657;
+  int D.3694;
   _Bool _1;
   int _4;
 
@@ -150,7 +150,7 @@ int k7 (double x)
 float k9 (float x)
 {
   float z;
-  float D.3659;
+  float D.3696;
   float _3;
 
   <bb 2> :
@@ -170,7 +170,7 @@ float k9 (float x)
 double k10 (double x)
 {
   double two;
-  double D.3661;
+  double D.3698;
   double _3;
 
   <bb 2> :
@@ -190,7 +190,7 @@ double k10 (double x)
 double k11 (double x)
 {
   double y;
-  double D.3663;
+  double D.3700;
   double _3;
 
   <bb 2> :
@@ -200,6 +200,259 @@ double k11 (double x)
   <bb 3> :
 <L0>:
   return _3;
+
+}
+
+
+
+;; Function k14 (k14, funcdef_no=10, decl_uid=3645, cgraph_uid=11, symbol_order=10)
+
+double k14 (double x)
+{
+  double y;
+  double D.3702;
+  double _3;
+
+  <bb 2> :
+  y_2 = ABS_EXPR <x_1(D)>;
+  _3 = -y_2;
+
+  <bb 3> :
+<L0>:
+  return _3;
+
+}
+
+
+
+;; Function k15 (k15, funcdef_no=11, decl_uid=3650, cgraph_uid=12, symbol_order=11)
+
+double k15 (double x, int c)
+{
+  double y;
+  double D.3708;
+  double iftmp.0;
+  double iftmp.0_1;
+  double iftmp.0_3;
+  double iftmp.0_5;
+  double _7;
+
+  <bb 2> :
+  if (c_2(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  iftmp.0_5 = ABS_EXPR <x_4(D)>;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  iftmp.0_3 = 2.0e+0;
+
+  <bb 5> :
+  # iftmp.0_1 = PHI <iftmp.0_5(3), iftmp.0_3(4)>
+  y_6 = iftmp.0_1;
+  _7 = y_6;
+
+  <bb 6> :
+<L3>:
+  return _7;
+
+}
+
+
+
+;; Function k16 (k16, funcdef_no=12, decl_uid=3655, cgraph_uid=13, symbol_order=12)
+
+int k16 (double x, double z)
+{
+  double w;
+  double y;
+  int D.3712;
+  int _1;
+  int _6;
+  int _7;
+
+  <bb 2> :
+  y_3 = ABS_EXPR <x_2(D)>;
+  w_4 = y_3;
+  if (w_4 < z_5(D))
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  _7 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  _6 = 0;
+
+  <bb 5> :
+  # _1 = PHI <_7(3), _6(4)>
+<L2>:
+  return _1;
+
+}
+
+
+
+;; Function k17 (k17, funcdef_no=13, decl_uid=3661, cgraph_uid=14, symbol_order=13)
+
+float k17 (float x, int c)
+{
+  float y;
+  float D.3716;
+  float _6;
+
+  <bb 2> :
+  y_3 = ABS_EXPR <x_2(D)>;
+  if (c_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  y_5 = -y_3;
+
+  <bb 4> :
+  # y_1 = PHI <y_3(2), y_5(3)>
+  _6 = y_1;
+
+  <bb 5> :
+<L2>:
+  return _6;
+
+}
+
+
+
+;; Function k18 (k18, funcdef_no=14, decl_uid=3667, cgraph_uid=15, symbol_order=14)
+
+int k18 (double x, int c, double w)
+{
+  double y;
+  int D.3724;
+  double iftmp.1;
+  _Bool _1;
+  double iftmp.1_2;
+  int _3;
+  double iftmp.1_5;
+  double iftmp.1_7;
+  int _10;
+  int _11;
+
+  <bb 2> :
+  if (c_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  iftmp.1_7 = ABS_EXPR <x_6(D)>;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  iftmp.1_5 = 3.0e+0;
+
+  <bb 5> :
+  # iftmp.1_2 = PHI <iftmp.1_7(3), iftmp.1_5(4)>
+  y_8 = iftmp.1_2;
+  if (y_8 < w_9(D))
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  _11 = 7;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <bb 8>; [INV]
+
+  <bb 7> :
+  _1 = y_8 < -2.0e+0;
+  _10 = (int) _1;
+
+  <bb 8> :
+  # _3 = PHI <_11(6), _10(7)>
+<L5>:
+  return _3;
+
+}
+
+
+
+;; Function k19 (k19, funcdef_no=15, decl_uid=3672, cgraph_uid=16, symbol_order=15)
+
+int k19 (double x, int c)
+{
+  int r;
+  double y;
+  int D.3732;
+  double iftmp.2;
+  _Bool _1;
+  double iftmp.2_3;
+  double iftmp.2_5;
+  double iftmp.2_7;
+  int _11;
+
+  <bb 2> :
+  if (c_4(D) != 0)
+    goto <bb 3>; [INV]
+  else
+    goto <bb 4>; [INV]
+
+  <bb 3> :
+  iftmp.2_7 = ABS_EXPR <x_6(D)>;
+  goto <bb 5>; [INV]
+
+  <bb 4> :
+  iftmp.2_5 = 3.0e+0;
+
+  <bb 5> :
+  # iftmp.2_3 = PHI <iftmp.2_7(3), iftmp.2_5(4)>
+  y_8 = iftmp.2_3;
+  r_9 = 0;
+  if (c_4(D) > 1)
+    goto <bb 6>; [INV]
+  else
+    goto <bb 7>; [INV]
+
+  <bb 6> :
+  _1 = y_8 >= -1.0e+0;
+  r_10 = (int) _1;
+
+  <bb 7> :
+  # r_2 = PHI <r_9(5), r_10(6)>
+  _11 = r_2;
+
+  <bb 8> :
+<L5>:
+  return _11;
+
+}
+
+
+
+;; Function k20 (k20, funcdef_no=16, decl_uid=3678, cgraph_uid=17, symbol_order=16)
+
+double k20 (double x, double * p)
+{
+  double y;
+  double D.3734;
+  double _1;
+  double _7;
+
+  <bb 2> :
+  y_3 = ABS_EXPR <x_2(D)>;
+  *p_5(D) = y_3;
+  _1 = *p_5(D);
+  _7 = __builtin_copysign (_1, y_3);
+
+  <bb 3> :
+<L0>:
+  return _7;
 
 }
 

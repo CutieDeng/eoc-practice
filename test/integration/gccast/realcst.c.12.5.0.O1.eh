@@ -4,13 +4,13 @@
 double k1 (double x)
 {
   double m;
-  double D.3645;
+  double D.3682;
 
   m = -1.0e+0;
-  D.3645 = x * m;
-  goto <D.3646>;
-  <D.3646>:
-  return D.3645;
+  D.3682 = x * m;
+  goto <D.3683>;
+  <D.3683>:
+  return D.3682;
 }
 
 
@@ -20,13 +20,13 @@ double k1 (double x)
 double k2 (double x)
 {
   double one;
-  double D.3647;
+  double D.3684;
 
   one = 1.0e+0;
-  D.3647 = x / one;
-  goto <D.3648>;
-  <D.3648>:
-  return D.3647;
+  D.3684 = x / one;
+  goto <D.3685>;
+  <D.3685>:
+  return D.3684;
 }
 
 
@@ -36,13 +36,13 @@ double k2 (double x)
 double k3 (double x)
 {
   double z;
-  double D.3649;
+  double D.3686;
 
   z = 0.0;
-  D.3649 = x - z;
-  goto <D.3650>;
-  <D.3650>:
-  return D.3649;
+  D.3686 = x - z;
+  goto <D.3687>;
+  <D.3687>:
+  return D.3686;
 }
 
 
@@ -52,13 +52,13 @@ double k3 (double x)
 double k4 (double x)
 {
   double z;
-  double D.3651;
+  double D.3688;
 
   z = 0.0;
-  D.3651 = x + z;
-  goto <D.3652>;
-  <D.3652>:
-  return D.3651;
+  D.3688 = x + z;
+  goto <D.3689>;
+  <D.3689>:
+  return D.3688;
 }
 
 
@@ -68,14 +68,14 @@ double k4 (double x)
 int k5 (int i)
 {
   double d;
-  int D.3653;
+  int D.3690;
 
   d = (double) i;
   _1 = d < 5.0e-1;
-  D.3653 = (int) _1;
-  goto <D.3654>;
-  <D.3654>:
-  return D.3653;
+  D.3690 = (int) _1;
+  goto <D.3691>;
+  <D.3691>:
+  return D.3690;
 }
 
 
@@ -85,14 +85,14 @@ int k5 (int i)
 int k6 (unsigned char c)
 {
   double d;
-  int D.3655;
+  int D.3692;
 
   d = (double) c;
   _1 = d > 3.0e+2;
-  D.3655 = (int) _1;
-  goto <D.3656>;
-  <D.3656>:
-  return D.3655;
+  D.3692 = (int) _1;
+  goto <D.3693>;
+  <D.3693>:
+  return D.3692;
 }
 
 
@@ -102,14 +102,14 @@ int k6 (unsigned char c)
 int k7 (double x)
 {
   double y;
-  int D.3657;
+  int D.3694;
 
   y = ABS_EXPR <x>;
   _1 = y < 0.0;
-  D.3657 = (int) _1;
-  goto <D.3658>;
-  <D.3658>:
-  return D.3657;
+  D.3694 = (int) _1;
+  goto <D.3695>;
+  <D.3695>:
+  return D.3694;
 }
 
 
@@ -119,13 +119,13 @@ int k7 (double x)
 float k9 (float x)
 {
   float z;
-  float D.3659;
+  float D.3696;
 
   z = 0.0;
-  D.3659 = x - z;
-  goto <D.3660>;
-  <D.3660>:
-  return D.3659;
+  D.3696 = x - z;
+  goto <D.3697>;
+  <D.3697>:
+  return D.3696;
 }
 
 
@@ -135,13 +135,13 @@ float k9 (float x)
 double k10 (double x)
 {
   double two;
-  double D.3661;
+  double D.3698;
 
   two = 2.0e+0;
-  D.3661 = x / two;
-  goto <D.3662>;
-  <D.3662>:
-  return D.3661;
+  D.3698 = x / two;
+  goto <D.3699>;
+  <D.3699>:
+  return D.3698;
 }
 
 
@@ -151,13 +151,177 @@ double k10 (double x)
 double k11 (double x)
 {
   double y;
-  double D.3663;
+  double D.3700;
 
   y = -x;
-  D.3663 = -y;
-  goto <D.3664>;
-  <D.3664>:
-  return D.3663;
+  D.3700 = -y;
+  goto <D.3701>;
+  <D.3701>:
+  return D.3700;
+}
+
+
+
+;; Function k14 (k14, funcdef_no=10, decl_uid=3645, cgraph_uid=11, symbol_order=10)
+
+double k14 (double x)
+{
+  double y;
+  double D.3702;
+
+  y = ABS_EXPR <x>;
+  D.3702 = -y;
+  goto <D.3703>;
+  <D.3703>:
+  return D.3702;
+}
+
+
+
+;; Function k15 (k15, funcdef_no=11, decl_uid=3650, cgraph_uid=12, symbol_order=11)
+
+double k15 (double x, int c)
+{
+  double y;
+  double D.3708;
+  double iftmp.0;
+
+  if (c != 0) goto <D.3705>; else goto <D.3706>;
+  <D.3705>:
+  iftmp.0 = ABS_EXPR <x>;
+  goto <D.3707>;
+  <D.3706>:
+  iftmp.0 = 2.0e+0;
+  <D.3707>:
+  y = iftmp.0;
+  D.3708 = y;
+  goto <D.3709>;
+  <D.3709>:
+  return D.3708;
+}
+
+
+
+;; Function k16 (k16, funcdef_no=12, decl_uid=3655, cgraph_uid=13, symbol_order=12)
+
+int k16 (double x, double z)
+{
+  double w;
+  double y;
+  int D.3712;
+
+  y = ABS_EXPR <x>;
+  w = y;
+  if (w < z) goto <D.3710>; else goto <D.3711>;
+  <D.3710>:
+  D.3712 = 1;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <D.3713>;
+  <D.3711>:
+  D.3712 = 0;
+  goto <D.3713>;
+  <D.3713>:
+  return D.3712;
+}
+
+
+
+;; Function k17 (k17, funcdef_no=13, decl_uid=3661, cgraph_uid=14, symbol_order=13)
+
+float k17 (float x, int c)
+{
+  float y;
+  float D.3716;
+
+  y = ABS_EXPR <x>;
+  if (c != 0) goto <D.3714>; else goto <D.3715>;
+  <D.3714>:
+  y = -y;
+  <D.3715>:
+  D.3716 = y;
+  goto <D.3717>;
+  <D.3717>:
+  return D.3716;
+}
+
+
+
+;; Function k18 (k18, funcdef_no=14, decl_uid=3667, cgraph_uid=15, symbol_order=14)
+
+int k18 (double x, int c, double w)
+{
+  double y;
+  int D.3724;
+  double iftmp.1;
+
+  if (c != 0) goto <D.3719>; else goto <D.3720>;
+  <D.3719>:
+  iftmp.1 = ABS_EXPR <x>;
+  goto <D.3721>;
+  <D.3720>:
+  iftmp.1 = 3.0e+0;
+  <D.3721>:
+  y = iftmp.1;
+  if (y < w) goto <D.3722>; else goto <D.3723>;
+  <D.3722>:
+  D.3724 = 7;
+  // predicted unlikely by early return (on trees) predictor.
+  goto <D.3725>;
+  <D.3723>:
+  _1 = y < -2.0e+0;
+  D.3724 = (int) _1;
+  goto <D.3725>;
+  <D.3725>:
+  return D.3724;
+}
+
+
+
+;; Function k19 (k19, funcdef_no=15, decl_uid=3672, cgraph_uid=16, symbol_order=15)
+
+int k19 (double x, int c)
+{
+  int r;
+  double y;
+  int D.3732;
+  double iftmp.2;
+
+  if (c != 0) goto <D.3727>; else goto <D.3728>;
+  <D.3727>:
+  iftmp.2 = ABS_EXPR <x>;
+  goto <D.3729>;
+  <D.3728>:
+  iftmp.2 = 3.0e+0;
+  <D.3729>:
+  y = iftmp.2;
+  r = 0;
+  if (c > 1) goto <D.3730>; else goto <D.3731>;
+  <D.3730>:
+  _1 = y >= -1.0e+0;
+  r = (int) _1;
+  <D.3731>:
+  D.3732 = r;
+  goto <D.3733>;
+  <D.3733>:
+  return D.3732;
+}
+
+
+
+;; Function k20 (k20, funcdef_no=16, decl_uid=3678, cgraph_uid=17, symbol_order=16)
+
+double k20 (double x, double * p)
+{
+  double y;
+  double D.3734;
+
+  y = ABS_EXPR <x>;
+  *p = y;
+  _1 = *p;
+  D.3734 = __builtin_copysign (_1, y);
+  goto <D.3735>;
+  <D.3735>:
+  return D.3734;
 }
 
 

@@ -160,6 +160,8 @@
              (int-fn? cfn "FFS") (int-fn? cfn "PARITY") (int-fn? cfn "POPCOUNT") (int-fn? cfn "CLRSB")
              (member cfn '("CFN_BUILT_IN_BSWAP16" "CFN_BUILT_IN_BSWAP32" "CFN_BUILT_IN_BSWAP64" "CFN_BUILT_IN_BSWAP128")))
          #t]
+        ;; CASE_CFN_COPYSIGN, CASE_CFN_COPYSIGN_FN: the second argument
+        [(or (cfn-is? cfn "COPYSIGN") (equal? cfn "CFN_COPYSIGN")) (if arg1 (recurse arg1 depth) (unknown))]
         [(and v15? (or (int-fn? cfn "CLZ") (int-fn? cfn "CTZ")))
          (if arg1 (recurse arg1 depth) #t)]
         [(int-fn? cfn "CLZ")

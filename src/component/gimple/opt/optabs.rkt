@@ -38,4 +38,8 @@
 ;; internal_fn_flags of the integer internal functions (internal-fn.def):
 ;; ECF_CONST | ECF_NOTHROW
 (define (ifn-ecf ifn)
-  (and (member ifn '("CLZ" "CTZ" "FFS" "CLRSB" "POPCOUNT" "PARITY")) 65))
+  (cond
+    [(member ifn '("CLZ" "CTZ" "FFS" "CLRSB" "POPCOUNT" "PARITY")) 65]
+    ;; DEF_INTERNAL_FLT_FLOATN_FN (COPYSIGN, ECF_CONST, ...): ECF_CONST | ECF_LEAF
+    [(equal? ifn "COPYSIGN") 1025]
+    [else #f]))
